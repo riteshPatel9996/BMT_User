@@ -1,0 +1,80 @@
+import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/provider/check_device_provider.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+
+class SearchBarHome extends ConsumerWidget {
+  const SearchBarHome({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isMobile = screenWidth < 600;
+    final isMobileDevice = ref.watch(checkDeviceProvider);
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile
+            ? MediaQuery.of(context).size.width * 0.05
+            : MediaQuery.of(context).size.width * 0.2,
+        vertical: 16.0,
+      ),
+      child: TextField(
+        decoration: InputDecoration(
+          hintText: 'Try searching for "car deep cleaning"',
+          prefixIcon: isMobileDevice
+              ? Padding(
+                  padding: const EdgeInsets.only(right: 10, left: 10),
+                  child: SvgPicture.asset(
+                    SvgPaths.searchIcon,
+                    width: 35,
+                    height: 35,
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.only(
+                      left: 20, bottom: 5, top: 5, right: 10),
+                  child: Icon(
+                    Icons.search,
+                    size: 30,
+                    color: AppColors.greyColor2,
+                  ),
+                ),
+          suffixIcon: isMobileDevice
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: SvgPicture.asset(
+                    SvgPaths.searchIcon,
+                    width: 35,
+                    height: 35,
+                  ),
+                ),
+          hintStyle: appTextTheme.displayMedium?.copyWith(fontSize: 18),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide:
+                const BorderSide(color: AppColors.orangeColor, width: 1.5),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide:
+                const BorderSide(color: AppColors.orangeColor, width: 1.5),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide:
+                const BorderSide(color: AppColors.orangeColor, width: 1.5),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide:
+                const BorderSide(color: AppColors.orangeColor, width: 1.5),
+          ),
+        ),
+      ),
+    );
+  }
+}

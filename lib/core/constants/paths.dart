@@ -1,0 +1,46 @@
+class SvgPaths {
+  static const String car = 'assets/svg/car.svg';
+  static const String locationOn = 'assets/svg/location_on.svg';
+  static const String alternateEmail = 'assets/svg/alternate_email.svg';
+  static const String vacuum = 'assets/svg/vacuum.svg';
+  static const String skillet = 'assets/svg/skillet.svg';
+  static const String plumbing = 'assets/svg/plumbing.svg';
+  static const String deepClean = 'assets/svg/deep_clean.svg';
+  static const String bookMyTask = 'assets/svg/book_my_task_icon.svg';
+  static const String fertilise = 'assets/svg/fertilise.svg';
+  static const String explore = 'assets/svg/explore.svg';
+  static const String tickIcon = 'assets/svg/tick_icon.svg';
+  static const String checklist = 'assets/svg/checklist.svg';
+  static const String searchIcon = 'assets/svg/search_icon3.svg';
+  static const String bookMyTaskClub = 'assets/svg/club_icon.svg';
+  static const String playStoreIcon = 'assets/svg/play_store_icon.svg';
+  static const String appStoreIcon = 'assets/svg/apple_store_icon.svg';
+  static const String twitterIcon = 'assets/svg/twitter_icon.svg';
+  static const String whatsappIcon = 'assets/svg/whatsapp_icon.svg';
+  static const String facebookIcon = 'assets/svg/facebook_icon.svg';
+  static const String instagramIcon = 'assets/svg/instagram_icon.svg';
+  static const String linkedinIcon = 'assets/svg/linkedin_icon.svg';
+  static const String bookMyTaskEnterprise =
+      'assets/svg/book_my_task_enterprise.svg';
+  static const String tickOrangeIcon = 'assets/svg/tick_orange_icon.svg';
+  static const String bookMyTaskPlusIcon =
+      'assets/svg/book_my_task_plus_icon.svg';
+  static const String membershipTickIcon =
+      'assets/svg/membership_tick_icon.svg';
+  static const String awardStarIcon = 'assets/svg/award_star_icon.svg';
+  static const String starIcon = 'assets/svg/star_icon.svg';
+  static const String arrowDownIcon = 'assets/svg/keyboard_arrow_down.svg';
+}
+
+class AppPaths {
+  static const String map = 'assets/images/map.png';
+  static const String track = 'assets/images/track.png';
+  static const String logo = 'assets/images/icon.png';
+  static const String artboard = 'assets/images/art_board.png';
+  static const String dairyTopIcon = 'assets/images/dairy_top_icon.png';
+  static const String locationIcon = 'assets/images/location.png';
+  static const String carPersonIcon = 'assets/images/car_person_icon.png';
+  static const String appRunningPic = 'assets/images/app_running_pic.png';
+  static const String officeChair = 'assets/images/office_chair.png';
+  static const String livingHome = 'assets/images/living_home.png';
+}

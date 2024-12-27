@@ -1,0 +1,220 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/provider/check_device_provider.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
+import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
+import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
+import 'package:bookmytask/feature/home/widgets/enterise_tasks.dart';
+import 'package:bookmytask/feature/home/widgets/enterprise_solution_card.dart';
+import 'package:bookmytask/feature/home/widgets/featured_task_card.dart';
+import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
+import 'package:bookmytask/feature/home/widgets/membership_card.dart';
+import 'package:bookmytask/feature/home/widgets/scrolling_services.dart';
+import 'package:bookmytask/feature/home/widgets/search_bar_home_web.dart';
+import 'package:bookmytask/feature/home/widgets/terminology_and_exercise_widget.dart';
+import 'package:bookmytask/feature/home/widgets/today_disocunted_services.dart';
+import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';
+import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
+import 'package:chewie/chewie.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:video_player/video_player.dart';
+import 'package:bookmytask/feature/home/widgets/service_category_bar.dart';
+import 'package:bookmytask/feature/home/widgets/interior_design_services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+const double kTabletBreakpoint = 768.0;
+const double kDesktopBreakpoint = 1024.0;
+
+@RoutePage()
+class HomePage extends ConsumerStatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  late VideoPlayerController _testimonialVideoController;
+  late VideoPlayerController _expertiseVideoController;
+  late ChewieController _testimonialChewieController;
+  late ChewieController _expertiseChewieController;
+  bool isTestimonialMuted = true;
+  bool isExpertiseMuted = true;
+  @override
+  Widget build(BuildContext context) {
+    final isMobileDevice = ref.watch(checkDeviceProvider);
+    return kIsWeb
+        ? Scaffold(
+            body: LayoutBuilder(
+              builder: (context, constraints) {
+                return Column(
+                  children: [
+                    const TopNavBarWeb(),
+                    const HomeAppBar(),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SearchBarHome(),
+                            DiscountServicesWidget(width: constraints.maxWidth),
+                            TerminologyAndExerciseWidget(
+                              width: constraints.maxWidth,
+                              testimonialChewieController:
+                                  _testimonialChewieController,
+                              expertiseChewieController:
+                                  _expertiseChewieController,
+                              isTestimonialMuted: isTestimonialMuted,
+                              isExpertiseMuted: isExpertiseMuted,
+                            ),
+                            verticalSpaceLarge100,
+                            _buildMiddleText(isMobileDevice),
+                            verticalSpaceLarge100,
+                            const TodayDiscountedServices(),
+                            verticalSpaceMoreThanRegular,
+                            ScrollingServices(width: constraints.maxWidth),
+                            InteriorDesignServices(width: constraints.maxWidth),
+                            verticalSpaceMoreThanRegular,
+                            const MembershipCard(),
+                            verticalSpaceMediumLarge,
+                            const ServiceCategoryBar(),
+                            verticalSpaceLarge100,
+                            const EnterpriseSolutionCard(),
+                            const EnterpriseTasks(),
+                            const AppPromotion(),
+                            WebFooterSection(width: constraints.maxWidth),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          )
+        : Scaffold(
+            body: SafeArea(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    HomeAppBar(),
+                    SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SearchBarHome(),
+                          DiscountServicesWidget(
+                              width: MediaQuery.of(context).size.width),
+                          FeaturedTaskCard(
+                              screenWidth: MediaQuery.of(context).size.width,
+                              isMobile: isMobileDevice),
+                          // verticalSpaceLarge100,
+                          verticalSpaceMedium,
+                          _buildMiddleText(isMobileDevice),
+                          verticalSpaceSmall,
+
+                          // verticalSpaceLarge100,
+                          const TodayDiscountedServices(),
+                          verticalSpaceMedium,
+                          ScrollingServices(
+                              width: MediaQuery.of(context).size.width),
+                          verticalSpaceMedium,
+
+                          InteriorDesignServices(
+                              width: MediaQuery.of(context).size.width),
+                          const ServiceCategoryBar(),
+                          const EnterpriseSolutionCard(),
+                          const TodayDiscountedServices(),
+                          const DemandTaskWidget(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+  }
+
+  Column _buildMiddleText(bool isMobileDevice) {
+    return Column(
+      children: [
+        Text(
+          "Experience the change with our ",
+          textAlign: TextAlign.center,
+          style: appTextTheme.titleLarge
+              ?.copyWith(fontSize: isMobileDevice ? 24 : 48),
+        ),
+        Text(
+          "trained professionals verified by securitas",
+          textAlign: TextAlign.center,
+          style: appTextTheme.titleLarge?.copyWith(
+              fontSize: isMobileDevice ? 24 : 48, color: AppColors.orangeColor),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeVideoPlayers();
+  }
+
+  @override
+  void dispose() {
+    _testimonialVideoController.dispose();
+    _expertiseVideoController.dispose();
+    _testimonialChewieController.dispose();
+    _expertiseChewieController.dispose();
+    super.dispose();
+  }
+
+  void _initializeVideoPlayers() {
+    _testimonialVideoController = VideoPlayerController.network(
+      'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
+    )..initialize().then((_) {
+        _testimonialVideoController.play();
+        _testimonialVideoController.setLooping(true);
+        _testimonialVideoController.setVolume(0);
+      });
+
+    _expertiseVideoController = VideoPlayerController.network(
+      'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
+    )..initialize().then((_) {
+        _expertiseVideoController.play();
+        _expertiseVideoController.setLooping(true);
+        _expertiseVideoController.setVolume(0);
+      });
+
+    _testimonialChewieController = ChewieController(
+      videoPlayerController: _testimonialVideoController,
+      autoPlay: true,
+      looping: true,
+      showControls: false,
+    );
+
+    _expertiseChewieController = ChewieController(
+      videoPlayerController: _expertiseVideoController,
+      autoPlay: true,
+      looping: true,
+      showControls: false,
+    );
+  }
+
+  void _animateIcon(BuildContext context) {
+    ScaleTransition(
+      scale: CurvedAnimation(
+        parent: AnimationController(
+          duration: const Duration(milliseconds: 200),
+          vsync: Navigator.of(context) as TickerProvider,
+        )..forward(),
+        curve: Curves.easeInOut,
+      ),
+      child: const SizedBox(),
+    );
+  }
+}
