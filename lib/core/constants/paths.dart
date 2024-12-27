@@ -30,6 +30,16 @@ class SvgPaths {
   static const String awardStarIcon = 'assets/svg/award_star_icon.svg';
   static const String starIcon = 'assets/svg/star_icon.svg';
   static const String arrowDownIcon = 'assets/svg/keyboard_arrow_down.svg';
+  static const String percentageIcon = 'assets/svg/%.svg';
+  static const String bookmarkIcon = 'assets/svg/bookmark_star.svg';
+  static const String checkIcon = 'assets/svg/check.svg';
+  static const String doneAllIcon = 'assets/svg/done_all.svg';
+  static const String verifiedBySecurity = 'assets/svg/verified_by_security.svg';
+  static const String familyStarIcon = 'assets/svg/family_star_icon.svg';
+  static const String currencyRupeeIcon = 'assets/svg/currency_rupee_icon.svg';
+  static const String taskInsuranceIcon = 'assets/svg/task_insurance_icon.svg';
+  static const String secureBookingProcessIcon ='assets/svg/secure_booking_process_icon.svg';
+  static const String eventAvailableIcon = 'assets/svg/event_available_icon.svg';
 }
 
 class AppPaths {

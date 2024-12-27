@@ -43,6 +43,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   late ChewieController _expertiseChewieController;
   bool isTestimonialMuted = true;
   bool isExpertiseMuted = true;
+  
   @override
   Widget build(BuildContext context) {
     final isMobileDevice = ref.watch(checkDeviceProvider);
@@ -100,32 +101,63 @@ class _HomePageState extends ConsumerState<HomePage> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    HomeAppBar(),
+                    const HomeAppBar(),
                     SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          SearchBarHome(),
+                          const SearchBarHome(),
                           DiscountServicesWidget(
                               width: MediaQuery.of(context).size.width),
+                          verticalSpaceMedium,
+                          RunningVideoCard(
+                              screenWidth: MediaQuery.of(context).size.width,
+                              chewieController: _expertiseChewieController,
+                              isMuted: isExpertiseMuted,
+                              isMobile: isMobileDevice),
+                          verticalSpaceLarge,
                           FeaturedTaskCard(
                               screenWidth: MediaQuery.of(context).size.width,
                               isMobile: isMobileDevice),
-                          // verticalSpaceLarge100,
+                          verticalSpaceLarge,
+                          SizedBox(
+                            height: 309,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemBuilder: (context, index) {
+                                return Padding(
+                                  padding: EdgeInsets.only(
+                                      left: index == 0 ? 16 : 0,
+                                      right: index == 9 ? 16 : 0),
+                                  child: RunningVideoCardWithRating(
+                                    screenWidth:MediaQuery.of(context).size.width,
+                                    chewieController:_testimonialChewieController,
+                                    isMuted: isTestimonialMuted,
+                                    isMobile: isMobileDevice,
+                                  ),
+                                );
+                              },
+                              itemCount: 10,
+                              separatorBuilder:
+                                  (BuildContext context, int index) {
+                                return horizontalSpaceSmall;
+                              },
+                            ),
+                          ),
+                          verticalSpaceMedium,
+                          const TodayDiscountedServices(),
                           verticalSpaceMedium,
                           _buildMiddleText(isMobileDevice),
                           verticalSpaceSmall,
-
-                          // verticalSpaceLarge100,
-                          const TodayDiscountedServices(),
                           verticalSpaceMedium,
                           ScrollingServices(
                               width: MediaQuery.of(context).size.width),
                           verticalSpaceMedium,
-
                           InteriorDesignServices(
                               width: MediaQuery.of(context).size.width),
+                          verticalSpaceMedium,
                           const ServiceCategoryBar(),
+                          verticalSpaceMedium,
                           const EnterpriseSolutionCard(),
                           const TodayDiscountedServices(),
                           const DemandTaskWidget(),
@@ -202,19 +234,6 @@ class _HomePageState extends ConsumerState<HomePage> {
       autoPlay: true,
       looping: true,
       showControls: false,
-    );
-  }
-
-  void _animateIcon(BuildContext context) {
-    ScaleTransition(
-      scale: CurvedAnimation(
-        parent: AnimationController(
-          duration: const Duration(milliseconds: 200),
-          vsync: Navigator.of(context) as TickerProvider,
-        )..forward(),
-        curve: Curves.easeInOut,
-      ),
-      child: const SizedBox(),
     );
   }
 }

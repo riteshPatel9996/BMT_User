@@ -32,10 +32,10 @@ class ServiceItemCard extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
+                  color: Colors.grey.withOpacity(0.5),
                   spreadRadius: 1,
                   blurRadius: 4,
-                  offset: const Offset(0, 2),
+                  offset: const Offset(1, 2),
                 ),
               ],
             ),
@@ -131,6 +131,14 @@ class ServiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border.all(color: Colors.blue.shade100),
           borderRadius: BorderRadius.circular(8),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              offset: const Offset(2, 2),
+              blurRadius: 2,
+              spreadRadius: 0,
+            ),
+          ],
         ),
         padding: const EdgeInsets.all(16),
         child: Column(

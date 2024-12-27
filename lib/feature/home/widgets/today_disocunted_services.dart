@@ -74,10 +74,9 @@ class TodayDiscountedServices extends ConsumerWidget {
               ],
             ),
           ),
-          verticalSpaceRegular,
           if (isMobile)
             SizedBox(
-              height: 280, // Adjust this height as needed
+              height: 230, // Adjust this height as needed
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: 10,
@@ -85,7 +84,7 @@ class TodayDiscountedServices extends ConsumerWidget {
                   return const Padding(
                     padding: EdgeInsets.only(right: 16.0),
                     child: SizedBox(
-                      width: 200, // Adjust this width as needed
+                      width: 160, // Adjust this width as needed
                       child: TaskCard(
                         isDiscounted: true,
                       ),
