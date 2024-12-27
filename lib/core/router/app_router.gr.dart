@@ -20,7 +20,7 @@ import 'package:bookmytask/feature/auth/screens/username_selection_page.dart'
 import 'package:bookmytask/feature/auth/widgets/location_bottom_sheet.dart'
     as _i2;
 import 'package:bookmytask/feature/entry/screens/splash_screen.dart' as _i7;
-// import 'package:bookmytask/feature/home/screens/home_page.dart' as _i1;
+import 'package:bookmytask/feature/home/screens/home_page.dart' as _i1;
 import 'package:bookmytask/feature/tasks/screens/task_list_screen.dart' as _i8;
 import 'package:flutter/material.dart' as _i11;
 
@@ -29,12 +29,12 @@ abstract class $AppRouter extends _i10.RootStackRouter {
 
   @override
   final Map<String, _i10.PageFactory> pagesMap = {
-    // HomeRoute.name: (routeData) {
-    //   return _i10.AutoRoutePage<dynamic>(
-    //     routeData: routeData,
-    //     child:  _i1.HomePage(),
-    //   );
-    // },
+    HomeRoute.name: (routeData) {
+      return _i10.AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child:  _i1.HomePage(),
+      );
+    },
     LocationBottomSheetRoute.name: (routeData) {
       return _i10.AutoRoutePage<dynamic>(
         routeData: routeData,

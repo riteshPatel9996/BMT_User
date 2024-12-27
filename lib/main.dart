@@ -12,8 +12,9 @@ Future<void> main() async {
   getIt.registerSingleton<AppRouter>(AppRouter());
   WidgetsFlutterBinding.ensureInitialized();
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  runApp(ProviderScope(overrides: [sharedPrefsProvider.overrideWithValue(prefs)
-  ], child: MyApp()));
+  runApp(ProviderScope(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+      child: MyApp()));
 }
 
 class MyApp extends ConsumerStatefulWidget {
@@ -27,7 +28,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   void initState() {
     super.initState();
   }
-  
+
   final appRouter = getIt<AppRouter>();
   @override
   Widget build(BuildContext context) {

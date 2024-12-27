@@ -63,7 +63,7 @@ class LocationSelectionPage extends StatelessWidget {
             ),
             TextButton(
               onPressed: () {
-                // context.router.push(HomeRoute());
+                context.router.push(HomeRoute());
               },
               child: Text(
                 'Setup later',

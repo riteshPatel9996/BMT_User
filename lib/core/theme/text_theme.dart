@@ -8,11 +8,29 @@ final appTextTheme = const TextTheme().copyWith(
     fontSize: 32,
     color: AppColors.primary,
   ),
+  labelLarge: const TextStyle(
+    fontFamily: "Ubuntu",
+    fontWeight: FontWeight.w400,
+    fontSize: 48,
+    color: Colors.white,
+  ),
+  labelMedium: const TextStyle(
+    fontFamily: "NotoSans",
+    fontWeight: FontWeight.w400,
+    fontSize: 18,
+    color: AppColors.orangeColor,
+  ),
   titleMedium: const TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w500,
     fontSize: 24,
     color: AppColors.primary,
+  ),
+  displayMedium: TextStyle(
+    fontFamily: "Ubuntu",
+    fontWeight: FontWeight.w400,
+    fontSize: 24,
+    color: AppColors.greyColor2,
   ),
   titleSmall: const TextStyle(
     fontFamily: "Ubuntu",
