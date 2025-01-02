@@ -12,7 +12,6 @@ class ServiceItemCard extends ConsumerWidget {
     required this.categories,
     required this.index,
   });
-
   final List<Map<String, Object>> categories;
   final int index;
   @override
@@ -29,13 +28,14 @@ class ServiceItemCard extends ConsumerWidget {
             width: isMobileDevice ? 112 : 144,
             decoration: BoxDecoration(
               color: Colors.white,
+              border: Border.all(color: const Color(0XFFF2F2F2), width: 1),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
+                  color: Colors.grey.withOpacity(0.5),
                   spreadRadius: 1,
                   blurRadius: 4,
-                  offset: const Offset(0, 2),
+                  offset: const Offset(1, 2),
                 ),
               ],
             ),
@@ -131,6 +131,14 @@ class ServiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border.all(color: Colors.blue.shade100),
           borderRadius: BorderRadius.circular(8),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              offset: const Offset(2, 2),
+              blurRadius: 2,
+              spreadRadius: 0,
+            ),
+          ],
         ),
         padding: const EdgeInsets.all(16),
         child: Column(

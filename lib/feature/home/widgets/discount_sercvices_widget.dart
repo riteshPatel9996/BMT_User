@@ -1,4 +1,6 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/provider/check_device_provider.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/service_item_card.dart';
@@ -58,9 +60,14 @@ class DiscountServicesWidget extends ConsumerWidget {
                 ),
                 itemCount: categories.length,
                 itemBuilder: (context, index) {
-                  return ServiceItemCard(
-                    categories: categories,
-                    index: index,
+                  return InkWell(
+                    onTap: () {
+                      context.router.push(const TaskCategoriesRoute());
+                    },
+                    child: ServiceItemCard(
+                      categories: categories,
+                      index: index,
+                    ),
                   );
                 },
               ),

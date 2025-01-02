@@ -24,10 +24,10 @@ class FeaturedTaskCard extends ConsumerWidget {
     return isMobileDevice
         ? SymmetricPadding.horizontal(
             child: Container(
+              clipBehavior: Clip.antiAlias,
               height: 161,
               width: screenWidth * 0.9,
               decoration: BoxDecoration(
-                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -39,59 +39,85 @@ class FeaturedTaskCard extends ConsumerWidget {
                       fit: BoxFit.cover,
                     ),
                   ),
-                  Container(
-                    color: AppColors.primary,
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isMobile ? 16 : 24,
-                            vertical: isMobile ? 8 : 12,
-                          ),
-                          color: AppColors.orangeColor,
-                          child: Text('Featured Task',
-                              style: appTextTheme.bodyMedium),
+                  Expanded(
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0XFFB000E3),
+                            Color(0XFF61007D),
+                          ],
                         ),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isMobile ? 16 : 24,
-                            vertical: isMobile ? 8 : 12,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isMobile ? 16 : 24,
+                              vertical: isMobile ? 8 : 12,
+                            ),
+                            color: AppColors.orangeColor,
+                            child: Text('Featured Task',
+                                style: appTextTheme.bodyMedium),
                           ),
-                          color: Color(0XFF61007D),
-                          child: Text('Flat 50% off',
-                              style: appTextTheme.bodyMedium),
-                        ),
-                        verticalSpaceRegular,
-                        Text('Car cleaning', style: appTextTheme.bodyMedium),
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                  text: 'Starting at ',
-                                  style: appTextTheme.headlineSmall
-                                      ?.copyWith(color: AppColors.orangeColor)),
-                              TextSpan(
-                                text: '₹64 ',
-                                style: appTextTheme.headlineSmall?.copyWith(
-                                    color: AppColors.orangeColor,
-                                    decoration: TextDecoration.lineThrough),
-                              ),
-                            ],
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isMobile ? 16 : 24,
+                              vertical: isMobile ? 8 : 12,
+                            ),
+                            color: const Color(0XFF61007D),
+                            child: Text('Flat 50% off',
+                                style: appTextTheme.bodyMedium),
                           ),
-                        ),
-                        Text('₹32 an hour',
-                            style: appTextTheme.bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w400)),
-                      ],
+                          verticalSpaceRegular,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Car cleaning',
+                                    style: appTextTheme.bodyMedium),
+                                RichText(
+                                  text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                          text: 'Starting at ',
+                                          style: appTextTheme.headlineSmall
+                                              ?.copyWith(
+                                                  color:
+                                                      AppColors.orangeColor)),
+                                      TextSpan(
+                                        text: '₹64 ',
+                                        style: appTextTheme.headlineSmall
+                                            ?.copyWith(
+                                                color: AppColors.orangeColor,
+                                                decoration:
+                                                    TextDecoration.lineThrough),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Text('₹32 an hour',
+                                    style: appTextTheme.bodyMedium?.copyWith(
+                                        fontWeight: FontWeight.w400)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  // Car cleaning content
                 ],
               ),
             ),
           )
         : SizedBox(
-            width: screenWidth * 0.5,
+            width: screenWidth * 0.25,
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.primary,

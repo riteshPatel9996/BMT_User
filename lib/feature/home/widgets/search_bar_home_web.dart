@@ -26,11 +26,14 @@ class SearchBarHome extends ConsumerWidget {
           hintText: 'Try searching for "car deep cleaning"',
           prefixIcon: isMobileDevice
               ? Padding(
-                  padding: const EdgeInsets.only(right: 10, left: 10),
+                  padding: const EdgeInsets.only(
+                    right: 10,
+                    left: 10,
+                  ),
                   child: SvgPicture.asset(
                     SvgPaths.searchIcon,
-                    width: 35,
-                    height: 35,
+                    width: isMobileDevice ? 40 : 35,
+                    height: isMobileDevice ? 40 : 35,
                   ),
                 )
               : Padding(
