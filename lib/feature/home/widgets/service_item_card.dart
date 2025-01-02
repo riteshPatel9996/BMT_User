@@ -12,7 +12,6 @@ class ServiceItemCard extends ConsumerWidget {
     required this.categories,
     required this.index,
   });
-
   final List<Map<String, Object>> categories;
   final int index;
   @override
@@ -29,6 +28,7 @@ class ServiceItemCard extends ConsumerWidget {
             width: isMobileDevice ? 112 : 144,
             decoration: BoxDecoration(
               color: Colors.white,
+              border: Border.all(color: const Color(0XFFF2F2F2), width: 1),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(

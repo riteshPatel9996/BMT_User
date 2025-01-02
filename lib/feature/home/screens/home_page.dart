@@ -107,8 +107,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           const SearchBarHome(),
-                          DiscountServicesWidget(
-                              width: MediaQuery.of(context).size.width),
+                          DiscountServicesWidget(width: MediaQuery.of(context).size.width),
                           verticalSpaceMedium,
                           RunningVideoCard(
                               screenWidth: MediaQuery.of(context).size.width,
@@ -161,6 +160,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           const EnterpriseSolutionCard(),
                           const TodayDiscountedServices(),
                           const DemandTaskWidget(),
+
                         ],
                       ),
                     ),

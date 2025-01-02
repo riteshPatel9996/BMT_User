@@ -21,7 +21,7 @@ import 'package:bookmytask/feature/auth/widgets/location_bottom_sheet.dart'
     as _i2;
 import 'package:bookmytask/feature/entry/screens/splash_screen.dart' as _i7;
 import 'package:bookmytask/feature/home/screens/home_page.dart' as _i1;
-import 'package:bookmytask/feature/task/screens/task_details_screen.dart'
+import 'package:bookmytask/feature/task/screens/task_category_screen.dart'
     as _i8;
 import 'package:bookmytask/feature/tasks/screens/task_list_screen.dart' as _i9;
 import 'package:flutter/material.dart' as _i12;
@@ -77,10 +77,10 @@ abstract class $AppRouter extends _i11.RootStackRouter {
         child: const _i7.SplashScreen(),
       );
     },
-    TaskDetailsRoute.name: (routeData) {
+    TaskCategoriesRoute.name: (routeData) {
       return _i11.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i8.TaskDetailsPage(),
+        child: const _i8.TaskCategoriesPage(),
       );
     },
     TaskListScreen.name: (routeData) {
@@ -222,15 +222,15 @@ class SplashScreen extends _i11.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i8.TaskDetailsPage]
-class TaskDetailsRoute extends _i11.PageRouteInfo<void> {
-  const TaskDetailsRoute({List<_i11.PageRouteInfo>? children})
+/// [_i8.TaskCategoriesPage]
+class TaskCategoriesRoute extends _i11.PageRouteInfo<void> {
+  const TaskCategoriesRoute({List<_i11.PageRouteInfo>? children})
       : super(
-          TaskDetailsRoute.name,
+          TaskCategoriesRoute.name,
           initialChildren: children,
         );
 
-  static const String name = 'TaskDetailsRoute';
+  static const String name = 'TaskCategoriesRoute';
 
   static const _i11.PageInfo<void> page = _i11.PageInfo<void>(name);
 }

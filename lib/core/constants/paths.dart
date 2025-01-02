@@ -40,6 +40,8 @@ class SvgPaths {
   static const String taskInsuranceIcon = 'assets/svg/task_insurance_icon.svg';
   static const String secureBookingProcessIcon ='assets/svg/secure_booking_process_icon.svg';
   static const String eventAvailableIcon = 'assets/svg/event_available_icon.svg';
+  static const String bookMyTaskClubIcon = 'assets/svg/book_my_task_club_icon.svg';
+  static const String crossIcon = 'assets/svg/cross_icon.svg';
 }
 
 class AppPaths {

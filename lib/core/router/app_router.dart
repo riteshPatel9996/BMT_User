@@ -21,6 +21,6 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: LocationBottomSheetRoute.page),
         AutoRoute(page: TaskListScreen.page),
         AutoRoute(page: HomeRoute.page),
-        AutoRoute(page: TaskDetailsRoute.page),
+        AutoRoute(page: TaskCategoriesRoute.page),
       ];
 }
