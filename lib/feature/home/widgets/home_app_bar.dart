@@ -65,7 +65,7 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
                     horizontalSpaceRegular,
                     InkWell(
                       onTap: (){
-                        context.router.push(const ProfileRoute());
+                        context.router.push( ProfileRoute());
                       },
                       child: Icon(
                         Icons.person_outline,
