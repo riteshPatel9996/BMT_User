@@ -10,21 +10,21 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:auto_route/auto_route.dart' as _i13;
 import 'package:bookmytask/feature/auth/screens/location_selection_page.dart'
-    as _i4;
+as _i4;
 import 'package:bookmytask/feature/auth/screens/login_page.dart' as _i5;
 import 'package:bookmytask/feature/auth/screens/otp_verification_page.dart'
-    as _i6;
+as _i6;
 import 'package:bookmytask/feature/auth/screens/signup_page.dart' as _i8;
 import 'package:bookmytask/feature/auth/screens/username_selection_page.dart'
-    as _i12;
+as _i12;
 import 'package:bookmytask/feature/auth/widgets/location_bottom_sheet.dart'
-    as _i3;
+as _i3;
 import 'package:bookmytask/feature/entry/screens/splash_screen.dart' as _i9;
 import 'package:bookmytask/feature/home/screens/home_page.dart' as _i2;
 import 'package:bookmytask/feature/profile/screens/edit_profile.dart' as _i1;
 import 'package:bookmytask/feature/profile/screens/profile_page.dart' as _i7;
 import 'package:bookmytask/feature/task/screens/task_category_screen.dart'
-    as _i10;
+as _i10;
 import 'package:bookmytask/feature/tasks/screens/task_list_screen.dart' as _i11;
 import 'package:flutter/material.dart' as _i14;
 
@@ -119,9 +119,9 @@ abstract class $AppRouter extends _i13.RootStackRouter {
 class EditProfileRoute extends _i13.PageRouteInfo<void> {
   const EditProfileRoute({List<_i13.PageRouteInfo>? children})
       : super(
-          EditProfileRoute.name,
-          initialChildren: children,
-        );
+    EditProfileRoute.name,
+    initialChildren: children,
+  );
 
   static const String name = 'EditProfileRoute';
 
@@ -133,9 +133,9 @@ class EditProfileRoute extends _i13.PageRouteInfo<void> {
 class HomeRoute extends _i13.PageRouteInfo<void> {
   const HomeRoute({List<_i13.PageRouteInfo>? children})
       : super(
-          HomeRoute.name,
-          initialChildren: children,
-        );
+    HomeRoute.name,
+    initialChildren: children,
+  );
 
   static const String name = 'HomeRoute';
 
@@ -147,9 +147,9 @@ class HomeRoute extends _i13.PageRouteInfo<void> {
 class LocationBottomSheetRoute extends _i13.PageRouteInfo<void> {
   const LocationBottomSheetRoute({List<_i13.PageRouteInfo>? children})
       : super(
-          LocationBottomSheetRoute.name,
-          initialChildren: children,
-        );
+    LocationBottomSheetRoute.name,
+    initialChildren: children,
+  );
 
   static const String name = 'LocationBottomSheetRoute';
 
@@ -161,9 +161,9 @@ class LocationBottomSheetRoute extends _i13.PageRouteInfo<void> {
 class LocationSelectionRoute extends _i13.PageRouteInfo<void> {
   const LocationSelectionRoute({List<_i13.PageRouteInfo>? children})
       : super(
-          LocationSelectionRoute.name,
-          initialChildren: children,
-        );
+    LocationSelectionRoute.name,
+    initialChildren: children,
+  );
 
   static const String name = 'LocationSelectionRoute';
 
@@ -175,9 +175,9 @@ class LocationSelectionRoute extends _i13.PageRouteInfo<void> {
 class LoginRoute extends _i13.PageRouteInfo<void> {
   const LoginRoute({List<_i13.PageRouteInfo>? children})
       : super(
-          LoginRoute.name,
-          initialChildren: children,
-        );
+    LoginRoute.name,
+    initialChildren: children,
+  );
 
   static const String name = 'LoginRoute';
 
@@ -193,18 +193,18 @@ class OtpVerificationRoute
     required String phoneNumber,
     List<_i13.PageRouteInfo>? children,
   }) : super(
-          OtpVerificationRoute.name,
-          args: OtpVerificationRouteArgs(
-            key: key,
-            phoneNumber: phoneNumber,
-          ),
-          initialChildren: children,
-        );
+    OtpVerificationRoute.name,
+    args: OtpVerificationRouteArgs(
+      key: key,
+      phoneNumber: phoneNumber,
+    ),
+    initialChildren: children,
+  );
 
   static const String name = 'OtpVerificationRoute';
 
   static const _i13.PageInfo<OtpVerificationRouteArgs> page =
-      _i13.PageInfo<OtpVerificationRouteArgs>(name);
+  _i13.PageInfo<OtpVerificationRouteArgs>(name);
 }
 
 class OtpVerificationRouteArgs {
@@ -230,15 +230,15 @@ class ProfileRoute extends _i13.PageRouteInfo<ProfileRouteArgs> {
     _i14.Key? key,
     List<_i13.PageRouteInfo>? children,
   }) : super(
-          ProfileRoute.name,
-          args: ProfileRouteArgs(key: key),
-          initialChildren: children,
-        );
+    ProfileRoute.name,
+    args: ProfileRouteArgs(key: key),
+    initialChildren: children,
+  );
 
   static const String name = 'ProfileRoute';
 
   static const _i13.PageInfo<ProfileRouteArgs> page =
-      _i13.PageInfo<ProfileRouteArgs>(name);
+  _i13.PageInfo<ProfileRouteArgs>(name);
 }
 
 class ProfileRouteArgs {
@@ -257,9 +257,9 @@ class ProfileRouteArgs {
 class SignUpRoute extends _i13.PageRouteInfo<void> {
   const SignUpRoute({List<_i13.PageRouteInfo>? children})
       : super(
-          SignUpRoute.name,
-          initialChildren: children,
-        );
+    SignUpRoute.name,
+    initialChildren: children,
+  );
 
   static const String name = 'SignUpRoute';
 
@@ -271,9 +271,9 @@ class SignUpRoute extends _i13.PageRouteInfo<void> {
 class SplashScreen extends _i13.PageRouteInfo<void> {
   const SplashScreen({List<_i13.PageRouteInfo>? children})
       : super(
-          SplashScreen.name,
-          initialChildren: children,
-        );
+    SplashScreen.name,
+    initialChildren: children,
+  );
 
   static const String name = 'SplashScreen';
 
@@ -285,9 +285,9 @@ class SplashScreen extends _i13.PageRouteInfo<void> {
 class TaskCategoriesRoute extends _i13.PageRouteInfo<void> {
   const TaskCategoriesRoute({List<_i13.PageRouteInfo>? children})
       : super(
-          TaskCategoriesRoute.name,
-          initialChildren: children,
-        );
+    TaskCategoriesRoute.name,
+    initialChildren: children,
+  );
 
   static const String name = 'TaskCategoriesRoute';
 
@@ -299,9 +299,9 @@ class TaskCategoriesRoute extends _i13.PageRouteInfo<void> {
 class TaskListScreen extends _i13.PageRouteInfo<void> {
   const TaskListScreen({List<_i13.PageRouteInfo>? children})
       : super(
-          TaskListScreen.name,
-          initialChildren: children,
-        );
+    TaskListScreen.name,
+    initialChildren: children,
+  );
 
   static const String name = 'TaskListScreen';
 
@@ -313,9 +313,9 @@ class TaskListScreen extends _i13.PageRouteInfo<void> {
 class UsernameSelectionRoute extends _i13.PageRouteInfo<void> {
   const UsernameSelectionRoute({List<_i13.PageRouteInfo>? children})
       : super(
-          UsernameSelectionRoute.name,
-          initialChildren: children,
-        );
+    UsernameSelectionRoute.name,
+    initialChildren: children,
+  );
 
   static const String name = 'UsernameSelectionRoute';
 
