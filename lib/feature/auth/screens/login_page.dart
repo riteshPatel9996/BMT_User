@@ -1,16 +1,13 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/validation%20copy/validation.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 @RoutePage()
 class LoginPage extends ConsumerStatefulWidget {
@@ -72,18 +69,99 @@ class _HeaderText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Enter Your',
-          style: appTextTheme.titleLarge,
+    return GestureDetector(
+      onTap: () => _showLockScreen(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Enter Your',
+            style: appTextTheme.titleLarge,
+          ),
+          Text(
+            'phone number!',
+            style: appTextTheme.titleLarge,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLockScreen(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.black,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        Text(
-          'phone number!',
-          style: appTextTheme.titleLarge,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 20),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[600],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const CircleAvatar(
+              radius: 50,
+              backgroundColor: Colors.grey,
+              // Add your profile image here
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'HQ+ Locked',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Text(
+              'Login with Biometric or PIN',
+              style: TextStyle(
+                color: Colors.grey,
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 30),
+            _LockScreenButton(
+              icon: Icons.lock,
+              text: 'Login with PIN',
+              onTap: () {
+                // Handle PIN login
+              },
+            ),
+            const SizedBox(height: 16),
+            _LockScreenButton(
+              icon: Icons.fingerprint,
+              text: 'Login with biometric',
+              onTap: () {
+                // Handle biometric login
+              },
+            ),
+            TextButton(
+              onPressed: () {
+                // Handle logout
+              },
+              child: const Text(
+                'Logout',
+                style: TextStyle(
+                  color: Colors.white,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+            const SizedBox(height: 30),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -209,6 +287,55 @@ class _ProceedButton extends StatelessWidget {
       child: Text(
         'Proceed',
         style: appTextTheme.bodyMedium,
+      ),
+    );
+  }
+}
+
+class _LockScreenButton extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final VoidCallback onTap;
+
+  const _LockScreenButton({
+    required this.icon,
+    required this.text,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: Colors.grey[900],
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            width: double.infinity,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  color: Colors.blue,
+                  size: 24,
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
