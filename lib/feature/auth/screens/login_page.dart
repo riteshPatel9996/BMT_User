@@ -1,38 +1,65 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/validation%20copy/validation.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 @RoutePage()
-class LoginPage extends StatelessWidget {
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
+
+  @override
+  ConsumerState<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends ConsumerState<LoginPage> {
+  @override
+  void dispose() {
+    _phoneNumberController.dispose();
+    super.dispose();
+  }
+
+  final TextEditingController _phoneNumberController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: SymmetricPadding.horizontal(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              verticalSpaceMedium,
-              const _HeaderText(),
-              verticalSpaceMedium,
-              const _PhoneNumberInput(),
-              verticalSpaceSmall,
-              const _WhatsAppConsent(),
-              const Spacer(),
-              const _TermsAndConditions(),
-              verticalSpaceRegular,
-              _ProceedButton(onPressed: () {
-                context.router.push(OtpVerificationRoute(phoneNumber: ''));
-              }),
-              verticalSpaceRegular,
-            ],
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                verticalSpaceMedium,
+                const _HeaderText(),
+                verticalSpaceMedium,
+                _PhoneNumberInput(
+                    phoneNumberController: _phoneNumberController),
+                verticalSpaceSmall,
+                const _WhatsAppConsent(),
+                const Spacer(),
+                const _TermsAndConditions(),
+                verticalSpaceRegular,
+                _ProceedButton(onPressed: () async {
+                  if (_formKey.currentState!.validate()) {
+                    context.router.push(OtpVerificationRoute(
+                        phoneNumber:
+                            "+91${_phoneNumberController.text.trim()}"));
+                  }
+                }),
+                verticalSpaceRegular,
+              ],
+            ),
           ),
         ),
       ),
@@ -62,11 +89,14 @@ class _HeaderText extends StatelessWidget {
 }
 
 class _PhoneNumberInput extends StatelessWidget {
-  const _PhoneNumberInput();
+  const _PhoneNumberInput({required this.phoneNumberController});
+  final TextEditingController phoneNumberController;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      validator: Validators.validatePhoneNumber,
+      controller: phoneNumberController,
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
         hintText: 'Enter mobile number',

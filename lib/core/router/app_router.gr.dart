@@ -24,6 +24,7 @@ import 'package:bookmytask/feature/home/screens/home_page.dart' as _i1;
 import 'package:bookmytask/feature/task/screens/task_category_screen.dart'
     as _i8;
 import 'package:bookmytask/feature/tasks/screens/task_list_screen.dart' as _i9;
+import 'package:bookmytask/feature/user/model/user_model.dart' as _i13;
 import 'package:flutter/material.dart' as _i12;
 
 abstract class $AppRouter extends _i11.RootStackRouter {
@@ -66,9 +67,13 @@ abstract class $AppRouter extends _i11.RootStackRouter {
       );
     },
     SignUpRoute.name: (routeData) {
+      final args = routeData.argsAs<SignUpRouteArgs>();
       return _i11.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i6.SignUpPage(),
+        child: _i6.SignUpPage(
+          key: args.key,
+          phoneNumber: args.phoneNumber,
+        ),
       );
     },
     SplashScreen.name: (routeData) {
@@ -90,9 +95,13 @@ abstract class $AppRouter extends _i11.RootStackRouter {
       );
     },
     UsernameSelectionRoute.name: (routeData) {
+      final args = routeData.argsAs<UsernameSelectionRouteArgs>();
       return _i11.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i10.UsernameSelectionPage(),
+        child: _i10.UsernameSelectionPage(
+          key: args.key,
+          user: args.user,
+        ),
       );
     },
   };
@@ -195,16 +204,40 @@ class OtpVerificationRouteArgs {
 
 /// generated route for
 /// [_i6.SignUpPage]
-class SignUpRoute extends _i11.PageRouteInfo<void> {
-  const SignUpRoute({List<_i11.PageRouteInfo>? children})
-      : super(
+class SignUpRoute extends _i11.PageRouteInfo<SignUpRouteArgs> {
+  SignUpRoute({
+    _i12.Key? key,
+    required String phoneNumber,
+    List<_i11.PageRouteInfo>? children,
+  }) : super(
           SignUpRoute.name,
+          args: SignUpRouteArgs(
+            key: key,
+            phoneNumber: phoneNumber,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'SignUpRoute';
 
-  static const _i11.PageInfo<void> page = _i11.PageInfo<void>(name);
+  static const _i11.PageInfo<SignUpRouteArgs> page =
+      _i11.PageInfo<SignUpRouteArgs>(name);
+}
+
+class SignUpRouteArgs {
+  const SignUpRouteArgs({
+    this.key,
+    required this.phoneNumber,
+  });
+
+  final _i12.Key? key;
+
+  final String phoneNumber;
+
+  @override
+  String toString() {
+    return 'SignUpRouteArgs{key: $key, phoneNumber: $phoneNumber}';
+  }
 }
 
 /// generated route for
@@ -251,14 +284,39 @@ class TaskListScreen extends _i11.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i10.UsernameSelectionPage]
-class UsernameSelectionRoute extends _i11.PageRouteInfo<void> {
-  const UsernameSelectionRoute({List<_i11.PageRouteInfo>? children})
-      : super(
+class UsernameSelectionRoute
+    extends _i11.PageRouteInfo<UsernameSelectionRouteArgs> {
+  UsernameSelectionRoute({
+    _i12.Key? key,
+    required _i13.UserModel user,
+    List<_i11.PageRouteInfo>? children,
+  }) : super(
           UsernameSelectionRoute.name,
+          args: UsernameSelectionRouteArgs(
+            key: key,
+            user: user,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'UsernameSelectionRoute';
 
-  static const _i11.PageInfo<void> page = _i11.PageInfo<void>(name);
+  static const _i11.PageInfo<UsernameSelectionRouteArgs> page =
+      _i11.PageInfo<UsernameSelectionRouteArgs>(name);
+}
+
+class UsernameSelectionRouteArgs {
+  const UsernameSelectionRouteArgs({
+    this.key,
+    required this.user,
+  });
+
+  final _i12.Key? key;
+
+  final _i13.UserModel user;
+
+  @override
+  String toString() {
+    return 'UsernameSelectionRouteArgs{key: $key, user: $user}';
+  }
 }

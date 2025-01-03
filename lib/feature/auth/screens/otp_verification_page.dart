@@ -1,22 +1,78 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/constants/prefs_keys.dart';
+import 'package:bookmytask/core/provider/is_loading_provider.dart';
+import 'package:bookmytask/core/provider/shared_prefs_provider%20copy.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/feature/user/model/user_model.dart';
+import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:pinput/pinput.dart';
 
 @RoutePage()
-class OtpVerificationPage extends StatelessWidget {
+class OtpVerificationPage extends ConsumerStatefulWidget {
   final String phoneNumber;
 
   const OtpVerificationPage({
     super.key,
     required this.phoneNumber,
   });
+
+  @override
+  ConsumerState<OtpVerificationPage> createState() =>
+      _OtpVerificationPageState();
+}
+
+class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  Future<void> login() async {
+    ref.read(isLoadingProvider.notifier).state = true;
+    final res = await ref
+        .read(userRepositoryProvider)
+        .checkPhoneIsRegisteredOrNot(widget.phoneNumber);
+    res.fold((l) {
+      ref.read(isLoadingProvider.notifier).state = false;
+      Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
+    }, (isPhoneRegistered) async {
+      if (isPhoneRegistered) {
+        final res = await ref
+            .read(userRepositoryProvider)
+            .fetchUserDetails(widget.phoneNumber);
+        res.fold((l) {
+          ref.read(isLoadingProvider.notifier).state = false;
+          Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
+        }, (user) {
+          setDataInPrefs(user);
+          ref.read(isLoadingProvider.notifier).state = false;
+          context.router.push(const HomeRoute());
+        });
+      } else {
+        ref.read(isLoadingProvider.notifier).state = false;
+        context.router.push(SignUpRoute(phoneNumber: widget.phoneNumber));
+      }
+    });
+  }
+
+  Future<void> setDataInPrefs(UserModel user) async {
+    ref.read(sharedPrefsProvider).setBool(PrefKeys.isLoggedIn, true);
+    ref.read(sharedPrefsProvider).setString(PrefKeys.userId, user.id);
+    ref
+        .read(sharedPrefsProvider)
+        .setString(PrefKeys.userPhoneNumber, user.phone);
+    ref.read(sharedPrefsProvider).setString(PrefKeys.userFullName, user.name);
+    ref.read(sharedPrefsProvider).setString(PrefKeys.email, user.email);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +84,7 @@ class OtpVerificationPage extends StatelessWidget {
             children: [
               verticalSpaceMedium,
               const _HeaderText(),
-              _PhoneNumberDisplay(phoneNumber: phoneNumber),
+              _PhoneNumberDisplay(phoneNumber: widget.phoneNumber.substring(3)),
               verticalSpaceRegular,
               const _OtpInput(),
               verticalSpaceMedium,
@@ -42,9 +98,7 @@ class OtpVerificationPage extends StatelessWidget {
               const _TermsAndConditions(),
               verticalSpaceRegular,
               _ConfirmButton(
-                onPressed: () {
-                  context.router.push(const SignUpRoute());
-                },
+                onPressed: login,
               ),
               verticalSpaceRegular,
             ],
@@ -88,7 +142,7 @@ class _PhoneNumberDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      '+91 77442384826',
+      '+91 $phoneNumber',
       style: appTextTheme.titleLarge?.copyWith(
         color: AppColors.primary,
         fontSize: 32.sp,
@@ -215,19 +269,27 @@ class _TermsAndConditions extends StatelessWidget {
   }
 }
 
-class _ConfirmButton extends StatelessWidget {
+class _ConfirmButton extends ConsumerWidget {
   final VoidCallback onPressed;
 
   const _ConfirmButton({required this.onPressed});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoading = ref.watch(isLoadingProvider);
     return ElevatedButton(
       onPressed: onPressed,
-      child: Text(
-        'Confirm',
-        style: appTextTheme.bodyMedium,
-      ),
+      child: isLoading
+          ? SizedBox(
+              width: 20.w,
+              height: 20.h,
+              child: const CircularProgressIndicator(
+                color: Colors.white,
+              ))
+          : Text(
+              'Confirm',
+              style: appTextTheme.bodyMedium,
+            ),
     );
   }
 }
