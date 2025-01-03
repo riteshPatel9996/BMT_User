@@ -1,6 +1,20 @@
 class SvgPaths {
   static const String car = 'assets/svg/car.svg';
+  static const String pay = 'assets/svg/payu.svg';
+  static const String incomplete = 'assets/svg/incomplete.svg';
+  static const String logo = 'assets/svg/logo.svg';
+  static const String partner = 'assets/svg/partner.svg';
+  static const String idCard = 'assets/svg/id_card.svg';
+  static const String accountBalance = 'assets/svg/account_balance.svg';
   static const String locationOn = 'assets/svg/location_on.svg';
+  static const String business = 'assets/svg/business_center.svg';
+  static const String supportAgent = 'assets/svg/support_agent.svg';
+  static const String heartCheck = 'assets/svg/heart_check.svg';
+  static const String rateReview = 'assets/svg/rate_review.svg';
+  static const String info = 'assets/svg/info_i.svg';
+  static const String logout = 'assets/svg/logout.svg';
+  static const String checklists = 'assets/svg/a_checklist.svg';
+  static const String locationOnn = 'assets/svg/location_onn.svg';
   static const String alternateEmail = 'assets/svg/alternate_email.svg';
   static const String vacuum = 'assets/svg/vacuum.svg';
   static const String skillet = 'assets/svg/skillet.svg';

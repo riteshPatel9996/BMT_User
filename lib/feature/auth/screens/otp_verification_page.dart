@@ -30,7 +30,7 @@ class OtpVerificationPage extends StatelessWidget {
               const _HeaderText(),
               _PhoneNumberDisplay(phoneNumber: phoneNumber),
               verticalSpaceRegular,
-              const _OtpInput(),
+              const OtpInput(),
               verticalSpaceMedium,
               Divider(
                 height: 2,
@@ -97,8 +97,8 @@ class _PhoneNumberDisplay extends StatelessWidget {
   }
 }
 
-class _OtpInput extends StatelessWidget {
-  const _OtpInput();
+class OtpInput extends StatelessWidget {
+  const OtpInput();
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
@@ -7,6 +8,8 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+
+import '../../../core/router/app_router.gr.dart';
 
 class HomeAppBar extends ConsumerStatefulWidget {
   const HomeAppBar({super.key});
@@ -60,9 +63,14 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
                       color: AppColors.greyColor2,
                     ),
                     horizontalSpaceRegular,
-                    Icon(
-                      Icons.person_outline,
-                      color: AppColors.greyColor2,
+                    InkWell(
+                      onTap: (){
+                        context.router.push(const ProfileRoute());
+                      },
+                      child: Icon(
+                        Icons.person_outline,
+                        color: AppColors.greyColor2,
+                      ),
                     ),
                   ],
                 ),
