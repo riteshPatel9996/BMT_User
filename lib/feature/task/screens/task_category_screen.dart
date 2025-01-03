@@ -1,0 +1,235 @@
+import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/gradients.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
+import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
+import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
+import 'package:bookmytask/feature/task/widgets/task_category_sevices.dart';
+import 'package:bookmytask/feature/task/widgets/task_lisitng.dart';
+import 'package:flutter/material.dart';
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+
+@RoutePage()
+class TaskCategoriesPage extends StatefulWidget {
+  const TaskCategoriesPage({super.key});
+
+  @override
+  State<TaskCategoriesPage> createState() => _TaskCategoriesPageState();
+}
+
+class _TaskCategoriesPageState extends State<TaskCategoriesPage> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 80),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _TaskCategoryAppBar(),
+                  // Category Filter Bar
+                  const TaskCategoryFilterWidget(),
+                  verticalSpaceRegular,
+                  const TaskCategoryBanner(),
+                  verticalSpaceRegular,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const BmTaskAssuranceCard(),
+                      verticalSpaceMedium,
+                      ServicesList(),
+                      AnotherServicesListings(
+                          width: MediaQuery.of(context).size.width),
+                      const DemandTaskWidget(),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const _BookMyTaskBenfietsCard(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BookMyTaskBenfietsCard extends StatelessWidget {
+  const _BookMyTaskBenfietsCard({
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: 16.w,
+      right: 16.w,
+      bottom: 10,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: Gradients.primaryGradient,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Save With',
+                                style: appTextTheme.bodyMedium
+                                    ?.copyWith(fontSize: 14)),
+                            verticalSpaceSmall,
+                            SvgPicture.asset(
+                              SvgPaths.bookMyTaskClubIcon,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 11.h,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.white, width: 1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              'Explore 32+ benefits',
+                              style: appTextTheme.titleSmall?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            horizontalSpaceSmall,
+                            const Icon(
+                              Icons.arrow_forward_ios,
+                              color: Colors.white,
+                              size: 13,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Positioned(
+            right: -8,
+            top: -8,
+            child: SvgPicture.asset(SvgPaths.crossIcon, height: 16, width: 16),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class TaskCategoryBanner extends StatelessWidget {
+  const TaskCategoryBanner({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 188,
+      child: Image.network(
+          'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
+          fit: BoxFit.cover),
+    );
+  }
+}
+
+class _TaskCategoryAppBar extends StatelessWidget {
+  const _TaskCategoryAppBar({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 8,
+      ),
+      child: Row(
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.arrow_back_ios,
+                size: 15,
+                color: AppColors.greyColor2,
+              ),
+              horizontalSpaceSmall,
+              Text('Electrician in Mumbai', style: appTextTheme.titleSmall),
+            ],
+          ),
+          const Spacer(),
+          Row(
+            children: [
+              SvgPicture.asset(
+                SvgPaths.checklist,
+                height: 20,
+                width: 20,
+                color: AppColors.greyColor2,
+              ),
+              horizontalSpaceRegular,
+              Icon(
+                Icons.person_outline,
+                color: AppColors.greyColor2,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class FilterCategory {
+  final String label;
+  final bool isSelected;
+  final IconData icon;
+
+  const FilterCategory({
+    required this.label,
+    required this.isSelected,
+    required this.icon,
+  });
+
+  FilterCategory copyWith({
+    String? label,
+    bool? isSelected,
+    IconData? icon,
+  }) {
+    return FilterCategory(
+      label: label ?? this.label,
+      isSelected: isSelected ?? this.isSelected,
+      icon: icon ?? this.icon,
+    );
+  }
+}

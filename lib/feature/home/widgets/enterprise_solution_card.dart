@@ -75,6 +75,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                         ?.copyWith(color: Colors.grey.shade700)),
                 verticalSpaceRegular,
                 ListView.separated(
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: enterpriseFeatures.length,
                   shrinkWrap: true,
                   itemBuilder: (context, index) {

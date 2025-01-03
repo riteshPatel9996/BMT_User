@@ -1,12 +1,14 @@
+import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class InteriorDesignServices extends StatelessWidget {
+class InteriorDesignServices extends ConsumerWidget {
   final double width;
 
   const InteriorDesignServices({
@@ -15,7 +17,8 @@ class InteriorDesignServices extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isMobileDevice = ref.watch(checkDeviceProvider);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final isMobileLayout = constraints.maxWidth < 800;
@@ -31,8 +34,8 @@ class InteriorDesignServices extends StatelessWidget {
             child: Column(
               children: [
                 isMobileLayout
-                    ? _buildMobileLayout(context)
-                    : _buildDesktopLayout(context)
+                    ? _buildMobileLayout(context, isMobileDevice)
+                    : _buildDesktopLayout(context, isMobileDevice)
               ],
             ),
           ),
@@ -41,7 +44,7 @@ class InteriorDesignServices extends StatelessWidget {
     );
   }
 
-  Widget _buildMobileLayout(BuildContext context) {
+  Widget _buildMobileLayout(BuildContext context, bool isMobileDevice) {
     return Column(
       children: [
         Container(
@@ -73,23 +76,28 @@ class InteriorDesignServices extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              Text('Interior Design Services', style: appTextTheme.titleLarge),
+              Text('Interior Design Services',
+                  style: appTextTheme.titleLarge
+                      ?.copyWith(fontSize: isMobileDevice ? 24 : null)),
               const SizedBox(height: 8),
               Text(
                 'Starting at just ₹1000 / sq. ft',
-                style: appTextTheme.displayMedium,
+                style: appTextTheme.displayMedium
+                    ?.copyWith(fontSize: isMobileDevice ? 16 : null),
               ),
               const SizedBox(height: 16),
               Text(
                   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus eget',
-                  style: appTextTheme.headlineSmall?.copyWith()),
+                  style: appTextTheme.headlineSmall
+                      ?.copyWith(fontSize: isMobileDevice ? 14 : null)),
               const SizedBox(height: 24),
               ListView.separated(
+                physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
                 itemCount: 4,
                 itemBuilder: (context, index) {
                   return _buildDesignerItem(
-                      'Verified designers from our inhouse...');
+                      'Verified designers from our inhouse...', isMobileDevice);
                 },
                 separatorBuilder: (BuildContext context, int index) {
                   return Divider(
@@ -102,10 +110,10 @@ class InteriorDesignServices extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purple[800],
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 20,
+                  backgroundColor: AppColors.primary,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobileDevice ? 13 : 16,
+                    vertical: isMobileDevice ? 13 : 20,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -124,7 +132,7 @@ class InteriorDesignServices extends StatelessWidget {
     );
   }
 
-  Widget _buildDesktopLayout(BuildContext context) {
+  Widget _buildDesktopLayout(BuildContext context, bool isMobileDevice) {
     return Row(
       children: [
         Expanded(
@@ -167,7 +175,8 @@ class InteriorDesignServices extends StatelessWidget {
                   itemCount: 4,
                   itemBuilder: (context, index) {
                     return _buildDesignerItem(
-                        'Verified designers from our inhouse...');
+                        'Verified designers from our inhouse...',
+                        isMobileDevice);
                   },
                   separatorBuilder: (BuildContext context, int index) {
                     return Divider(
@@ -182,7 +191,7 @@ class InteriorDesignServices extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.purple[800],
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
+                      horizontal: 10,
                       vertical: 16,
                     ),
                     shape: RoundedRectangleBorder(
@@ -211,7 +220,7 @@ class InteriorDesignServices extends StatelessWidget {
     );
   }
 
-  Widget _buildDesignerItem(String text) {
+  Widget _buildDesignerItem(String text, bool isMobileDevice) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -227,8 +236,9 @@ class InteriorDesignServices extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(text,
-                style: appTextTheme.bodySmall
-                    ?.copyWith(color: AppColors.greyColor2)),
+                style: appTextTheme.bodySmall?.copyWith(
+                    color: AppColors.greyColor2,
+                    fontSize: isMobileDevice ? 14 : null)),
           ),
         ],
       ),

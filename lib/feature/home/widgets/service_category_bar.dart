@@ -81,14 +81,14 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: const Color(0XFFF2F2F2),
+                color: isMobileDevice ? Colors.white : const Color(0XFFF2F2F2),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: TabBar(
-                padding: const EdgeInsets.all(8),
                 indicator: BoxDecoration(
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.primary),
                 ),
                 labelStyle: appTextTheme.titleMedium?.copyWith(
                   color: const Color(0XFFF2F2F2),
@@ -107,12 +107,12 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> {
             ),
             verticalSpaceRegular,
             SizedBox(
-              height: MediaQuery.of(context).size.height * 0.38,
+              height: MediaQuery.of(context).size.height * 0.27,
               child: TabBarView(
                 physics: const NeverScrollableScrollPhysics(),
                 children: List.generate(
                   categories.length,
-                  (index) => _buildTaskList(cardHeight, isMobile),
+                  (index) => _buildTaskList(cardHeight, isMobileDevice),
                   growable: false,
                 ),
               ),
@@ -138,18 +138,16 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> {
         ListView.separated(
           controller: scrollController,
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: 10,
           itemBuilder: (context, index) => Padding(
             padding: EdgeInsets.only(
-              right: index == 9 ? 20 : 0,
-              top: 8,
-              bottom: 8,
+              right: index == 9 ? 16 : 0,
             ),
             child: SizedBox(
               width: isMobile
                   ? MediaQuery.of(context).size.width * 0.40
                   : cardWidth + 30,
+              height: 100,
               child: const TaskCard(isDiscounted: false),
             ),
           ),

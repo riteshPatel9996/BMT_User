@@ -14,14 +14,15 @@ import 'package:bookmytask/feature/auth/screens/location_selection_page.dart'
 import 'package:bookmytask/feature/auth/screens/login_page.dart' as _i4;
 import 'package:bookmytask/feature/auth/screens/otp_verification_page.dart'
     as _i5;
-import 'package:bookmytask/feature/auth/screens/signup_page.dart' as _i7;
+import 'package:bookmytask/feature/auth/screens/signup_page.dart' as _i6;
 import 'package:bookmytask/feature/auth/screens/username_selection_page.dart'
     as _i10;
 import 'package:bookmytask/feature/auth/widgets/location_bottom_sheet.dart'
     as _i2;
-import 'package:bookmytask/feature/entry/screens/splash_screen.dart' as _i8;
+import 'package:bookmytask/feature/entry/screens/splash_screen.dart' as _i7;
 import 'package:bookmytask/feature/home/screens/home_page.dart' as _i1;
-import 'package:bookmytask/feature/profile/screens/profile_page.dart' as _i6;
+import 'package:bookmytask/feature/task/screens/task_category_screen.dart'
+    as _i8;
 import 'package:bookmytask/feature/tasks/screens/task_list_screen.dart' as _i9;
 import 'package:flutter/material.dart' as _i12;
 
@@ -64,22 +65,22 @@ abstract class $AppRouter extends _i11.RootStackRouter {
         ),
       );
     },
-    ProfileRoute.name: (routeData) {
-      return _i11.AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child:  _i6.ProfilePage(),
-      );
-    },
     SignUpRoute.name: (routeData) {
       return _i11.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i7.SignUpPage(),
+        child: const _i6.SignUpPage(),
       );
     },
     SplashScreen.name: (routeData) {
       return _i11.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i8.SplashScreen(),
+        child: const _i7.SplashScreen(),
+      );
+    },
+    TaskCategoriesRoute.name: (routeData) {
+      return _i11.AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const _i8.TaskCategoriesPage(),
       );
     },
     TaskListScreen.name: (routeData) {
@@ -193,21 +194,7 @@ class OtpVerificationRouteArgs {
 }
 
 /// generated route for
-/// [_i6.ProfilePage]
-class ProfileRoute extends _i11.PageRouteInfo<void> {
-  const ProfileRoute({List<_i11.PageRouteInfo>? children})
-      : super(
-          ProfileRoute.name,
-          initialChildren: children,
-        );
-
-  static const String name = 'ProfileRoute';
-
-  static const _i11.PageInfo<void> page = _i11.PageInfo<void>(name);
-}
-
-/// generated route for
-/// [_i7.SignUpPage]
+/// [_i6.SignUpPage]
 class SignUpRoute extends _i11.PageRouteInfo<void> {
   const SignUpRoute({List<_i11.PageRouteInfo>? children})
       : super(
@@ -221,7 +208,7 @@ class SignUpRoute extends _i11.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i8.SplashScreen]
+/// [_i7.SplashScreen]
 class SplashScreen extends _i11.PageRouteInfo<void> {
   const SplashScreen({List<_i11.PageRouteInfo>? children})
       : super(
@@ -230,6 +217,20 @@ class SplashScreen extends _i11.PageRouteInfo<void> {
         );
 
   static const String name = 'SplashScreen';
+
+  static const _i11.PageInfo<void> page = _i11.PageInfo<void>(name);
+}
+
+/// generated route for
+/// [_i8.TaskCategoriesPage]
+class TaskCategoriesRoute extends _i11.PageRouteInfo<void> {
+  const TaskCategoriesRoute({List<_i11.PageRouteInfo>? children})
+      : super(
+          TaskCategoriesRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'TaskCategoriesRoute';
 
   static const _i11.PageInfo<void> page = _i11.PageInfo<void>(name);
 }

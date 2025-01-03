@@ -16,12 +16,9 @@ import 'package:google_places_flutter/model/prediction.dart';
 @RoutePage()
 class LocationBottomSheetPage extends StatefulWidget {
   const LocationBottomSheetPage({super.key});
-
   @override
-  State<LocationBottomSheetPage> createState() =>
-      _LocationBottomSheetPageState();
+  State<LocationBottomSheetPage> createState() => _LocationBottomSheetPageState();
 }
-
 class _LocationBottomSheetPageState extends State<LocationBottomSheetPage> {
   GoogleMapController? mapController;
   final TextEditingController searchController = TextEditingController();
@@ -29,13 +26,9 @@ class _LocationBottomSheetPageState extends State<LocationBottomSheetPage> {
   final TextEditingController flatController = TextEditingController();
   final TextEditingController directionsController = TextEditingController();
   final TextEditingController saveAsController = TextEditingController();
-
-  LatLng selectedLocation =
-      const LatLng(19.0760, 72.8777); // Default Mumbai coordinates
+  LatLng selectedLocation =const LatLng(19.0760, 72.8777); // Default Mumbai coordinates
   String currentAddress = '';
-
   Set<Marker> markers = {};
-
   bool _isMapLoading = true;
   bool _mapDragging = false;
   CameraPosition? _lastPosition;
