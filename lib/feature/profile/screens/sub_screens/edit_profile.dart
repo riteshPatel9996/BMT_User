@@ -1,12 +1,13 @@
 import 'package:auto_route/annotations.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:flutter/material.dart';
-import '../../../core/theme/text_theme.dart';
-import '../../../core/widgets/LabeledWidget.dart';
-import '../widgets/business_details_section.dart';
-import '../widgets/verify_modal_sheet.dart';
-import '../widgets/wallet_card.dart';
+import '../../../../core/theme/text_theme.dart';
+import '../../../../core/widgets/LabeledWidget.dart';
+import '../../widgets/business_details_section.dart';
+import '../../widgets/verify_modal_sheet.dart';
+import '../../widgets/wallet_card.dart';
 
 @RoutePage()
 class EditProfilePage extends StatefulWidget {
@@ -82,7 +83,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             child: WalletCard(
                                 startColor: const Color(0xff61007D),
                                 endColor: const Color(0xffB000E3),
-                                title: "BookMyTask",
                                 subtitle: "Savings ₹1,200",
                                 action: "Explore benefits",
                                 icon: Icons.chevron_right,
@@ -212,31 +212,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 ),
               ),
             ),
-            Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(30),
-                      topRight: Radius.circular(30)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 8.0,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: ElevatedButton(
-                    onPressed: () {
-                      VerifyModalSheet.show(context);
-                    },
-                    child: Text(
-                      "Update",
-                      style: appTextTheme.bodyMedium,
-                    )))
+            AppUtils.ContainerActionButton(
+                context: context,text: "Update",
+            onPressed: (){
+              VerifyModalSheet.show(context);
+            }
+            ),
           ],
         ),
       ),

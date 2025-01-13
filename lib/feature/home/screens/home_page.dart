@@ -54,7 +54,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 return Column(
                   children: [
                     const TopNavBarWeb(),
-                    const HomeAppBar(),
+                     HomeAppBar(),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
@@ -101,7 +101,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    const HomeAppBar(),
+                     HomeAppBar(),
                     SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

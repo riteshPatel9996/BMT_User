@@ -1,5 +1,6 @@
+import 'package:bookmytask/core/constants/paths.dart';
 import 'package:flutter/material.dart';
-
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
@@ -7,7 +8,7 @@ import '../../../core/utility/design_utility.dart';
 class WalletCard extends StatelessWidget {
   final Color startColor;
   final Color endColor;
-  final String title;
+  final String? title;
   String? subtitle;
   final String action;
   final IconData icon;
@@ -19,7 +20,7 @@ class WalletCard extends StatelessWidget {
     super.key,
     required this.startColor,
     required this.endColor,
-    required this.title,
+     this.title,
     required this.action,
     required this.icon,
     this.isTrue,
@@ -43,52 +44,22 @@ class WalletCard extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Text(title,
-                style: (isTrue == true)
-                    ? appTextTheme.titleSmall?.copyWith(
-                        foreground: Paint()
-                          ..style = PaintingStyle.fill
-                          ..shader = const LinearGradient(
-                            colors: [
-                              Color(0xFFFFEA75),
-                              Color(0xFFFEE66C),
-                              Color(0xFFFDD84E),
-                              Color(0xFFF8AF3C),
-                              Color(0xFFBD7611),
-                            ],
-                            stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                          ).createShader(
-                            const Rect.fromLTWH(0.0, 10.0, 120.0, 150.0),
-                          ),
-                        fontWeight: FontWeight.w600,
-                      )
-                    : appTextTheme.bodySmall?.copyWith(
-                        color: isTitle == true
-                            ? const Color(0xff6A6A6A)
-                            : Colors.white,
-                        fontWeight: FontWeight.w600,
-                      )),
             (isTrue == true)
-                ? Container(
-                    width: 85,
-                    decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                      colors: [
-                        Color(0xFFFFEA75),
-                        Color(0xFFF8AF3C),
-                      ],
-                    )),
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 4.0),
-                      child: Text(
-                        "C L U B",
-                        style: appTextTheme.titleSmall?.copyWith(fontSize: 12),
-                      ),
-                    ),
+                ? SvgPicture.asset(
+                    SvgPaths.bookMyTaskClubGroupIcon,
+                    height: 25,
+                    width: 95,
                   )
-                : verticalSpaceRegular,
+                : Text(title?? "",
+                    style: appTextTheme.bodySmall?.copyWith(
+                      color: isTitle == true
+                          ? const Color(0xff6A6A6A)
+                          : Colors.white,
+                      fontWeight: FontWeight.w600,
+                    )),
+            (isTrue == true)? const SizedBox.shrink() :verticalSpaceSmall,
             verticalSpaceSmall,
             (isPrice == true)
                 ? const SizedBox.shrink()

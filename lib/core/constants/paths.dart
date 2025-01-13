@@ -1,5 +1,22 @@
 class SvgPaths {
+
+  static const String person = 'assets/svg/person.svg';
+  static const String rupeeIcon = 'assets/svg/currency_rupee.svg';
+  static const String diversity = 'assets/svg/diversity_1.svg';
+  static const String balance = 'assets/svg/balance.svg';
+  static const String bookSpark = 'assets/svg/book_4_spark.svg';
+  static const String thermostat = 'assets/svg/thermostat.svg';
+  static const String grocery = 'assets/svg/grocery.svg';
+  static const String cleanHands = 'assets/svg/clean_hands.svg';
+  static const String volunteer = 'assets/svg/volunteer_activism.svg';
+  static const String compost = 'assets/svg/compost.svg';
+  static const String tempPreferences = 'assets/svg/temp_preferences_eco.svg';
+  static const String contacts = 'assets/svg/contacts.svg';
+  static const String couponWallet = 'assets/svg/cuponwallet.svg';
+  static const String rupee = 'assets/svg/rupee.svg';
+  static const String error = 'assets/svg/error.svg';
   static const String car = 'assets/svg/car.svg';
+  static const String bookMyTaskClubGroupIcon = 'assets/svg/book_my_task.svg';
   static const String pay = 'assets/svg/payu.svg';
   static const String incomplete = 'assets/svg/incomplete.svg';
   static const String logo = 'assets/svg/logo.svg';

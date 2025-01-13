@@ -21,7 +21,7 @@ import 'package:bookmytask/feature/auth/widgets/location_bottom_sheet.dart'
 as _i3;
 import 'package:bookmytask/feature/entry/screens/splash_screen.dart' as _i9;
 import 'package:bookmytask/feature/home/screens/home_page.dart' as _i2;
-import 'package:bookmytask/feature/profile/screens/edit_profile.dart' as _i1;
+import 'package:bookmytask/feature/profile/screens/sub_screens/edit_profile.dart' as _i1;
 import 'package:bookmytask/feature/profile/screens/profile_page.dart' as _i7;
 import 'package:bookmytask/feature/task/screens/task_category_screen.dart'
 as _i10;

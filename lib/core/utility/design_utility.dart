@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+Widget horizontalSpaceSuperTiny = SizedBox(width: 2.0.sp);
 Widget horizontalSpaceTiny = SizedBox(width: 4.0.sp);
 Widget horizontalSpaceSmall = SizedBox(width: 8.0.sp);
 Widget horizontalSpaceLessThenRegular = SizedBox(width: 12.0.sp);

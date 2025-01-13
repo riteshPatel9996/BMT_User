@@ -5,7 +5,7 @@ import 'package:bookmytask/feature/profile/widgets/rating_modal_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/text_theme.dart';
-import '../screens/booking_details.dart';
+import '../screens/sub_screens/your_booking_and_plan/booking_details.dart';
 
 class BookingCard extends StatefulWidget {
   final String status;
