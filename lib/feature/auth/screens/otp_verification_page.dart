@@ -103,7 +103,7 @@ class OtpInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: 120.w,
+      width: 70.w,
       height: 70.h,
       textStyle: appTextTheme.headlineMedium?.copyWith(
         fontSize: 24.sp,
