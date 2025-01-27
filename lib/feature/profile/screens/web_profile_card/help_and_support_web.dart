@@ -1,12 +1,12 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/utility/app_utiles.dart';
 import '../../../../core/utility/design_utility.dart';
-import 'dialogs/account_related_dialog.dart';
+import '../sub_screens/help_and_support/account_related.dart';
 
 class HelpAndSupportWeb extends StatefulWidget {
   const HelpAndSupportWeb({required this.maxWidth, super.key});
@@ -17,6 +17,8 @@ class HelpAndSupportWeb extends StatefulWidget {
 }
 
 class _HelpAndSupportWebState extends State<HelpAndSupportWeb> {
+  int? expandedIndex;
+
   @override
   Widget build(BuildContext context) {
     final isSmallScreen = widget.maxWidth < 768;
@@ -55,9 +57,49 @@ class _HelpAndSupportWebState extends State<HelpAndSupportWeb> {
                 icon: SvgPaths.person,
                 title: "Account related",
                 onTap: () {
-                  showDialog(
+                  AppUtils.showCustomDialog(
                     context: context,
-                    builder: (context) => const AccountRelatedDialog(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            SvgPicture.asset(SvgPaths.person, color:Color(0xffCACACA)),
+                            const SizedBox(width: 12),
+                            Text(
+                                'Account related',
+                                style: appTextTheme.titleMedium
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        Expanded(
+                          child: ListView.separated(
+                            itemCount: 7,
+                            separatorBuilder: (context, index) => const Divider(
+                              color: Color(0xffCACACA),
+                              thickness: 1,
+                            ),
+                            itemBuilder: (context, index) {
+                              return ExpandableSection(
+                                index: index,
+                                expandedIndex: expandedIndex,
+                                onToggle: (newIndex) {
+                                  setState(() {
+                                    expandedIndex = newIndex;
+                                  });
+                                },
+                                title:
+                                "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
+                                expandedText:
+                                "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed ",
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 },
               ),
@@ -126,10 +168,10 @@ class _HelpAndSupportWebState extends State<HelpAndSupportWeb> {
       child: Row(
         children: [
            CircleAvatar(
-            backgroundColor: Color(0XFFCACACA),
+            backgroundColor: const Color(0XFFCACACA),
             child: Icon(icon, color: Colors.white),
           ),
-          SizedBox(width: 8,),
+          horizontalSpaceSmall,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -138,7 +180,7 @@ class _HelpAndSupportWebState extends State<HelpAndSupportWeb> {
                 style: appTextTheme.titleSmall
                     ?.copyWith(fontSize: 18, color: Colors.black),
               ),
-              SizedBox(height: 4,),
+              horizontalSpaceTiny,
               Text(
                 content,
                 style: appTextTheme.titleSmall?.copyWith(
@@ -163,17 +205,18 @@ class _HelpAndSupportWebState extends State<HelpAndSupportWeb> {
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
           children: [
-            SvgPicture.asset(icon,color: const Color(0xffCACACA),),
+            SvgPicture.asset(icon,color: const Color(0xffCACACA),height: 30,width: 30,),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 title,
                 style: appTextTheme.displayMedium?.copyWith(
                   color: const Color(0xff6A6A6A),
+                  fontSize: 18
                 ),
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: Color(0xff6A6A6A)),
+            const Icon(Icons.arrow_forward_ios, color: Color(0xff6A6A6A),size: 20,),
           ],
         ),
       ),
