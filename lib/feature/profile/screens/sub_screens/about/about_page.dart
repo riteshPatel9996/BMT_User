@@ -5,8 +5,8 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/profile_menu_item.dart';
-import '../bmt_goals_page.dart';
-import '../hello_bmt_page.dart';
+import 'sub_screens/bmt_goals_page.dart';
+import 'sub_screens/hello_bmt_page.dart';
 
 @RoutePage()
 class AboutPage extends StatelessWidget {

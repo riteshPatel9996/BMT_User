@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/text_theme.dart';
-import '../../../../core/utility/design_utility.dart';
-import '../../../../core/widgets/symmetric_padding.dart';
-import '../../widgets/contact_details_widget.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/text_theme.dart';
+import '../../../../../core/utility/design_utility.dart';
+import '../../../../../core/widgets/symmetric_padding.dart';
+import '../../../widgets/contact_details_widget.dart';
 
 class AccountRelated extends StatefulWidget {
   const AccountRelated({super.key});

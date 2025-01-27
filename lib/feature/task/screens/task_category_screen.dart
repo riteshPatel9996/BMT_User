@@ -44,7 +44,7 @@ class _TaskCategoriesPageState extends State<TaskCategoriesPage> {
                     children: [
                       const BmTaskAssuranceCard(),
                       verticalSpaceMedium,
-                      ServicesList(),
+                      const ServicesList(),
                       AnotherServicesListings(
                           width: MediaQuery.of(context).size.width),
                       const DemandTaskWidget(),

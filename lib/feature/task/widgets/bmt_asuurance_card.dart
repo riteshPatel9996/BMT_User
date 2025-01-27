@@ -16,8 +16,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SymmetricPadding.horizontal(
-              child: Text('BMT assurance', style: appTextTheme.titleMedium)),
+          Text('BMT assurance', style: appTextTheme.titleMedium),
           verticalSpaceRegular,
           Container(
             padding: const EdgeInsets.all(16),
@@ -95,14 +94,14 @@ class BmTaskAssuranceCard extends StatelessWidget {
       children: [
         SvgPicture.asset(
           icon,
-          height: 18,
+          height: 20,
           width: 18,
         ),
         horizontalSpaceSmall,
         Expanded(
           child: Text(
             text1,
-            style: const TextStyle(fontSize: 13),
+            style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary)
           ),
         ),
       ],

@@ -115,7 +115,14 @@ class ClubCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xff61007D),
+            Color(0xffB000E3),
+          ],
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -138,7 +145,7 @@ class ClubCard extends StatelessWidget {
               Text(
                 "Explore benefits",
                 style: appTextTheme.bodyMedium
-                    ?.copyWith(color: Colors.white, fontSize: 16),
+                    ?.copyWith(color: Colors.white, fontSize: 16,decoration: TextDecoration.underline),
               ),
               horizontalSpaceTiny,
               const Icon(Icons.arrow_forward_ios_rounded,
@@ -257,14 +264,16 @@ class ContactDetailsSection extends StatelessWidget {
 }
 
 class BmtAssuranceWidget extends StatelessWidget {
-  const BmtAssuranceWidget({super.key});
+   BmtAssuranceWidget({this.isWeb=false ,super.key});
+  bool? isWeb;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0XFFF2F2F2),
+        color:isWeb==true ? Colors.white : const Color(0XFFF2F2F2),
+        border: Border.all(width: 1,color:isWeb==true ? Color(0xff6A6A6A):const Color(0XFFF2F2F2),),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -446,7 +455,8 @@ class CancellationBottomSheet {
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.pop(context);
-                        RescheduleBottomSheet(context: context).rescheduleBottom();
+                        RescheduleBottomSheet(context: context)
+                            .rescheduleBottom();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6A1B9A),
@@ -471,7 +481,6 @@ class CancellationBottomSheet {
     );
   }
 }
-
 
 class RescheduleBottomSheet {
   final BuildContext context;
@@ -503,6 +512,7 @@ class RescheduleBottomSheet {
       },
     );
   }
+
   void rescheduleBottom() {
     int selectedDateIndex = 0;
     int selectedTimeIndex = -1;
@@ -714,13 +724,12 @@ class CancelBottomSheet {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-                  Text(
-                    'Why?🥺',
-                    style: appTextTheme.titleMedium?.copyWith(
-                      color: AppColors.primary,
-                    ),
-                  ),
-
+              Text(
+                'Why?🥺',
+                style: appTextTheme.titleMedium?.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
               verticalSpaceRegular,
               Text(
                 'Our cancellation policy:',
@@ -773,7 +782,6 @@ class CancelBottomSheet {
     );
   }
 }
-
 
 class SupportButtonsWidget extends StatelessWidget {
   const SupportButtonsWidget({
@@ -856,7 +864,7 @@ class PlanDetailsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
         color: const Color(0XFFF2F2F2),
         borderRadius: BorderRadius.circular(12),
@@ -867,25 +875,29 @@ class PlanDetailsSection extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("₹1100",style: appTextTheme.headlineSmall?.copyWith(color: Color(0xff6A6A6A)),),
-              Text("Valid until 04 Jan 2024",style: appTextTheme.headlineSmall?.copyWith(color: Color(0xff6A6A6A)),),
-
+              Text(
+                "₹1100",
+                style: appTextTheme.headlineSmall
+                    ?.copyWith(color: Color(0xff6A6A6A)),
+              ),
+              Text(
+                "Valid until 04 Jan 2024",
+                style: appTextTheme.headlineSmall
+                    ?.copyWith(color: Color(0xff6A6A6A)),
+              ),
             ],
           ),
           verticalSpaceSmall,
           Row(
             children: List.generate(
               8,
-                  (index) => Flexible(
+              (index) => Flexible(
                 child: Container(
                   height: 4,
-                  margin: EdgeInsets.only(
-                      right:
-                      index == 8 - 1 ? 0 : 4),
+                  margin: EdgeInsets.only(right: index == 8 - 1 ? 0 : 4),
                   decoration: BoxDecoration(
-                    color: index < 2
-                        ? AppColors.primary
-                        : const Color(0xFFDFC9E4),
+                    color:
+                        index < 2 ? AppColors.primary : const Color(0xFFDFC9E4),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -893,7 +905,10 @@ class PlanDetailsSection extends StatelessWidget {
             ),
           ),
           verticalSpaceSmall,
-          Text("You’ve used 2 hours of service",style: appTextTheme.labelMedium?.copyWith(color: AppColors.primary),),
+          Text(
+            "You’ve used 2 hours of service",
+            style: appTextTheme.labelMedium?.copyWith(color: AppColors.primary),
+          ),
         ],
       ),
     );

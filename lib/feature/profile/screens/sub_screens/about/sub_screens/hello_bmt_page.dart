@@ -2,10 +2,10 @@ import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import '../../../../core/constants/paths.dart';
-import '../../../../core/theme/text_theme.dart';
-import '../../../../core/utility/design_utility.dart';
-import '../../../../core/widgets/symmetric_padding.dart';
+import '../../../../../../core/constants/paths.dart';
+import '../../../../../../core/theme/text_theme.dart';
+import '../../../../../../core/utility/design_utility.dart';
+import '../../../../../../core/widgets/symmetric_padding.dart';
 
 @RoutePage()
 class HelloBMTPage extends StatelessWidget {

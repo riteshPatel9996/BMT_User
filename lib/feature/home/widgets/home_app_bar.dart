@@ -5,6 +5,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/feature/home/widgets/search_bar_home_web.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -12,7 +13,8 @@ import 'package:flutter_svg/svg.dart';
 import '../../../core/router/app_router.gr.dart';
 
 class HomeAppBar extends ConsumerStatefulWidget {
-  const HomeAppBar({super.key});
+   HomeAppBar({super.key,this.isProfileSearch =false});
+  bool? isProfileSearch;
 
   @override
   ConsumerState<HomeAppBar> createState() => _HomeAppBarState();
@@ -198,7 +200,9 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
         color: AppColors.greyColor2,
         size: 25,
       ),
-      onPressed: () {},
+      onPressed: () {
+        context.router.push(ProfileRoute());
+      },
     );
   }
 }

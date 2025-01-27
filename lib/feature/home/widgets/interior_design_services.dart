@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/provider/check_device_provider.dart';
+import 'package:bookmytask/feature/interior/screens/interior_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/constants/paths.dart';
@@ -108,7 +109,8 @@ class InteriorDesignServices extends ConsumerWidget {
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: EdgeInsets.symmetric(
@@ -187,7 +189,9 @@ class InteriorDesignServices extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (context)=> const InteriorPage()));
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.purple[800],
                     padding: const EdgeInsets.symmetric(

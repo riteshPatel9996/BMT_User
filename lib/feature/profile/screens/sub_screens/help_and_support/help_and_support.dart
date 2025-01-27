@@ -6,7 +6,7 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/wallet_card.dart';
-import '../account_related.dart';
+import 'account_related.dart';
 
 class HelpAndSupport extends StatelessWidget {
   const HelpAndSupport({super.key});
@@ -65,81 +65,26 @@ class HelpAndSupport extends StatelessWidget {
                   ],
                 ),
                 verticalSpaceMedium,
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF2F2F2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        backgroundColor: Color(0XFFCACACA),
-                        child: Icon(Icons.phone_outlined, color: Colors.white),
-                      ),
-                      horizontalSpaceSmall,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Call your personal relationship manager',
-                            style: appTextTheme.titleSmall
-                                ?.copyWith(fontSize: 14, color: Colors.black),
-                          ),
-                          verticalSpaceTiny,
-                          Text(
-                            'Ashish | +91 82938 39384',
-                            style: appTextTheme.titleSmall?.copyWith(
-                                color: const Color(0xFF6A6A6A), fontSize: 14),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                _buildSupportCard(
+                  icon: Icons.phone_outlined,
+                  title: "Call your personal relationship manager",
+                  content: "Ashish | +91 82938 39384",
                 ),
                 verticalSpaceSmall,
-          
-                // Chat Support Section
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF2F2F2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        backgroundColor: Color(0XFFCACACA),
-                        child: Icon(Icons.chat_rounded, color: Colors.white),
-                      ),
-                      horizontalSpaceSmall,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Chat with us',
-                            style: appTextTheme.titleSmall
-                                ?.copyWith(fontSize: 14, color: Colors.black),
-                          ),
-                          verticalSpaceTiny,
-                          Text(
-                            'Next support executive available in 2 min',
-                            style: appTextTheme.titleSmall?.copyWith(
-                                color: const Color(0xFF6A6A6A), fontSize: 14),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                _buildSupportCard(
+                  icon: Icons.checklist_rtl_outlined,
+                  title: "Chat with us",
+                  content: "Next support executive is available in 2 min",
                 ),
                 verticalSpaceMedium,
-          
-                // Help Categories
                 _buildHelpCategory(
                   'Account related',
                   SvgPaths.person,
                   () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context)=>const AccountRelated() ));
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const AccountRelated()));
                   },
                 ),
                 const Divider(
@@ -147,7 +92,7 @@ class HelpAndSupport extends StatelessWidget {
                 ),
                 _buildHelpCategory(
                   'Getting your task done',
-                  SvgPaths.person,
+                  SvgPaths.book,
                   () {},
                 ),
                 const Divider(
@@ -155,7 +100,7 @@ class HelpAndSupport extends StatelessWidget {
                 ),
                 _buildHelpCategory(
                   'Payments & billing related',
-                  SvgPaths.person,
+                  SvgPaths.wallet,
                   () {},
                 ),
                 const Divider(
@@ -163,7 +108,7 @@ class HelpAndSupport extends StatelessWidget {
                 ),
                 _buildHelpCategory(
                   'Club membership',
-                  SvgPaths.person,
+                  SvgPaths.tickIcon,
                   () {},
                 ),
                 const Divider(
@@ -171,7 +116,7 @@ class HelpAndSupport extends StatelessWidget {
                 ),
                 _buildHelpCategory(
                   'BMT Assurance',
-                  SvgPaths.person,
+                  SvgPaths.local_police,
                   () {},
                 ),
                 const Divider(
@@ -179,7 +124,7 @@ class HelpAndSupport extends StatelessWidget {
                 ),
                 _buildHelpCategory(
                   'Our warranty',
-                  SvgPaths.person,
+                  SvgPaths.group,
                   () {},
                 ),
                 const Divider(
@@ -187,7 +132,7 @@ class HelpAndSupport extends StatelessWidget {
                 ),
                 _buildHelpCategory(
                   'Other queries',
-                  SvgPaths.person,
+                  SvgPaths.error,
                   () {},
                 ),
                 verticalSpaceMedium
@@ -195,6 +140,45 @@ class HelpAndSupport extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSupportCard({
+    required IconData icon,
+    required String title,
+    required String content,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF2F2F2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: Color(0XFFCACACA),
+            child: Icon(icon, color: Colors.white),
+          ),
+          horizontalSpaceSmall,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: appTextTheme.titleSmall
+                    ?.copyWith(fontSize: 14, color: Colors.black),
+              ),
+              verticalSpaceTiny,
+              Text(
+                content,
+                style: appTextTheme.titleSmall
+                    ?.copyWith(color: const Color(0xFF6A6A6A), fontSize: 14),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -218,7 +202,11 @@ class HelpAndSupport extends StatelessWidget {
                   ?.copyWith(color: const Color(0xff6A6A6A)),
             ),
             const Spacer(),
-            const Icon(Icons.arrow_forward_ios_rounded,size: 20,color: Color(0xff6A6A6A),)
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 20,
+              color: Color(0xff6A6A6A),
+            )
           ],
         ),
       ),

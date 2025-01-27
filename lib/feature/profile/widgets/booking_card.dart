@@ -217,7 +217,7 @@ class ServiceCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 32, color: const Color(0xffDFC9E4)),
-          horizontalSpaceRegular,
+          SizedBox(width: 16,),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

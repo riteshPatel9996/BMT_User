@@ -1,6 +1,29 @@
 class SvgPaths {
 
+  static const String distance = 'assets/svg/distance.svg';
+  static const String ruleSettings = 'assets/svg/rule_settings.svg';
+  static const String calendar = 'assets/svg/calendar_today.svg';
+  static const String setting = 'assets/svg/setting.svg';
+  static const String search = 'assets/svg/search_rupee.svg';
+  static const String handRupee = 'assets/svg/hand_rupee.svg';
+  static const String gradientConcierge = 'assets/svg/gradient_concierge.svg';
+  static const String gradientStar = 'assets/svg/gradient_star_1.svg';
+  static const String gradientShopping = 'assets/svg/gradient_shopping.svg';
+  static const String gradientBookmark = 'assets/svg/gradient_bookmark_star.svg';
+  static const String gradientHome = 'assets/svg/gradient_home_repair_service.svg';
+  static const String gradientToken = 'assets/svg/gradient_token.svg';
+  static const String gradientStars = 'assets/svg/gradient_stars.svg';
+  static const String book = 'assets/svg/book.svg';
+  static const String exclusiveMembership = 'assets/svg/exclusive_membership.svg';
+  static const String group = 'assets/svg/group.svg';
+  static const String local_police = 'assets/svg/local_police.svg';
+  static const String wallet = 'assets/svg/wallet.svg';
+  static const String call = 'assets/svg/call.svg';
+  static const String chat_bubble = 'assets/svg/chat_bubble.svg';
+  static const String whatsapp = 'assets/svg/whatsapp.svg';
   static const String person = 'assets/svg/person.svg';
+  static const String visa1 = 'assets/svg/visa.svg';
+  static const String credit_card = 'assets/svg/credit_card.svg';
   static const String rupeeIcon = 'assets/svg/currency_rupee.svg';
   static const String diversity = 'assets/svg/diversity_1.svg';
   static const String balance = 'assets/svg/balance.svg';
@@ -73,10 +96,22 @@ class SvgPaths {
   static const String eventAvailableIcon = 'assets/svg/event_available_icon.svg';
   static const String bookMyTaskClubIcon = 'assets/svg/book_my_task_club_icon.svg';
   static const String crossIcon = 'assets/svg/cross_icon.svg';
+  static const String visa = 'assets/svg/visa.svg';
+  static const String gradientPercent = 'assets/svg/gradient_percent.svg';
+  static const String gradientRupee = 'assets/svg/gradient_rupee.svg';
+  static const String gradientTimer = 'assets/svg/gradient_timer.svg';
+  static const String gradientMultipleStop = 'assets/svg/gradient_multiple_stop.svg';
+  static const String gradientLocalPolice = 'assets/svg/gradient_local_police.svg';
+  static const String gradientGroupRupee = 'assets/svg/gradient_Group_ruppe.svg';
 }
 
 class AppPaths {
   static const String map = 'assets/images/map.png';
+  static const String interior = 'assets/images/interior.png';
+  static const String card = 'assets/images/card.png';
+  static const String card3x = 'assets/images/3x/card.png';
+  static const String maskGroup = 'assets/images/Mask_group.png';
+  static const String maskGroup3x = 'assets/images/3x/Mask_group.png';
   static const String track = 'assets/images/track.png';
   static const String logo = 'assets/images/icon.png';
   static const String artboard = 'assets/images/art_board.png';

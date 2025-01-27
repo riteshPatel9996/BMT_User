@@ -112,7 +112,7 @@ class _BookingDetailsPageState extends State<BookingDetailsPage> {
                   ),
                 ),
                 verticalSpaceMedium,
-                const BmtAssuranceWidget(),
+                 BmtAssuranceWidget(),
                 verticalSpaceMedium,
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
