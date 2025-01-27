@@ -24,7 +24,7 @@ class _ProfileBodyState extends State<ProfileBody> {
   Widget _getSelectedContent() {
     switch (selectedIndex) {
       case 0:
-        return YourBookingAndPlansCard(maxWidth: widget.maxWidth);
+        return YourBookingAndPlansCardWeb(maxWidth: widget.maxWidth);
       case 1:
         return BmtWalletWeb(maxWidth: widget.maxWidth);
       case 2:

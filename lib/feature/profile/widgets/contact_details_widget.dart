@@ -1,4 +1,5 @@
 import 'package:bookmytask/feature/profile/widgets/verify_modal_sheet.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../core/constants/paths.dart';
@@ -864,9 +865,9 @@ class PlanDetailsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      padding: kIsWeb ? null :const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
-        color: const Color(0XFFF2F2F2),
+        color: kIsWeb ? Colors.white: const Color(0XFFF2F2F2),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -876,7 +877,7 @@ class PlanDetailsSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "₹1100",
+                kIsWeb ?"Electrical / Plumbing / Gardening / Carpentry" : "₹1100",
                 style: appTextTheme.headlineSmall
                     ?.copyWith(color: Color(0xff6A6A6A)),
               ),
