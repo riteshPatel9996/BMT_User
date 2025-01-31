@@ -1,12 +1,9 @@
-import 'package:bookmytask/core/constants/paths.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/contact_details_widget.dart';
-import 'package:flutter/cupertino.dart';
 
 class BookingDetailsPage extends StatefulWidget {
   const BookingDetailsPage({super.key});

@@ -1,5 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/bmt_club/screens/bmt_club_page.dart';
@@ -23,7 +24,7 @@ import 'sub_screens/about/about_page.dart';
 
 @RoutePage()
 class ProfilePage extends StatefulWidget {
-  ProfilePage({super.key});
+  const ProfilePage({super.key});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -67,16 +68,27 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ProfileHeaderCard(
-                        name: "Ishita Singla",
-                        phoneNumber: "+91 93849 82928",
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => const EditProfilePage()));
-                        },
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          InkWell(
+                              onTap: (){
+                                Navigator.pop(context);
+                              },
+                              child: const Icon(Icons.arrow_back_ios,size: 20,color: AppColors.secondary,)),
+                          ProfileHeaderCard(
+                            name: "Ishita Singla",
+                            phoneNumber: "+91 93849 82928",
+                            onTap: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => const EditProfilePage()));
+                            },
+                          ),
+                        ],
                       ),
+
                       verticalSpaceRegular,
                       Column(
                         children: [

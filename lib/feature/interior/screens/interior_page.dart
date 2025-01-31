@@ -2,19 +2,25 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
 import '../../profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import '../web_widgets/benefits_icons_section.dart';
 import '../web_widgets/faq.dart';
+import '../web_widgets/home_owner.dart';
 import '../web_widgets/how_it_works_section.dart';
 import '../web_widgets/unique_features_section.dart';
+import '../web_widgets/benefits_section.dart';
 
 class InteriorPage extends StatelessWidget {
   const InteriorPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth <= 600;
+    final isTablet = screenWidth > 600 && screenWidth <= 900;
     return Scaffold(
       backgroundColor: Colors.white,
       body: LayoutBuilder(
@@ -42,11 +48,18 @@ class InteriorPage extends StatelessWidget {
                       Center(
                         child: Text(
                           "Find a style that's right for you & your family!",
-                          style: appTextTheme.titleLarge,
+                          style:isMobile? appTextTheme.labelMedium?.copyWith(color: AppColors.primary) : isTablet ? appTextTheme.titleMedium :appTextTheme.titleLarge,
                         ),
                       ),
+                      verticalSpaceMediumLarge,
+
                       verticalSpaceMedium,
-                      UniqueFeaturesSection(maxWidth: maxWidth),
+                      ProudHomeOwners(maxWidth: screenWidth,),
+                      verticalSpaceLarge200,
+                      verticalSpaceLarge100,
+                      BenefitsSection(maxWidth: screenWidth),
+                      verticalSpaceLargest,
+                      UniqueFeaturesSection(maxWidth: screenWidth),
                       verticalSpaceLarge100,
                       Center(
                         child: Container(

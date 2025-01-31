@@ -1,6 +1,11 @@
 class SvgPaths {
 
+  static const String acute = 'assets/svg/acute.svg';
+  static const String bookTask = 'assets/svg/book_task.svg';
+  static const String locationAway = 'assets/svg/location_away.svg';
   static const String distance = 'assets/svg/distance.svg';
+  static const String visaColor = 'assets/svg/visa_color.svg';
+  static const String youSaved300 = 'assets/svg/you_saved_300.svg';
   static const String ruleSettings = 'assets/svg/rule_settings.svg';
   static const String calendar = 'assets/svg/calendar_today.svg';
   static const String setting = 'assets/svg/setting.svg';
@@ -106,6 +111,7 @@ class SvgPaths {
 }
 
 class AppPaths {
+  static const String tableImg = 'assets/images/tableImg.png';
   static const String map = 'assets/images/map.png';
   static const String interior = 'assets/images/interior.png';
   static const String card = 'assets/images/card.png';

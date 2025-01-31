@@ -44,7 +44,6 @@ class AddressCard extends StatelessWidget {
                   const SizedBox(width: 8,),
                   const VerticalDivider(
                     color: Color(0xff6A6A6A),
-                    thickness: 1,
                   ),
                   const SizedBox(width: 8,),
                   Expanded(

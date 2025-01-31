@@ -11,6 +11,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/constants/paths.dart';
 import '../../home/widgets/task_card.dart';
 import '../../interior/web_widgets/faq.dart';
+import '../widgets/add_task.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
   const TaskDetailsScreen({super.key});
@@ -56,12 +57,16 @@ class TaskDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+      ),
       child: Stack(
         children: [
           Expanded(
             child: SingleChildScrollView(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildHeader(),
                   _buildPricingTiers(),
@@ -99,6 +104,13 @@ class TaskDetails extends StatelessWidget {
                   verticalSpaceMedium,
                   const BmTaskAssuranceCard(),
                   const TaskNotesCard(),
+                  const ServiceProcedureCard(),
+                  const FaqCard(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Text("Best selling service",style: appTextTheme.titleMedium,),
+                  ),
+                  verticalSpaceRegular,
                   SizedBox(
                     height: 200,
                     child: ListView(
@@ -106,20 +118,15 @@ class TaskDetails extends StatelessWidget {
                       children: [
                         _buildServiceCard(
                             'IKEA Assembly', 'Flat 30% off'),
-                            horizontalSpaceSmall,
                         _buildServiceCard(
                             'IKEA Assembly', 'Flat 30% off'),
-                            horizontalSpaceSmall,
                         _buildServiceCard(
                             'IKEA Assembly', 'Flat 30% off'),
+                        horizontalSpaceRegular
                       ],
                     ),
                   ),
-                  const ServiceProcedureCard(),
-                  const FaqCard(),
                   _buildServicePolicies(),
-                  buildTable(),
-
                   verticalSpaceLarge100
                 ],
               ),
@@ -127,7 +134,7 @@ class TaskDetails extends StatelessWidget {
           ),
           Align(
               alignment: Alignment.bottomCenter,
-              child: _buildAddTaskButton()),
+              child: _buildAddTaskButton(context)),
 
         ],
       ),
@@ -213,51 +220,59 @@ class TaskDetails extends StatelessWidget {
     );
   }
   Widget _buildServiceCard(String title, String discount) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(5),
-          color: const Color(0xfff2f2f2)
-      ),
-      child: Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 144,
-              height: 144,
-              margin: const EdgeInsets.only(right: 8),
-              decoration: BoxDecoration(
-                image: const DecorationImage(image: AssetImage(AppPaths.carPersonIcon),fit: BoxFit.cover),
-                  borderRadius: BorderRadius.circular(5),
-                  color: const Color(0xff9a31b7)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment .start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                          colors: [Color(0xff61007D), Color(0xffB000E3)]),
-                      borderRadius: BorderRadius.circular(5),
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(5),
+            color: const Color(0xfff2f2f2)
+        ),
+        child: Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 144,
+                height: 144,
+                decoration: BoxDecoration(
+                  image: const DecorationImage(image: AssetImage(AppPaths.carPersonIcon),fit: BoxFit.cover),
+                    borderRadius: BorderRadius.circular(5),
+                    color: const Color(0xff9a31b7)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment .start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                            colors: [Color(0xff61007D), Color(0xffB000E3)]),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        discount,
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: Colors.white, fontSize: 14),
+                      ),
                     ),
-                    child: Text(
-                      discount,
-                      style: appTextTheme.titleSmall
-                          ?.copyWith(color: Colors.white, fontSize: 14),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            verticalSpaceSmall,
-            Text('IKEA Assembly',
-                style: appTextTheme.headlineSmall?.copyWith(color:AppColors.primary)),
-            verticalSpaceSmall,
-            Text('Starting at ₹32 an hour',
-                style: appTextTheme.displaySmall?.copyWith(color:AppColors.secondary)),
-          ],
+              verticalSpaceSmall,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text('IKEA Assembly',
+                    style: appTextTheme.headlineSmall?.copyWith(color:AppColors.primary)),
+              ),
+              verticalSpaceSmall,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text('Starting at ₹32 an hour',
+                    style: appTextTheme.displaySmall?.copyWith(color:AppColors.secondary)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -438,7 +453,7 @@ class TaskDetails extends StatelessWidget {
     );
   }
 
-  Widget _buildAddTaskButton() {
+  Widget _buildAddTaskButton(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: SizedBox(
@@ -451,7 +466,14 @@ class TaskDetails extends StatelessWidget {
             ),
             padding: const EdgeInsets.symmetric(vertical: 16.0),
           ),
-          onPressed: () {},
+          onPressed: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) => const AddTaskModelSheet(),
+            );
+          },
           child: const Text(
             'Add task',
             style: TextStyle(

@@ -11,7 +11,7 @@ class ServicesList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListView.separated(
-      physics: NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: 10,
       shrinkWrap: true,
       itemBuilder: (context, index) {
