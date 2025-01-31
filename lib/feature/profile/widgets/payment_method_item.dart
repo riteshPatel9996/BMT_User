@@ -34,6 +34,7 @@ class PaymentMethodItem extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
+                color: const Color(0xfff2f2f2),
                 borderRadius: BorderRadius.circular(5),
                 border: Border.all(width: 1, color: const Color(0xffCACACA)),
               ),

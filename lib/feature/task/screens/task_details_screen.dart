@@ -471,7 +471,7 @@ class TaskDetails extends StatelessWidget {
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
-              builder: (context) => const AddTaskModelSheet(),
+              builder: (context) =>  AddTaskModelSheet(),
             );
           },
           child: const Text(

@@ -6,7 +6,9 @@ import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 
 class AddTaskModelSheet extends StatelessWidget {
-  const AddTaskModelSheet({super.key});
+  AddTaskModelSheet({this.isYourTaskList = false, super.key});
+  bool isYourTaskList;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,7 +37,9 @@ class AddTaskModelSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              AddTaskDetails(),
+              AddTaskDetails(
+                isYourTaskList: isYourTaskList,
+              ),
             ],
           );
         },
@@ -45,7 +49,8 @@ class AddTaskModelSheet extends StatelessWidget {
 }
 
 class AddTaskDetails extends StatefulWidget {
-  const AddTaskDetails({super.key});
+  AddTaskDetails({this.isYourTaskList = false, super.key});
+  bool isYourTaskList;
 
   @override
   State<AddTaskDetails> createState() => _AddTaskDetailsState();
@@ -290,8 +295,139 @@ class _AddTaskDetailsState extends State<AddTaskDetails> {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
+                onPressed: widget.isYourTaskList == true
+                    ? () {
+                  Navigator.pop(context);
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => AddNoteModelSheet(),
+                        );
+                      }
+                    : () {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const YourTaskList()));
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  widget.isYourTaskList == true ? "Confirm" : "Add task",
+                  style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AddNoteModelSheet extends StatelessWidget {
+  AddNoteModelSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: DraggableScrollableSheet(
+        initialChildSize: 0.32,
+        minChildSize: 0.32,
+        maxChildSize: 0.95,
+        builder: (context, scrollController) {
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -28,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 12),
+                    width: 48,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
+              ),
+              AddNote(),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class AddNote extends StatelessWidget {
+  const AddNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Add a note for the taskman",
+                        style: appTextTheme.titleMedium
+                            ?.copyWith(color: AppColors.primary)),
+                    verticalSpaceMedium,
+                    TextField(
+                      maxLines: 5,
+                      decoration: InputDecoration(
+                        hintText: 'Leave your message here',
+                        hintStyle: TextStyle(color: Colors.grey[400]),
+                        filled: true,
+                        fillColor: Colors.grey[50],
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey[300]!),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey[300]!),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: AppColors.primary),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
                 onPressed: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context)=> YourTaskList()));
+                  Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -301,9 +437,8 @@ class _AddTaskDetailsState extends State<AddTaskDetails> {
                   ),
                 ),
                 child: Text(
-                  "Add task",
-                  style:
-                      appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+                  "Submit",
+                  style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
                 ),
               ),
             ),

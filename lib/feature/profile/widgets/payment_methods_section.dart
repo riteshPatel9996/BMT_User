@@ -22,7 +22,7 @@ class PaymentMethodsSection extends StatelessWidget {
         verticalSpaceSmall,
         Container(
             decoration: BoxDecoration(
-                color: Color(0xffF2F2F2),
+                color: const Color(0xfff2f2f2),
                 borderRadius: BorderRadius.circular(5)),
             child: Container(
                 padding: const EdgeInsets.all(8),
