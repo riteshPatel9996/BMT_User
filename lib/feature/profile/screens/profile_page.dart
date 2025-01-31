@@ -69,22 +69,23 @@ class _ProfilePageState extends State<ProfilePage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           InkWell(
                               onTap: (){
                                 Navigator.pop(context);
                               },
                               child: const Icon(Icons.arrow_back_ios,size: 20,color: AppColors.secondary,)),
-                          ProfileHeaderCard(
-                            name: "Ishita Singla",
-                            phoneNumber: "+91 93849 82928",
-                            onTap: () {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => const EditProfilePage()));
-                            },
+                          Flexible(
+                            child: ProfileHeaderCard(
+                              name: "Ishita Singla",
+                              phoneNumber: "+91 93849 82928",
+                              onTap: () {
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) => const EditProfilePage()));
+                              },
+                            ),
                           ),
                         ],
                       ),

@@ -67,68 +67,75 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                 },
                 child: Row(
                   children: [
-                    Text(
-                      "Add business details to receive a GST invoice",
-                      style: appTextTheme.titleSmall?.copyWith(
-                        color: const Color(0xff6A6A6A),
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        "Add business details to receive a GST invoice",
+                        style: appTextTheme.titleSmall?.copyWith(
+                          color: const Color(0xff6A6A6A),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () async {
-                        await _tooltipController.showTooltip();
-                      },
-                      child: SuperTooltip(
-                        controller: _tooltipController,
-                        showBarrier: true,
-                        barrierColor: Colors.transparent,
-                        backgroundColor: const Color(0xFFEBEBEB),
-                        popupDirection: TooltipDirection.down,
-                        arrowLength: 20,
-                        arrowBaseWidth: 40,
-                        borderColor: Color(0xFFEBEBEB),
-                        arrowTipDistance: 15,
-                        borderRadius: 10,
-                        hasShadow: false,
-                        shadowColor: Color(0xFFEBEBEB),
-                        shadowBlurRadius: 10,
-                        content: Container(
-                          width: 300,
-                          child: RichText(
-                            text: TextSpan(
-                              style: const TextStyle(
-                                fontSize: 16,
-                                height: 1.5,
-                                color: Color(0xFF6A6A6A),
-                                fontWeight: FontWeight.w400,
-                              ),
-                              children: [
-                                const TextSpan(
-                                  text: "Add your business details to receive a GST invoice for all your bookings. Not just that! Avail exclusive discounts by simply providing us with your MSME number. Know more ",
-                                ),
-                                TextSpan(
-                                  text: "here",
-                                  style: const TextStyle(
-                                    color: Color(0xFF61007D),
-                                    decoration: TextDecoration.underline,
-                                    decorationColor: Color(0xFF61007D),
+                    kIsWeb
+                        ? GestureDetector(
+                            onTap: () async {
+                              await _tooltipController.showTooltip();
+                            },
+                            child: SuperTooltip(
+                              controller: _tooltipController,
+                              showBarrier: true,
+                              barrierColor: Colors.transparent,
+                              backgroundColor: const Color(0xFFEBEBEB),
+                              popupDirection: TooltipDirection.down,
+                              arrowLength: 20,
+                              arrowBaseWidth: 40,
+                              borderColor: Color(0xFFEBEBEB),
+                              arrowTipDistance: 15,
+                              borderRadius: 10,
+                              hasShadow: false,
+                              shadowColor: Color(0xFFEBEBEB),
+                              shadowBlurRadius: 10,
+                              content: Container(
+                                width: 300,
+                                child: RichText(
+                                  text: TextSpan(
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      height: 1.5,
+                                      color: Color(0xFF6A6A6A),
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                    children: [
+                                      const TextSpan(
+                                        text:
+                                            "Add your business details to receive a GST invoice for all your bookings. Not just that! Avail exclusive discounts by simply providing us with your MSME number. Know more ",
+                                      ),
+                                      TextSpan(
+                                        text: "here",
+                                        style: const TextStyle(
+                                          color: Color(0xFF61007D),
+                                          decoration: TextDecoration.underline,
+                                          decorationColor: Color(0xFF61007D),
+                                        ),
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () async {
+                                            print("Know more clicked");
+                                            await _tooltipController
+                                                .hideTooltip();
+                                          },
+                                      ),
+                                    ],
                                   ),
-                                  recognizer: TapGestureRecognizer()
-                                    ..onTap = () async {
-                                      print("Know more clicked");
-                                      await _tooltipController.hideTooltip();
-                                    },
                                 ),
-                              ],
+                              ),
+                              child: const Icon(
+                                Icons.info_outline_rounded,
+                                color: Color(0xff6A6A6A),
+                              ),
                             ),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.info_outline_rounded,
-                          color: Color(0xff6A6A6A),
-                        ),
-                      ),
-                    ),
+                          )
+                        : const SizedBox.shrink(),
                     const Spacer(),
                     Icon(
                       _isExpanded
@@ -176,8 +183,8 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                     controller: widget.businessNameController,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.all(Radius.circular(8)),
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
                                       ),
                                       contentPadding: EdgeInsets.symmetric(
                                           horizontal: 16, vertical: 12),
@@ -193,8 +200,8 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                     controller: widget.businessPhoneController,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.all(Radius.circular(8)),
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
                                       ),
                                       contentPadding: EdgeInsets.symmetric(
                                           horizontal: 16, vertical: 12),
@@ -214,8 +221,8 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                     controller: widget.gstNumberController,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.all(Radius.circular(8)),
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
                                       ),
                                       contentPadding: EdgeInsets.symmetric(
                                           horizontal: 16, vertical: 12),
@@ -326,7 +333,8 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                     TextSpan(
                                       text:
                                           "(Avail exclusive discounts for your MSME)",
-                                      style: appTextTheme.displaySmall?.copyWith(
+                                      style:
+                                          appTextTheme.displaySmall?.copyWith(
                                         color: AppColors.primary,
                                       ),
                                     ),
@@ -338,8 +346,8 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                 controller: widget.msmeNumberController,
                                 decoration: const InputDecoration(
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(
-                                        Radius.circular(8)),
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
                                   ),
                                   contentPadding: EdgeInsets.symmetric(
                                       horizontal: 16, vertical: 12),
