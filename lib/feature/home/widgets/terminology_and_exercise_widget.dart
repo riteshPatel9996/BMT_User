@@ -104,6 +104,7 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
         child: Stack(
           children: [
             Container(
+              width: double.infinity,
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(8),
@@ -199,6 +200,7 @@ class _RunningVideoCardWithRatingState
       child: Stack(
         children: [
           Container(
+            width: double.infinity,
             decoration: BoxDecoration(
               color: AppColors.primary,
               borderRadius: BorderRadius.circular(8),

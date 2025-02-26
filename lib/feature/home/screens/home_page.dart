@@ -212,6 +212,9 @@ class _HomePageState extends ConsumerState<HomePage> {
         _testimonialVideoController.play();
         _testimonialVideoController.setLooping(true);
         _testimonialVideoController.setVolume(0);
+        setState(() {
+
+        });
       });
 
     _expertiseVideoController = VideoPlayerController.network(
@@ -220,13 +223,16 @@ class _HomePageState extends ConsumerState<HomePage> {
         _expertiseVideoController.play();
         _expertiseVideoController.setLooping(true);
         _expertiseVideoController.setVolume(0);
+        setState(() {
+
+        });
       });
 
     _testimonialChewieController = ChewieController(
       videoPlayerController: _testimonialVideoController,
       autoPlay: true,
       looping: true,
-      showControls: false,
+      showControls: false, aspectRatio: 16/9
     );
 
     _expertiseChewieController = ChewieController(
@@ -234,6 +240,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       autoPlay: true,
       looping: true,
       showControls: false,
+      aspectRatio: 16/9
     );
   }
 }
