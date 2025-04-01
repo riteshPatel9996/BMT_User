@@ -125,20 +125,20 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
                     text: 'Our experts complete',
                     style: appTextTheme.titleLarge?.copyWith(
                       color: AppColors.orangeColor,
-                      fontSize: isMobileDevice ? 24 : null,
+                      fontSize: isMobileDevice ? 24 : 30,
                     ),
                     children: <TextSpan>[
                       TextSpan(
                           text: ' 200+ hours of training',
                           style: appTextTheme.titleLarge?.copyWith(
                             color: Colors.white,
-                            fontSize: isMobileDevice ? 24 : null,
+                            fontSize: isMobileDevice ? 24 : 30,
                           )),
                       TextSpan(
                         text: ' to master every task for you',
                         style: appTextTheme.titleLarge?.copyWith(
                           color: AppColors.orangeColor,
-                          fontSize: isMobileDevice ? 24 : null,
+                          fontSize: isMobileDevice ? 24 : 30,
                         ),
                       ),
                     ],

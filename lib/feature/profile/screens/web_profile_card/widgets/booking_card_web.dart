@@ -218,6 +218,7 @@ class _BookingCardState extends State<BookingCardWeb> {
       builder: (context, constraints) {
         final isSmallScreen = constraints.maxWidth < 600;
         return Container(
+          margin: const EdgeInsets.symmetric(vertical: 10),
           padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
           decoration: BoxDecoration(
             color: Colors.white,

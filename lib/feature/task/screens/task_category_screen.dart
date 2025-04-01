@@ -25,6 +25,7 @@ class _TaskCategoriesPageState extends State<TaskCategoriesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Stack(
           children: [
@@ -179,10 +180,15 @@ class _TaskCategoryAppBar extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.arrow_back_ios,
-                size: 15,
-                color: AppColors.greyColor2,
+              InkWell(
+                onTap: (){
+                  Navigator.pop(context);
+                },
+                child: Icon(
+                  Icons.arrow_back_ios,
+                  size: 15,
+                  color: AppColors.greyColor2,
+                ),
               ),
               horizontalSpaceSmall,
               Text('Electrician in Mumbai', style: appTextTheme.titleSmall),

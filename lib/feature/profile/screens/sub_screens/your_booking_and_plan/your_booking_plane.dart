@@ -43,8 +43,9 @@ class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerPr
                     children: [
                       InkWell(
                         onTap: () => Navigator.pop(context),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,),
+                        child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,),
                       ),
+                      horizontalSpaceTiny,
                       Text(
                         "Your bookings & plans",
                         style: appTextTheme.titleSmall,
@@ -100,14 +101,11 @@ class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerPr
                       color: const Color(0xFFDFC9E4),
                       borderRadius: BorderRadius.circular(5),
                     ),
+
                     indicatorSize: TabBarIndicatorSize.tab,
                     dividerColor: Colors.transparent,
-                    labelStyle: appTextTheme.displaySmall?.copyWith(
-                      fontSize: 18,
-                    ),
-                    unselectedLabelStyle: appTextTheme.displaySmall?.copyWith(
-                      fontSize: 18,
-                    ),
+                    labelStyle: appTextTheme.labelMedium,
+                    unselectedLabelStyle: appTextTheme.labelMedium
                   ),
                 ),
               ),

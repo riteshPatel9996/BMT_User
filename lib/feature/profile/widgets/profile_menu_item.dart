@@ -26,8 +26,8 @@ class ProfileMenuItem extends StatelessWidget {
       child: Row(
         children: [
           Container(
-              height: 35,
-              width: 35,
+              height: 32,
+              width: 32,
               decoration: BoxDecoration(
                   color: isSelected == true
                       ? AppColors.primary
@@ -35,8 +35,8 @@ class ProfileMenuItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(50)),
               child: Center(
                   child: SvgPicture.asset(icon,
-                      width: 20,
-                      height: 20,
+                      width: 15,
+                      height: 15,
                       color: isSelected == true
                           ? Colors.white
                           : const Color(0xff6A6A6A)))),
@@ -44,7 +44,7 @@ class ProfileMenuItem extends StatelessWidget {
           Expanded(
               child: Text(
             title,
-            style: appTextTheme.bodySmall?.copyWith(
+            style: appTextTheme.labelMedium?.copyWith(
                 color:
                     isSelected == true ? AppColors.primary : const Color(0xff6A6A6A)),
           )),

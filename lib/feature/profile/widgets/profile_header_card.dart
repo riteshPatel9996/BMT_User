@@ -29,7 +29,7 @@ class ProfileHeaderCard extends StatelessWidget {
             ),
             InkWell(
                 onTap: onTap,
-                child: const Icon(Icons.edit,color: Color(0xffCACACA),))
+                child: const Icon(Icons.mode_edit_outlined,color: Color(0xffCACACA),))
           ],
         ),
         verticalSpaceTiny,

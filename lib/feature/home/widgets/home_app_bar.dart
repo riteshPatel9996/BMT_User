@@ -94,7 +94,7 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
                   SvgPicture.asset(
                     SvgPaths.bookMyTask,
                     // Make logo smaller on mobile
-                    height: isMobile ? 30 : null,
+                    height: isMobile ? 30 : 40,
                   ),
                   const Spacer(),
                   if (!isMobile) ...[

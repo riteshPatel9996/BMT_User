@@ -178,13 +178,13 @@ class _HomePageState extends ConsumerState<HomePage> {
           "Experience the change with our ",
           textAlign: TextAlign.center,
           style: appTextTheme.titleLarge
-              ?.copyWith(fontSize: isMobileDevice ? 24 : 48),
+              ?.copyWith(fontSize: isMobileDevice ? 24 : 46),
         ),
         Text(
           "trained professionals verified by securitas",
           textAlign: TextAlign.center,
           style: appTextTheme.titleLarge?.copyWith(
-              fontSize: isMobileDevice ? 24 : 48, color: AppColors.orangeColor),
+              fontSize: isMobileDevice ? 24 : 46, color: AppColors.orangeColor),
         ),
       ],
     );

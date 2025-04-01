@@ -17,7 +17,6 @@ class ReferAndEarn extends StatefulWidget {
 
 class _ReferAndEarnState extends State<ReferAndEarn> {
   int? expandedIndex;
-  final TextEditingController _phoneController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -74,38 +73,68 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
                   ],
                 ),
                 verticalSpaceMedium,
-                TextField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    prefixIcon: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                InkWell(
+                  onTap: () {
+                    RatingModalSheet.referAndEarn(context);
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xffCACACA))
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
                       child: Row(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
                           SvgPicture.asset(
                             SvgPaths.partner,
                             color: Color(0xffCACACA),
                           ),
-                          const SizedBox(width: 8),
+                          horizontalSpaceSmall,
                           Text(
                             "+91",
                             style: appTextTheme.titleSmall
                                 ?.copyWith(color: const Color(0xffCACACA)),
                           ),
+                          horizontalSpaceSmall,
+                          Text("Enter your friend's phone number",
+                              style: appTextTheme.titleSmall
+                                  ?.copyWith(color:  AppColors.secondary)),
                         ],
                       ),
                     ),
-                    hintText: "Enter your friend's phone number",
-                    hintStyle: appTextTheme.titleSmall?.copyWith(
-                      color: const Color(0xff6A6A6A),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-                    ),
                   ),
                 ),
+                // TextField(
+                //   decoration: InputDecoration(
+                //     prefixIcon: Container(
+                //       padding: const EdgeInsets.symmetric(horizontal: 12),
+                //       child: Row(
+                //         mainAxisSize: MainAxisSize.min,
+                //         children: [
+                //           SvgPicture.asset(
+                //             SvgPaths.partner,
+                //             color: Color(0xffCACACA),
+                //           ),
+                //           const SizedBox(width: 8),
+                //           Text(
+                //             "+91",
+                //             style: appTextTheme.titleSmall
+                //                 ?.copyWith(color: const Color(0xffCACACA)),
+                //           ),
+                //         ],
+                //       ),
+                //     ),
+                //     hintText: "Enter your friend's phone number",
+                //     hintStyle: appTextTheme.titleSmall?.copyWith(
+                //       color: const Color(0xff6A6A6A),
+                //     ),
+                //     border: OutlineInputBorder(
+                //       borderRadius: BorderRadius.circular(8),
+                //       borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+                //     ),
+                //   ),
+                // ),
                 verticalSpaceMedium,
                 Text(
                   "It's like free money!",
@@ -166,53 +195,48 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
                   "Bag upto ₹2500 on your first 25 successful referrals!",
                 ),
                 verticalSpaceMedium,
-                InkWell(
-                  onTap: (){
-                    RatingModalSheet.referAndEarn(context);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: <Color>[
-                        Color(0xffFFBB00),
-                        Color(0xffFF9800),
-                      ]),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            SvgPicture.asset(SvgPaths.rupee),
-                            horizontalSpaceRegular,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Your wallet balance",
-                                  style: appTextTheme.titleSmall
-                                      ?.copyWith(color: Colors.white),
-                                ),
-                                Text(
-                                  "₹2,000",
-                                  style: appTextTheme.titleLarge?.copyWith(
-                                      fontSize: 48, color: Colors.white),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const Divider(
-                          color: Colors.white,
-                          thickness: 1,
-                        ),
-                        Text(
-                          "Cash in every time you bring a buddy to our task master tribe. Use your earnings for any service booking!",
-                          style: appTextTheme.bodySmall
-                              ?.copyWith(color: Colors.white),
-                        )
-                      ],
-                    ),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: <Color>[
+                      Color(0xffFFBB00),
+                      Color(0xffFF9800),
+                    ]),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          SvgPicture.asset(SvgPaths.rupee),
+                          horizontalSpaceRegular,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Your wallet balance",
+                                style: appTextTheme.titleSmall
+                                    ?.copyWith(color: Colors.white),
+                              ),
+                              Text(
+                                "₹2,000",
+                                style: appTextTheme.titleLarge?.copyWith(
+                                    fontSize: 48, color: Colors.white),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const Divider(
+                        color: Colors.white,
+                        thickness: 1,
+                      ),
+                      Text(
+                        "Cash in every time you bring a buddy to our task master tribe. Use your earnings for any service booking!",
+                        style: appTextTheme.bodySmall
+                            ?.copyWith(color: Colors.white),
+                      )
+                    ],
                   ),
                 ),
                 verticalSpaceMedium,
@@ -334,10 +358,6 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
       ],
     );
   }
-
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    super.dispose();
-  }
 }
+
+//sk_hKaiDyFwhoUGjOZ0

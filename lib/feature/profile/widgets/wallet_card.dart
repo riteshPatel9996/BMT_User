@@ -73,7 +73,6 @@ class WalletCard extends StatelessWidget {
                             color: isTitle == true
                                 ? const Color(0xff6A6A6A)
                                 : Colors.white,
-                            fontWeight: FontWeight.w600,
                           )),
               (isTrue == true) ? const SizedBox.shrink() : verticalSpaceSmall,
               verticalSpaceSmall,
@@ -94,7 +93,7 @@ class WalletCard extends StatelessWidget {
                 child: FittedBox(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         action,
@@ -103,7 +102,6 @@ class WalletCard extends StatelessWidget {
                                 ? Colors.white
                                 : AppColors.primary),
                       ),
-                      horizontalSpaceTiny,
                       Icon(
                         icon,
                         color:

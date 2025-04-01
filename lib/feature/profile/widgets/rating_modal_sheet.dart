@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
+import '../../../core/utility/app_utiles.dart';
 import '../../../core/utility/design_utility.dart';
+
 
 class RatingModalSheet extends StatelessWidget {
 
@@ -73,7 +75,7 @@ class RatingModalSheet extends StatelessWidget {
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
-        child: const ReferAndEarnSheet(),
+        child:  ReferAndEarnSheet(),
       ),
     );
   }
@@ -195,8 +197,58 @@ class CouponCodeSheet extends StatelessWidget {
   }
 }
 
-class ReferAndEarnSheet extends StatelessWidget {
+class ReferAndEarnSheet extends StatefulWidget {
   const ReferAndEarnSheet({super.key});
+
+  @override
+  State<ReferAndEarnSheet> createState() => _ReferAndEarnSheetState();
+}
+
+class _ReferAndEarnSheetState extends State<ReferAndEarnSheet> {
+  final TextEditingController _phoneController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleInvite() async {
+    if (_phoneController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a phone number')),
+      );
+      return;
+    }
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      String referralCode = 'BMT${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+      String phoneNumber = _phoneController.text;
+      if (!phoneNumber.startsWith('+')) {
+        phoneNumber = '+91$phoneNumber';
+      }
+      await AppUtils.sendSmsLink(phoneNumber, referralCode);
+      if (mounted) {
+        Navigator.pop(context);
+        // RatingModalSheet.successCouponCode(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to send invitation: ${e.toString()}')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -213,6 +265,7 @@ class ReferAndEarnSheet extends StatelessWidget {
             ),
             verticalSpaceMedium,
             TextField(
+              controller: _phoneController,
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(
                 suffixIcon: Padding(
@@ -226,7 +279,7 @@ class ReferAndEarnSheet extends StatelessWidget {
                     children: [
                       SvgPicture.asset(
                         SvgPaths.partner,
-                        color: Color(0xffCACACA),
+                        color: const Color(0xffCACACA),
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -247,15 +300,11 @@ class ReferAndEarnSheet extends StatelessWidget {
                 ),
               ),
             ),
-
             verticalSpaceMedium,
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  RatingModalSheet.successCouponCode(context);
-                },
+                onPressed: _isLoading ? null : _handleInvite,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -263,10 +312,19 @@ class ReferAndEarnSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: Text(
-                  "Invite!",
-                  style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                ),
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
+                    : Text(
+                        "Invite!",
+                        style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+                      ),
               ),
             ),
           ],
@@ -328,4 +386,6 @@ class CouponSuccessSheet extends StatelessWidget {
       ),
     );
   }
-} 
+}
+//                Navigator.pop(context);
+//                   RatingModalSheet.successCouponCode(context);
