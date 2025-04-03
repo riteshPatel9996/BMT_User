@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/core/provider/supabase_database_provider.dart';
 import 'package:bookmytask/core/provider/supabase_storage_provider.dart';
+import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/repository/supabase_user_repository.dart';
 import 'package:dartz/dartz.dart';
@@ -26,10 +27,10 @@ abstract class UserRepository {
   Future<Either<Failure, String>> uploadProfileImage(File file);
   Future<Either<Failure, void>> updatePhone(String phoneNumber, String userId);
   Future<Either<Failure, void>> updateEmail(String email, String userId);
-  // Future<Either<Failure, void>> addAddress(AddressModel address);
-  // Future<Either<Failure, List<AddressModel>>> fetchAddresses(String userId);
-  // Future<Either<Failure, void>> editAddress(AddressModel address);
-  // Future<Either<Failure, void>> deleteAddress(String addressId);
+  Future<Either<Failure, void>> addAddress(AddressModel address);
+  Future<Either<Failure, List<AddressModel>>> fetchAddresses(String userId);
+  Future<Either<Failure, void>> editAddress(AddressModel address);
+  Future<Either<Failure, void>> deleteAddress(String addressId);
   Future<Either<Failure, List<String>>> generateAvailableUsernames(
       String firstName);
 }
