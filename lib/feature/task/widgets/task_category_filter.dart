@@ -6,20 +6,16 @@ import 'package:flutter/material.dart';
 
 class TaskCategoryFilterWidget extends StatefulWidget {
   const TaskCategoryFilterWidget({super.key});
-
   @override
-  State<TaskCategoryFilterWidget> createState() =>
-      _TaskCategoryFilterWidgetState();
+  State<TaskCategoryFilterWidget> createState() =>_TaskCategoryFilterWidgetState();
 }
 
 class _TaskCategoryFilterWidgetState extends State<TaskCategoryFilterWidget> {
   final List<FilterCategory> categories = const [
-    FilterCategory(
-        label: 'Best Seller', isSelected: true, icon: Icons.bookmark),
+    FilterCategory(label: 'Best Seller', isSelected: true, icon: Icons.bookmark),
     FilterCategory(label: 'Small Tasks', isSelected: false, icon: Icons.check),
     FilterCategory(label: 'Big Tasks', isSelected: false, icon: Icons.done_all),
-    FilterCategory(
-        label: 'Best Offers', isSelected: false, icon: Icons.percent),
+    FilterCategory(label: 'Best Offers', isSelected: false, icon: Icons.percent),
   ];
 
   void _onFilterSelected(int index) {

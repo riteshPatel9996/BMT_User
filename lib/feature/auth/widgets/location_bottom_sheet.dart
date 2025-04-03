@@ -1,32 +1,49 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/config/config.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/constants/prefs_keys.dart';
+import 'package:bookmytask/core/provider/is_loading_provider.dart';
+import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import 'package:google_places_flutter/google_places_flutter.dart';
 import 'package:google_places_flutter/model/prediction.dart';
 
 @RoutePage()
-class LocationBottomSheetPage extends StatefulWidget {
+class LocationBottomSheetPage extends ConsumerStatefulWidget {
   const LocationBottomSheetPage({super.key});
   @override
-  State<LocationBottomSheetPage> createState() => _LocationBottomSheetPageState();
+  ConsumerState<LocationBottomSheetPage> createState() =>
+      _LocationBottomSheetPageState();
 }
-class _LocationBottomSheetPageState extends State<LocationBottomSheetPage> {
+
+class _LocationBottomSheetPageState
+    extends ConsumerState<LocationBottomSheetPage> {
   GoogleMapController? mapController;
   final TextEditingController searchController = TextEditingController();
   final TextEditingController buildingController = TextEditingController();
   final TextEditingController flatController = TextEditingController();
   final TextEditingController directionsController = TextEditingController();
   final TextEditingController saveAsController = TextEditingController();
-  LatLng selectedLocation =const LatLng(19.0760, 72.8777); // Default Mumbai coordinates
+  final TextEditingController pincodeController = TextEditingController();
+  final TextEditingController cityController = TextEditingController();
+  final TextEditingController stateController = TextEditingController();
+  final TextEditingController countryController = TextEditingController();
+  LatLng selectedLocation =
+      const LatLng(19.0760, 72.8777); // Default Mumbai coordinates
   String currentAddress = '';
   Set<Marker> markers = {};
   bool _isMapLoading = true;
@@ -193,6 +210,10 @@ class _LocationBottomSheetPageState extends State<LocationBottomSheetPage> {
         setState(() {
           currentAddress = address;
           searchController.text = address;
+          pincodeController.text = place.postalCode ?? '';
+          cityController.text = place.locality ?? '';
+          stateController.text = place.administrativeArea ?? '';
+          countryController.text = place.country ?? '';
         });
       }
     } catch (e) {
@@ -207,7 +228,6 @@ class _LocationBottomSheetPageState extends State<LocationBottomSheetPage> {
       if (locations.isNotEmpty) {
         final location = locations.first;
         final newPosition = LatLng(location.latitude, location.longitude);
-
         setState(() {
           selectedLocation = newPosition;
           searchController.text = prediction.description!;
@@ -237,8 +257,43 @@ class _LocationBottomSheetPageState extends State<LocationBottomSheetPage> {
     }
   }
 
+  Future<void> saveAddress() async {
+    ref.read(isLoadingProvider.notifier).state = true;
+    final AddressModel addressModel = AddressModel(
+      id: const Uuid().v4(),
+      buildingNo: buildingController.text.trim(),
+      houseNo: flatController.text.trim(),
+      addressType: saveAsController.text.trim(),
+      nearestLandmark: directionsController.text.trim(),
+      fullAddress: currentAddress,
+      latitude: selectedLocation.latitude.toString(),
+      longitude: selectedLocation.longitude.toString(),
+      city: cityController.text.trim(),
+      state: stateController.text.trim(),
+      country: countryController.text.trim(),
+      pincode: pincodeController.text.trim(),
+      createdBy: ref.read(sharedPrefsProvider).getString(PrefKeys.userId) ?? '',
+      isDeleted: false,
+    );
+    final addressRes =
+        await ref.read(userRepositoryProvider).addAddress(addressModel);
+    addressRes.fold((failToAddAddress) {
+      ref.read(isLoadingProvider.notifier).state = false;
+      Fluttertoast.showToast(
+          msg: failToAddAddress.message ?? 'Something went wrong');
+    }, (addressAddes) {
+      ref.read(isLoadingProvider.notifier).state = false;
+      Fluttertoast.showToast(msg: 'Address added successfully');
+      context.router.replaceAll([
+        const HomeRoute(),
+      ]);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final sharedPrefs = ref.watch(sharedPrefsProvider);
+    final isLoading = ref.watch(isLoadingProvider);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DraggableScrollableSheet(
@@ -515,14 +570,14 @@ class _LocationBottomSheetPageState extends State<LocationBottomSheetPage> {
                                       border: OutlineInputBorder(),
                                     ),
                                   ),
-                                  const SizedBox(height: 12),
+                                  verticalSpaceLessThanRegular,
                                   TextField(
                                     controller: flatController,
                                     decoration: const InputDecoration(
                                       hintText: 'House / Flat / Floor number',
                                     ),
                                   ),
-                                  const SizedBox(height: 12),
+                                  verticalSpaceLessThanRegular,
                                   TextField(
                                     controller: directionsController,
                                     decoration: const InputDecoration(
@@ -530,7 +585,7 @@ class _LocationBottomSheetPageState extends State<LocationBottomSheetPage> {
                                           'Directions to reach (optional)',
                                     ),
                                   ),
-                                  const SizedBox(height: 12),
+                                  verticalSpaceLessThanRegular,
                                   TextField(
                                     controller: saveAsController,
                                     decoration: const InputDecoration(
@@ -539,14 +594,21 @@ class _LocationBottomSheetPageState extends State<LocationBottomSheetPage> {
                                   ),
                                   verticalSpaceRegular,
                                   ElevatedButton(
-                                    onPressed: () {},
+                                    onPressed: saveAddress,
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppColors.primary,
                                     ),
-                                    child: Text(
-                                      'Confirm',
-                                      style: appTextTheme.bodyMedium,
-                                    ),
+                                    child: isLoading
+                                        ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              color: Colors.white,
+                                            ))
+                                        : Text(
+                                            'Confirm',
+                                            style: appTextTheme.bodyMedium,
+                                          ),
                                   ),
                                 ],
                               ),

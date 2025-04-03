@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:bookmytask/core/exceptions/failure.dart';
+import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:dartz/dartz.dart';
@@ -176,57 +177,57 @@ class SupabaseUserRepository implements UserRepository {
     }
   }
 
-  // @override
-  // Future<Either<Failure, void>> addAddress(AddressModel address) async {
-  //   try {
-  //     final res =
-  //         await supabaseDatabase.from('addresses').insert(address.toMap());
-  //     return Right('');
-  //   } catch (e) {
-  //     return Left(Failure(e.toString(), 0));
-  //   }
-  // }
+  @override
+  Future<Either<Failure, void>> addAddress(AddressModel address) async {
+    try {
+      final res =
+          await supabaseDatabase.from('addresses').insert(address.toMap());
+      return Right('');
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
 
-  // @override
-  // Future<Either<Failure, List<AddressModel>>> fetchAddresses(
-  //     String userId) async {
-  //   try {
-  //     final res = await supabaseDatabase
-  //         .from('addresses')
-  //         .select('*')
-  //         .eq('created_by', userId);
-  //     final addresses = res.map((e) => AddressModel.fromMap(e)).toList();
-  //     return Right(addresses);
-  //   } catch (e) {
-  //     return Left(Failure(e.toString(), 0));
-  //   }
-  // }
+  @override
+  Future<Either<Failure, List<AddressModel>>> fetchAddresses(
+      String userId) async {
+    try {
+      final res = await supabaseDatabase
+          .from('addresses')
+          .select('*')
+          .eq('createdBy', userId);
+      final addresses = res.map((e) => AddressModel.fromMap(e)).toList();
+      return Right(addresses);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
 
-  // @override
-  // Future<Either<Failure, void>> deleteAddress(String addressId) async {
-  //   try {
-  //     final res = await supabaseDatabase
-  //         .from('addresses')
-  //         .delete()
-  //         .eq("address_id", addressId);
-  //     return Right('');
-  //   } catch (e) {
-  //     return Left(Failure(e.toString(), 0));
-  //   }
-  // }
+  @override
+  Future<Either<Failure, void>> deleteAddress(String addressId) async {
+    try {
+      final res = await supabaseDatabase
+          .from('addresses')
+          .delete()
+          .eq("id", addressId);
+      return Right('');
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
 
-  // @override
-  // Future<Either<Failure, void>> editAddress(AddressModel address) async {
-  //   try {
-  //     final res = await supabaseDatabase
-  //         .from('addresses')
-  //         .update(address.toMap())
-  //         .eq("address_id", address.addressId);
-  //     return Right('');
-  //   } catch (e) {
-  //     return Left(Failure(e.toString(), 0));
-  //   }
-  // }
+  @override
+  Future<Either<Failure, void>> editAddress(AddressModel address) async {
+    try {
+      final res = await supabaseDatabase
+          .from('addresses')
+          .update(address.toMap())
+          .eq("id", address.id);
+      return Right('');
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
 
   Future<Either<Failure, List<String>>> generateAvailableUsernames(
       String firstName) async {

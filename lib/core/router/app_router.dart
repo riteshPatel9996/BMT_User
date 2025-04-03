@@ -13,6 +13,7 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: SplashScreen.page, initial: true),
         AutoRoute(
           page: LoginRoute.page,
+          
         ),
         AutoRoute(page: OtpVerificationRoute.page),
         AutoRoute(page: SignUpRoute.page),

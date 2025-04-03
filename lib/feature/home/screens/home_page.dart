@@ -31,7 +31,6 @@ const double kDesktopBreakpoint = 1024.0;
 @RoutePage()
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
-
   @override
   ConsumerState<HomePage> createState() => _HomePageState();
 }
@@ -43,7 +42,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   late ChewieController _expertiseChewieController;
   bool isTestimonialMuted = true;
   bool isExpertiseMuted = true;
-  
+
   @override
   Widget build(BuildContext context) {
     final isMobileDevice = ref.watch(checkDeviceProvider);
@@ -107,7 +106,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           const SearchBarHome(),
-                          DiscountServicesWidget(width: MediaQuery.of(context).size.width),
+                          DiscountServicesWidget(
+                              width: MediaQuery.of(context).size.width),
                           verticalSpaceMedium,
                           RunningVideoCard(
                               screenWidth: MediaQuery.of(context).size.width,
@@ -129,8 +129,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                                       left: index == 0 ? 16 : 0,
                                       right: index == 9 ? 16 : 0),
                                   child: RunningVideoCardWithRating(
-                                    screenWidth:MediaQuery.of(context).size.width,
-                                    chewieController:_testimonialChewieController,
+                                    screenWidth:
+                                        MediaQuery.of(context).size.width,
+                                    chewieController:
+                                        _testimonialChewieController,
                                     isMuted: isTestimonialMuted,
                                     isMobile: isMobileDevice,
                                   ),
@@ -160,7 +162,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                           const EnterpriseSolutionCard(),
                           const TodayDiscountedServices(),
                           const DemandTaskWidget(),
-
                         ],
                       ),
                     ),

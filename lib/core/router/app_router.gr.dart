@@ -73,6 +73,7 @@ abstract class $AppRouter extends _i11.RootStackRouter {
         child: _i6.SignUpPage(
           key: args.key,
           phoneNumber: args.phoneNumber,
+          
         ),
       );
     },
