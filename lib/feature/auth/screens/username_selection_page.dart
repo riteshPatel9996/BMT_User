@@ -1,29 +1,57 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/constants/prefs_keys.dart';
+import 'package:bookmytask/core/provider/is_loading_provider.dart';
+import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/feature/auth/provider/check_username_provider.dart';
+import 'package:bookmytask/feature/user/model/user_model.dart';
+import 'package:bookmytask/feature/user/provider/fetch_avaialble_usernames.dart';
+import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../../core/utility/design_utility.dart';
 
 @RoutePage()
-class UsernameSelectionPage extends StatefulWidget {
-  const UsernameSelectionPage({Key? key}) : super(key: key);
+class UsernameSelectionPage extends ConsumerStatefulWidget {
+  UsernameSelectionPage({Key? key, required this.user}) : super(key: key);
+  UserModel user;
 
   @override
-  State<UsernameSelectionPage> createState() => _UsernameSelectionPageState();
+  ConsumerState<UsernameSelectionPage> createState() =>
+      _UsernameSelectionPageState();
 }
 
-class _UsernameSelectionPageState extends State<UsernameSelectionPage> {
+class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
   final TextEditingController _usernameController = TextEditingController();
-  final List<String> suggestedUsernames = [
-    'AbhishekC',
-    'Abhi91',
-    'Abhishek_C',
-    'Taskmaster_abhi'
-  ];
+  Future<void> createAccount() async {
+    ref.read(isLoadingProvider.notifier).state = true;
+    final user =
+        widget.user.copyWith(userName: _usernameController.text.trim());
+    final res = await ref.read(userRepositoryProvider).saveUser(user);
+    res.fold((l) {
+      Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
+      ref.read(isLoadingProvider.notifier).state = false;
+    }, (r) {
+      ref.read(isLoadingProvider.notifier).state = false;
+      setDataInPrefs(user);
+      context.router.replaceAll([const LocationSelectionRoute()]);
+    });
+  }
+
+  Future<void> setDataInPrefs(UserModel user) async {
+    ref.read(sharedPrefsProvider).setBool(PrefKeys.isLoggedIn, true);
+    ref.read(sharedPrefsProvider).setString(PrefKeys.userId, user.id);
+    ref.read(sharedPrefsProvider).setString(PrefKeys.userPhoneNumber, user.phone);
+    ref.read(sharedPrefsProvider).setString(PrefKeys.userFullName, user.name);
+    ref.read(sharedPrefsProvider).setString(PrefKeys.email, user.email);
+  }
 
   @override
   void dispose() {
@@ -33,6 +61,13 @@ class _UsernameSelectionPageState extends State<UsernameSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final checkUserName =
+        ref.watch(checkUserNameProvider(_usernameController.text.trim()));
+    bool isLoading = checkUserName.isLoading;
+    bool? isUserName = checkUserName.value;
+    final fetchAvaialbleUsernames = ref.watch(
+        fetchAvaialbleUsernamesProvider(widget.user.name.split(' ').first));
+    final isLoader = ref.watch(isLoadingProvider);
     return Scaffold(
       body: SafeArea(
         child: SymmetricPadding.horizontal(
@@ -48,26 +83,38 @@ class _UsernameSelectionPageState extends State<UsernameSelectionPage> {
                     ),
               ),
               verticalSpaceMedium,
-              _buildTextField(),
+              _buildTextField(
+                  isLoading, isUserName, _usernameController.text.trim()),
               verticalSpaceRegular,
               Text(
                 'Suggested usernames:',
                 style: appTextTheme.headlineSmall,
               ),
               verticalSpaceSmall,
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: suggestedUsernames
-                    .map((username) => _buildUsernameChip(username))
-                    .toList(),
+              fetchAvaialbleUsernames.when(
+                data: (data) => Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: data
+                      .map((username) => _buildUsernameChip(username))
+                      .toList(),
+                ),
+                error: (error, stackTrace) => Text('Error: $error'),
+                loading: () => _buildShimmerLoading(),
               ),
               const Spacer(),
               ElevatedButton(
-                onPressed: () {
-                  context.router.push(const LocationSelectionRoute());
+                onPressed: () async {
+                  await createAccount();
                 },
-                child: Text('Next', style: appTextTheme.bodyMedium),
+                child: isLoader
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                        ))
+                    : Text('Next', style: appTextTheme.bodyMedium),
               ),
               verticalSpaceRegular,
             ],
@@ -77,13 +124,32 @@ class _UsernameSelectionPageState extends State<UsernameSelectionPage> {
     );
   }
 
-  Widget _buildTextField() {
+  Widget _buildTextField(bool isLoading, bool? isUserName, String username) {
     return TextFormField(
+      onChanged: (value) {
+        Future.delayed(const Duration(seconds: 2));
+        ref.invalidate(checkUserNameProvider(username));
+      },
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return "Username should not be empty";
+        } else if (value.length < 3) {
+          return "Username should be more than 3 characters";
+        } else if (isUserName ?? false) {
+          return 'Username is not available';
+        }
+        return null;
+      },
       controller: _usernameController,
-      decoration: const InputDecoration(
+      autovalidateMode: AutovalidateMode.always,
+      decoration: InputDecoration(
         hintText: 'Username',
-        prefixIcon: _InputPrefix(),
-        prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
+        prefixIcon: const _InputPrefix(),
+        suffix: isLoading
+            ? const SizedBox(
+                height: 15, width: 15, child: CircularProgressIndicator())
+            : const SizedBox(),
+        prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
       ),
     );
   }
@@ -102,6 +168,28 @@ class _UsernameSelectionPageState extends State<UsernameSelectionPage> {
         child: Text(
           username,
           style: appTextTheme.headlineSmall?.copyWith(fontSize: 12),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShimmerLoading() {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: List.generate(
+        6,
+        (index) => Shimmer.fromColors(
+          baseColor: Colors.grey[300]!,
+          highlightColor: Colors.grey[100]!,
+          child: Container(
+            width: 80,
+            height: 32,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
         ),
       ),
     );

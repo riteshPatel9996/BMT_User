@@ -3,36 +3,60 @@ import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/validation%20copy/validation.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 @RoutePage()
-class LoginPage extends StatelessWidget {
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
+
+  @override
+  ConsumerState<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends ConsumerState<LoginPage> {
+  @override
+  void dispose() {
+    _phoneNumberController.dispose();
+    super.dispose();
+  }
+
+  final TextEditingController _phoneNumberController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: SymmetricPadding.horizontal(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              verticalSpaceMedium,
-              const _HeaderText(),
-              verticalSpaceMedium,
-              const _PhoneNumberInput(),
-              verticalSpaceSmall,
-              const _WhatsAppConsent(),
-              const Spacer(),
-              const _TermsAndConditions(),
-              verticalSpaceRegular,
-              _ProceedButton(onPressed: () {
-                context.router.push(OtpVerificationRoute(phoneNumber: ''));
-              }),
-              verticalSpaceRegular,
-            ],
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                verticalSpaceMedium,
+                const _HeaderText(),
+                verticalSpaceMedium,
+                _PhoneNumberInput(
+                    phoneNumberController: _phoneNumberController),
+                verticalSpaceSmall,
+                const _WhatsAppConsent(),
+                const Spacer(),
+                const _TermsAndConditions(),
+                verticalSpaceRegular,
+                _ProceedButton(onPressed: () async {
+                  if (_formKey.currentState!.validate()) {
+                    context.router.push(OtpVerificationRoute(
+                        phoneNumber:
+                            "+91${_phoneNumberController.text.trim()}"));
+                  }
+                }),
+                verticalSpaceRegular,
+              ],
+            ),
           ),
         ),
       ),
@@ -45,28 +69,112 @@ class _HeaderText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Enter Your',
-          style: appTextTheme.titleLarge,
+    return GestureDetector(
+      onTap: () => _showLockScreen(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Enter Your',
+            style: appTextTheme.titleLarge,
+          ),
+          Text(
+            'phone number!',
+            style: appTextTheme.titleLarge,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLockScreen(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.black,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        Text(
-          'phone number!',
-          style: appTextTheme.titleLarge,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 20),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[600],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const CircleAvatar(
+              radius: 50,
+              backgroundColor: Colors.grey,
+              // Add your profile image here
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'HQ+ Locked',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Text(
+              'Login with Biometric or PIN',
+              style: TextStyle(
+                color: Colors.grey,
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 30),
+            _LockScreenButton(
+              icon: Icons.lock,
+              text: 'Login with PIN',
+              onTap: () {
+                // Handle PIN login
+              },
+            ),
+            const SizedBox(height: 16),
+            _LockScreenButton(
+              icon: Icons.fingerprint,
+              text: 'Login with biometric',
+              onTap: () {
+                // Handle biometric login
+              },
+            ),
+            TextButton(
+              onPressed: () {
+                // Handle logout
+              },
+              child: const Text(
+                'Logout',
+                style: TextStyle(
+                  color: Colors.white,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+            const SizedBox(height: 30),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
 class _PhoneNumberInput extends StatelessWidget {
-  const _PhoneNumberInput();
+  const _PhoneNumberInput({required this.phoneNumberController});
+  final TextEditingController phoneNumberController;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      validator: Validators.validatePhoneNumber,
+      controller: phoneNumberController,
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
         hintText: 'Enter mobile number',
@@ -179,6 +287,55 @@ class _ProceedButton extends StatelessWidget {
       child: Text(
         'Proceed',
         style: appTextTheme.bodyMedium,
+      ),
+    );
+  }
+}
+
+class _LockScreenButton extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final VoidCallback onTap;
+
+  const _LockScreenButton({
+    required this.icon,
+    required this.text,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: Colors.grey[900],
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            width: double.infinity,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  color: Colors.blue,
+                  size: 24,
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

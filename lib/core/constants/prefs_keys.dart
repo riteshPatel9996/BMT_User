@@ -10,4 +10,5 @@ class PrefKeys {
   static String longitude = 'longitude';
   static String latitude = 'latitude';
   static String language = "language";
+  static String email = "email";
 }
