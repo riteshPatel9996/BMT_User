@@ -10,17 +10,18 @@ final routerProvider = Provider<AppRouter>((ref) {
 class AppRouter extends $AppRouter {
   @override
   List<AutoRoute> get routes => [
-        AutoRoute(page: SplashScreen.page, initial: true),
-        AutoRoute(
-          page: LoginRoute.page,
-        ),
-        AutoRoute(page: OtpVerificationRoute.page),
-        AutoRoute(page: SignUpRoute.page),
-        AutoRoute(page: UsernameSelectionRoute.page),
-        AutoRoute(page: LocationSelectionRoute.page),
-        AutoRoute(page: LocationBottomSheetRoute.page),
-        AutoRoute(page: TaskListScreen.page),
-        AutoRoute(page: HomeRoute.page),
-        AutoRoute(page: TaskCategoriesRoute.page),
-      ];
+    AutoRoute(page: SplashScreen.page, initial: true),
+    AutoRoute(
+      page: LoginRoute.page,
+    ),
+    AutoRoute(page: OtpVerificationRoute.page),
+    AutoRoute(page: SignUpRoute.page),
+    AutoRoute(page: UsernameSelectionRoute.page),
+    AutoRoute(page: LocationSelectionRoute.page),
+    AutoRoute(page: LocationBottomSheetRoute.page),
+    AutoRoute(page: TaskListScreen.page),
+    AutoRoute(page: HomeRoute.page),
+    AutoRoute(page: ProfileRoute.page),
+    AutoRoute(page: TaskCategoriesRoute.page),
+  ];
 }
