@@ -1,9 +1,11 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 final routerProvider = Provider<AppRouter>((ref) {
   return AppRouter();
 });
+
 @AutoRouterConfig(replaceInRouteName: 'Page,Route')
 class AppRouter extends $AppRouter {
   @override
