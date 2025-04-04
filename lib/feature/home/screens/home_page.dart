@@ -53,7 +53,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 return Column(
                   children: [
                     const TopNavBarWeb(),
-                    const HomeAppBar(),
+                     HomeAppBar(),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
@@ -100,7 +100,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    const HomeAppBar(),
+                     HomeAppBar(),
                     SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,13 +179,13 @@ class _HomePageState extends ConsumerState<HomePage> {
           "Experience the change with our ",
           textAlign: TextAlign.center,
           style: appTextTheme.titleLarge
-              ?.copyWith(fontSize: isMobileDevice ? 24 : 48),
+              ?.copyWith(fontSize: isMobileDevice ? 24 : 46),
         ),
         Text(
           "trained professionals verified by securitas",
           textAlign: TextAlign.center,
           style: appTextTheme.titleLarge?.copyWith(
-              fontSize: isMobileDevice ? 24 : 48, color: AppColors.orangeColor),
+              fontSize: isMobileDevice ? 24 : 46, color: AppColors.orangeColor),
         ),
       ],
     );
@@ -213,6 +213,9 @@ class _HomePageState extends ConsumerState<HomePage> {
         _testimonialVideoController.play();
         _testimonialVideoController.setLooping(true);
         _testimonialVideoController.setVolume(0);
+        setState(() {
+
+        });
       });
 
     _expertiseVideoController = VideoPlayerController.network(
@@ -221,13 +224,16 @@ class _HomePageState extends ConsumerState<HomePage> {
         _expertiseVideoController.play();
         _expertiseVideoController.setLooping(true);
         _expertiseVideoController.setVolume(0);
+        setState(() {
+
+        });
       });
 
     _testimonialChewieController = ChewieController(
       videoPlayerController: _testimonialVideoController,
       autoPlay: true,
       looping: true,
-      showControls: false,
+      showControls: false, aspectRatio: 16/9
     );
 
     _expertiseChewieController = ChewieController(
@@ -235,6 +241,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       autoPlay: true,
       looping: true,
       showControls: false,
+      aspectRatio: 16/9
     );
   }
 }

@@ -107,7 +107,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> {
             ),
             verticalSpaceRegular,
             SizedBox(
-              height: MediaQuery.of(context).size.height * 0.27,
+              height: isMobileDevice ? MediaQuery.of(context).size.height * 0.27 : MediaQuery.of(context).size.height * 0.4,
               child: TabBarView(
                 physics: const NeverScrollableScrollPhysics(),
                 children: List.generate(

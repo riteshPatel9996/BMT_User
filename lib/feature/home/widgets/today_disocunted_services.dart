@@ -50,7 +50,7 @@ class TodayDiscountedServices extends ConsumerWidget {
                     child: Text(
                       "Today's discounted tasks",
                       style: appTextTheme.titleLarge?.copyWith(
-                        fontSize: isMobile ? 20 : null,
+                        fontSize: isMobile ? 20 : 30,
                       ),
                     ),
                   ),

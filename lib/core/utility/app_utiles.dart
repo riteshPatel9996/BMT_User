@@ -1,0 +1,171 @@
+import 'package:firebase_dynamic_links/firebase_dynamic_links.dart';
+import 'package:flutter/material.dart';
+import '../theme/text_theme.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class AppUtils {
+  static bool emailValidation(String value) {
+    final validEmail = RegExp(r"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
+    return validEmail.hasMatch(value);
+  }
+
+  static Future<Uri> createDynamicLink(String referralCode) async {
+    final dynamicLinks = FirebaseDynamicLinks.instance;
+
+    final String url = "https://www.bookmytask.com/referral?code=$referralCode";
+
+    final DynamicLinkParameters parameters = DynamicLinkParameters(
+      uriPrefix: 'https://bookmytask.page.link',
+      link: Uri.parse(url),
+      androidParameters: const AndroidParameters(
+        packageName: 'com.bookmytask.app',
+        minimumVersion: 0,
+      ),
+      iosParameters: const IOSParameters(
+        bundleId: 'com.example.bookmytask',
+        minimumVersion: '1.0.1',
+        appStoreId: 'your_app_store_id',
+      ),
+      navigationInfoParameters: const NavigationInfoParameters(
+        forcedRedirectEnabled: true,
+      ),
+      socialMetaTagParameters: SocialMetaTagParameters(
+        title: 'BookMyTask App',
+        description: 'Download BookMyTask App',
+        imageUrl: Uri.parse('https://your-domain.com/preview-image.jpg'),
+      ),
+    );
+
+    try {
+      final shortLink = await dynamicLinks.buildShortLink(parameters,
+          shortLinkType: ShortDynamicLinkType.unguessable);
+      return shortLink.shortUrl;
+    } catch (e) {
+      debugPrint('Error creating short link: $e');
+      final longLink = await dynamicLinks.buildLink(parameters);
+      return longLink;
+    }
+  }
+
+  static Future<void> sendSmsLink(String phoneNumber, String referralCode) async {
+    try {
+      final Uri dynamicLink = await createDynamicLink(referralCode);
+      final String messageBody = "Hey! Download BookMyTask app using this link: ${dynamicLink.toString()}";
+      final String cleanPhoneNumber = phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
+      final Uri smsUri = Uri.parse('sms:$cleanPhoneNumber?body=${Uri.encodeComponent(messageBody)}');
+
+      debugPrint('Launching SMS with URI: ${smsUri.toString()}');
+
+      if (await canLaunchUrl(smsUri)) {
+        await launchUrl(
+          smsUri,
+          mode: LaunchMode.externalApplication,
+        );
+      } else {
+        final Uri alternateSmsUri = Uri.parse('sms:$cleanPhoneNumber');
+        if (await canLaunchUrl(alternateSmsUri)) {
+          await launchUrl(
+            alternateSmsUri,
+            mode: LaunchMode.externalApplication,
+          );
+        } else {
+          throw 'Could not launch SMS';
+        }
+      }
+    } catch (e) {
+      debugPrint('Error sending SMS link: $e');
+      rethrow;
+    }
+  }
+
+
+
+  static Widget ContainerActionButton({
+    required String text,
+    required BuildContext context,
+    required Function() onPressed,
+  }) {
+    return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(30), topRight: Radius.circular(30)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 8.0,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ElevatedButton(
+            onPressed: () {
+              onPressed();
+            },
+            child: Text(
+              text,
+              style: appTextTheme.bodyMedium,
+            )));
+  }
+
+  static void showCustomDialog({
+    required BuildContext context,
+    required Widget child,
+    double? maxWidth,
+    double? maxHeight,
+    bool isDismissible = true,
+    VoidCallback? onClose,
+  }) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    showDialog(
+      context: context,
+      barrierDismissible: isDismissible,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          backgroundColor: Colors.white,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                constraints: BoxConstraints(
+                  maxWidth:
+                      maxWidth ?? (screenWidth > 900 ? 600 : screenWidth * 0.9),
+                  maxHeight: maxHeight ??
+                      (screenWidth > 600 ? 500 : screenWidth * 0.4),
+                ),
+                child: child,
+              ),
+              Positioned(
+                right: 0,
+                top: -40,
+                child: GestureDetector(
+                  onTap: onClose ?? () => Navigator.of(context).pop(),
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.close, size: 24),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

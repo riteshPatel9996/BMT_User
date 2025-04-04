@@ -3,16 +3,20 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 class ProfileMenuItem extends StatelessWidget {
-  final String  icon;
+  final String icon;
   final String title;
   final VoidCallback onTap;
+  bool? isSelected;
 
-  const ProfileMenuItem({
+  ProfileMenuItem({
     super.key,
     required this.icon,
     required this.title,
     required this.onTap,
+    this.isSelected = false,
   });
 
   @override
@@ -22,14 +26,28 @@ class ProfileMenuItem extends StatelessWidget {
       child: Row(
         children: [
           Container(
-              height: 35,
-              width: 35,
+              height: 32,
+              width: 32,
               decoration: BoxDecoration(
-                  color: const Color(0xfff2f2f2),
+                  color: isSelected == true
+                      ? AppColors.primary
+                      : const Color(0xfff2f2f2),
                   borderRadius: BorderRadius.circular(50)),
-              child: Center(child: SvgPicture.asset(icon, width: 20,height: 20,))),
+              child: Center(
+                  child: SvgPicture.asset(icon,
+                      width: 15,
+                      height: 15,
+                      color: isSelected == true
+                          ? Colors.white
+                          : const Color(0xff6A6A6A)))),
           horizontalSpaceSmall,
-          Text(title,style: appTextTheme.bodySmall?.copyWith(color: const Color(0xff6A6A6A)),),
+          Expanded(
+              child: Text(
+            title,
+            style: appTextTheme.labelMedium?.copyWith(
+                color:
+                    isSelected == true ? AppColors.primary : const Color(0xff6A6A6A)),
+          )),
         ],
       ),
     );

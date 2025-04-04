@@ -104,6 +104,7 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
         child: Stack(
           children: [
             Container(
+              width: double.infinity,
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(8),
@@ -124,20 +125,20 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
                     text: 'Our experts complete',
                     style: appTextTheme.titleLarge?.copyWith(
                       color: AppColors.orangeColor,
-                      fontSize: isMobileDevice ? 24 : null,
+                      fontSize: isMobileDevice ? 24 : 30,
                     ),
                     children: <TextSpan>[
                       TextSpan(
                           text: ' 200+ hours of training',
                           style: appTextTheme.titleLarge?.copyWith(
                             color: Colors.white,
-                            fontSize: isMobileDevice ? 24 : null,
+                            fontSize: isMobileDevice ? 24 : 30,
                           )),
                       TextSpan(
                         text: ' to master every task for you',
                         style: appTextTheme.titleLarge?.copyWith(
                           color: AppColors.orangeColor,
-                          fontSize: isMobileDevice ? 24 : null,
+                          fontSize: isMobileDevice ? 24 : 30,
                         ),
                       ),
                     ],
@@ -199,6 +200,7 @@ class _RunningVideoCardWithRatingState
       child: Stack(
         children: [
           Container(
+            width: double.infinity,
             decoration: BoxDecoration(
               color: AppColors.primary,
               borderRadius: BorderRadius.circular(8),

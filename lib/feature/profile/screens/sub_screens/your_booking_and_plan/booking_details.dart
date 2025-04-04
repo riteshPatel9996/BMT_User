@@ -1,11 +1,9 @@
-import 'package:bookmytask/core/constants/paths.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/text_theme.dart';
-import '../../../core/utility/design_utility.dart';
-import '../../../core/widgets/symmetric_padding.dart';
-import '../widgets/contact_details_widget.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/text_theme.dart';
+import '../../../../../core/utility/design_utility.dart';
+import '../../../../../core/widgets/symmetric_padding.dart';
+import '../../../widgets/contact_details_widget.dart';
 
 class BookingDetailsPage extends StatefulWidget {
   const BookingDetailsPage({super.key});
@@ -111,19 +109,20 @@ class _BookingDetailsPageState extends State<BookingDetailsPage> {
                   ),
                 ),
                 verticalSpaceMedium,
-                const BmtAssuranceWidget(),
+                 BmtAssuranceWidget(),
                 verticalSpaceMedium,
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Cancellation & reschedule policy',
-                      style: appTextTheme.titleSmall,
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(color: const Color(0xff6A6A6A)),
                     ),
                     verticalSpaceRegular,
                     Text(
                       "You can cancel or reschedule for free if you do it more than 3 hours before the service or if a task man hasn't been assigned yet. If not, a fee will apply.",
-                      style: appTextTheme.bodySmall?.copyWith(
+                      style: appTextTheme.headlineSmall?.copyWith(
                         color: const Color(0xFF6A6A6A),
                       ),
                     ),
@@ -135,15 +134,16 @@ class _BookingDetailsPageState extends State<BookingDetailsPage> {
                       ),
                       child: Text(
                         'Learn more',
-                        style: appTextTheme.titleSmall?.copyWith(
-                          color: AppColors.primary,
-                          decoration: TextDecoration.underline,
-                        ),
+                        style: appTextTheme.headlineSmall?.copyWith(
+                            color: const Color(0xFF6A6A6A),
+                            decoration: TextDecoration.underline),
                       ),
                     ),
                     verticalSpaceMedium,
                     OutlinedButton(
-                      onPressed: () {},
+                      onPressed: (){
+                        CancellationBottomSheet(context:context ).show();
+                      },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.red,
                         side: const BorderSide(color: Colors.red),
@@ -151,7 +151,12 @@ class _BookingDetailsPageState extends State<BookingDetailsPage> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      child: const Text('Cancel booking'),
+                      child: Text(
+                        'Cancel booking',
+                        style: appTextTheme.displaySmall?.copyWith(
+                          color: const Color(0xffD70015),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -161,60 +166,12 @@ class _BookingDetailsPageState extends State<BookingDetailsPage> {
                   children: [
                     Text(
                       'Need any help?',
-                      style: appTextTheme.titleSmall?.copyWith(
+                      style: appTextTheme.bodyMedium?.copyWith(
                         color: AppColors.primary,
                       ),
                     ),
                     verticalSpaceRegular,
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFF9800),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: const Text('Chat with us now'),
-                      ),
-                    ),
-                    verticalSpaceRegular,
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () {},
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: const Color(0xFFF5F5F5),
-                          side: BorderSide.none,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: const Text(
-                          'Whatsapp our support',
-                          style: TextStyle(color: Colors.black),
-                        ),
-                      ),
-                    ),
-                    verticalSpaceRegular,
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () {},
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: const Color(0xFFF5F5F5),
-                          side: BorderSide.none,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: const Text(
-                          'Call us at 1800 3000 5149',
-                          style: TextStyle(color: Colors.black),
-                        ),
-                      ),
-                    ),
+                    const SupportButtonsWidget()
                   ],
                 ),
                 verticalSpaceLarge,
@@ -226,4 +183,3 @@ class _BookingDetailsPageState extends State<BookingDetailsPage> {
     );
   }
 }
-

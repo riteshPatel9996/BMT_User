@@ -1,0 +1,37 @@
+import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
+import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
+import 'package:flutter/material.dart';
+import '../web_widgets/service_body.dart';
+import '../widgets/top_nav_bar_web.dart';
+
+class ServiceWeb extends StatelessWidget {
+  const ServiceWeb({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return Column(
+            children: [
+              const TopNavBarWeb(),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ProfileSubHeaderCommon(maxWidth: constraints.maxWidth),
+                      ServiceBody(maxWidth: constraints.maxWidth,),
+                      WebFooterSection(width: constraints.maxWidth)
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

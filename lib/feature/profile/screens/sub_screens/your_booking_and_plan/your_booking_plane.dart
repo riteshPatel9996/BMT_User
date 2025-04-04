@@ -1,10 +1,12 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
 import 'package:flutter/material.dart';
-import '../../../core/theme/text_theme.dart';
-import '../../../core/widgets/symmetric_padding.dart';
-import '../widgets/booking_card.dart';
-import '../widgets/wallet_card.dart';
+import '../../../../../core/theme/text_theme.dart';
+import '../../../../../core/widgets/symmetric_padding.dart';
+import '../../../widgets/booking_card.dart';
+import '../../../widgets/wallet_card.dart';
+import '../../../widgets/plan_card.dart';
 
 class YourBookingPlane extends StatefulWidget {
   const YourBookingPlane({super.key});
@@ -41,8 +43,9 @@ class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerPr
                     children: [
                       InkWell(
                         onTap: () => Navigator.pop(context),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,),
+                        child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,),
                       ),
+                      horizontalSpaceTiny,
                       Text(
                         "Your bookings & plans",
                         style: appTextTheme.titleSmall,
@@ -56,7 +59,6 @@ class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerPr
                     child: WalletCard(
                         startColor: const Color(0xff61007D),
                         endColor: const Color(0xffB000E3),
-                        title: "BookMyTask",
                         subtitle: "Savings ₹1,200",
                         action: "Explore benefits",
                         icon: Icons.chevron_right,
@@ -99,14 +101,11 @@ class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerPr
                       color: const Color(0xFFDFC9E4),
                       borderRadius: BorderRadius.circular(5),
                     ),
+
                     indicatorSize: TabBarIndicatorSize.tab,
                     dividerColor: Colors.transparent,
-                    labelStyle: appTextTheme.displaySmall?.copyWith(
-                      fontSize: 18,
-                    ),
-                    unselectedLabelStyle: appTextTheme.displaySmall?.copyWith(
-                      fontSize: 18,
-                    ),
+                    labelStyle: appTextTheme.labelMedium,
+                    unselectedLabelStyle: appTextTheme.labelMedium
                   ),
                 ),
               ),
@@ -116,7 +115,7 @@ class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerPr
                   controller: _tabController,
                   children: const [
                     BookingsList(),
-                    Center(child: Text('Plans Coming Soon',style: TextStyle(fontSize: 65,color: Colors.black),)),
+                    PlansList(),
                   ],
                 ),
               ),
@@ -184,6 +183,59 @@ class BookingsList extends StatelessWidget {
           ],
           onBookingDetails: () {},
           onBookAgain: () {},
+        ),
+      ],
+    );
+  }
+}
+
+class PlansList extends StatelessWidget {
+  const PlansList({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        PlanCard(
+          length: 8,
+          deliverLength: 2,
+          planType: 'Quarterly maintenance package',
+          services: 'Electrical / Plumbing / Gardening / Carpentry',
+          onPlanDetails: () {
+            Navigator.push(context, MaterialPageRoute(builder: (context)=> const PlanDetails()));
+          },
+          onAction: () {},
+        ),
+        verticalSpaceRegular,
+        PlanCard(
+          length: 24,
+          deliverLength: 8,
+          planType: 'Annual maintenance package',
+          services: 'Electrical / Plumbing / Gardening / Carpentry',
+          onPlanDetails: () {},
+          onAction: () {},
+        ),
+        verticalSpaceRegular,
+        PlanCard(
+          length: 9,
+          deliverLength: 3,
+          planType: 'BookMyTask Club',
+          services: '',
+          onPlanDetails: () {
+          },
+          onAction: () {},
+          isBookNow: true,
+        ),
+        verticalSpaceRegular,
+        PlanCard(
+          length: 5,
+          deliverLength: 3,
+          planType: 'Annual maintenance package',
+          services: 'Electrical / Plumbing / Gardening / Carpentry',
+          onPlanDetails: () {},
+          onAction: () {},
+          isExpired: true,
         ),
       ],
     );

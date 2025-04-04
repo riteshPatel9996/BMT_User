@@ -6,6 +6,12 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/core/widgets/checkmark_indicator.dart';
 import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../../core/constants/paths.dart';
+import '../../home/widgets/task_card.dart';
+import '../../interior/web_widgets/faq.dart';
+import '../widgets/add_task.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
   const TaskDetailsScreen({super.key});
@@ -51,47 +57,222 @@ class TaskDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildHeader(),
-            _buildPricingTiers(),
-            _buildServicesList(),
-            _buildAddTaskButton(),
-            const TaskNotesCard(),
-            SymmetricPadding.horizontal(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+      ),
+      child: Stack(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 16, horizontal: 28),
-                    decoration: BoxDecoration(
-                      gradient: Gradients.secondaryGradient,
-                      borderRadius: BorderRadius.circular(8),
+                  _buildHeader(),
+                  _buildPricingTiers(),
+                  _buildServicesList(),
+                  verticalSpaceMedium,
+                  SymmetricPadding.horizontal(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 16, horizontal: 28),
+                          decoration: BoxDecoration(
+                            gradient: Gradients.secondaryGradient,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text("Join Now",
+                              style: appTextTheme.titleSmall?.copyWith(fontSize: 14)),
+                        ),
+                        horizontalSpaceTiny,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 16, horizontal: 15),
+                          decoration: BoxDecoration(
+                            color: AppColors.orangeColor,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text("Register Now",
+                              style: appTextTheme.titleSmall
+                                  ?.copyWith(fontSize: 14, color: Colors.white)),
+                        ),
+                      ],
                     ),
-                    child: Text("Join Now",
-                        style: appTextTheme.titleSmall?.copyWith(fontSize: 14)),
                   ),
-                  horizontalSpaceTiny,
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 16, horizontal: 15),
-                    decoration: BoxDecoration(
-                      color: AppColors.orangeColor,
-                      borderRadius: BorderRadius.circular(8),
+                  verticalSpaceMedium,
+                  const BmTaskAssuranceCard(),
+                  const TaskNotesCard(),
+                  const ServiceProcedureCard(),
+                  const FaqCard(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Text("Best selling service",style: appTextTheme.titleMedium,),
+                  ),
+                  verticalSpaceRegular,
+                  SizedBox(
+                    height: 200,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _buildServiceCard(
+                            'IKEA Assembly', 'Flat 30% off'),
+                        _buildServiceCard(
+                            'IKEA Assembly', 'Flat 30% off'),
+                        _buildServiceCard(
+                            'IKEA Assembly', 'Flat 30% off'),
+                        horizontalSpaceRegular
+                      ],
                     ),
-                    child: Text("Register Now",
-                        style: appTextTheme.titleSmall
-                            ?.copyWith(fontSize: 14, color: Colors.white)),
                   ),
+                  _buildServicePolicies(),
+                  verticalSpaceLarge100
                 ],
               ),
             ),
-            BmTaskAssuranceCard(),
-            _buildServicePolicies(),
-          ],
+          ),
+          Align(
+              alignment: Alignment.bottomCenter,
+              child: _buildAddTaskButton(context)),
+
+        ],
+      ),
+    );
+  }
+  Widget buildTable() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Table(
+        border: TableBorder.all(
+          width: 1.5,
+          color: Colors.grey.shade700,
+          style: BorderStyle.solid,
+        ),
+        columnWidths: const <int, TableColumnWidth>{
+          0: FlexColumnWidth(),
+          1: FlexColumnWidth(),
+        },
+        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+        children: <TableRow>[
+          TableRow(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                child: Text(
+                  'Cancel or Reschedule Task',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16.0,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                child: Text(
+                  'Charges',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16.0,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          TableRow(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                child: Text('3 Hours prior to the scheduled time'),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                child: Text('Free'),
+              ),
+            ],
+          ),
+          TableRow(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                child: Text('Taskman not assigned'),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                child: Text('Free'),
+              ),
+            ],
+          ),
+          TableRow(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                child: Text('Within 3 Hours to the scheduled time'),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                child: Text('Upto INR 150'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+  Widget _buildServiceCard(String title, String discount) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16.0),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(5),
+            color: const Color(0xfff2f2f2)
+        ),
+        child: Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 144,
+                height: 144,
+                decoration: BoxDecoration(
+                  image: const DecorationImage(image: AssetImage(AppPaths.carPersonIcon),fit: BoxFit.cover),
+                    borderRadius: BorderRadius.circular(5),
+                    color: const Color(0xff9a31b7)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment .start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                            colors: [Color(0xff61007D), Color(0xffB000E3)]),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        discount,
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: Colors.white, fontSize: 14),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              verticalSpaceSmall,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text('IKEA Assembly',
+                    style: appTextTheme.headlineSmall?.copyWith(color:AppColors.primary)),
+              ),
+              verticalSpaceSmall,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text('Starting at ₹32 an hour',
+                    style: appTextTheme.displaySmall?.copyWith(color:AppColors.secondary)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -272,23 +453,33 @@ class TaskDetails extends StatelessWidget {
     );
   }
 
-  Widget _buildAddTaskButton() {
+  Widget _buildAddTaskButton(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: ElevatedButton(
-        onPressed: () {},
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.purple,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 16.0),
           ),
-        ),
-        child: const Text(
-          'Add task',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16,
+          onPressed: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) =>  AddTaskModelSheet(),
+            );
+          },
+          child: const Text(
+            'Add task',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+            ),
           ),
         ),
       ),
@@ -298,27 +489,35 @@ class TaskDetails extends StatelessWidget {
   Widget _buildServicePolicies() {
     return Padding(
       padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Service Policies',
-              style: appTextTheme.titleMedium?.copyWith(
-                color: Colors.purple,
-                fontSize: 24,
-              )),
-          const SizedBox(height: 8),
-          Text(
-            'We understand in some cases you may need to cancle or reschedule a Scheduled Task, please refer our Terms of Service for details of the Cancellation and Rescheduling Policy.',
-            style:
-                appTextTheme.bodyMedium?.copyWith(color: AppColors.greyColor2),
-          ),
-          const SizedBox(height: 16),
-          _buildPolicyTable(),
-          const SizedBox(height: 16),
-          _buildRefundsSection(),
-          const SizedBox(height: 16),
-          _buildWarrantySection(),
-        ],
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xffF2F2F2),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Service Policies',
+                style: appTextTheme.titleMedium?.copyWith(
+                  color: AppColors.primary
+                )),
+            const SizedBox(height: 8),
+            Text(
+              'We understand in some cases you may need to cancle or reschedule a Scheduled Task, please refer our Terms of Service for details of the Cancellation and Rescheduling Policy.',
+              style:
+                  appTextTheme.displaySmall?.copyWith(
+                      fontSize: 14,
+                      color: AppColors.secondary),
+            ),
+            const SizedBox(height: 16),
+            _buildPolicyTable(),
+            const SizedBox(height: 16),
+            _buildRefundsSection(),
+            const SizedBox(height: 16),
+            _buildWarrantySection(),
+          ],
+        ),
       ),
     );
   }
@@ -326,17 +525,18 @@ class TaskDetails extends StatelessWidget {
   Widget _buildPolicyTable() {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey[300]!),
+        border: Border.all(color: const Color(0xffCACACA)),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
         children: [
-          _buildTableRow('Cancel or Reschedule Task', 'Charges',
-              isHeader: true),
+          _buildTableRow('Cancel or Reschedule Task', 'Charges', isHeader: true),
+          const Divider(height: 1, color: Color(0xffCACACA)),
           _buildTableRow('3 Hours prior to the scheduled time', 'Free'),
+          const Divider(height: 1, color: Color(0xffCACACA)),
           _buildTableRow('Taskman not assigned', 'Free'),
-          _buildTableRow(
-              'Within 3 Hours to the scheduled time', 'Upto INR 150'),
+          const Divider(height: 1, color: Color(0xffCACACA)),
+          _buildTableRow('Within 3 Hours to the scheduled time', 'Upto INR 150'),
         ],
       ),
     );
@@ -344,28 +544,31 @@ class TaskDetails extends StatelessWidget {
 
   Widget _buildTableRow(String left, String right, {bool isHeader = false}) {
     return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: !isHeader
-              ? BorderSide.none
-              : BorderSide(color: Colors.grey[300]!),
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(
-              left,
-              style: appTextTheme.bodyMedium?.copyWith(
-                fontWeight: isHeader ? FontWeight.w500 : FontWeight.normal,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+              child: Text(
+                left,
+                style: appTextTheme.titleSmall?.copyWith(
+                  color: const Color(0xff666666),
+                  fontSize: 14,
+                  fontWeight: isHeader ? FontWeight.w500 : FontWeight.normal,
+                ),
               ),
             ),
           ),
-          Text(
-            right,
-            style: appTextTheme.bodyMedium?.copyWith(
-              fontWeight: isHeader ? FontWeight.w500 : FontWeight.normal,
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+            child: Text(
+              right,
+              style: appTextTheme.titleSmall?.copyWith(
+                color: const Color(0xff666666),
+                fontSize: 14,
+                fontWeight: isHeader ? FontWeight.w500 : FontWeight.normal,
+              ),
             ),
           ),
         ],
@@ -377,11 +580,11 @@ class TaskDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Refunds', style: appTextTheme.titleMedium),
-        const SizedBox(height: 8),
+        Text('Refunds', style: appTextTheme.titleSmall?.copyWith(fontSize: 16,color: AppColors.secondary)),
+        verticalSpaceTiny,
         Text(
           'A refund request shall be processed within 10 working days, after completion of verification and confirmation of approval of the refund as per our Refund Policy.',
-          style: appTextTheme.bodyMedium?.copyWith(color: AppColors.greyColor2),
+          style: appTextTheme.displaySmall?.copyWith(fontSize: 14,color: AppColors.secondary)
         ),
       ],
     );
@@ -391,11 +594,11 @@ class TaskDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Warranty', style: appTextTheme.titleMedium),
-        const SizedBox(height: 8),
+        Text('Warranty', style: appTextTheme.titleSmall?.copyWith(fontSize: 16,color: AppColors.secondary)),
+        verticalSpaceTiny,
         Text(
           'All services undertaken by BookMyTask which are covered in the Warranty Policy will carry a warranty period as may be specified by BookMyTask for the Services offered. Warranty is restricted to the labour service only and any materials or consumables used in the warranty will be chargeable.',
-          style: appTextTheme.bodyMedium?.copyWith(color: AppColors.greyColor2),
+          style: appTextTheme.displaySmall?.copyWith(fontSize: 14,color: AppColors.secondary)
         ),
       ],
     );
@@ -412,7 +615,7 @@ class TaskNotesCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.grey[50],
+          color: const Color(0xffF2F2F2),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
@@ -457,6 +660,7 @@ class TaskNotesCard extends StatelessWidget {
               text: '•   ',
               style: appTextTheme.titleSmall?.copyWith(
                 fontSize: 12,
+                fontWeight: FontWeight.w700,
               )),
           TextSpan(
               text: title,
@@ -468,9 +672,151 @@ class TaskNotesCard extends StatelessWidget {
               text: content,
               style: appTextTheme.titleSmall?.copyWith(
                 fontSize: 12,
-                color: AppColors.greyColor2,
+                color: AppColors.secondary,
                 fontWeight: FontWeight.w400,
               )),
+        ],
+      ),
+    );
+  }
+}
+class FaqCard extends StatelessWidget {
+  const FaqCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xffF2F2F2),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const FaqWidget(),
+      ),
+    );
+  }
+}
+
+class ServiceProcedureCard extends StatelessWidget {
+  const ServiceProcedureCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xffF2F2F2),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Service procedure', 
+              style: appTextTheme.titleMedium?.copyWith(
+                color: AppColors.primary,
+              )
+            ),
+            verticalSpaceRegular,
+            _buildTimelineStep(
+              icon:SvgPicture.asset( SvgPaths.distance, color:AppColors.secondary),
+              title: 'Arrival',
+              description: 'Service Executive shall greet and ask for water (if required), will start the service only after confirmation of One Time Password (OTP)',
+              isFirst: true,
+            ),
+            _buildTimelineStep(
+              icon:const Icon(Icons.search, color:AppColors.secondary),
+              title: 'Consultation',
+              description: 'Service Executive will discuss and understand the requirements and advise on the time and cost estimation also if any spare parts required',
+            ),
+            _buildTimelineStep(
+              icon:SvgPicture.asset( SvgPaths.ruleSettings, color:AppColors.secondary),
+              title: 'Execution',
+              description: 'Once agreed the Service Executive shall initate the execution and procure the spare parts if requied from nearby stores (Add-On Service). Inspection charges shall be waived off incase of execution confirmation',
+            ),
+            _buildTimelineStep(
+              icon:
+              SvgPicture.asset( SvgPaths.logo, color:AppColors.secondary),
+              title: 'Review',
+              description: 'Service Executive shall inform once the work is completed and request you to review and confirm, end the work after confirmation of One Time Password (OTP)',
+            ),
+            _buildTimelineStep(
+              icon: const Icon(Icons.star_border_outlined, color:AppColors.secondary),
+              title: 'Service closure',
+              description: 'Service Executive shall clean the area, share the Invoice and request feedback.',
+              isLast: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTimelineStep({
+    required Widget icon,
+    required String title,
+    required String description,
+    bool isFirst = false,
+    bool isLast = false,
+  }) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 40,
+            child: Column(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(
+                    color: Color(0xffD9D9D9),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: SizedBox(
+                         width: 24,
+                        height: 24,
+                        child: Center(child: icon)),
+                  )
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      color: AppColors.primary,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          horizontalSpaceRegular,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: appTextTheme.bodyMedium?.copyWith(
+                    color: AppColors.secondary
+                  ),
+                ),
+                verticalSpaceSmall,
+                Text(
+                  description,
+                  style: appTextTheme.displaySmall?.copyWith(
+                    color: AppColors.secondary
+                  ),
+                ),
+                SizedBox(height: isLast ? 0 : 24),
+              ],
+            ),
+          ),
         ],
       ),
     );

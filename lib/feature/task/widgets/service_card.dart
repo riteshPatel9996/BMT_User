@@ -216,7 +216,7 @@ class CategoryServiceCard extends StatelessWidget {
                             child: Text(
                               feature,
                               style: appTextTheme.headlineSmall
-                                  ?.copyWith(color: AppColors.greyColor2),
+                                  ?.copyWith(color: AppColors.secondary),
                             ),
                           ),
                         ],
