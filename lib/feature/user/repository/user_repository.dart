@@ -16,13 +16,17 @@ final userRepositoryProvider = Provider<UserRepository>((ref) {
 });
 
 abstract class UserRepository {
+
+  Future<Either<Failure, UserModel>> fetchUserDetails(String userId);
+  Future<Either<Failure, void>> editUser(UserModel user);
+
+//pawan work below
   Future<Either<Failure, void>> saveUser(UserModel user);
   Future<Either<Failure, bool>> checkUserNameisAvaialbaleOrNot(String userName);
-  Future<Either<Failure, UserModel>> fetchUserDetails(String phoneNumber);
+  // Future<Either<Failure, UserModel>> fetchUserDetails(String phoneNumber);
   Future<Either<Failure, UserModel>> fetchUserDetailsUsingUserName(String userName);
   Future<Either<Failure, bool>> checkEmailIsRegisteredOrNot(String email);
   Future<String?> createUserName(String firstName);
-  Future<Either<Failure, void>> editUser(UserModel user);
   Future<Either<Failure, bool>> checkPhoneIsRegisteredOrNot(String phoneNumber);
   Future<Either<Failure, String>> uploadProfileImage(File file);
   Future<Either<Failure, void>> updatePhone(String phoneNumber, String userId);
