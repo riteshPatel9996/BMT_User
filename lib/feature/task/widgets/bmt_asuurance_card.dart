@@ -46,9 +46,6 @@ class BmTaskAssuranceCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Add some space between columns
-                horizontalSpaceRegular,
-                // Second Column
                 Expanded(
                   child: Column(
                     children: [
@@ -94,14 +91,14 @@ class BmTaskAssuranceCard extends StatelessWidget {
       children: [
         SvgPicture.asset(
           icon,
-          height: 20,
-          width: 18,
+          height: 22,
+          width: 22,
         ),
         horizontalSpaceSmall,
         Expanded(
           child: Text(
             text1,
-            style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary)
+            style: const TextStyle(fontSize: 13, color: AppColors.greyColor2),
           ),
         ),
       ],
