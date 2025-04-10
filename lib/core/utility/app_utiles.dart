@@ -4,10 +4,24 @@ import '../theme/text_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AppUtils {
-  static bool emailValidation(String value) {
-    final validEmail = RegExp(r"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
-    return validEmail.hasMatch(value);
+
+  static String? emailValidation(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your email';
+    }
+
+    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+
+    if (!emailRegex.hasMatch(value.trim())) {
+      return 'Please enter a valid email';
+    }
+
+    return null;
   }
+  // static bool emailValidation(String value) {
+  //   final validEmail = RegExp(r"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
+  //   return validEmail.hasMatch(value);
+  // }
 
   static Future<Uri> createDynamicLink(String referralCode) async {
     final dynamicLinks = FirebaseDynamicLinks.instance;

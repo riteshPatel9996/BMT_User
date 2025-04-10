@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/feature/task/screens/web/web_task_details_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../../core/theme/app_colors.dart';
@@ -600,14 +601,19 @@ class _ServiceBodyState extends State<ServiceBody> {
                             verticalSpaceSmall,
                           ],
                         )),
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: Text(
-                        "View details",
-                        style: appTextTheme.titleSmall?.copyWith(
-                            fontSize: 14,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.primary),
+                    InkWell(
+                      onTap: (){
+                        Navigator.push(context, MaterialPageRoute(builder: (context)=> WebTaskDetailsPage()));
+                      },
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        child: Text(
+                          "View details",
+                          style: appTextTheme.titleSmall?.copyWith(
+                              fontSize: 14,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.primary),
+                        ),
                       ),
                     )
                   ],

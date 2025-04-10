@@ -9,6 +9,7 @@ Widget horizontalSpaceRegular = const SizedBox(width: 16.0);
 Widget horizontalSpaceMedium = const SizedBox(width: 24.0);
 Widget horizontalSpaceSemiLarge = const SizedBox(width: 40.0);
 Widget horizontalSpaceLarge = const SizedBox(width: 50.0);
+Widget horizontalSpaceExtraLarge = const SizedBox(width: 70.0);
 
 Widget verticalSpaceTiny = const SizedBox(height: 4.0);
 Widget verticalSpaceSmall = const SizedBox(height: 8.0);
