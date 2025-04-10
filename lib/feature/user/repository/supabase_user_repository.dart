@@ -225,7 +225,7 @@ class SupabaseUserRepository implements UserRepository {
       final res = await supabaseDatabase
           .from('addresses')
           .update(address.toMap())
-          .eq("id", address.id);
+          .eq("id", address.id!);
       return Right('');
     } catch (e) {
       return Left(Failure(e.toString(), 0));

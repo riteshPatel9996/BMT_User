@@ -1,187 +1,117 @@
+import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/address_card_widget.dart';
+import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/address_modal_widget.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/text_theme.dart';
-import '../../../../core/utility/app_utiles.dart';
 import '../../../../core/utility/design_utility.dart';
-import '../../../../core/widgets/google_map.dart';
 
-class AddressPageWeb extends StatefulWidget {
+class AddressPageWeb extends ConsumerStatefulWidget {
   const AddressPageWeb({required this.maxWidth, super.key});
   final double maxWidth;
 
   @override
-  State<AddressPageWeb> createState() => _AddressPageWebState();
+  ConsumerState<AddressPageWeb> createState() => _AddressPageWebState();
 }
 
-class _AddressPageWebState extends State<AddressPageWeb> {
-  void _showAddressModal(String title) {
-    AppUtils.showCustomDialog(
-      context: context,
-      maxHeight: 700,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: appTextTheme.titleMedium),
-          verticalSpaceRegular,
-          // Search Bar
-          Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Soona Mahal, 143, Marine Dr, Churchgate, Mumbai, Maharashtra 400020',
-                hintStyle: appTextTheme.labelMedium?.copyWith(
-                  color: AppColors.secondary,
-                ),
-                prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                suffixIcon: const Icon(Icons.edit, color: Colors.grey),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-              ),
-            ),
-          ),
-          verticalSpaceRegular,
-          // Use current location
-          InkWell(
-            onTap: () {},
-            child: Text(
-              'Use my current location',
-              style: appTextTheme.titleSmall
-            ),
-          ),
-          verticalSpaceRegular,
-          // Map
-          const SizedBox(
-            height: 200,
-            child: GoogleMapPickerWidget(
-              showLocationButton: true,
-              showMapTypeButton: false,
-            ),
-          ),
-          verticalSpaceRegular,
-          // Saved addresses
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child:  Text('Winston house',style:appTextTheme.labelMedium?.copyWith(color: AppColors.secondary) ,),
-                ),
-              ),
-              horizontalSpaceRegular,
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child:  Text('Bandra home',style:appTextTheme.labelMedium?.copyWith(color: AppColors.secondary)),
-                ),
-              ),
-            ],
-          ),
-          verticalSpaceRegular,
-          // Address input
-          TextField(
-            decoration: InputDecoration(
-              hintStyle:appTextTheme.labelMedium?.copyWith(color: AppColors.secondary),
-              hintText: 'A203, near St Anthony Church, Pali Mala, Bandra West,',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-          verticalSpaceRegular,
-          // Optional directions
-          TextField(
-            decoration: InputDecoration(
-              hintStyle:appTextTheme.labelMedium?.copyWith(color: AppColors.secondary),
-              hintText: 'Directions to reach (optional)',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-          verticalSpaceRegular,
-          // Action buttons
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: Colors.red),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child:  Text('Delete',style: appTextTheme.displayMedium?.copyWith(color:const Color(0xffD70015)),),
-                ),
-              ),
-              horizontalSpaceRegular,
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child:  Text('Confirm',style:  appTextTheme.displayMedium?.copyWith(color:Colors.white,),
-                ),
-              )),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
+class _AddressPageWebState extends ConsumerState<AddressPageWeb> {
   @override
   Widget build(BuildContext context) {
+    final addresses = ref.watch(addressProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         WalletScreenWidgets(maxWidth: widget.maxWidth),
         verticalSpaceRegular,
-        InkWell(
-          onTap: () => _showAddressModal('Bandra home'),
-          child: const AddressCard(
-            initial: 'B',
-            title: 'Bandra home',
-            address:
-                'Winston house. A203, near St Anthony Church, Pali Mala, Bandra West, Mumbai 203303',
+        Align(
+          alignment: Alignment.topRight,
+          child: ElevatedButton(
+            onPressed: () {
+              AddressModalWidget.show(
+                context,
+                title: 'Add new address',
+                onConfirm: (addressData) {
+                  // Handle address creation
+                  debugPrint('New address data: $addressData');
+                },
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xff61007D),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            ),
+            child: Text(
+              'Add new address',
+              style: appTextTheme.labelMedium?.copyWith(color: Colors.white),
+            ),
           ),
         ),
         verticalSpaceRegular,
-        InkWell(
-          onTap: () => _showAddressModal("Mom's"),
-          child: const AddressCard(
-            initial: 'M',
-            title: "Mom's",
-            address:
-                'Winston house. A203, near St Anthony Church, Pali Mala, Bandra West, Mumbai 203303',
+        addresses.when(
+          data: (addresses) {
+            if (addresses.isEmpty) {
+              return Column(
+                children: [
+                  verticalSpaceRegular,
+                  Center(
+                    child: Text(
+                      'No addresses saved yet',
+                      style: appTextTheme.titleSmall,
+                    ),
+                  ),
+                ],
+              );
+            }
+            return Column(
+              children: addresses.map((address) {
+                return Column(
+                  children: [
+                    InkWell(
+                      onTap: () {
+                        AddressModalWidget.show(
+                          context,
+                          title: address.addressName ?? 'Address',
+                          onConfirm: (addressData) {
+                            // Handle address update
+                            debugPrint('Updated address data: $addressData');
+                          },
+                          onDelete: () {
+                            // Handle address deletion
+                            debugPrint('Deleting address: ${address.id}');
+                          },
+                        );
+                      },
+                      child: AddressCard(
+                        initial: address.addressName?[0] ?? 'A',
+                        title: address.addressName ?? 'Address',
+                        address: [
+                          address.buildingName,
+                          address.houseFlatFloorNo,
+                          address.directionsToLocation,
+                          address.area,
+                          address.pincode,
+                        ].where((e) => e != null).join(', '),
+                      ),
+                    ),
+                    verticalSpaceRegular,
+                  ],
+                );
+              }).toList(),
+            );
+          },
+          loading: () => const Center(
+            child: CircularProgressIndicator(),
           ),
-        ),
-        verticalSpaceRegular,
-        InkWell(
-          onTap: () => _showAddressModal('Office'),
-          child: const AddressCard(
-            initial: 'O',
-            title: 'Office',
-            address:
-                'Winston house. A203, near St Anthony Church, Pali Mala, Bandra West, Mumbai 203303',
+          error: (error, stack) => Center(
+            child: Text(
+              'Error loading addresses: $error',
+              style: appTextTheme.bodyLarge?.copyWith(
+                color: Colors.red,
+              ),
+            ),
           ),
         ),
         verticalSpaceLarge100,
@@ -189,4 +119,3 @@ class _AddressPageWebState extends State<AddressPageWeb> {
     );
   }
 }
-
