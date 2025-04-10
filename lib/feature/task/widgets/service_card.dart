@@ -1,29 +1,32 @@
+import 'package:bookmytask/core/extensions/string.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/feature/task/models/service.dart';
 import 'package:flutter/material.dart';
 
 class CategoryServiceCard extends StatelessWidget {
   const CategoryServiceCard({
     super.key,
-    required this.title,
     this.subtitle,
-    required this.price,
-    required this.duration,
-    required this.features,
     this.hasDiscount = false,
+    this.hasMembership = false,
     required this.onViewDetailsTap,
-    required this.onAddTaskTap,
+    required this.onAddTaskTap, required this.service,
   });
-  final String title;
+
   final String? subtitle;
-  final String price;
-  final String duration;
-  final List<String> features;
   final bool hasDiscount;
+  final bool hasMembership;
   final VoidCallback onViewDetailsTap;
   final VoidCallback onAddTaskTap;
+  final ServiceModel service;
+
+  // title: service.name ?? '-',
+  // price: '₹${service.directPrice}',
+  // duration: '${service.duration} ${service.durationUnit}',
+  // features: (service.description ?? '').split('\n'),
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +34,7 @@ class CategoryServiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (hasDiscount)
+          if (hasMembership && service.directPriceDiscountFactor != null && service.directPriceDiscountFactor != 0)
             Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -47,10 +50,10 @@ class CategoryServiceCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Flat 25% off',
+                  'Flat ${service.directPriceDiscountFactor ?? 0}% off',
                   style: appTextTheme.titleSmall?.copyWith(fontSize: 14),
                 )),
-          if (!hasDiscount)
+          if(!hasMembership && service.directPriceDiscountFactor != null && service.directPriceDiscountFactor != 0)
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -68,14 +71,13 @@ class CategoryServiceCard extends StatelessWidget {
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8)),
               child: Text(
-                '12% Discount',
+                '${service.directPriceDiscountFactor ?? 0}% Savings',
                 style: appTextTheme.bodySmall?.copyWith(
                   color: Colors.white,
                 ),
               ),
             ),
-          if (hasDiscount) verticalSpaceSmall,
-          if (!hasDiscount) verticalSpaceSmall,
+          verticalSpaceSmall,
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -117,7 +119,7 @@ class CategoryServiceCard extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  title,
+                                  service.name ?? '-',
                                   style: appTextTheme.titleLarge
                                       ?.copyWith(fontSize: 14),
                                 ),
@@ -137,58 +139,83 @@ class CategoryServiceCard extends StatelessWidget {
                             children: [
                               if (subtitle != null)
                                 Text(
-                                  '₹150',
+                                  '₹${service.directPrice ?? 0}',
                                   style: appTextTheme.headlineSmall?.copyWith(
                                       decoration: TextDecoration.lineThrough,
                                       color: Colors.grey.shade400),
                                 ),
                               horizontalSpaceSmall,
-                              Text(
-                                '₹150 / 30 minutes',
-                                style: appTextTheme.headlineSmall,
-                              ),
+                              // Text(
+                              //   '₹${service.directPrice ?? 0} / ${service.duration ?? '-'} ${(service.duration ?? 0) > 1 ? service.durationUnit?.toTitleCase() ?? '-' : ''}',
+                              //   style: appTextTheme.headlineSmall,
+                              // ),
+                              RichText(
+                                text: TextSpan(
+                                  style: appTextTheme.headlineSmall,
+                                  children: [
+                                    if (service.directPriceDiscountFactor != null &&
+                                        service.directPriceDiscountFactor != 0) ...[
+                                      TextSpan(
+                                        text: '₹${service.directPrice ?? 0}',
+                                        style: appTextTheme.headlineSmall?.copyWith(
+                                          color: AppColors.greyColor2,
+                                          decoration: TextDecoration.lineThrough,
+                                        ),
+                                      ),
+                                      const TextSpan(text: ' '),
+                                      TextSpan(
+                                        text: '₹${((service.directPrice ?? 0) * (1 - (service.directPriceDiscountFactor ?? 0))).toStringAsFixed(2)}',
+                                      ),
+                                    ] else ...[
+                                      TextSpan(
+                                        text: '₹${service.directPrice ?? 0}',
+                                      ),
+                                    ],
+                                    // Duration part
+                                    TextSpan(
+                                      text: ' / ${service.duration ?? '-'} ${(service.duration ?? 0) > 1 ? service.durationUnit?.toTitleCase() ?? '-' : ''}',
+                                    ),
+                                  ],
+                                ),
+                              )
                             ],
                           ),
                           verticalSpaceSmall,
                           Row(
                             children: [
                               Expanded(
-                                child: SizedBox(
-                                  height: 26,
-                                  child: OutlinedButton(
-                                    onPressed: onViewDetailsTap,
-                                    style: OutlinedButton.styleFrom(
-                                      side: BorderSide(
-                                          color: AppColors.greyColor2),
-                                    ),
-                                    child: Text(
-                                      'View details',
-                                      style: appTextTheme.headlineSmall
-                                          ?.copyWith(
-                                              color: AppColors.greyColor2),
-                                    ),
+                                child: OutlinedButton(
+                                  onPressed: onViewDetailsTap,
+                                  style: OutlinedButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    side: const BorderSide(
+                                        color: AppColors.greyColor2),
+                                  ),
+                                  child: Text(
+                                    'View details',
+                                    style: appTextTheme.headlineSmall
+                                        ?.copyWith(
+                                      fontSize: 12,
+                                            color: AppColors.greyColor2),
                                   ),
                                 ),
                               ),
-                              horizontalSpaceSmall,
+                              horizontalSpaceTiny,
                               Expanded(
-                                child: SizedBox(
-                                  height: 26,
-                                  child: ElevatedButton(
-                                    onPressed: onAddTaskTap,
-                                    style: ElevatedButton.styleFrom(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
-                                      backgroundColor: AppColors.primary,
+                                child: ElevatedButton(
+                                  onPressed: onAddTaskTap,
+                                  style: ElevatedButton.styleFrom(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(4),
                                     ),
-                                    child: Text(
-                                      'Add task',
-                                      style: appTextTheme.headlineSmall
-                                          ?.copyWith(color: Colors.white),
-                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10),
+                                    backgroundColor: AppColors.primary,
+                                  ),
+                                  child: Text(
+                                    'Add task',
+                                    style: appTextTheme.headlineSmall
+                                        ?.copyWith(color: Colors.white, fontSize: 12),
                                   ),
                                 ),
                               ),
@@ -200,9 +227,9 @@ class CategoryServiceCard extends StatelessWidget {
                   ],
                 ),
                 verticalSpaceSmall,
-                Divider(color: AppColors.greyColor2),
+                const Divider(color: AppColors.greyColor2),
                 verticalSpaceSmall,
-                ...features.map((feature) => Padding(
+                ...(service.description ?? '').split('\\n').map((feature) => Padding(
                       padding: const EdgeInsets.only(bottom: 8.0),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,

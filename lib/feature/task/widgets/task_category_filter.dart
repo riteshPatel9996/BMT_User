@@ -1,33 +1,18 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/task/screens/task_category_screen.dart';
+import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class TaskCategoryFilterWidget extends StatefulWidget {
+class TaskCategoryFilterWidget extends ConsumerWidget {
   const TaskCategoryFilterWidget({super.key});
-  @override
-  State<TaskCategoryFilterWidget> createState() =>_TaskCategoryFilterWidgetState();
-}
-
-class _TaskCategoryFilterWidgetState extends State<TaskCategoryFilterWidget> {
-  final List<FilterCategory> categories = const [
-    FilterCategory(label: 'Best Seller', isSelected: true, icon: Icons.bookmark),
-    FilterCategory(label: 'Small Tasks', isSelected: false, icon: Icons.check),
-    FilterCategory(label: 'Big Tasks', isSelected: false, icon: Icons.done_all),
-    FilterCategory(label: 'Best Offers', isSelected: false, icon: Icons.percent),
-  ];
-
-  void _onFilterSelected(int index) {
-    setState(() {
-      for (var i = 0; i < categories.length; i++) {
-        categories[i] = categories[i].copyWith(isSelected: i == index);
-      }
-    });
-  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tagsAsync = ref.watch(tagsProvider);
+    final selectedTagId = ref.watch(selectedTagProvider);
+
     return Container(
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -41,47 +26,65 @@ class _TaskCategoryFilterWidgetState extends State<TaskCategoryFilterWidget> {
           ),
         ],
       ),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemBuilder: (context, index) {
-          return _buildFilterChip(
-            categories[index],
-            () => _onFilterSelected(index),
-            categories[index].icon,
+      child: tagsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => Center(
+          child: Text('Error: ${error.toString()}',
+            style: const TextStyle(color: Colors.red),
+          ),
+        ),
+        data: (tags) {
+          if (tags.isEmpty) {
+            return const Center(child: Text('No tags found'));
+          }
+
+          return ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemBuilder: (context, index) {
+              final tag = tags[index];
+              final isSelected = selectedTagId == tag.id;
+
+              return _buildFilterChip(
+                tag.name,
+                isSelected,
+                    () => ref.read(selectedTagProvider.notifier).state = tag.id,
+                tag.icon ?? Icons.local_offer,
+              );
+            },
+            separatorBuilder: (context, index) => horizontalSpaceSmall,
+            itemCount: tags.length,
           );
         },
-        separatorBuilder: (context, index) => horizontalSpaceSmall,
-        itemCount: categories.length,
       ),
     );
   }
 
   Widget _buildFilterChip(
-      FilterCategory category, VoidCallback onTap, IconData icon) {
+      String label, bool isSelected, VoidCallback onTap, IconData icon) {
     return FilterChip(
       label: Row(
         children: [
           Icon(
             icon,
             size: 16,
-            color: category.isSelected ? Colors.white : AppColors.greyColor2,
+            color: isSelected ? Colors.white : AppColors.greyColor2,
           ),
           horizontalSpaceSmall,
           Text(
-            category.label,
+            label,
             style: appTextTheme.headlineSmall?.copyWith(
-              color: category.isSelected ? Colors.white : AppColors.greyColor2,
+              color: isSelected ? Colors.white : AppColors.greyColor2,
             ),
           ),
         ],
       ),
-      selected: category.isSelected,
+      selected: isSelected,
       onSelected: (_) => onTap(),
       backgroundColor: Colors.white,
       selectedColor: AppColors.greyColor2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: BorderSide(
+        side: const BorderSide(
           color: AppColors.greyColor2,
           width: 1,
         ),

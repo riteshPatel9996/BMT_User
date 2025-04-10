@@ -2,6 +2,7 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/gradients.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/feature/home/providers/selected_category_provider.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
@@ -10,18 +11,19 @@ import 'package:bookmytask/feature/task/widgets/task_lisitng.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 @RoutePage()
-class TaskCategoriesPage extends StatefulWidget {
+class TaskCategoriesPage extends ConsumerStatefulWidget {
   const TaskCategoriesPage({super.key});
 
   @override
-  State<TaskCategoriesPage> createState() => _TaskCategoriesPageState();
+  ConsumerState<TaskCategoriesPage> createState() => _TaskCategoriesPageState();
 }
 
-class _TaskCategoriesPageState extends State<TaskCategoriesPage> {
+class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,12 +62,16 @@ class _TaskCategoriesPageState extends State<TaskCategoriesPage> {
       ),
     );
   }
+
+  @override
+  void dispose() {
+    super.dispose();
+    ref.read(selectedCategoryProvider.notifier).state = null;
+  }
 }
 
 class _BookMyTaskBenfietsCard extends StatelessWidget {
-  const _BookMyTaskBenfietsCard({
-    super.key,
-  });
+  const _BookMyTaskBenfietsCard();
   @override
   Widget build(BuildContext context) {
     return Positioned(
@@ -154,7 +160,7 @@ class TaskCategoryBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
       height: 188,
       child: Image.network(
@@ -165,9 +171,7 @@ class TaskCategoryBanner extends StatelessWidget {
 }
 
 class _TaskCategoryAppBar extends StatelessWidget {
-  const _TaskCategoryAppBar({
-    super.key,
-  });
+  const _TaskCategoryAppBar();
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +208,7 @@ class _TaskCategoryAppBar extends StatelessWidget {
                 color: AppColors.greyColor2,
               ),
               horizontalSpaceRegular,
-              Icon(
+              const Icon(
                 Icons.person_outline,
                 color: AppColors.greyColor2,
               ),

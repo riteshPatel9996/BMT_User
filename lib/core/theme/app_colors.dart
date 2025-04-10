@@ -4,14 +4,11 @@ class AppColors {
   static const Color primary = Color(0xFF61007D);
   static const Color secondary = Color(0xFF6A6A6A);
   static const Color greyColor = Color(0xFFCACACA);
-  static Color greyColor2 = Colors.grey.shade700;
+  static const Color greyColor2 = Color(0xFF6A6A6A);
   static const Color buttonTextColor = Colors.white;
   static const Color blackColor = Colors.black;
   static const Color orangeColor = Color(0xFFFF9800);
   static const Color blackColor2 = Color(0XFF222222);
   static const Color purpleColor = Color(0xFFDFC9E4);
   static const Color greyColor3 = Color(0xFFD9D9D9);
-
-
-
 }
