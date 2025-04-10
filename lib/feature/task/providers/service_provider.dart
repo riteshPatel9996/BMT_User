@@ -1,0 +1,32 @@
+import 'package:bookmytask/feature/home/providers/selected_category_provider.dart';
+import 'package:bookmytask/feature/task/models/service.dart';
+import 'package:bookmytask/feature/task/providers/tags_provider.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final servicesProvider = FutureProvider<List<ServiceModel>>((ref) async {
+  final repository = ref.watch(taskRepositoryProvider);
+  final selectedCategory = ref.watch(selectedCategoryProvider);
+  final int? selectedTag = ref.watch(selectedTagProvider);
+
+  if (selectedCategory == null) {
+    return [];
+  }
+
+  final categoryId = selectedCategory;
+
+  if (selectedTag == null || selectedTag == allTagId) {
+    final result = await repository.getServices(categoryId);
+    return result.fold(
+          (failure) => throw Exception(failure.message),
+          (services) => services,
+    );
+  }
+
+  final int tagId = selectedTag;
+  final result = await repository.getServicesByTag(categoryId, tagId);
+  return result.fold(
+        (failure) => throw Exception(failure.message),
+        (services) => services,
+  );
+});
