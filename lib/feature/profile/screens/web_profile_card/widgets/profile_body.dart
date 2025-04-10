@@ -1,24 +1,31 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/address_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/bmt_wallet_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/help_and_support_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/refer_and_earn_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/your_booking_and_plans.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/constants/paths.dart';
+import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../widgets/profile_menu_item.dart';
 import '../paymentCard.dart';
 import '../your_information.dart';
 
-class ProfileBody extends StatefulWidget {
+class ProfileBody extends ConsumerStatefulWidget {
   const ProfileBody({required this.maxWidth, super.key});
   final double maxWidth;
 
   @override
-  State<ProfileBody> createState() => _ProfileBodyState();
+  ConsumerState<ProfileBody> createState() => _ProfileBodyState();
 }
 
-class _ProfileBodyState extends State<ProfileBody> {
+class _ProfileBodyState extends ConsumerState<ProfileBody> {
   int selectedIndex = 0;
 
   Widget _getSelectedContent() {
@@ -61,7 +68,8 @@ class _ProfileBodyState extends State<ProfileBody> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(5),
-                        border: Border.all(width: 1, color: const Color(0xffCACACA)),
+                        border: Border.all(
+                            width: 1, color: const Color(0xffCACACA)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +92,8 @@ class _ProfileBodyState extends State<ProfileBody> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(5),
-                        border: Border.all(width: 1, color: const Color(0xffCACACA)),
+                        border: Border.all(
+                            width: 1, color: const Color(0xffCACACA)),
                       ),
                       child: _buildProfileMenu(isVertical: true),
                     ),
@@ -168,9 +177,87 @@ class _ProfileBodyState extends State<ProfileBody> {
           icon: SvgPaths.logout,
           title: "Logout",
           isSelected: selectedIndex == 7,
-          onTap: () => setState(() => selectedIndex = 7),
+          onTap: () => _showLogoutConfirmationDialog(),
         ),
       ],
     );
+  }
+
+  void _handleLogout() async {
+    final value = await ref.read(authRepositoryProvider).signOut();
+    value.fold((l) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error when try to login ${l.toString()}"),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }, (r) {
+      context.router.replaceAll([const EmailLoginRoute()]);
+    });
+  }
+
+  void _showLogoutConfirmationDialog() {
+    showDialog(
+        context: context,
+        builder: (context) {
+          return CommonWebModalSheet(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Confirm Logout',
+                  style: appTextTheme.displayMedium
+                      ?.copyWith(color: AppColors.primary),
+                ),
+                verticalSpaceRegular,
+                Text(
+                  'Are you sure you want to logout?',
+                  style: appTextTheme.displaySmall
+                      ?.copyWith(color: AppColors.secondary),
+                ),
+                verticalSpaceRegular,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * .1,
+                      height: 48,
+                      child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: Text(
+                            "Cancel",
+                            style: appTextTheme.displaySmall?.copyWith(
+                              fontSize: 20,
+                              color: Colors.white,
+                            ),
+                          )),
+                    ),
+                    horizontalSpaceRegular,
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * .1,
+                      height: 48,
+                      child: ElevatedButton(
+                          onPressed: () {
+                            _handleLogout();
+                          },
+                          child: Text(
+                            "Logout",
+                            style: appTextTheme.displaySmall?.copyWith(
+                              fontSize: 20,
+                              color: Colors.white,
+                            ),
+                          )),
+                    ),
+                  ],
+                )
+              ],
+            ),
+          );
+        });
   }
 }

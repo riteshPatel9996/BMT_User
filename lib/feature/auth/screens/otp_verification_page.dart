@@ -69,9 +69,9 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
     ref.read(sharedPrefsProvider).setString(PrefKeys.userId, user.id);
     ref
         .read(sharedPrefsProvider)
-        .setString(PrefKeys.userPhoneNumber, user.phone);
-    ref.read(sharedPrefsProvider).setString(PrefKeys.userFullName, user.name);
-    ref.read(sharedPrefsProvider).setString(PrefKeys.email, user.email);
+        .setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
+    ref.read(sharedPrefsProvider).setString(PrefKeys.userFullName, user.name ?? "");
+    ref.read(sharedPrefsProvider).setString(PrefKeys.email, user.email ?? "");
   }
 
   @override
