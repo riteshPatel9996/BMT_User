@@ -2,7 +2,7 @@ import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:flutter/material.dart';
 import '../web_widgets/service_body.dart';
-import '../widgets/top_nav_bar_web.dart';
+import '../../home/widgets/top_nav_bar_web.dart';
 
 class ServiceWeb extends StatelessWidget {
   const ServiceWeb({super.key});

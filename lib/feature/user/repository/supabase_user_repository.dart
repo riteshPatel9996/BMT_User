@@ -14,26 +14,17 @@ class SupabaseUserRepository implements UserRepository {
       {required this.supabaseDatabase, required this.supabaseStorage});
   final SupabaseClient supabaseDatabase;
   final SupabaseStorageClient supabaseStorage;
-  @override
-  Future<Either<Failure, void>> saveUser(UserModel user) async {
-    try {
-      final res = await supabaseDatabase.from('users').insert(user.toMap());
-      return Right('');
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
 
   @override
-  Future<Either<Failure, String>> uploadProfileImage(File file) async {
+  Future<Either<Failure, UserModel>> fetchUserDetails(String userId) async {
     try {
-      final imagePath = 'profile_images/${Uuid().v4().toString()}';
-      final res = await supabaseStorage
-          .from('user_profile_image')
-          .upload(imagePath, file);
-      final dowonloadableUrl =
-          supabaseStorage.from('user_profile_image').getPublicUrl(imagePath);
-      return Right(dowonloadableUrl);
+      final res = await supabaseDatabase
+          .from('users')
+          .select()
+          .eq('id', userId)
+          .single();
+      final user = UserModel.fromMap(res);
+      return Right(user);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
@@ -45,7 +36,7 @@ class SupabaseUserRepository implements UserRepository {
       final res = await supabaseDatabase
           .from('users')
           .update(user.toMap())
-          .eq('user_id', user.id);
+          .eq('id', user.id);
       return Right('');
     } catch (e) {
       return Left(Failure(e.toString(), 0));
@@ -53,19 +44,31 @@ class SupabaseUserRepository implements UserRepository {
   }
 
   @override
-  Future<Either<Failure, UserModel>> fetchUserDetails(String phoneNumber) async {
+  Future<Either<Failure, String>> uploadProfileImage(File file) async {
     try {
-      final res = await supabaseDatabase
-          .from('users')
-          .select()
-          .eq('phone', phoneNumber)
-          .single();
-      final user = UserModel.fromMap(res);
-      return Right(user);
+      final imagePath = 'user_profile_image/${Uuid().v4().toString()}';
+      final res = await supabaseStorage
+          .from('user-profile-image')
+          .upload(imagePath, file);
+      final downloadUrl = supabaseStorage.from('user-profile-image').getPublicUrl(imagePath);
+      return Right(downloadUrl);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
   }
+
+
+  @override
+  Future<Either<Failure, void>> saveUser(UserModel user) async {
+    try {
+      final res = await supabaseDatabase.from('users').insert(user.toMap());
+      return Right('');
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+
 
   Future<String?> createUserName(String firstName) async {
     // String username = AppUtils.generateUsername(firstName);

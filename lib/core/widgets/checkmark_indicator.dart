@@ -4,7 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 
 class CheckmarkIndicator extends StatelessWidget {
-  const CheckmarkIndicator({super.key});
+  final bool standardInclusion;
+  final bool clubInclusion;
+  final bool enterpriseInclusion;
+  final String? standardNote;
+  final String? clubNote;
+  final String? enterpriseNote;
+
+  const CheckmarkIndicator({
+    super.key, 
+    this.standardInclusion = false,
+    this.clubInclusion = false,
+    this.enterpriseInclusion = false,
+    this.standardNote,
+    this.clubNote,
+    this.enterpriseNote,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -12,11 +27,17 @@ class CheckmarkIndicator extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         horizontalSpaceRegular,
-        serviceProvidedIcon(),
+        standardInclusion 
+            ? serviceProvidedIcon(note: standardNote) 
+            : serviceNotProvidedIcon(note: standardNote),
         inBtwner(),
-        serviceNotProvidedIcon(),
+        clubInclusion 
+            ? serviceProvidedIcon(note: clubNote) 
+            : serviceNotProvidedIcon(note: clubNote),
         inBtwner(),
-        serviceNotProvidedIcon(),
+        enterpriseInclusion 
+            ? serviceProvidedIcon(note: enterpriseNote) 
+            : serviceNotProvidedIcon(note: enterpriseNote),
         horizontalSpaceRegular,
       ],
     );
@@ -31,18 +52,52 @@ class CheckmarkIndicator extends StatelessWidget {
     );
   }
 
-  Widget serviceNotProvidedIcon() {
-    return const Column(
+  Widget serviceNotProvidedIcon({String? note}) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.close, color: AppColors.blackColor2, size: 20),
+        const Icon(Icons.close, color: AppColors.blackColor2, size: 20),
+        if (note != null && note.isNotEmpty) ...[
+          verticalSpaceTiny,
+          SizedBox(
+            width: 60,
+            child: Text(
+              note,
+              style: appTextTheme.displaySmall?.copyWith(
+                fontSize: 10,
+                color: AppColors.secondary,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ],
     );
   }
 
-  Widget serviceProvidedIcon() {
+  Widget serviceProvidedIcon({String? note}) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.check, color: AppColors.primary, size: 20),
+        if (note != null && note.isNotEmpty) ...[
+          verticalSpaceTiny,
+          SizedBox(
+            width: 60,
+            child: Text(
+              note,
+              style: appTextTheme.displaySmall?.copyWith(
+                fontSize: 10,
+                color: AppColors.secondary,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ],
     );
   }

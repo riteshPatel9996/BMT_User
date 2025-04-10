@@ -1,9 +1,13 @@
 import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/bmt_club/screens/bmt_club_page.dart';
+import 'package:bookmytask/feature/entry/screens/dummy_login.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/bmt_wallet/bmt_club_wallet.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/edit_profile.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/help_and_support/help_and_support.dart';
@@ -11,8 +15,10 @@ import 'package:bookmytask/feature/profile/screens/sub_screens/refer_and_earn/re
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/your_booking_plane.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_body.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
+import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
@@ -23,17 +29,17 @@ import 'sub_screens/address/address_page.dart';
 import 'sub_screens/about/about_page.dart';
 
 @RoutePage()
-class ProfilePage extends StatefulWidget {
+class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
+  ConsumerState<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
-
+class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   Widget build(BuildContext context) {
+    final userDetails = ref.watch(fetchCurrentUserProvider);
     return kIsWeb
         ? Scaffold(
             backgroundColor: Colors.white,
@@ -47,8 +53,11 @@ class _ProfilePageState extends State<ProfilePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            ProfileSubHeaderCommon(maxWidth: constraints.maxWidth),
-                            ProfileBody(maxWidth: constraints.maxWidth,),
+                            ProfileSubHeaderCommon(
+                                maxWidth: constraints.maxWidth),
+                            ProfileBody(
+                              maxWidth: constraints.maxWidth,
+                            ),
                             verticalSpaceRegular,
                             WebFooterSection(width: constraints.maxWidth),
                           ],
@@ -71,22 +80,33 @@ class _ProfilePageState extends State<ProfilePage> {
                       Row(
                         children: [
                           InkWell(
-                              onTap: (){
+                              onTap: () {
                                 Navigator.pop(context);
                               },
-                              child: const Icon(Icons.arrow_back_ios,size: 20,color: AppColors.secondary,)),
-                          Flexible(
-                            child: ProfileHeaderCard(
-                              name: "Ishita Singla",
-                              phoneNumber: "+91 93849 82928",
-                              onTap: () {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) => const EditProfilePage()));
+                              child: const Icon(
+                                Icons.arrow_back_ios,
+                                size: 20,
+                                color: AppColors.secondary,
+                              )),
+                          userDetails.when(
+                              data: (data) {
+                                return Flexible(
+                                  child: ProfileHeaderCard(
+                                    name: data.name ?? "",
+                                    phoneNumber:
+                                        "+91 ${data.phoneNumber ?? '1234567890'} ",
+                                    onTap: () {
+                                      Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const EditProfilePage()));
+                                    },
+                                  ),
+                                );
                               },
-                            ),
-                          ),
+                              error: (er, st) => Text(er.toString()),
+                              loading: () => const CircularProgressIndicator())
                         ],
                       ),
 
@@ -97,9 +117,13 @@ class _ProfilePageState extends State<ProfilePage> {
                             children: [
                               Expanded(
                                 child: WalletCard(
-                                  onPressed: (){
-                                    Navigator.push(context, MaterialPageRoute(builder: (context)=>  BmtClubPage()));
-                                  },
+                                    onPressed: () {
+                                      Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (context) =>
+                                                  BmtClubPage()));
+                                    },
                                     startColor: const Color(0xff61007D),
                                     endColor: const Color(0xffB000E3),
                                     subtitle: "Savings ₹1,200",
@@ -289,7 +313,22 @@ class _ProfilePageState extends State<ProfilePage> {
                       ProfileMenuItem(
                         icon: SvgPaths.logout,
                         title: "Logout",
-                        onTap: () {},
+                        onTap: () async {
+                          final value =
+                              await ref.read(authRepositoryProvider).signOut();
+                          value.fold((l) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    "Error when try to login ${l.toString()}"),
+                                backgroundColor: Colors.red,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }, (r) {
+                            context.router.replace(const EmailLoginRoute());
+                          });
+                        },
                       ),
                     ],
                   ),

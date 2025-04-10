@@ -1,20 +1,15 @@
+import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-
 import '../constants/paths.dart';
 import '../theme/app_colors.dart';
 import '../theme/text_theme.dart';
-import '../utility/design_utility.dart';
 
 class BmtAssuranceSectionWeb extends StatelessWidget {
-  const BmtAssuranceSectionWeb({super.key});
-
+   BmtAssuranceSectionWeb({super.key, this.titleFontSize=32});
+  double? titleFontSize;
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
-    final isTablet = screenWidth > 600 && screenWidth <= 900;
-
     return Column(
       children: [
         Container(
@@ -23,13 +18,9 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
             border: Border.all(color: AppColors.primary),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: isMobile
-              ? _buildMobileAssurance()
-              : isTablet
-              ? _buildTabletAssurance()
-              : _buildDesktopAssurance(),
+          child: _buildResponsiveAssurance(context,titleFontSize),
         ),
-        verticalSpaceSmall,
+        const SizedBox(height: 8), // Fixed small vertical space
         Align(
           alignment: Alignment.centerRight,
           child: Text(
@@ -44,69 +35,74 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
     );
   }
 
-  Widget _buildMobileAssurance() {
-    return Column(
-      children: [
-        Text('BMT assurance', style: appTextTheme.labelMedium?.copyWith(color: AppColors.primary)),
-        verticalSpaceMedium,
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          alignment: WrapAlignment.center,
-          children: _buildAssuranceItems(),
-        ),
-      ],
+  Widget _buildResponsiveAssurance(BuildContext context,double? fontSize) {
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Use the container width instead of screen width for better responsiveness
+        final containerWidth = constraints.maxWidth;
+
+        // Layout configuration based on container width
+        final bool useRow = containerWidth > 900;
+        final double spacing = containerWidth > 600 ? 24 : 16;
+        final TextStyle? titleStyle = containerWidth > 600
+            ? appTextTheme.titleLarge?.copyWith(color: AppColors.primary,fontSize: fontSize)
+            : appTextTheme.labelMedium?.copyWith(color: AppColors.primary);
+
+        if (useRow) {
+          return IntrinsicHeight(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Text('BMT assurance', style: titleStyle),
+                horizontalSpaceRegular,
+                ..._buildAssuranceItemsWithDividers(),
+              ],
+            ),
+          );
+        } else {
+          return Column(
+            children: [
+              Text('BMT assurance', style: titleStyle),
+              verticalSpaceRegular,
+              Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                alignment: WrapAlignment.spaceEvenly,
+                children: _getAssuranceItems(),
+              ),
+            ],
+          );
+        }
+      },
     );
   }
 
-  Widget _buildTabletAssurance() {
-    return Column(
-      children: [
-        Text('BMT assurance', style: appTextTheme.titleLarge?.copyWith(color: AppColors.primary)),
-        verticalSpaceMedium,
-        Wrap(
-          spacing: 24,
-          runSpacing: 24,
-          alignment: WrapAlignment.spaceEvenly,
-          children: _buildAssuranceItems(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDesktopAssurance() {
-    return IntrinsicHeight(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Text('BMT assurance', style: appTextTheme.titleLarge),
-          horizontalSpaceMedium,
-          ..._buildAssuranceItemsWithDividers(),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _buildAssuranceItems() {
-    return [
-      _buildAssuranceItem('30 days service\nwarranty*', SvgPaths.calendar),
-      _buildAssuranceItem('Transparent\npricing', SvgPaths.rupeeIcon),
-      _buildAssuranceItem('Secure booking\nprocess', SvgPaths.secureBookingProcessIcon),
-      _buildAssuranceItem('100% task\nsatisfaction', SvgPaths.familyStarIcon),
-      _buildAssuranceItem('Task\ninsurance*', SvgPaths.local_police),
-      _buildAssuranceItem('Verified by\nSecuritas', SvgPaths.verifiedBySecurity),
+  List<Widget> _getAssuranceItems() {
+    final assuranceData = [
+      {'text': '30 days service\nwarranty*', 'icon': SvgPaths.calendar},
+      {'text': 'Transparent\npricing', 'icon': SvgPaths.rupeeIcon},
+      {'text': 'Secure booking\nprocess', 'icon': SvgPaths.secureBookingProcessIcon},
+      {'text': '100% task\nsatisfaction', 'icon': SvgPaths.familyStarIcon},
+      {'text': 'Task\ninsurance*', 'icon': SvgPaths.local_police},
+      {'text': 'Verified by\nSecuritas', 'icon': SvgPaths.verifiedBySecurity},
     ];
+
+    return assuranceData.map((item) => _buildAssuranceItem(item['text']!, item['icon']!)).toList();
   }
 
   List<Widget> _buildAssuranceItemsWithDividers() {
     List<Widget> items = [];
-    List<Widget> assuranceItems = _buildAssuranceItems();
+    List<Widget> assuranceItems = _getAssuranceItems();
+
     for (int i = 0; i < assuranceItems.length; i++) {
       items.add(assuranceItems[i]);
       if (i < assuranceItems.length - 1) {
         items.add(_buildDivider());
       }
     }
+
     return items;
   }
 
@@ -115,7 +111,7 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
       children: [
         horizontalSpaceRegular,
         const VerticalDivider(color: Color(0xff6A6A6A)),
-        horizontalSpaceRegular,
+        horizontalSpaceRegular
       ],
     );
   }
@@ -124,6 +120,7 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
     return Flexible(
       flex: 2,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           SvgPicture.asset(
             icon,
@@ -131,7 +128,7 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
             height: 24,
             width: 24,
           ),
-          verticalSpaceRegular,
+          horizontalSpaceRegular,
           Text(
             text,
             textAlign: TextAlign.center,

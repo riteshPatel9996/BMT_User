@@ -83,14 +83,15 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                             id: const Uuid().v4().toString(),
                             name: _nameController.text.trim(),
                             email: _emailController.text.trim(),
-                            phone: widget.phoneNumber.trim(),
+                            phoneNumber: widget.phoneNumber.trim(),
                             createdAt: DateTime.now(),
                             updatedAt: DateTime.now(),
                             isDeleted: false,
-                            isActive: true,
+                            // isActive: true,
                             profileImage: '',
                             userName: '',
-                            firebaseTokens: []);
+                            // firebaseTokens: []
+                        );
                         ref.read(isLoadingProvider.notifier).state = false;
                         context.router.push(UsernameSelectionRoute(user: user));
                       }

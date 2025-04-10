@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter/gestures.dart';
+import 'dart:io' show Platform;
 
 import '../theme/app_colors.dart';
 import '../theme/text_theme.dart';
@@ -230,6 +231,13 @@ class _GoogleMapPickerWidgetState extends State<GoogleMapPickerWidget> {
                   () => EagerGestureRecognizer(),
                 ),
               },
+              mapType: MapType.normal,
+              compassEnabled: true,
+              rotateGesturesEnabled: true,
+              scrollGesturesEnabled: true,
+              tiltGesturesEnabled: true,
+              liteModeEnabled: false,
+              minMaxZoomPreference: const MinMaxZoomPreference(3, 20),
             ),
             if (_isMapLoading)
               Container(

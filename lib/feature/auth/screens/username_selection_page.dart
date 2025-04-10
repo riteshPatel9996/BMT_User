@@ -48,9 +48,9 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
   Future<void> setDataInPrefs(UserModel user) async {
     ref.read(sharedPrefsProvider).setBool(PrefKeys.isLoggedIn, true);
     ref.read(sharedPrefsProvider).setString(PrefKeys.userId, user.id);
-    ref.read(sharedPrefsProvider).setString(PrefKeys.userPhoneNumber, user.phone);
-    ref.read(sharedPrefsProvider).setString(PrefKeys.userFullName, user.name);
-    ref.read(sharedPrefsProvider).setString(PrefKeys.email, user.email);
+    ref.read(sharedPrefsProvider).setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
+    ref.read(sharedPrefsProvider).setString(PrefKeys.userFullName, user.name ?? "");
+    ref.read(sharedPrefsProvider).setString(PrefKeys.email, user.email ?? "");
   }
 
   @override
@@ -66,7 +66,7 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
     bool isLoading = checkUserName.isLoading;
     bool? isUserName = checkUserName.value;
     final fetchAvaialbleUsernames = ref.watch(
-        fetchAvaialbleUsernamesProvider(widget.user.name.split(' ').first));
+        fetchAvaialbleUsernamesProvider(widget.user.name!.split(' ').first));
     final isLoader = ref.watch(isLoadingProvider);
     return Scaffold(
       body: SafeArea(

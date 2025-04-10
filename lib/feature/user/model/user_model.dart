@@ -5,55 +5,48 @@ import 'package:flutter/foundation.dart';
 
 class UserModel {
   final String id;
-  final String name;
-  final String email;
-  final String phone;
-  final DateTime createdAt;
-  final DateTime updatedAt;
   final bool isDeleted;
-  final bool isActive;
-  final String profileImage;
-  final String userName;
-  final List<String> firebaseTokens;
+  String? name;
+  String? userName;
+  String? email;
+  String? phoneNumber;
+  String? profileImage;
+  DateTime? createdAt;
+  DateTime? updatedAt;
+
   UserModel({
     required this.id,
-    required this.name,
-    required this.email,
-    required this.phone,
-    required this.createdAt,
-    required this.updatedAt,
+    this.name,
+    this.email,
+    this.phoneNumber,
+    this.createdAt,
+    this.updatedAt,
     required this.isDeleted,
-    required this.isActive,
-    required this.profileImage,
-    required this.userName,
-    required this.firebaseTokens,
+    this.profileImage,
+    this.userName,
   });
 
   UserModel copyWith({
     String? id,
     String? name,
     String? email,
-    String? phone,
+    String? phoneNumber,
     DateTime? createdAt,
     DateTime? updatedAt,
     bool? isDeleted,
-    bool? isActive,
     String? profileImage,
     String? userName,
-    List<String>? firebaseTokens,
   }) {
     return UserModel(
       id: id ?? this.id,
       name: name ?? this.name,
       email: email ?? this.email,
-      phone: phone ?? this.phone,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isDeleted: isDeleted ?? this.isDeleted,
-      isActive: isActive ?? this.isActive,
       profileImage: profileImage ?? this.profileImage,
       userName: userName ?? this.userName,
-      firebaseTokens: firebaseTokens ?? this.firebaseTokens,
     );
   }
 
@@ -62,31 +55,28 @@ class UserModel {
       'id': id,
       'name': name,
       'email': email,
-      'phone': phone,
-      'createdAt': createdAt.toIso8601String(),
-      'updatedAt': updatedAt.toIso8601String(),
-      'isDeleted': isDeleted,
-      'isActive': isActive,
-      'profileImage': profileImage,
-      'userName': userName,
-      'firebaseTokens': firebaseTokens,
+      'phone_number': phoneNumber,
+      'created_at': createdAt?.toIso8601String(),
+      'updated_at': updatedAt?.toIso8601String(),
+      'soft_delete': isDeleted,
+      'profile_url': profileImage,
+      'username': userName,
     };
   }
 
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
       id: map['id'] as String,
-      name: map['name'] as String,
-      email: map['email'] as String,
-      phone: map['phone'] as String,
-      createdAt: DateTime.parse(map['createdAt'] as String),
-      updatedAt: DateTime.parse(map['updatedAt'] as String),
-      isDeleted: map['isDeleted'] as bool,
-      isActive: map['isActive'] as bool,
-      profileImage: map['profileImage'] as String,
-      userName: map['userName'] as String,
-      firebaseTokens:
-          List<String>.from((map['firebaseTokens'] as List<dynamic>)),
+      name: map['name'] as String?,
+      email: map['email'] as String?,
+      phoneNumber: map['phone_number'] as String?,
+      createdAt:
+          map['created_at'] != null ? DateTime.parse(map['created_at']) : null,
+      updatedAt:
+          map['updated_at'] != null ? DateTime.parse(map['updated_at']) : null,
+      isDeleted: map['soft_delete'] as bool? ?? false,
+      profileImage: map['profile_url'] as String?,
+      userName: map['username'] as String?,
     );
   }
 
@@ -97,7 +87,7 @@ class UserModel {
 
   @override
   String toString() {
-    return 'UserModel(id: $id, name: $name, email: $email, phone: $phone, createdAt: $createdAt, updatedAt: $updatedAt, isDeleted: $isDeleted, isActive: $isActive, profileImage: $profileImage, userName: $userName, firebaseTokens: $firebaseTokens)';
+    return 'UserModel(id: $id, name: $name, email: $email, phone: $phoneNumber, createdAt: $createdAt, updatedAt: $updatedAt, isDeleted: $isDeleted, profileImage: $profileImage, userName: $userName,)';
   }
 
   @override
@@ -108,14 +98,12 @@ class UserModel {
         other.id == id &&
         other.name == name &&
         other.email == email &&
-        other.phone == phone &&
+        other.phoneNumber == phoneNumber &&
         other.createdAt == createdAt &&
         other.updatedAt == updatedAt &&
         other.isDeleted == isDeleted &&
-        other.isActive == isActive &&
         other.profileImage == profileImage &&
-        other.userName == userName &&
-        listEquals(other.firebaseTokens, firebaseTokens);
+        other.userName == userName;
   }
 
   @override
@@ -123,13 +111,11 @@ class UserModel {
     return id.hashCode ^
         name.hashCode ^
         email.hashCode ^
-        phone.hashCode ^
+        phoneNumber.hashCode ^
         createdAt.hashCode ^
         updatedAt.hashCode ^
         isDeleted.hashCode ^
-        isActive.hashCode ^
         profileImage.hashCode ^
-        userName.hashCode ^
-        firebaseTokens.hashCode;
+        userName.hashCode;
   }
 }

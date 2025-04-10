@@ -24,12 +24,10 @@ class TaskCard extends StatelessWidget {
           // Discount badge
           Stack(
             children: [
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  color: Colors.grey.shade200,
-                  child: Image.asset(AppPaths.carPersonIcon),
-                ),
+              Container(
+                width: double.infinity,
+                color: Colors.grey.shade200,
+                child: Image.asset(AppPaths.carPersonIcon),
               ),
               if (isDiscounted)
                 Container(
