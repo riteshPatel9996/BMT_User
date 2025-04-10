@@ -1,25 +1,28 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
+import 'package:bookmytask/feature/profile/widgets/sub_widgets/_address_card_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/constants/paths.dart';
 import '../../../../../core/widgets/google_map.dart';
 import '../../../widgets/add_new_address_sheet.dart';
 import '../../../widgets/wallet_card.dart';
+import '../../../provider/fetch_address_provider.dart';
 
-class AddressPage extends StatefulWidget {
+class AddressPage extends ConsumerStatefulWidget {
   const AddressPage({super.key});
 
   @override
-  State<AddressPage> createState() => _AddressPageState();
+  ConsumerState<AddressPage> createState() => _AddressPageState();
 }
 
-class _AddressPageState extends State<AddressPage> {
+class _AddressPageState extends ConsumerState<AddressPage> {
   @override
   Widget build(BuildContext context) {
+    final addresses = ref.watch(addressProvider);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -75,89 +78,74 @@ class _AddressPageState extends State<AddressPage> {
                         ],
                       ),
                       verticalSpaceMedium,
-                      const _AddressCard(
-                        initial: 'B',
-                        title: 'Bandra home',
-                        address:
-                            'Winston house. A203, near St Anthony Church, Pali Mala, Bandra West, Mumbai 203303',
-                      ),
-                      verticalSpaceSmall,
-                      const _AddressCard(
-                        initial: 'M',
-                        title: "Mom's",
-                        address:
-                            'Winston house. A203, near St Anthony Church, Pali Mala, Bandra West, Mumbai 203303',
-                      ),
-                      verticalSpaceSmall,
-                      const _AddressCard(
-                        initial: 'O',
-                        title: 'Office',
-                        address:
-                            'Winston house. A203, near St Anthony Church, Pali Mala, Bandra West, Mumbai 203303',
+                      addresses.when(
+                        data: (addresses) {
+                          if (addresses.isEmpty) {
+                            return Column(
+                              children: [
+                                verticalSpaceRegular,
+                                Center(
+                                  child: Text(
+                                    'No addresses saved yet',
+                                    style: appTextTheme.titleSmall,
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
+                          return Column(
+                            children: addresses.map((address) {
+                              return Column(
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      AddNewAddressSheet.show(context, addressToEdit: address);
+                                    },
+                                    child: AddressCardWidget(
+                                      initial: address.addressName?[0] ?? 'A',
+                                      title: address.addressName ?? 'Address',
+                                      address: [
+                                        address.buildingName,
+                                        address.houseFlatFloorNo,
+                                        address.directionsToLocation,
+                                        address.area,
+                                        address.pincode,
+                                      ].where((e) => e != null).join(', '),
+                                    ),
+                                  ),
+                                  verticalSpaceSmall,
+                                ],
+                              );
+                            }).toList(),
+                          );
+                        },
+                        loading: () => const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                        error: (error, stack) => Center(
+                          child: Text(
+                            'Error loading addresses: $error',
+                            style: appTextTheme.bodyLarge?.copyWith(
+                              color: Colors.red,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-            AppUtils.ContainerActionButton(text: "Add new address", context: context,
-            onPressed: (){
-              AddNewAddressSheet.show(context);
-            })
-            // Add new address button
+            AppUtils.ContainerActionButton(
+              text: "Add new address",
+              context: context,
+              onPressed: () {
+                AddNewAddressSheet.show(context);
+              },
+            ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _AddressCard extends StatelessWidget {
-  final String initial;
-  final String title;
-  final String address;
-
-  const _AddressCard({
-    required this.initial,
-    required this.title,
-    required this.address,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xffCACACA)),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child:Column(
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: const Color(0XFFf2f2f2),
-                child: Text(
-                  initial,
-                  style: appTextTheme.bodyMedium?.copyWith(color: const Color(0xffCACACA))
-                ),
-              ),
-              horizontalSpaceSmall,
-              Text(
-                title,
-                  style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary)
-              ),
-              const Spacer(),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-          verticalSpaceRegular,
-          Text(
-            address,
-              style: appTextTheme.headlineSmall?.copyWith(color: const Color(0xff6A6A6A))
-          ),
-        ],
-      )
     );
   }
 }

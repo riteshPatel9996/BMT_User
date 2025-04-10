@@ -1,20 +1,67 @@
+import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
+import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseProfileRepository implements ProfileRepository {
   final Ref ref;
 
-  SupabaseProfileRepository(
-      this.ref,
-      this.supabase
-      );
+  SupabaseProfileRepository(this.ref, this.supabase);
 
   final SupabaseClient supabase;
 
+  @override
+  Future<void> saveAddress(AddressModel address) async {
+    try {
+      await supabase.from('address').insert(address.toMap());
+    } catch (e) {
+      throw Failure(e.toString(), 0);
+    }
+  }
 
+  @override
+  Future<Either<Failure, List<AddressModel>>> fetchAddress(
+      String userId) async {
+    try {
+      final response = await supabase
+          .from('address')
+          .select('*, user:user_id(*)')
+          .eq('user_id', userId)
+          .order('created_at', ascending: false);
+      final addresses =
+          response.map<AddressModel>((e) => AddressModel.fromMap(e)).toList();
+      return Right(addresses);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<void> updateAddress(AddressModel address) async {
+    try {
+      await supabase
+          .from('address')
+          .update(address.toMap())
+          .eq('id', address.id!)
+          .eq('user_id', address.userId!);
+    } catch (e) {
+      throw Failure(e.toString(), 0);
+    }
+  }
+
+
+  @override
+  Future<void> deleteAddress(String userId, String addressId) async {
+    try {
+      await supabase
+          .from('address')
+          .delete()
+          .eq('id', addressId)
+          .eq('user_id', userId);
+    } catch (e) {
+      throw Failure(e.toString(), 0);
+    }
+  }
 }
-
-
-
-
