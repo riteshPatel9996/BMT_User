@@ -22,7 +22,7 @@ class ServiceWeb extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ProfileSubHeaderCommon(maxWidth: constraints.maxWidth),
-                      ServiceBody(maxWidth: constraints.maxWidth,),
+                      ServiceBody(maxWidth: constraints.maxWidth),
                       WebFooterSection(width: constraints.maxWidth)
                     ],
                   ),

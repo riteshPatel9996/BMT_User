@@ -1,93 +1,89 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
-
 class UserModel {
-  final String id;
-  final bool isDeleted;
-  String? name;
-  String? userName;
-  String? email;
-  String? phoneNumber;
-  String? profileImage;
-  DateTime? createdAt;
-  DateTime? updatedAt;
+  final String? id;
+  final bool? isDeleted;
+  final String? name;
+  final String? userName;
+  final String? email;
+  final String? phoneNumber;
+  final String? profileImage;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   UserModel({
-    required this.id,
+    this.id,
+    this.isDeleted,
     this.name,
+    this.userName,
     this.email,
     this.phoneNumber,
+    this.profileImage,
     this.createdAt,
     this.updatedAt,
-    required this.isDeleted,
-    this.profileImage,
-    this.userName,
   });
 
   UserModel copyWith({
     String? id,
+    bool? isDeleted,
     String? name,
+    String? userName,
     String? email,
     String? phoneNumber,
+    String? profileImage,
     DateTime? createdAt,
     DateTime? updatedAt,
-    bool? isDeleted,
-    String? profileImage,
-    String? userName,
   }) {
     return UserModel(
       id: id ?? this.id,
+      isDeleted: isDeleted ?? this.isDeleted,
       name: name ?? this.name,
+      userName: userName ?? this.userName,
       email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
+      profileImage: profileImage ?? this.profileImage,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      isDeleted: isDeleted ?? this.isDeleted,
-      profileImage: profileImage ?? this.profileImage,
-      userName: userName ?? this.userName,
     );
   }
 
   Map<String, dynamic> toMap() {
-    return <String, dynamic>{
+    return {
       'id': id,
+      'soft_delete': isDeleted,
       'name': name,
+      'username': userName,
       'email': email,
       'phone_number': phoneNumber,
+      'profile_url': profileImage,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
-      'soft_delete': isDeleted,
-      'profile_url': profileImage,
-      'username': userName,
     };
   }
 
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
-      id: map['id'] as String,
+      id: map['id']?.toString(),
+      isDeleted: map['soft_delete'] as bool? ?? false,
       name: map['name'] as String?,
+      userName: map['username'] as String?,
       email: map['email'] as String?,
       phoneNumber: map['phone_number'] as String?,
-      createdAt:
-          map['created_at'] != null ? DateTime.parse(map['created_at']) : null,
-      updatedAt:
-          map['updated_at'] != null ? DateTime.parse(map['updated_at']) : null,
-      isDeleted: map['soft_delete'] as bool? ?? false,
       profileImage: map['profile_url'] as String?,
-      userName: map['username'] as String?,
+      createdAt: map['created_at'] != null ? DateTime.tryParse(map['created_at']) : null,
+      updatedAt: map['updated_at'] != null ? DateTime.tryParse(map['updated_at']) : null,
     );
   }
 
   String toJson() => json.encode(toMap());
 
   factory UserModel.fromJson(String source) =>
-      UserModel.fromMap(json.decode(source) as Map<String, dynamic>);
+      UserModel.fromMap(json.decode(source));
 
   @override
   String toString() {
-    return 'UserModel(id: $id, name: $name, email: $email, phone: $phoneNumber, createdAt: $createdAt, updatedAt: $updatedAt, isDeleted: $isDeleted, profileImage: $profileImage, userName: $userName,)';
+    return 'UserModel(id: $id, name: $name, email: $email, phone: $phoneNumber, createdAt: $createdAt, updatedAt: $updatedAt, isDeleted: $isDeleted, profileImage: $profileImage, userName: $userName)';
   }
 
   @override
@@ -96,26 +92,26 @@ class UserModel {
 
     return other is UserModel &&
         other.id == id &&
+        other.isDeleted == isDeleted &&
         other.name == name &&
+        other.userName == userName &&
         other.email == email &&
         other.phoneNumber == phoneNumber &&
-        other.createdAt == createdAt &&
-        other.updatedAt == updatedAt &&
-        other.isDeleted == isDeleted &&
         other.profileImage == profileImage &&
-        other.userName == userName;
+        other.createdAt == createdAt &&
+        other.updatedAt == updatedAt;
   }
 
   @override
   int get hashCode {
     return id.hashCode ^
-        name.hashCode ^
-        email.hashCode ^
-        phoneNumber.hashCode ^
-        createdAt.hashCode ^
-        updatedAt.hashCode ^
-        isDeleted.hashCode ^
-        profileImage.hashCode ^
-        userName.hashCode;
+    isDeleted.hashCode ^
+    name.hashCode ^
+    userName.hashCode ^
+    email.hashCode ^
+    phoneNumber.hashCode ^
+    profileImage.hashCode ^
+    createdAt.hashCode ^
+    updatedAt.hashCode;
   }
 }

@@ -3,7 +3,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:bookmytask/feature/task/models/service.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 
 class CategoryServiceCard extends StatelessWidget {
@@ -30,11 +30,12 @@ class CategoryServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("serviceId ${service.id}");
     return SymmetricPadding.horizontal(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (hasMembership && service.directPriceDiscountFactor != null && service.directPriceDiscountFactor != 0)
+          if (service.discountValue != null && service.discountValue != 0)
             Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -50,10 +51,10 @@ class CategoryServiceCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Flat ${service.directPriceDiscountFactor ?? 0}% off',
+                  'Flat ${service.discountValue ?? 0}% off',
                   style: appTextTheme.titleSmall?.copyWith(fontSize: 14),
                 )),
-          if(!hasMembership && service.directPriceDiscountFactor != null && service.directPriceDiscountFactor != 0)
+          if(service.discountValue != null && service.discountValue != 0) //todo: add membership check
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -71,7 +72,7 @@ class CategoryServiceCard extends StatelessWidget {
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8)),
               child: Text(
-                '${service.directPriceDiscountFactor ?? 0}% Savings',
+                '${service.discountValue ?? 0}% Savings',
                 style: appTextTheme.bodySmall?.copyWith(
                   color: Colors.white,
                 ),
@@ -139,7 +140,7 @@ class CategoryServiceCard extends StatelessWidget {
                             children: [
                               if (subtitle != null)
                                 Text(
-                                  '₹${service.directPrice ?? 0}',
+                                  '₹${service.price ?? 0}',
                                   style: appTextTheme.headlineSmall?.copyWith(
                                       decoration: TextDecoration.lineThrough,
                                       color: Colors.grey.shade400),
@@ -153,10 +154,10 @@ class CategoryServiceCard extends StatelessWidget {
                                 text: TextSpan(
                                   style: appTextTheme.headlineSmall,
                                   children: [
-                                    if (service.directPriceDiscountFactor != null &&
-                                        service.directPriceDiscountFactor != 0) ...[
+                                    if (service.discountValue != null &&
+                                        service.discountValue != 0) ...[
                                       TextSpan(
-                                        text: '₹${service.directPrice ?? 0}',
+                                        text: '₹${service.price ?? 0}',
                                         style: appTextTheme.headlineSmall?.copyWith(
                                           color: AppColors.greyColor2,
                                           decoration: TextDecoration.lineThrough,
@@ -164,11 +165,11 @@ class CategoryServiceCard extends StatelessWidget {
                                       ),
                                       const TextSpan(text: ' '),
                                       TextSpan(
-                                        text: '₹${((service.directPrice ?? 0) * (1 - (service.directPriceDiscountFactor ?? 0))).toStringAsFixed(2)}',
+                                        text: '₹${service.finalPrice?.toStringAsFixed(2)}',
                                       ),
                                     ] else ...[
                                       TextSpan(
-                                        text: '₹${service.directPrice ?? 0}',
+                                        text: '₹${service.price ?? 0}',
                                       ),
                                     ],
                                     // Duration part

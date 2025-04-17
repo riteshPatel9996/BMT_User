@@ -66,7 +66,7 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
 
   Future<void> setDataInPrefs(UserModel user) async {
     ref.read(sharedPrefsProvider).setBool(PrefKeys.isLoggedIn, true);
-    ref.read(sharedPrefsProvider).setString(PrefKeys.userId, user.id);
+    ref.read(sharedPrefsProvider).setString(PrefKeys.userId, user.id! );
     ref
         .read(sharedPrefsProvider)
         .setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");

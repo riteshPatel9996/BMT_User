@@ -60,6 +60,7 @@ class DiscountServicesWidget extends ConsumerWidget {
                       return InkWell(
                         onTap: () {
                           ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
+                          print("CATEGORY ID::::::: ${categories[index].id}");
                           context.router.push(const TaskCategoriesRoute());
                         },
                         child: ServiceItemCard(
@@ -96,8 +97,13 @@ class DiscountServicesWidget extends ConsumerWidget {
                           scrollDirection: Axis.horizontal,
                           itemCount: categories.length,
                           itemBuilder: (context, index) {
-                            return ServiceItemCard(
-                              category: categories[index],
+                            return InkWell(
+                              onTap: (){
+                                Navigator.push(context, MaterialPageRoute(builder: (context)=> ServiceWeb()));
+                              },
+                              child: ServiceItemCard(
+                                category: categories[index],
+                              ),
                             );
                           },
                           separatorBuilder: (BuildContext context, int index) {

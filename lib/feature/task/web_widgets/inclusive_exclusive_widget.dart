@@ -1,12 +1,13 @@
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/task/provider/fetch_inclusion_exclusion_provider.dart';
+import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ServiceInclusionGroupWidget extends ConsumerStatefulWidget {
-  const ServiceInclusionGroupWidget({super.key});
+  const ServiceInclusionGroupWidget({required this.serviceId, super.key});
+  final int serviceId;
 
   @override
   ConsumerState<ServiceInclusionGroupWidget> createState() => _ServiceInclusionGroupWidgetState();
@@ -15,7 +16,7 @@ class ServiceInclusionGroupWidget extends ConsumerStatefulWidget {
 class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGroupWidget> {
   @override
   Widget build(BuildContext context) {
-    final inclusionExclusionAsync = ref.watch(inclusionExclusionProvider);
+    final inclusionExclusionAsync = ref.watch(inclusionExclusionProvider(widget.serviceId));
     return   inclusionExclusionAsync.when(
       data: (inclusionExclusion) {
         final Map<String, List<dynamic>> groupedServices = {};
