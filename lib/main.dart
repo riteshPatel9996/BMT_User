@@ -48,6 +48,7 @@ class _MyAppState extends ConsumerState<MyApp> {
         routerConfig: appRouter.config(),
         title: 'Book My Task',
         theme: AppTheme.lightTheme,
+        debugShowCheckedModeBanner: false,
       ),
     );
   }

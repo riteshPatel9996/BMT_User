@@ -96,8 +96,13 @@ class DiscountServicesWidget extends ConsumerWidget {
                           scrollDirection: Axis.horizontal,
                           itemCount: categories.length,
                           itemBuilder: (context, index) {
-                            return ServiceItemCard(
-                              category: categories[index],
+                            return InkWell(
+                              onTap: (){
+                                Navigator.push(context, MaterialPageRoute(builder: (BuildContext context) => const ServiceWeb()));
+                              },
+                              child: ServiceItemCard(
+                                category: categories[index],
+                              ),
                             );
                           },
                           separatorBuilder: (BuildContext context, int index) {

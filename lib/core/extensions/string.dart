@@ -11,4 +11,10 @@ extension StringExtension on String {
       return "${match[0]![0].toUpperCase()}${match[0]!.substring(1).toLowerCase()}";
     }).replaceAll(RegExp(r'([_\-])+'), ' ');
   }
+
+  String getArticle() {
+    if (isEmpty) return 'a';
+    final firstLetter = trim().toLowerCase()[0];
+    return 'aeiou'.contains(firstLetter) ? 'an' : 'a';
+  }
 }
