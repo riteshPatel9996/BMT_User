@@ -12,6 +12,7 @@ import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_wid
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/symmetric_padding.dart';
@@ -21,12 +22,25 @@ import '../widgets/billing_section_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
 
-class YourTaskList extends ConsumerWidget {
+class YourTaskList extends ConsumerStatefulWidget {
   const YourTaskList({this.service, super.key});
   final ServiceModel? service;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<YourTaskList> createState() => _YourTaskListState();
+}
+
+class _YourTaskListState extends ConsumerState<YourTaskList> {
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _isLoadingNotifier.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final bookingData = ref.watch(bookingProvider);
     final hasNote = bookingData.notes != null && bookingData.notes!.isNotEmpty;
 
@@ -61,7 +75,7 @@ class YourTaskList extends ConsumerWidget {
                         ],
                       ),
                       verticalSpaceRegular,
-                      TaskDetailsSection(service: service),
+                      TaskDetailsSection(service: widget.service),
                       verticalSpaceRegular,
                       const ClubCardTask(),
                       verticalSpaceRegular,
@@ -143,7 +157,7 @@ class YourTaskList extends ConsumerWidget {
                       const CancellationPolicyWidget(),
                       verticalSpaceRegular,
                       BillingSection(
-                        service: service,
+                        service: widget.service,
                       ),
                       verticalSpaceLarge
                     ],
@@ -196,83 +210,99 @@ class YourTaskList extends ConsumerWidget {
                       ],
                     ),
                     const Spacer(),
-                    ElevatedButton(
-                        onPressed: () {
-                          final bookingData = ref.read(bookingProvider);
-                          final userDetails = ref.read(fetchCurrentUserProvider).value;
-                          final addresses = ref.read(addressProvider).value;
-                          
-                          // Validate schedule date is selected
-                          if (bookingData.taskSchedule == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Please select a date and time to schedule the task'),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
-                          }
-                          
-                          // Get name and phone from booking data or default to user details
-                          final name = bookingData.name?.isNotEmpty == true
-                              ? bookingData.name
-                              : userDetails?.name;
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _isLoadingNotifier,
+                      builder: (context, isLoading, _) {
+                        return ElevatedButton(
+                            onPressed: isLoading ? null : () {
+                              _isLoadingNotifier.value = true;
                               
-                          final phone = bookingData.phoneNumber?.isNotEmpty == true
-                              ? bookingData.phoneNumber
-                              : userDetails?.phoneNumber;
-                          
-                          // Use address from booking data or default to first saved address
-                          final addressId = bookingData.address?.id ?? 
-                              (addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
-                          
-                          final booking = BookingModel(
-                            tax: 0,
-                            serviceId: service?.id,
-                            addressId: addressId,
-                            scheduleSlot: bookingData.taskSchedule,
-                            subTotal: bookingData.subTotal,
-                            note: bookingData.notes,
-                            name: name,
-                            phone: phone,
-                          );
+                              final bookingData = ref.read(bookingProvider);
+                              final userDetails = ref.read(fetchCurrentUserProvider).value;
+                              final addresses = ref.read(addressProvider).value;
+                              
+                              // Validate schedule date is selected
+                              if (bookingData.taskSchedule == null) {
+                                _isLoadingNotifier.value = false;
+                                Fluttertoast.showToast(
+                                  msg: 'Please select a date and time to schedule the task',
+                                  toastLength: Toast.LENGTH_SHORT,
+                                  gravity: ToastGravity.BOTTOM,
+                                  timeInSecForIosWeb: 1,
+                                  backgroundColor: Colors.red,
+                                  textColor: Colors.white,
+                                  fontSize: 16.0
+                                );
+                                return;
+                              }
+                              
+                              // Get name and phone from booking data or default to user details
+                              final name = bookingData.name?.isNotEmpty == true
+                                  ? bookingData.name
+                                  : userDetails?.name;
+                                  
+                              final phone = bookingData.phoneNumber?.isNotEmpty == true
+                                  ? bookingData.phoneNumber
+                                  : userDetails?.phoneNumber;
+                              
+                              // Use address from booking data or default to first saved address
+                              final addressId = bookingData.address?.id ?? 
+                                  (addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
+                              
+                              final booking = BookingModel(
+                                tax: 0,
+                                serviceId: widget.service?.id,
+                                addressId: addressId,
+                                scheduleSlot: bookingData.taskSchedule,
+                                subTotal: bookingData.subTotal,
+                                note: bookingData.notes,
+                                name: name,
+                                phone: phone,
+                              );
 
-                          print("Booking time ::: ${bookingData.taskSchedule}");
-                          ref.read(taskRepositoryProvider).addBooking(booking).then(
-                            (result) => result.fold(
-                              (failure) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Booking failed: ${failure.message}'),
-                                    backgroundColor: Colors.red,
+                              ref.read(taskRepositoryProvider).addBooking(booking).then(
+                                (result) => result.fold(
+                                  (failure) {
+                                    _isLoadingNotifier.value = false;
+                                    Fluttertoast.showToast(
+                                      msg: 'Booking failed: ${failure.message}',
+                                      toastLength: Toast.LENGTH_SHORT,
+                                      gravity: ToastGravity.BOTTOM,
+                                      timeInSecForIosWeb: 1,
+                                      backgroundColor: Colors.red,
+                                      textColor: Colors.white,
+                                      fontSize: 16.0
+                                    );
+                                  },
+                                  (bookingId) {
+                                    _isLoadingNotifier.value = false;
+                                    ref.read(bookingProvider.notifier).reset();
+
+                                    Navigator.push(context, MaterialPageRoute(builder: (context) => BookingConfirmedScreen(
+                                      bookingId: bookingId,
+                                    )));
+                                  },
+                                ),
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 40.0),
+                              child: isLoading 
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.0,
+                                    ),
+                                  )
+                                : Text(
+                                    "Book task",
+                                    style: appTextTheme.bodyMedium,
                                   ),
-                                );
-                              },
-                              (bookingId) {
-                                // Reset booking provider state after successful booking
-                                ref.read(bookingProvider.notifier).reset();
-                                
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Booking successful!'),
-                                    backgroundColor: Colors.green,
-                                  ),
-                                );
-                                print("Booking id ::: $bookingId");
-                                Navigator.push(context, MaterialPageRoute(builder: (context) => BookingConfirmedScreen(
-                                  bookingId: bookingId,
-                                )));
-                              },
-                            ),
-                          );
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 40.0),
-                          child: Text(
-                            "Book task",
-                            style: appTextTheme.bodyMedium,
-                          ),
-                        )),
+                            ));
+                      }
+                    ),
                   ],
                 ))
           ],

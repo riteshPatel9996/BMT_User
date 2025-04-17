@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_note_model.dart';
@@ -162,47 +163,40 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, BookingModel>> fetchBookingById(
-      int bookingId) async {
+  Future<Either<Failure, BookingModel>> fetchBookingById(int bookingId) async {
     try {
-      print("Fetching booking with ID: $bookingId");
-      
       final res = await supabaseDatabase
           .from('bookings')
           .select('*, service:service_id(*), address:address_id(*)')
           .eq('id', bookingId)
           .single();
-      
-      if (res == null) {
-        print("No booking found with ID: $bookingId");
-        return Left(Failure("Booking not found", 404));
-      }
-      
-      try {
-        // Log keys for debugging
-        print("Booking data keys: ${res.keys.toList()}");
-        if (res.containsKey('service')) {
-          print("Service data present");
-        } else {
-          print("Service data missing");
-        }
-        
-        if (res.containsKey('address')) {
-          print("Address data present");
-        } else {
-          print("Address data missing");
-        }
-        
-        final booking = BookingModel.fromJson(res);
-        return Right(booking);
-      } catch (parseError) {
-        print("Error parsing booking data: $parseError");
-        print("Raw booking data: $res");
-        return Left(Failure("Error parsing booking data: $parseError", 500));
-      }
+
+      final booking = BookingModel.fromJson(res);
+      return Right(booking);
     } catch (e) {
-      print("Error fetching booking: $e");
-      return Left(Failure(e.toString(), 0));
+      if (e.toString().contains('Row not found')) {
+        return const Left(Failure("Booking not found", 404));
+      }
+      return Left(Failure("Error fetching booking: $e", 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, FaqModel>> fetchFAQById(int serviceId) async {
+    try {
+      final res = await supabaseDatabase
+          .from('service_faq')
+          .select()
+          .eq('service_id', serviceId)
+          .single();
+
+      final faq = FaqModel.fromJson(res);
+      return Right(faq);
+    } catch (e) {
+      if (e.toString().contains('Row not found')) {
+        return const Left(Failure("faq not found", 404));
+      }
+      return Left(Failure("Error fetching booking: $e", 500));
     }
   }
 

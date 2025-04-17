@@ -2,6 +2,7 @@ import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/core/provider/supabase_database_provider.dart';
 import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_note_model.dart';
@@ -32,4 +33,5 @@ abstract class TaskRepository {
 
   Future<Either<Failure, int>> addBooking(BookingModel booking);
   Future<Either<Failure, BookingModel>> fetchBookingById(int bookingId);
+  Future<Either<Failure, FaqModel>> fetchFAQById(int serviceId);
 }

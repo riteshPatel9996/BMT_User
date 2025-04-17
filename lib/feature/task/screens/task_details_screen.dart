@@ -11,6 +11,7 @@ import 'package:bookmytask/feature/task/providers/service_procedure_step_provide
 import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
+import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -69,6 +70,14 @@ class TaskDetails extends ConsumerStatefulWidget {
 }
 
 class _TaskDetailsState extends ConsumerState<TaskDetails> {
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _isLoadingNotifier.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -93,7 +102,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                   const BmTaskAssuranceCard(),
                    TaskNotesCard(serviceId: widget.service.id ?? 0,),
                    ServiceProcedureCard(serviceId:widget.service.id ?? 0,),
-                  const FaqCard(),
+                   TaskFaqWidget(serviceId: widget.service.id ?? 0,),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Text(
@@ -396,31 +405,50 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
       padding: const EdgeInsets.all(16),
       child: SizedBox(
         width: double.infinity,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
-          ),
-          onPressed: () {
-            showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (context) => AddTaskModelSheet(
-                service: widget.service,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: _isLoadingNotifier,
+          builder: (context, isLoading, _) {
+            return ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
               ),
+              onPressed: isLoading ? null : () {
+                _isLoadingNotifier.value = true;
+                
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) {
+                    _isLoadingNotifier.value = false;
+                    return AddTaskModelSheet(
+                      service: widget.service,
+                    );
+                  },
+                );
+              },
+              child: isLoading 
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.0,
+                      ),
+                    )
+                  : const Text(
+                      'Add task',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
+                    ),
             );
           },
-          child: const Text(
-            'Add task',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-            ),
-          ),
         ),
       ),
     );
