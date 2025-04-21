@@ -2,10 +2,9 @@ import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../repositories/task_repository.dart';
 
-final initialQuestionProvider = FutureProvider.family<QuestionModel, int>((ref, serviceId) async {
+final initialQuestionProvider = FutureProvider.autoDispose.family<QuestionModel, int>((ref, serviceId) async {
   final repository = ref.watch(taskRepositoryProvider);
   final result = await repository.getInitialQuestion(serviceId);
   return result.fold(
@@ -18,7 +17,7 @@ final initialQuestionProvider = FutureProvider.family<QuestionModel, int>((ref, 
   );
 });
 
-final questionOptionsProvider = FutureProvider.family<List<OptionModel>, int>((ref, questionId) async {
+final questionOptionsProvider = FutureProvider.autoDispose.family<List<OptionModel>, int>((ref, questionId) async {
   final repository = ref.watch(taskRepositoryProvider);
   final result = await repository.getQuestionOptions(questionId);
   return result.fold(
@@ -41,12 +40,12 @@ class OptionSelectionData {
   });
 }
 
-final selectedOptionsProvider = StateProvider<Map<int, OptionSelectionData>>((ref) => {});
+final selectedOptionsProvider = StateProvider.autoDispose<Map<int, OptionSelectionData>>((ref) => {});
 
-final questionHistoryProvider = StateProvider<List<QuestionModel>>((ref) => []);
-final currentQuestionIndexProvider = StateProvider<int>((ref) => 0);
+final questionHistoryProvider = StateProvider.autoDispose<List<QuestionModel>>((ref) => []);
+final currentQuestionIndexProvider = StateProvider.autoDispose<int>((ref) => 0);
 
-final nextQuestionsProvider = FutureProvider.family<List<QuestionModel>, ({
+final nextQuestionsProvider = FutureProvider.autoDispose.family<List<QuestionModel>, ({
 int serviceId,
 int parentQuestionId,
 int parentOptionId,
@@ -70,7 +69,7 @@ OptionType? optionType,
   );
 });
 
-final totalPriceProvider = Provider<num>((ref) {
+final totalPriceProvider = Provider.autoDispose<num>((ref) {
   final selectedOptions = ref.watch(selectedOptionsProvider);
 
   return selectedOptions.values.fold(0, (total, selection) {
@@ -120,7 +119,7 @@ final isQuestionnaireCompleteProvider = Provider.autoDispose<AsyncValue<bool>>((
   return nextQuestionsAsync.whenData((questions) => questions.isEmpty);
 });
 
-final linkedServiceProvider = FutureProvider.family<ServiceModel, int>((ref, serviceId) async {
+final linkedServiceProvider = FutureProvider.autoDispose.family<ServiceModel, int>((ref, serviceId) async {
   final repository = ref.watch(taskRepositoryProvider);
   final result = await repository.getServiceById(serviceId);
   return result.fold(
