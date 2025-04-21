@@ -26,6 +26,7 @@ class EmailLoginPage extends ConsumerStatefulWidget {
 class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
   final _formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
+  final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -49,12 +50,13 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
 
   void login() async {
     if (_formKey.currentState!.validate()) {
-      final value = await ref.read(authRepositoryProvider).signInWithEmail(
-            _emailController.text.trim(),
-            _passwordController.text.trim(),
+      _isLoading.value = true;
+      final res = await ref.read(authRepositoryProvider).signInWithEmail(
+            email: _emailController.text.trim(),
+            password: _passwordController.text.trim(),
           );
-
-      value.fold((l) {
+      res.fold((l) {
+        _isLoading.value = false;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Error when try to login ${l.toString()}"),
@@ -63,7 +65,8 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
           ),
         );
       }, (r) async {
-        await ref
+        _isLoading.value = false;
+        final userId = await ref
             .read(sharedPrefsProvider)
             .setString(PrefKeys.userId, r.user!.id);
         context.router.replace(const HomeRoute());
@@ -153,24 +156,34 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
                 },
               ),
               verticalSpaceRegular,
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: login,
-                  child: const Text(
-                    'Continue',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
+              ValueListenableBuilder<bool>(
+                  valueListenable: _isLoading,
+                  builder: (context, isLoading, _) {
+                    return SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                            onPressed: isLoading ? null : login,
+                            child: isLoading
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.0,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Continue',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  )));
+                  }),
             ],
           ),
         ),
-
         verticalSpaceRegular,
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
