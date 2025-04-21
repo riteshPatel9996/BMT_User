@@ -10,9 +10,10 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 });
 
 abstract class AuthRepository {
-  Future<Either<AuthFailure, AuthResponse>> signUpWithEmail(String email, String password);
-  Future<Either<AuthFailure, AuthResponse>> signInWithEmail(
+  Future<Either<AuthFailure, AuthResponse>> signUpWithEmail(
       String email, String password);
+  Future<Either<AuthFailure, AuthResponse>> signInWithEmail(
+      {required String email, required String password});
   Future<Either<AuthFailure, void>> signOut();
   Future<Either<AuthFailure, void>> sendResetEmail(String email);
   Future<Either<AuthFailure, void>> updatePassword(String password);

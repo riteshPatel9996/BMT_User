@@ -18,8 +18,8 @@ class SupabaseAuthRepoistory implements AuthRepository {
   }
 
   @override
-  Future<Either<AuthFailure, AuthResponse>> signInWithEmail(
-      String email, String password) async {
+  Future<Either<AuthFailure, AuthResponse>> signInWithEmail({
+      required String email, required String password}) async {
     try {
       final user = await supabaseAuth.signInWithPassword(
           email: email, password: password);
