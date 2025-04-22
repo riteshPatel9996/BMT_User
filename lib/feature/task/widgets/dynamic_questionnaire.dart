@@ -237,35 +237,29 @@ class _DynamicQuestionnaireWidgetState
                   ),
                 ),
                 if (option.price != null) ...[
-                  Text(
-                    '₹${option.price ?? '-'}',
-                    style: appTextTheme.titleSmall?.copyWith(
-                      color: isSelected ? Colors.white : AppColors.primary,
-                      fontSize: 12
-                    ),
-                  ),
-                  /*RichText(
+                  RichText(
                     text: TextSpan(
                       style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
                       children: [
-                        if (option.disc != null &&
-                            linkedService.discountValue! > 0) ...[
+                        if (option.discountType != null) ...[
                           TextSpan(
-                            text: '₹${linkedService.price}',
+                            text: '₹${option.price}',
                             style: TextStyle(
                               decoration: TextDecoration.lineThrough,
-                              color: Colors.white.withOpacity(0.6),
+                              color: isSelected ? Colors.white.withOpacity(0.6) : AppColors.greyColor2,
+                              fontSize: 12
                             ),
                           ),
-                          const TextSpan(text: ' '),
+                          const TextSpan(text: '  '),
                           TextSpan(
-                            text: '₹${linkedService.finalPrice?.toStringAsFixed(2)}',
+                            text: '₹${option.finalPrice?.toStringAsFixed(2)}',
+                            style: TextStyle(color: isSelected ? Colors.white : AppColors.primary, fontSize: 12)
                           ),
                         ] else
-                          TextSpan(text: '₹${linkedService.price}'),
+                          TextSpan(text: '₹${option.price}', style: TextStyle(color: isSelected ? Colors.white : AppColors.primary, fontSize: 12)),
                       ],
                     ),
-                  ),*/
+                  ),
                 ],
               ],
             ),
@@ -590,9 +584,7 @@ class _DynamicQuestionnaireWidgetState
   }
 
   void _updateCounter(OptionModel option, int questionId, int newCount) async {
-
     final selectedOptions = ref.read(selectedOptionsProvider);
-
     final totalPrice = (option.perUnitPrice ?? 0) * newCount;
 
     final selectionData = OptionSelectionData(
