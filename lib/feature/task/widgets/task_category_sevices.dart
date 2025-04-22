@@ -17,7 +17,7 @@ class ServicesList extends ConsumerWidget {
     return servicesAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stackTrace) {
-        debugPrint("ERROR CAUGHT:::::::: ${error} \n $stackTrace");
+        debugPrint("ERROR CAUGHT:::::::: $error \n $stackTrace");
         return Center(
           child: Text('Error:::::: ${error.toString()}'),
         );
@@ -42,22 +42,20 @@ class ServicesList extends ConsumerWidget {
                   builder: (context) => const TaskDetailsScreen(),
                 );
               },
-              hasMembership: false, //todo: figure out whether the current user has a membership or not
               onAddTaskTap: () {
-                if(services[index].pricingType == "QUESTION_BASED") {
+                if(service.pricingType == "QUESTION_BASED") {
                   showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
                   builder: (context) =>   CommonBottomSheet(
-                    child: DynamicQuestionnaireWidget(serviceName: services[index].name ?? '-', serviceId: services[index].id ?? -999),
+                    child: DynamicQuestionnaireWidget(serviceName: service.name ?? '-', serviceId: service.id ?? -999),
                     //Express Cleaning
                   ),
                 );
                 }
               },
-              hasDiscount: (service.discountValue ?? 0) > 0,
-              service: services[index]
+              service: service
             );
           },
           separatorBuilder: (BuildContext context, int index) {

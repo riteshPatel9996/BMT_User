@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
@@ -22,9 +24,7 @@ class TaskRepositoryImpl implements TaskRepository {
           .select()
           .eq('soft_delete', false);
 
-      final tags = response
-          .map((tag) => TagModel.fromMap(tag))
-          .toList();
+      final tags = response.map((tag) => TagModel.fromMap(tag)).toList();
 
       return Right(tags);
     } catch (e) {
@@ -35,13 +35,10 @@ class TaskRepositoryImpl implements TaskRepository {
   @override
   Future<Either<Failure, List<ServiceModel>>> getServices(
       int categoryId) async {
-    print("Getting services for $categoryId");
+    log("Getting services for $categoryId");
     try {
-      final response = await supabaseDatabase
-          .rpc('get_services', params: {
-        '_user_id': userId,
-        '_category_id': categoryId
-      });
+      final response = await supabaseDatabase.rpc('get_services',
+          params: {'_user_id': userId, '_category_id': categoryId});
       final services = (response as List)
           .map((service) => ServiceModel.fromJson(service))
           .toList();
@@ -56,8 +53,7 @@ class TaskRepositoryImpl implements TaskRepository {
   Future<Either<Failure, List<ServiceModel>>> getServicesByTag(
       int categoryId, int tagId) async {
     try {
-      final response = await supabaseDatabase
-          .rpc('get_services', params: {
+      final response = await supabaseDatabase.rpc('get_services', params: {
         '_user_id': userId,
         '_category_id': categoryId,
         '_tag_id': tagId,
@@ -74,7 +70,8 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, QuestionModel>> getInitialQuestion(int serviceId) async {
+  Future<Either<Failure, QuestionModel>> getInitialQuestion(
+      int serviceId) async {
     try {
       final response = await supabaseDatabase
           .from('questions_with_heirarchy_view')
@@ -92,17 +89,18 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(int questionId) async {
+  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(
+      int questionId) async {
     try {
       final response = await supabaseDatabase
-          .from('options_with_pricing_view')
-          .select()
+          .rpc('get_options_with_pricing', params: {'_user_id': userId})
           .eq('question_id', questionId)
-          .eq('soft_delete', false);
+          .eq('soft_deleted', false);
 
-      final options = response
-          .map((option) => OptionModel.fromJson(option))
-          .toList();
+      log("RESPONSE::::::::::::::: $response");
+
+      final options = List<OptionModel>.from(
+          response.map((option) => OptionModel.fromJson(option)));
 
       return Right(options);
     } catch (e) {
@@ -112,10 +110,10 @@ class TaskRepositoryImpl implements TaskRepository {
 
   @override
   Future<Either<Failure, List<QuestionModel>>> getNextQuestions(
-      int serviceId,
-      int parentQuestionId,
-      int parentOptionId,
-      ) async {
+    int serviceId,
+    int parentQuestionId,
+    int parentOptionId,
+  ) async {
     try {
       final response = await supabaseDatabase
           .from('questions_with_heirarchy_view')
@@ -125,9 +123,8 @@ class TaskRepositoryImpl implements TaskRepository {
           .eq('parent_option_id', parentOptionId)
           .eq('soft_delete', false);
 
-      final questions = response
-          .map((question) => QuestionModel.fromJson(question))
-          .toList();
+      final questions =
+          response.map((question) => QuestionModel.fromJson(question)).toList();
 
       return Right(questions);
     } catch (e) {

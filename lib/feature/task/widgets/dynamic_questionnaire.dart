@@ -1,4 +1,3 @@
-import 'package:bookmytask/core/extensions/string.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:flutter/material.dart';
@@ -52,52 +51,6 @@ class _DynamicQuestionnaireWidgetState
       }
     }
   }
-
-  /*void _handleOptionSelection(OptionModel option, int questionId) async {
-    try {
-      final selectedOptions = ref.read(selectedOptionsProvider);
-
-      // Update selected option with price
-      ref.read(selectedOptionsProvider.notifier).state = {
-        ...selectedOptions,
-        questionId: (optionId: option.id ?? -999, price: option.price),
-      };
-
-      // Fetch next questions
-      final nextQuestionsResult = await ref.read(
-        nextQuestionsProvider((
-        serviceId: widget.serviceId,
-        parentQuestionId: questionId,
-        parentOptionId: option.id ?? -999,
-        )).future,
-      );
-
-      if (nextQuestionsResult.isNotEmpty) {
-        final history = ref.read(questionHistoryProvider);
-        final currentIndex = ref.read(currentQuestionIndexProvider);
-
-        // Remove any forward history if we're not at the end
-        final newHistory = history.sublist(0, currentIndex + 1);
-        newHistory.add(nextQuestionsResult.first);
-
-        ref.read(questionHistoryProvider.notifier).state = newHistory;
-        ref.read(currentQuestionIndexProvider.notifier).state = currentIndex + 1;
-
-        // Scroll to top when new question appears
-        _scrollController.animateTo(
-          0,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${e.toString()}')),
-        );
-      }
-    }
-  }*/
 
   void _handleBack() {
     final currentIndex = ref.read(currentQuestionIndexProvider);
@@ -154,10 +107,11 @@ class _DynamicQuestionnaireWidgetState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                verticalSpaceSmall,
                 Text(
                   widget.serviceName,
                   style: appTextTheme.titleMedium
-                      ?.copyWith(color: AppColors.secondary),
+                      ?.copyWith(color: AppColors.secondary, fontSize: 22),
                 ),
                 verticalSpaceMoreThanRegular,
                 if (history.isNotEmpty) ...[
@@ -170,7 +124,7 @@ class _DynamicQuestionnaireWidgetState
                     child: _buildQuestionContent(history[currentIndex]),
                   ),
                   verticalSpaceMoreThanRegular,
-                  _buildProgressIndicator(history.length, currentIndex),
+                  Center(child: _buildProgressIndicator(history.length, currentIndex)),
                 ] else
                   const Center(child: CircularProgressIndicator()),
               ],
@@ -178,11 +132,11 @@ class _DynamicQuestionnaireWidgetState
           ),
           verticalSpaceRegular,
           isCompleteAsync.when(
-            loading: () => SizedBox.shrink(),
-            error: (_, __) => SizedBox.shrink(),
+            loading: () => const SizedBox.shrink(),
+            error: (_, __) => const SizedBox.shrink(),
             data: (isComplete) => isComplete
                 ? _buildSummaryFooter(totalPrice)
-                : SizedBox.shrink(),
+                : const SizedBox.shrink(),
           ),
         ],
       ),
@@ -195,7 +149,7 @@ class _DynamicQuestionnaireWidgetState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(question.title ?? '-', style: appTextTheme.titleMedium),
+        Text(question.title ?? '-', style: appTextTheme.titleMedium?.copyWith(fontSize: 22)),
         if ((question.description ?? '').isNotEmpty) ...[
           verticalSpaceSmall,
           Text(
@@ -265,7 +219,7 @@ class _DynamicQuestionnaireWidgetState
                         option.title ?? '-',
                         style: appTextTheme.titleSmall?.copyWith(
                           color: isSelected ? Colors.white : AppColors.primary,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 14
                         ),
                       ),
                       if ((option.description ?? '').isNotEmpty) ...[
@@ -287,8 +241,31 @@ class _DynamicQuestionnaireWidgetState
                     '₹${option.price ?? '-'}',
                     style: appTextTheme.titleSmall?.copyWith(
                       color: isSelected ? Colors.white : AppColors.primary,
+                      fontSize: 12
                     ),
                   ),
+                  /*RichText(
+                    text: TextSpan(
+                      style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                      children: [
+                        if (option.disc != null &&
+                            linkedService.discountValue! > 0) ...[
+                          TextSpan(
+                            text: '₹${linkedService.price}',
+                            style: TextStyle(
+                              decoration: TextDecoration.lineThrough,
+                              color: Colors.white.withOpacity(0.6),
+                            ),
+                          ),
+                          const TextSpan(text: ' '),
+                          TextSpan(
+                            text: '₹${linkedService.finalPrice?.toStringAsFixed(2)}',
+                          ),
+                        ] else
+                          TextSpan(text: '₹${linkedService.price}'),
+                      ],
+                    ),
+                  ),*/
                 ],
               ],
             ),
@@ -319,69 +296,73 @@ class _DynamicQuestionnaireWidgetState
     final selectedOptions = ref.watch(selectedOptionsProvider);
     final currentCount = selectedOptions[questionId]?.quantity ?? option.minUnit ?? 0;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: Colors.white,
-        border: Border.all(color: const Color(0xffCACACA)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return InkWell(
+      onTap: () => _handleOptionSelection(option, questionId),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.white,
+          border: Border.all(color: isSelected ? AppColors.primary : const Color(0xffCACACA)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   option.title ?? '-',
                   style: appTextTheme.titleSmall?.copyWith(
+                    fontSize: 14,
                     color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                if ((option.description ?? '').isNotEmpty) ...[
-                  verticalSpaceSmall,
+                if (option.perUnitPrice != null)
                   Text(
-                    option.description ?? '-',
-                    style: appTextTheme.bodySmall?.copyWith(
-                      color: AppColors.secondary,
+                    '₹${option.perUnitPrice! * currentCount}',
+                    style: appTextTheme.titleSmall?.copyWith(
+                      color: AppColors.primary,
+                      fontSize: 12
                     ),
                   ),
-                ],
               ],
             ),
-          ),
-          Row(
-            children: [
-              IconButton(
-                onPressed: currentCount > (option.minUnit ?? 0)
-                    ? () => _updateCounter(option, questionId, currentCount - 1)
-                    : null,
-                icon: const Icon(Icons.remove_circle_outline),
-                color: AppColors.secondary,
-              ),
+            if ((option.description ?? '').isNotEmpty) ...[
+              verticalSpaceSmall,
               Text(
-                currentCount.toString(),
-                style: appTextTheme.titleSmall,
-              ),
-              IconButton(
-                onPressed: () => _updateCounter(option, questionId, currentCount + 1),
-                icon: const Icon(Icons.add_circle_outline),
-                color: AppColors.secondary,
+                option.description ?? '-',
+                style: appTextTheme.bodySmall?.copyWith(
+                  color: AppColors.secondary,
+                ),
               ),
             ],
-          ),
-          if (option.perUnitPrice != null)
-            Text(
-              '₹${option.perUnitPrice! * currentCount}',
-              style: appTextTheme.titleSmall?.copyWith(
-                color: AppColors.primary,
-              ),
+            verticalSpaceSmall,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                InkWell(
+                  onTap: currentCount > (option.minUnit ?? 0)
+                      ? () => _updateCounter(option, questionId, currentCount - 1)
+                      : null,
+                  child: Icon(Icons.remove, color: currentCount > (option.minUnit ?? 0) ? AppColors.secondary : Colors.grey[400]),
+                ),
+                horizontalSpaceSmall,
+                Text(
+                  currentCount.toString(),
+                  style: appTextTheme.titleSmall?.copyWith(fontSize: 14),
+                ),
+                horizontalSpaceSmall,
+                InkWell(
+                  onTap: () => _updateCounter(option, questionId, currentCount + 1),
+                  child: const Icon(Icons.add, color: AppColors.secondary),
+                ),
+              ],
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -458,16 +439,18 @@ class _DynamicQuestionnaireWidgetState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Others',
+                option.title ?? '-',
                 style: appTextTheme.titleSmall?.copyWith(
+                  fontSize: 14,
                   color: isSelected ? Colors.white : AppColors.primary,
                 ),
               ),
               if(isSelected)...[
                 verticalSpaceSmall,
                 Text(
-                  '${linkedService.name?.getArticle().toTitleCase()} ${linkedService.name} will first be conducted.',
+                  option.note ?? '-',
                   style: appTextTheme.headlineSmall?.copyWith(
+                    fontSize: 12,
                     color: AppColors.greyColor3,
                   ),
                 ),
@@ -607,9 +590,6 @@ class _DynamicQuestionnaireWidgetState
   }
 
   void _updateCounter(OptionModel option, int questionId, int newCount) async {
-    if (newCount < (option.minUnit ?? 0)) {
-      return;
-    }
 
     final selectedOptions = ref.read(selectedOptionsProvider);
 
@@ -657,14 +637,6 @@ class _DynamicQuestionnaireWidgetState
     }
   }
 
-  void _handleRedirect(OptionModel option) {
-    if (option.linkedServiceId != null) {
-      Navigator.pop(context);
-      // TODO: Navigate to linked service
-      // You'll need to implement the navigation logic to the linked service
-    }
-  }
-
   Widget _buildProgressIndicator(int totalSteps, int currentStep) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -673,33 +645,32 @@ class _DynamicQuestionnaireWidgetState
           InkWell(
             onTap: _handleBack,
             child: const Icon(Icons.keyboard_arrow_left,
-                size: 28, color: Colors.black54),
+               color: Colors.black54),
           ),
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(totalSteps, (index) {
-                bool isActive = index <= currentStep;
-                return Row(
-                  children: [
-                    Icon(
-                      Icons.radio_button_checked,
-                      size: 16,
-                      color: isActive ? Colors.orange : const Color(0xffEBEBEB),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(totalSteps, (index) {
+              bool isActive = index <= currentStep;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.radio_button_checked,
+                    size: 16,
+                    color: isActive ? Colors.orange : const Color(0xffEBEBEB),
+                  ),
+                  if (index != totalSteps - 1)
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: 40,
+                      height: 2,
+                      color: const Color(0xffD9D9D9),
                     ),
-                    if (index != totalSteps - 1)
-                      Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: 40,
-                        height: 2,
-                        color: const Color(0xffD9D9D9),
-                      ),
-                  ],
-                );
-              }),
-            ),
+                ],
+              );
+            }),
           ),
         ),
       ],

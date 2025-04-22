@@ -10,16 +10,12 @@ class CategoryServiceCard extends StatelessWidget {
   const CategoryServiceCard({
     super.key,
     this.subtitle,
-    this.hasDiscount = false,
-    this.hasMembership = false,
     required this.onViewDetailsTap,
     required this.onAddTaskTap,
     required this.service,
   });
 
   final String? subtitle;
-  final bool hasDiscount;
-  final bool hasMembership;
   final VoidCallback onViewDetailsTap;
   final VoidCallback onAddTaskTap;
   final ServiceModel service;
