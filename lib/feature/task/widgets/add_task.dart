@@ -8,6 +8,7 @@ import '../../../core/utility/design_utility.dart';
 import '../providers/fetch_addons_provider.dart';
 import '../providers/booking_notifier.dart';
 import '../models/addons_model.dart';
+import '../providers/fetch_price_breakdown.dart';
 
 class AddTaskModelSheet extends StatelessWidget {
   AddTaskModelSheet({this.service, this.isYourTaskList = false, super.key});
@@ -67,6 +68,50 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
   @override
+  void initState() {
+    super.initState();
+    // Handle free addons after the widget is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _handleFreeAddons();
+    });
+  }
+
+  Future<void> _handleFreeAddons() async {
+    final addOns = await ref.read(addOnsProvider(widget.service?.id ?? 0).future);
+    final bookingData = ref.read(bookingProvider);
+    
+    for (final addon in addOns) {
+      if (addon.preBookingFinalPrice?.toInt() == 0) {
+        final isAlreadyAdded = bookingData.addons
+            .any((selectedAddon) => selectedAddon.id == addon.id);
+        if (!isAlreadyAdded) {
+          ref.read(bookingProvider.notifier).toggleAddon(addon);
+        }
+      }
+    }
+    
+    // Update price breakdown after adding free addons
+    await _updatePriceBreakdown(addOns.first);
+  }
+
+  Future<void> _updatePriceBreakdown(AddOnModel addon) async {
+    final bookingData = ref.read(bookingProvider);
+    final serviceId = widget.service?.id.toString() ?? '';
+    final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
+    
+    try {
+      final breakdown = await ref.read(breakdownPriceProvider(
+        (serviceId, addonIds.isEmpty ? [] : addonIds, "")
+      ).future);
+      
+      print("BreakDown:::: $breakdown");
+      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+    } catch (e) {
+      print('Error updating price breakdown: $e');
+    }
+  }
+
+  @override
   void dispose() {
     _isLoadingNotifier.dispose();
     super.dispose();
@@ -74,7 +119,6 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
 
   @override
   Widget build(BuildContext context) {
-    print("serviceeeeee ::: ${widget.service?.id}");
     final addOnsAsync = ref.watch(addOnsProvider(widget.service?.id ?? 0));
     final bookingData = ref.watch(bookingProvider);
 
@@ -113,18 +157,6 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                                     style: appTextTheme.titleMedium),
                               verticalSpaceSmall,
                               ...addOns.map((addon) {
-                                if (addon.preBookingFinalPrice?.toInt() == 0) {
-                                  final isAlreadyAdded = bookingData.addons
-                                      .any((selectedAddon) => selectedAddon.id == addon.id);
-                                  if (!isAlreadyAdded) {
-                                    // Add this free addon automatically
-                                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                                      ref.read(bookingProvider.notifier).toggleAddon(addon);
-                                      print("Auto-added free addon: ${addon.name} ${addon.id}");
-                                    });
-                                  }
-                                }
-                                
                                 final isSelected = bookingData.addons
                                     .any((selectedAddon) => selectedAddon.id == addon.id);
                                     
@@ -216,12 +248,13 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                                             ),
                                             InkWell(
                                                 onTap: addon.preBookingFinalPrice?.toInt() == 0 
-                                                    ? null
-                                                    : () {
-                                                      ref.read(bookingProvider.notifier).toggleAddon(addon);
-                                                      print(isSelected
-                                                          ? "Removed addon: ${addon.name} ${addon.id}"
-                                                          : "Added addon: ${addon.name} ${addon.id}");
+                                                    ? null  // Free add-ons can't be toggled (they're always selected)
+                                                    : () async {
+                                                        ref.read(bookingProvider.notifier).toggleAddon(addon);
+                                                        await _updatePriceBreakdown(addon);
+                                                        print(isSelected
+                                                            ? "Removed addon: ${addon.name} ${addon.id}"
+                                                            : "Added addon: ${addon.name} ${addon.id}");
                                                     },
                                                 child: Container(
                                                   padding: EdgeInsets.symmetric(
@@ -284,24 +317,44 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                 builder: (context, isLoading, _) {
                   return ElevatedButton(
                     onPressed: isLoading
-                      ? null
-                      : widget.isYourTaskList == true
-                        ? () {
-                            _isLoadingNotifier.value = true;
-                            Navigator.pop(context);
-                          }
-                        : () {
-                            _isLoadingNotifier.value = true;
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) {
-                                      _isLoadingNotifier.value = false;
-                                      return YourTaskList(
-                                        service: widget.service,
-                                      );
-                                    }));
-                          },
+                        ? null
+                        : widget.isYourTaskList == true
+                            ? () async {
+                                _isLoadingNotifier.value = true;
+                                
+                                // Explicitly update price breakdown before closing
+                                final bookingData = ref.read(bookingProvider);
+                                final serviceId = widget.service?.id.toString() ?? '';
+                                final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
+                                
+                                try {
+                                  final breakdown = await ref.read(breakdownPriceProvider(
+                                    (serviceId, addonIds.isEmpty ? [] : addonIds, "")
+                                  ).future);
+
+                                  ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+                                  ref.refresh(breakdownPriceProvider((serviceId, addonIds.isEmpty ? [] : addonIds, "")));
+                                  
+                                  _isLoadingNotifier.value = false;
+                                  Navigator.pop(context);
+                                } catch (e) {
+                                  print('Error updating price breakdown on confirm: $e');
+                                  _isLoadingNotifier.value = false;
+                                  Navigator.pop(context);
+                                }
+                              }
+                            : () {
+                                _isLoadingNotifier.value = true;
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) {
+                                          _isLoadingNotifier.value = false;
+                                          return YourTaskList(
+                                            service: widget.service,
+                                          );
+                                        }));
+                              },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -310,194 +363,18 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                       ),
                     ),
                     child: isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2.0,
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.0,
+                            ),
+                          )
+                        : Text(
+                            widget.isYourTaskList == true ? "Confirm" : "Add task",
+                            style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
                           ),
-                        )
-                      : Text(
-                          widget.isYourTaskList == true ? "Confirm" : "Add task",
-                          style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                        ),
-                  );
-                }
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class AddNoteModelSheet extends StatelessWidget {
-  const AddNoteModelSheet({this.isUpdate = false, super.key});
-  final bool isUpdate;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DraggableScrollableSheet(
-        initialChildSize: 0.32,
-        minChildSize: 0.32,
-        maxChildSize: 0.95,
-        builder: (context, scrollController) {
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                top: -28,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 12),
-                    width: 48,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
-                ),
-              ),
-              AddNote(isUpdate: isUpdate),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class AddNote extends ConsumerStatefulWidget {
-  const AddNote({this.isUpdate = false, super.key});
-  final bool isUpdate;
-
-  @override
-  ConsumerState<AddNote> createState() => _AddNoteState();
-}
-
-class _AddNoteState extends ConsumerState<AddNote> {
-  final TextEditingController _noteController = TextEditingController();
-  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
-
-  @override
-  void initState() {
-    super.initState();
-    // If we're updating, initialize with existing note
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final notes = ref.read(bookingProvider).notes;
-      if (notes != null && notes.isNotEmpty) {
-        _noteController.text = notes;
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _noteController.dispose();
-    _isLoadingNotifier.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: Colors.white,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        widget.isUpdate
-                            ? "Update a note for the taskman"
-                            : "Add a note for the taskman",
-                        style: appTextTheme.titleMedium
-                            ?.copyWith(color: AppColors.primary)),
-                    verticalSpaceMedium,
-                    TextField(
-                      controller: _noteController,
-                      maxLines: 5,
-                      decoration: InputDecoration(
-                        hintText: 'Leave your message here',
-                        hintStyle: TextStyle(color: Colors.grey[400]),
-                        filled: true,
-                        fillColor: Colors.grey[50],
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey[300]!),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey[300]!),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppColors.primary),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _isLoadingNotifier,
-                builder: (context, isLoading, _) {
-                  return ElevatedButton(
-                    onPressed: isLoading
-                      ? null
-                      : () {
-                          _isLoadingNotifier.value = true;
-                          
-                          // Save the note to the booking provider
-                          final note = _noteController.text.trim();
-                          ref.read(bookingProvider.notifier).updateNotes(note);
-
-                          // Print debug info
-                          print("${widget.isUpdate ? 'Updated' : 'Added'} note: $note");
-
-                          Navigator.pop(context);
-                        },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2.0,
-                          ),
-                        )
-                      : Text(
-                          widget.isUpdate ? "Update" : "Submit",
-                          style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                        ),
                   );
                 }
               ),
@@ -515,102 +392,3 @@ class _AddNoteState extends ConsumerState<AddNote> {
 //                           backgroundColor: Colors.transparent,
 //                           builder: (context) => AddNoteModelSheet(),
 //                         );
-
-class CouponModelSheet extends StatelessWidget {
-  const CouponModelSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DraggableScrollableSheet(
-        initialChildSize: 0.32,
-        minChildSize: 0.32,
-        maxChildSize: 0.95,
-        builder: (context, scrollController) {
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                top: -28,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 12),
-                    width: 48,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
-                ),
-              ),
-              CouponData(),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class CouponData extends ConsumerStatefulWidget {
-  const CouponData({super.key});
-
-  @override
-  ConsumerState<CouponData> createState() => _CouponDataState();
-}
-
-class _CouponDataState extends ConsumerState<CouponData> {
-  final TextEditingController _couponController = TextEditingController();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: Colors.white,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  "Apply",
-                  style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

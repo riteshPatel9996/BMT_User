@@ -4,8 +4,11 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
+import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
@@ -32,6 +35,30 @@ class YourTaskList extends ConsumerStatefulWidget {
 
 class _YourTaskListState extends ConsumerState<YourTaskList> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  
+  @override
+  void initState() {
+    super.initState();
+    // Update price breakdown when screen is shown
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updatePriceBreakdown();
+    });
+  }
+
+  Future<void> _updatePriceBreakdown() async {
+    final bookingData = ref.read(bookingProvider);
+    final serviceId = widget.service?.id.toString() ?? '';
+    final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
+    try {
+      final breakdown = await ref.read(
+        breakdownPriceProvider((serviceId, addonIds.isEmpty ? [] : addonIds, "")).future
+      );
+      
+      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+    } catch (e) {
+      print('Error updating price breakdown in YourTaskList: $e');
+    }
+  }
 
   @override
   void dispose() {
@@ -42,6 +69,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
   @override
   Widget build(BuildContext context) {
     final bookingData = ref.watch(bookingProvider);
+    final breakdownPrice = bookingData.priceBreakdown;
     final hasNote = bookingData.notes != null && bookingData.notes!.isNotEmpty;
 
     return Scaffold(
@@ -50,6 +78,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
           children: [
             Expanded(
               child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
                 child: SymmetricPadding(
                   vertical: 22,
                   child: Column(
@@ -132,6 +161,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                       SizedBox(
                         height: 230,
                         child: ListView.builder(
+                          physics: const BouncingScrollPhysics(),
                           scrollDirection: Axis.horizontal,
                           itemCount: 10,
                           itemBuilder: (context, index) {
@@ -157,7 +187,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                       const CancellationPolicyWidget(),
                       verticalSpaceRegular,
                       BillingSection(
-                        service: widget.service,
+                        breakDownPrice: breakdownPrice ?? BreakDownPrice(),
                       ),
                       verticalSpaceLarge
                     ],
@@ -190,7 +220,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Pay ₹320 using",
+                          "Pay ₹${bookingData.priceBreakdown?.toPay} using",
                           style: appTextTheme.headlineSmall
                               ?.copyWith(fontSize: 16, color: Colors.black),
                         ),
@@ -211,98 +241,139 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                     ),
                     const Spacer(),
                     ValueListenableBuilder<bool>(
-                      valueListenable: _isLoadingNotifier,
-                      builder: (context, isLoading, _) {
-                        return ElevatedButton(
-                            onPressed: isLoading ? null : () {
-                              _isLoadingNotifier.value = true;
-                              
-                              final bookingData = ref.read(bookingProvider);
-                              final userDetails = ref.read(fetchCurrentUserProvider).value;
-                              final addresses = ref.read(addressProvider).value;
-                              
-                              // Validate schedule date is selected
-                              if (bookingData.taskSchedule == null) {
-                                _isLoadingNotifier.value = false;
-                                Fluttertoast.showToast(
-                                  msg: 'Please select a date and time to schedule the task',
-                                  toastLength: Toast.LENGTH_SHORT,
-                                  gravity: ToastGravity.BOTTOM,
-                                  timeInSecForIosWeb: 1,
-                                  backgroundColor: Colors.red,
-                                  textColor: Colors.white,
-                                  fontSize: 16.0
-                                );
-                                return;
-                              }
-                              
-                              // Get name and phone from booking data or default to user details
-                              final name = bookingData.name?.isNotEmpty == true
-                                  ? bookingData.name
-                                  : userDetails?.name;
-                                  
-                              final phone = bookingData.phoneNumber?.isNotEmpty == true
-                                  ? bookingData.phoneNumber
-                                  : userDetails?.phoneNumber;
-                              
-                              // Use address from booking data or default to first saved address
-                              final addressId = bookingData.address?.id ?? 
-                                  (addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
-                              
-                              final booking = BookingModel(
-                                tax: 0,
-                                serviceId: widget.service?.id,
-                                addressId: addressId,
-                                scheduleSlot: bookingData.taskSchedule,
-                                subTotal: bookingData.subTotal,
-                                note: bookingData.notes,
-                                name: name,
-                                phone: phone,
-                              );
+                        valueListenable: _isLoadingNotifier,
+                        builder: (context, isLoading, _) {
+                          return ElevatedButton(
+                              onPressed: isLoading
+                                  ? null
+                                  : () {
+                                      _isLoadingNotifier.value = true;
 
-                              ref.read(taskRepositoryProvider).addBooking(booking).then(
-                                (result) => result.fold(
-                                  (failure) {
-                                    _isLoadingNotifier.value = false;
-                                    Fluttertoast.showToast(
-                                      msg: 'Booking failed: ${failure.message}',
-                                      toastLength: Toast.LENGTH_SHORT,
-                                      gravity: ToastGravity.BOTTOM,
-                                      timeInSecForIosWeb: 1,
-                                      backgroundColor: Colors.red,
-                                      textColor: Colors.white,
-                                      fontSize: 16.0
-                                    );
-                                  },
-                                  (bookingId) {
-                                    _isLoadingNotifier.value = false;
-                                    ref.read(bookingProvider.notifier).reset();
+                                      final bookingData =
+                                          ref.read(bookingProvider);
+                                      final userDetails = ref
+                                          .read(fetchCurrentUserProvider)
+                                          .value;
+                                      final addresses =
+                                          ref.read(addressProvider).value;
 
-                                    Navigator.push(context, MaterialPageRoute(builder: (context) => BookingConfirmedScreen(
-                                      bookingId: bookingId,
-                                    )));
-                                  },
-                                ),
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 40.0),
-                              child: isLoading 
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2.0,
-                                    ),
-                                  )
-                                : Text(
-                                    "Book task",
-                                    style: appTextTheme.bodyMedium,
-                                  ),
-                            ));
-                      }
-                    ),
+                                      // Validate schedule date is selected
+                                      if (bookingData.taskSchedule == null) {
+                                        _isLoadingNotifier.value = false;
+                                        Fluttertoast.showToast(
+                                            msg:
+                                                'Please select a date and time to schedule the task',
+                                            toastLength: Toast.LENGTH_SHORT,
+                                            gravity: ToastGravity.BOTTOM,
+                                            timeInSecForIosWeb: 1,
+                                            backgroundColor: Colors.red,
+                                            textColor: Colors.white,
+                                            fontSize: 16.0);
+                                        return;
+                                      }
+
+                                      // Validate price breakdown is available
+                                      if (bookingData.priceBreakdown == null) {
+                                        _isLoadingNotifier.value = false;
+                                        Fluttertoast.showToast(
+                                            msg:
+                                                'Price breakdown not available. Please try again.',
+                                            toastLength: Toast.LENGTH_SHORT,
+                                            gravity: ToastGravity.BOTTOM,
+                                            timeInSecForIosWeb: 1,
+                                            backgroundColor: Colors.red,
+                                            textColor: Colors.white,
+                                            fontSize: 16.0);
+                                        return;
+                                      }
+
+                                      final name =
+                                          bookingData.name?.isNotEmpty == true
+                                              ? bookingData.name
+                                              : userDetails?.name;
+
+                                      final phone =
+                                          bookingData.phoneNumber?.isNotEmpty ==
+                                                  true
+                                              ? bookingData.phoneNumber
+                                              : userDetails?.phoneNumber;
+
+                                      final addressId =
+                                          bookingData.address?.id ??
+                                              (addresses != null &&
+                                                      addresses.isNotEmpty
+                                                  ? addresses[0].id
+                                                  : null);
+
+
+                                      final booking = BookingModel(
+                                        serviceId: widget.service?.id,
+                                        addressId: addressId,
+                                        scheduleSlot: bookingData.taskSchedule,
+                                        note: bookingData.notes,
+                                        name: name,
+                                        phone: phone,
+                                        pricingBreakdown: bookingData.priceBreakdown!,
+                                      );
+
+                                      ref
+                                          .read(taskRepositoryProvider)
+                                          .addBookingApi(
+                                              booking: booking)
+                                          .then((r) => r.fold(
+                                                (failure) {
+                                                  _isLoadingNotifier.value =
+                                                      false;
+                                                  Fluttertoast.showToast(
+                                                      msg:
+                                                          'Booking failed: ${failure.message}',
+                                                      toastLength:
+                                                          Toast.LENGTH_SHORT,
+                                                      gravity:
+                                                          ToastGravity.BOTTOM,
+                                                      timeInSecForIosWeb: 1,
+                                                      backgroundColor:
+                                                          Colors.red,
+                                                      textColor: Colors.white,
+                                                      fontSize: 16.0);
+                                                },
+                                                (booking) {
+                                                  _isLoadingNotifier.value =
+                                                      false;
+                                                  ref
+                                                      .read(bookingProvider
+                                                          .notifier)
+                                                      .reset();
+
+                                                  Navigator.push(
+                                                      context,
+                                                      MaterialPageRoute(
+                                                          builder: (context) =>
+                                                              BookingConfirmedScreen(
+                                                                bookingId:
+                                                                    booking.id,
+                                                              )));
+                                                },
+                                              ));
+                                      },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 40.0),
+                                child: isLoading
+                                    ? const SizedBox(
+                                        height: 20,
+                                        width: 20,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2.0,
+                                        ),
+                                      )
+                                    : Text(
+                                        "Book task",
+                                        style: appTextTheme.bodyMedium,
+                                      ),
+                              ));
+                        }),
                   ],
                 ))
           ],

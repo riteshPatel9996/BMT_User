@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_note_model.dart';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart';
 import 'package:bookmytask/feature/task/models/tag.dart';
 import 'package:bookmytask/feature/task/repositories/supabase_task_repository.dart';
@@ -25,13 +26,21 @@ abstract class TaskRepository {
       int categoryId, int tagId);
   Future<Either<Failure, List<InclusionExclusionModel>>>
       fetchInclusionExclusionList(int serviceId);
-  Future<Either<Failure, List<ServiceNoteModel>>> fetchServiceNotes(int serviceId);
-  Future<Either<Failure, List<ServiceProcedureStepModel>>>
-      fetchProcedureSteps(int serviceId);
+  Future<Either<Failure, List<ServiceNoteModel>>> fetchServiceNotes(
+      int serviceId);
+  Future<Either<Failure, List<ServiceProcedureStepModel>>> fetchProcedureSteps(
+      int serviceId);
 
   Future<Either<Failure, List<AddOnModel>>> fetchAddons(int serviceId);
 
-  Future<Either<Failure, int>> addBooking(BookingModel booking);
+  // Future<Either<Failure, int>> addBooking(BookingModel booking);
   Future<Either<Failure, BookingModel>> fetchBookingById(int bookingId);
   Future<Either<Failure, FaqModel>> fetchFAQById(int serviceId);
+
+  Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(
+      String serviceId, List<String>? addonIds, String? optionId);
+
+  Future<Either<Failure, BookingModel>> addBookingApi({
+    BookingModel? booking,
+  });
 }

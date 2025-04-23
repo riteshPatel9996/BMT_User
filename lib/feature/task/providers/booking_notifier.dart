@@ -1,5 +1,6 @@
 import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,7 +27,6 @@ class BookingNotifier extends Notifier<BookingData> {
     state = state.copyWith(addons: updatedAddons);
   }
 
-  // Check if an addon is selected
   bool isAddonSelected(int addonId) {
     return state.addons.any((addon) => addon.id == addonId);
   }
@@ -47,8 +47,8 @@ class BookingNotifier extends Notifier<BookingData> {
     state = state.copyWith(taskSchedule: taskSchedule);
   }
 
-  void updateSubTotal(double subTotal) {
-    state = state.copyWith(subTotal: subTotal);
+  void updatePriceBreakdown(BreakDownPrice breakdown) {
+    state = state.copyWith(priceBreakdown: breakdown);
   }
 
   // Reset all booking data to initial empty state
@@ -56,7 +56,4 @@ class BookingNotifier extends Notifier<BookingData> {
     state = BookingData();
   }
 
-  // void updateCoupon(CouponModel couponId) {
-  //   state = state.copyWith(coupons: couponId);
-  // }
 }

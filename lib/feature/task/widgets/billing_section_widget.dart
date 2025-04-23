@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -11,8 +12,8 @@ import '../models/addons_model.dart';
 import '../providers/booking_notifier.dart';
 
 class BillingSection extends ConsumerStatefulWidget {
-  const BillingSection({required this.service, super.key});
-  final ServiceModel? service;
+  const BillingSection({required this.breakDownPrice, super.key});
+  final BreakDownPrice breakDownPrice;
 
   @override
   ConsumerState<BillingSection> createState() => _BillingSectionState();
@@ -20,35 +21,6 @@ class BillingSection extends ConsumerStatefulWidget {
 
 class _BillingSectionState extends ConsumerState<BillingSection> {
   bool _isExpanded = false;
-
-  final double _taxesAmount = 0.0;
-  final double _bmtClubDiscount = 0.0;
-  final double _bmtWalletBalance = 0.0;
-  
-  double _lastCalculatedSubtotal = 0.0;
-  List<AddOnModel> _lastAddons = [];
-  
-  @override
-  void initState() {
-    super.initState();
-    // Initial calculation will be handled in the first didUpdateWidget
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updateSubtotalIfNeeded();
-    });
-  }
-  
-  void _updateSubtotalIfNeeded() {
-    final currentAddons = ref.read(bookingProvider).addons;
-    final currentSubtotal = _calculateServiceAndAddonsPrice();
-    
-    // Only update if something changed
-    if (_lastCalculatedSubtotal != currentSubtotal || 
-        _lastAddons.length != currentAddons.length) {
-      _lastCalculatedSubtotal = currentSubtotal;
-      _lastAddons = List.from(currentAddons);
-      ref.read(bookingProvider.notifier).updateSubTotal(currentSubtotal);
-    }
-  }
 
   Widget _savingsBannerWidget() {
     return Row(
@@ -59,127 +31,43 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
           style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xff61007D),
-                  Color(0xffB000E3),
-                ]),
-            borderRadius: BorderRadius.circular(5),
-          ),
-          child: FittedBox(child: SvgPicture.asset(SvgPaths.youSaved300)),
-        )
-      ],
-    );
-  }
-
-  // Calculate the service and addons price
-  double _calculateServiceAndAddonsPrice() {
-    final bookingData = ref.read(bookingProvider);
-    double servicePrice = 0.0;
-    if (widget.service != null && widget.service!.finalPrice != null) {
-      servicePrice = widget.service!.finalPrice!.toDouble();
-    }
-    double addonsPrice = 0.0;
-    for (final addon in bookingData.addons) {
-      if (addon.finalPrice != null) {
-        addonsPrice += addon.finalPrice!;
-      }
-    }
-    return servicePrice + addonsPrice;
-  }
-
-  // Calculate total of all tasks (service+addons+taxes+discounts)
-  double _calculateTotalOfAllTasks() {
-    // Get base price (service + addons)
-    double basePrice = _calculateServiceAndAddonsPrice();
-    
-    // Check if subtotal needs updating (outside of build)
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updateSubtotalIfNeeded();
-    });
-    
-    // Add taxes and subtract discounts to get total
-    return basePrice + _taxesAmount - _bmtClubDiscount - _bmtWalletBalance;
-  }
-  
-  double _calculateToPay() {
-    return _calculateTotalOfAllTasks();
-  }
-
-  Widget _buildExpandedDetails() {
-    final serviceAndAddonsPrice = _calculateServiceAndAddonsPrice();
-
-    return Column(
-      children: [
-        verticalSpaceRegular,
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Service & Addons',
-              style: appTextTheme.bodySmall?.copyWith(
-                color: Colors.black,
-              ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xff61007D),
+                    Color(0xffB000E3),
+                  ]),
+              borderRadius: BorderRadius.circular(5),
             ),
-            Text(
-              '₹ ${serviceAndAddonsPrice.toStringAsFixed(0)}',
-              style: appTextTheme.bodySmall?.copyWith(
-                color: Colors.black,
+            child: Text(
+              "You saved \$300 with BMT club ",
+              style: appTextTheme.titleSmall?.copyWith(
+                fontSize: 14,
+                decorationColor: const Color(0xFFF8AF3C),
+                foreground: Paint()
+                  ..shader = const LinearGradient(
+                    colors: [
+                      Color(0xFFFFEA75),
+                      Color(0xFFFEE66C),
+                      Color(0xFFFDD84E), // #FDD84E
+                      Color(0xFFF8AF3C), // #F8AF3C
+                      Color(0xFFBD7611), // #BD7611
+                    ],
+                    stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                  ).createShader(
+                    const Rect.fromLTWH(0.0, 0.0, 200.0, 70.0),
+                  ),
               ),
-            ),
-          ],
-        ),
-        verticalSpaceSmall,
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Taxes',
-              style: appTextTheme.bodySmall?.copyWith(
-                color: Colors.black,
-              ),
-            ),
-            Text(
-              '₹ ${_taxesAmount.toStringAsFixed(0)}',
-              style: appTextTheme.bodySmall?.copyWith(
-                color: Colors.black,
-              ),
-            ),
-          ],
-        ),
-        verticalSpaceSmall,
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('BMT Club discount',
-                style: appTextTheme.titleSmall),
-            Text('- ₹ ${_bmtClubDiscount.toStringAsFixed(0)}',
-                style: appTextTheme.titleSmall),
-          ],
-        ),
-        verticalSpaceSmall,
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('BMT Wallet Balance',
-                style: appTextTheme.titleSmall),
-            Text('- ₹ ${_bmtWalletBalance.toStringAsFixed(0)}',
-                style: appTextTheme.titleSmall),
-          ],
-        ),
-        verticalSpaceSmall,
+            ))
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final totalPrice = _calculateToPay();
-
     return Column(
       children: [
         Container(
@@ -201,6 +89,73 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                       color: AppColors.secondary,
                     ),
                     verticalSpaceRegular,
+                    if (_isExpanded)
+                      Column(
+                        children: [
+                          verticalSpaceRegular,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Total of all tasks',
+                                style: appTextTheme.bodySmall?.copyWith(
+                                  color: Colors.black,
+                                ),
+                              ),
+                              Text(
+                                '₹ ${widget.breakDownPrice.subtotal?.toStringAsFixed(0)}',
+                                style: appTextTheme.bodySmall?.copyWith(
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                          verticalSpaceSmall,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Taxes',
+                                style: appTextTheme.bodySmall?.copyWith(
+                                  color: Colors.black,
+                                ),
+                              ),
+                              Text(
+                                '₹ ${widget.breakDownPrice.taxes?.toStringAsFixed(0)}',
+                                style: appTextTheme.bodySmall?.copyWith(
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                          verticalSpaceSmall,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('BMT Club discount',
+                                  style: appTextTheme.titleSmall),
+                              Text(
+                                  '- ₹ ${widget.breakDownPrice.discountTotal?.toStringAsFixed(0)}',
+                                  style: appTextTheme.titleSmall),
+                            ],
+                          ),
+                          verticalSpaceSmall,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('BMT Wallet Balance',
+                                  style: appTextTheme.titleSmall),
+                              Text(
+                                  '- ₹ ${widget.breakDownPrice.walletDeduction?.toStringAsFixed(0)}',
+                                  style: appTextTheme.titleSmall),
+                            ],
+                          ),
+                          verticalSpaceSmall,
+                          const Divider(
+                            color: AppColors.secondary,
+                          ),
+                        ],
+                      ),
                     InkWell(
                       onTap: () {
                         setState(() {
@@ -218,7 +173,7 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                           Row(
                             children: [
                               Text(
-                                '₹ ${totalPrice.toStringAsFixed(0)}',
+                                '₹ ${widget.breakDownPrice.toPay ?? 0}',
                                 style: appTextTheme.bodySmall
                                     ?.copyWith(color: Colors.black),
                               ),
@@ -232,8 +187,6 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                         ],
                       ),
                     ),
-
-                    if (_isExpanded) _buildExpandedDetails(),
                   ],
                 ),
               ),

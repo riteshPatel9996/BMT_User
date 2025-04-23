@@ -1,5 +1,6 @@
 import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/coupon_model.dart';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 
 class BookingData {
@@ -11,6 +12,7 @@ class BookingData {
   final List<AddOnModel> addons;
   final String? phoneNumber;
   final double? subTotal;
+  final BreakDownPrice? priceBreakdown;
 
   BookingData({
     this.notes,
@@ -21,6 +23,7 @@ class BookingData {
     List<AddOnModel>? addons,
     this.phoneNumber,
     this.subTotal,
+    this.priceBreakdown,
   }) : addons = addons ?? [];
 
   BookingData copyWith({
@@ -32,6 +35,7 @@ class BookingData {
     List<AddOnModel>? addons,
     String? phoneNumber,
     double? subTotal,
+    BreakDownPrice? priceBreakdown,
   }) {
     return BookingData(
       notes: notes ?? this.notes,
@@ -42,6 +46,7 @@ class BookingData {
       addons: addons ?? this.addons,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       subTotal: subTotal ?? this.subTotal,
+      priceBreakdown: priceBreakdown ?? this.priceBreakdown,
     );
   }
 }
