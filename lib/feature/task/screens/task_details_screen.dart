@@ -4,9 +4,10 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/core/widgets/checkmark_indicator.dart';
-import 'package:bookmytask/feature/task/provider/fetch_inclusion_exclusion_provider.dart';
-import 'package:bookmytask/feature/task/provider/service_note_provider.dart';
-import 'package:bookmytask/feature/task/provider/service_procedure_step_provider.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_provider.dart';
+import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
+import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
 import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
@@ -20,7 +21,9 @@ import '../widgets/add_task.dart';
 import '../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
-  const TaskDetailsScreen({super.key});
+  const TaskDetailsScreen({required this.service,super.key});
+  final ServiceModel service;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,7 +52,7 @@ class TaskDetailsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const TaskDetails(),
+                TaskDetails(service: service),
               ],
             );
           }),
@@ -58,7 +61,8 @@ class TaskDetailsScreen extends StatelessWidget {
 }
 
 class TaskDetails extends ConsumerStatefulWidget {
-  const TaskDetails({super.key});
+  const TaskDetails({required this.service, super.key});
+  final ServiceModel service;
 
   @override
   ConsumerState<TaskDetails> createState() => _TaskDetailsState();
@@ -79,16 +83,16 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(),
+                  _buildHeader(widget.service),
                   _buildPricingTiers(),
-                  _buildServicesList(),
+                  _buildServicesList(widget.service.id ?? 0),
                   verticalSpaceMedium,
                   const SymmetricPadding.horizontal(
                       child: JoinRegisterButtons()),
                   verticalSpaceMedium,
                   const BmTaskAssuranceCard(),
-                  const TaskNotesCard(),
-                  const ServiceProcedureCard(),
+                   TaskNotesCard(serviceId: widget.service.id ?? 0,),
+                   ServiceProcedureCard(serviceId:widget.service.id ?? 0,),
                   const FaqCard(),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -190,14 +194,14 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader( ServiceModel service) {
     return Container(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Electrical Service',
+            service.name ?? 'Electrical Service',
             style: appTextTheme.titleMedium,
           ),
           verticalSpaceMedium,
@@ -298,8 +302,8 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
     );
   }
 
-  Widget _buildServicesList() {
-    final inclusionExclusionAsync = ref.watch(inclusionExclusionProvider);
+  Widget _buildServicesList(int serviceId) {
+    final inclusionExclusionAsync = ref.watch(inclusionExclusionProvider(serviceId));
 
     return inclusionExclusionAsync.when(
       data: (inclusionExclusion) {
@@ -405,7 +409,9 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
-              builder: (context) => AddTaskModelSheet(),
+              builder: (context) => AddTaskModelSheet(
+                service: widget.service,
+              ),
             );
           },
           child: const Text(
@@ -422,11 +428,12 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
 }
 
 class TaskNotesCard extends ConsumerWidget {
-  const TaskNotesCard({super.key});
+   TaskNotesCard({ this.serviceId ,super.key});
+  int? serviceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final serviceNoteAsync = ref.watch(serviceNotesProvider);
+    final serviceNoteAsync = ref.watch(serviceNotesProvider(serviceId ?? 0));
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
@@ -526,11 +533,12 @@ class FaqCard extends StatelessWidget {
 }
 
 class ServiceProcedureCard extends ConsumerWidget {
-  const ServiceProcedureCard({super.key});
+   ServiceProcedureCard({required this.serviceId,super.key});
+  int serviceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final procedureStepsAsync = ref.watch(procedureStepsProvider);
+    final procedureStepsAsync = ref.watch(procedureStepsProvider(serviceId));
 
     return Padding(
       padding: const EdgeInsets.all(16.0),

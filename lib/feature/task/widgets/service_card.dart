@@ -53,7 +53,7 @@ class CategoryServiceCard extends StatelessWidget {
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8)),
               child: Text(
-                '${service.discountValue ?? 0}% Savings',
+                '${service.directPriceDiscountFactor ?? 0}% Savings',
                 style: appTextTheme.bodySmall?.copyWith(
                   color: Colors.white,
                 ),

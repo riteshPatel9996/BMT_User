@@ -1,20 +1,35 @@
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
+import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
+import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
+import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
+import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
+import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
 import '../widgets/add_task.dart';
 import '../widgets/billing_section_widget.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/booking_notifier.dart';
 
-class YourTaskList extends StatelessWidget {
-  const YourTaskList({super.key});
+class YourTaskList extends ConsumerWidget {
+  const YourTaskList({this.service, super.key});
+  final ServiceModel? service;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bookingData = ref.watch(bookingProvider);
+    final hasNote = bookingData.notes != null && bookingData.notes!.isNotEmpty;
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -46,38 +61,51 @@ class YourTaskList extends StatelessWidget {
                         ],
                       ),
                       verticalSpaceRegular,
-                      const TaskDetailsSection(),
+                      TaskDetailsSection(service: service),
                       verticalSpaceRegular,
                       const ClubCardTask(),
                       verticalSpaceRegular,
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xffF2F2F2),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                              decoration: const BoxDecoration(
-                                color: Color(0xffD9D9D9),
-                                shape: BoxShape.circle,
+                      InkWell(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (context) =>
+                                AddNoteModelSheet(isUpdate: hasNote),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xffF2F2F2),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 6),
+                                decoration: const BoxDecoration(
+                                  color: Color(0xffD9D9D9),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.edit_outlined,
+                                  color: AppColors.secondary,
+                                ),
                               ),
-                              child: const Icon(
-                                Icons.edit_outlined,
-                                color: AppColors.secondary,
+                              horizontalSpaceSmall,
+                              Text(
+                                hasNote
+                                    ? "Update note for the Service Executive"
+                                    : "Add a note for the Service Executive",
+                                style: appTextTheme.titleSmall
+                                    ?.copyWith(color: AppColors.secondary),
                               ),
-                            ),
-                            horizontalSpaceSmall,
-                            Text(
-                              "Add a note for the Service Executive",
-                              style: appTextTheme.titleSmall
-                                  ?.copyWith(color: AppColors.secondary),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       verticalSpaceRegular,
@@ -114,7 +142,9 @@ class YourTaskList extends StatelessWidget {
                       verticalSpaceRegular,
                       const CancellationPolicyWidget(),
                       verticalSpaceRegular,
-                      const BillingSection(),
+                      BillingSection(
+                        service: service,
+                      ),
                       verticalSpaceLarge
                     ],
                   ),
@@ -144,26 +174,98 @@ class YourTaskList extends StatelessWidget {
                     horizontalSpaceSmall,
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Text("Pay ₹320 using",style:appTextTheme.headlineSmall?.copyWith(fontSize: 16,color: Colors.black) ,),
-                      Row(
-                        children: [
-                          Text("DBS Debit",style:appTextTheme.displaySmall?.copyWith(fontSize:14,color: AppColors.secondary) ),
-                          const Icon(Icons.keyboard_arrow_up,)
-                        ],
-                      ),
-                        Text("**** 3448",style:appTextTheme.displaySmall?.copyWith(fontSize: 14,color: AppColors.secondary) )
+                      children: [
+                        Text(
+                          "Pay ₹320 using",
+                          style: appTextTheme.headlineSmall
+                              ?.copyWith(fontSize: 16, color: Colors.black),
+                        ),
+                        Row(
+                          children: [
+                            Text("DBS Debit",
+                                style: appTextTheme.displaySmall?.copyWith(
+                                    fontSize: 14, color: AppColors.secondary)),
+                            const Icon(
+                              Icons.keyboard_arrow_up,
+                            )
+                          ],
+                        ),
+                        Text("**** 3448",
+                            style: appTextTheme.displaySmall?.copyWith(
+                                fontSize: 14, color: AppColors.secondary))
                       ],
                     ),
                     const Spacer(),
                     ElevatedButton(
                         onPressed: () {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (context) =>  AddTaskModelSheet(isYourTaskList: true,),
+                          final bookingData = ref.read(bookingProvider);
+                          final userDetails = ref.read(fetchCurrentUserProvider).value;
+                          final addresses = ref.read(addressProvider).value;
+                          
+                          // Validate schedule date is selected
+                          if (bookingData.taskSchedule == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please select a date and time to schedule the task'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
+                          
+                          // Get name and phone from booking data or default to user details
+                          final name = bookingData.name?.isNotEmpty == true
+                              ? bookingData.name
+                              : userDetails?.name;
+                              
+                          final phone = bookingData.phoneNumber?.isNotEmpty == true
+                              ? bookingData.phoneNumber
+                              : userDetails?.phoneNumber;
+                          
+                          // Use address from booking data or default to first saved address
+                          final addressId = bookingData.address?.id ?? 
+                              (addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
+                          
+                          final booking = BookingModel(
+                            tax: 0,
+                            serviceId: service?.id,
+                            addressId: addressId,
+                            scheduleSlot: bookingData.taskSchedule,
+                            subTotal: bookingData.subTotal,
+                            note: bookingData.notes,
+                            name: name,
+                            phone: phone,
                           );
-                          },
+
+                          print("Booking time ::: ${bookingData.taskSchedule}");
+                          ref.read(taskRepositoryProvider).addBooking(booking).then(
+                            (result) => result.fold(
+                              (failure) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Booking failed: ${failure.message}'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              },
+                              (bookingId) {
+                                // Reset booking provider state after successful booking
+                                ref.read(bookingProvider.notifier).reset();
+                                
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Booking successful!'),
+                                    backgroundColor: Colors.green,
+                                  ),
+                                );
+                                print("Booking id ::: $bookingId");
+                                Navigator.push(context, MaterialPageRoute(builder: (context) => BookingConfirmedScreen(
+                                  bookingId: bookingId,
+                                )));
+                              },
+                            ),
+                          );
+                        },
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 40.0),
                           child: Text(
@@ -180,10 +282,14 @@ class YourTaskList extends StatelessWidget {
   }
 }
 
-class TaskDetailsSection extends StatelessWidget {
-  const TaskDetailsSection({super.key});
+class TaskDetailsSection extends ConsumerWidget {
+  const TaskDetailsSection({required this.service, super.key});
+  final ServiceModel? service;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bookingData = ref.watch(bookingProvider);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -205,7 +311,7 @@ class TaskDetailsSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Electrical Service',
+                    service?.name ?? 'Electrical Service',
                     style: appTextTheme.titleSmall
                         ?.copyWith(color: AppColors.primary, fontSize: 18),
                   ),
@@ -213,7 +319,7 @@ class TaskDetailsSection extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        'Inspection visit',
+                        service?.type ?? 'Inspection visit',
                         style: appTextTheme.headlineSmall?.copyWith(
                           color: const Color(0xFF6A6A6A),
                         ),
@@ -225,7 +331,7 @@ class TaskDetailsSection extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '1 hour',
+                        '${service?.duration ?? 1} hour',
                         style: appTextTheme.headlineSmall?.copyWith(
                           color: const Color(0xFF6A6A6A),
                         ),
@@ -233,27 +339,40 @@ class TaskDetailsSection extends StatelessWidget {
                     ],
                   ),
                   verticalSpaceTiny,
-                  Row(
-                    children: [
-                      Text(
-                        'Edit Add-ons',
-                        style: appTextTheme.titleSmall?.copyWith(
+                  InkWell(
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => AddTaskModelSheet(
+                          isYourTaskList: true,
+                          service: service,
+                        ),
+                      );
+                    },
+                    child: Row(
+                      children: [
+                        Text(
+                          'Edit Add-ons',
+                          style: appTextTheme.titleSmall?.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        horizontalSpaceTiny,
+                        const Icon(
+                          Icons.arrow_forward_ios,
+                          size: 16,
                           color: AppColors.primary,
                         ),
-                      ),
-                      horizontalSpaceTiny,
-                      const Icon(
-                        Icons.arrow_forward_ios,
-                        size: 16,
-                        color: AppColors.primary,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
               const Spacer(),
               Text(
-                '₹250',
+                '₹${service?.price?.toInt() ?? 250}',
                 style: appTextTheme.headlineSmall
                     ?.copyWith(color: AppColors.secondary, fontSize: 18),
               ),
@@ -413,10 +532,11 @@ class ClubCardTask extends StatelessWidget {
   }
 }
 
-class BookingConfirmationSection extends StatelessWidget {
+class BookingConfirmationSection extends ConsumerWidget {
   const BookingConfirmationSection({super.key});
 
-  Widget _taskInfoCard(Widget icon, Widget details) {
+  Widget _taskInfoCard(BuildContext context, Widget icon, Widget details,
+      void Function() onTap) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
@@ -432,18 +552,35 @@ class BookingConfirmationSection extends StatelessWidget {
           ),
         ),
         horizontalSpaceSmall,
-        Expanded(child: details),
+        SizedBox(
+          width: MediaQuery.of(context).size.width * .6,
+          child: details,
+        ),
         const Spacer(),
-        const Icon(
-          Icons.edit_outlined,
-          color: AppColors.secondary,
+        InkWell(
+          onTap: onTap,
+          child: const Icon(
+            Icons.edit_outlined,
+            color: AppColors.secondary,
+          ),
         ),
       ],
     );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final userDetails = ref.watch(fetchCurrentUserProvider);
+    final bookingData = ref.watch(bookingProvider);
+
+    // Get the display name and phone from booking data if available, otherwise from userDetails
+    final displayName = bookingData.name?.isNotEmpty == true
+        ? bookingData.name
+        : userDetails.value?.name ?? 'Add Name';
+    final displayPhone = bookingData.phoneNumber?.isNotEmpty == true
+        ? bookingData.phoneNumber
+        : userDetails.value?.phoneNumber ?? 'Add Phone';
+
     return Column(
       children: [
         Container(
@@ -495,57 +632,35 @@ class BookingConfirmationSection extends StatelessWidget {
           child: Column(
             children: [
               _taskInfoCard(
-                  const Icon(
-                    Icons.person_outline_outlined,
-                    color: AppColors.secondary,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Booking for',
-                        style: appTextTheme.titleSmall,
-                      ),
-                      Text(
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        'Abhishek | +91 93819 73928',
-                        style: appTextTheme.titleSmall
-                            ?.copyWith(color: Colors.black),
-                      ),
-                    ],
-                  )),
-              verticalSpaceSmall,
-              const Divider(
-                color: AppColors.secondary,
-              ),
-              verticalSpaceSmall,
-              _taskInfoCard(
+                context,
                 const Icon(
-                  Icons.location_on_outlined,
+                  Icons.person_outline_outlined,
                   color: AppColors.secondary,
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Address',
+                      'Booking for',
                       style: appTextTheme.titleSmall,
                     ),
                     Text(
-                      'Home',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      '$displayName | +91 $displayPhone',
                       style: appTextTheme.titleSmall
                           ?.copyWith(color: Colors.black),
                     ),
-                    Text(
-                      maxLines: 2,
-                      overflow: TextOverflow.clip,
-                      'Shop No B101, Samartha Aishwarya,Andheri West, Mumbai 400 053.',
-                      style: appTextTheme.bodySmall
-                          ?.copyWith(color: AppColors.secondary),
-                    ),
                   ],
                 ),
+                () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const UserDetailsModelSheet(),
+                  );
+                },
               ),
               verticalSpaceSmall,
               const Divider(
@@ -553,6 +668,28 @@ class BookingConfirmationSection extends StatelessWidget {
               ),
               verticalSpaceSmall,
               _taskInfoCard(
+                context,
+                const Icon(
+                  Icons.location_on_outlined,
+                  color: AppColors.secondary,
+                ),
+                _buildAddressSection(ref),
+                () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const SavedAddressModelSheet(),
+                  );
+                },
+              ),
+              verticalSpaceSmall,
+              const Divider(
+                color: AppColors.secondary,
+              ),
+              verticalSpaceSmall,
+              _taskInfoCard(
+                context,
                 const Icon(
                   Icons.edit_calendar_outlined,
                   color: AppColors.secondary,
@@ -562,14 +699,20 @@ class BookingConfirmationSection extends StatelessWidget {
                   children: [
                     Text('Task scheduled for', style: appTextTheme.titleSmall),
                     Text(
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.clip,
-                      '2:00 PM | Wed, July 24',
+                      bookingData.taskSchedule != null
+                          ? AppUtils.formatScheduleDateTime(
+                              bookingData.taskSchedule!)
+                          : 'Choose a date to schedule',
                       style: appTextTheme.titleSmall
                           ?.copyWith(color: Colors.black),
                     ),
                   ],
                 ),
+                () {
+                  TaskScheduleBottomSheet(context: context).show();
+                },
               ),
             ],
           ),
@@ -613,4 +756,75 @@ class BookingConfirmationSection extends StatelessWidget {
       ],
     );
   }
+
+  Widget _buildAddressSection(WidgetRef ref) {
+    final bookingData = ref.watch(bookingProvider);
+    final addresses = ref.watch(addressProvider);
+
+    if (bookingData.address != null) {
+      final address = bookingData.address!;
+      final addressDetails = AppUtils.formatAddress(address);
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Address', style: appTextTheme.titleSmall),
+          Text(
+            address.addressName ?? 'Address',
+            style: appTextTheme.titleSmall?.copyWith(color: Colors.black),
+          ),
+          Text(
+            maxLines: 4,
+            overflow: TextOverflow.clip,
+            addressDetails,
+            style: appTextTheme.bodySmall?.copyWith(color: AppColors.secondary),
+          ),
+        ],
+      );
+    }
+
+    return addresses.when(
+        data: (addressList) {
+          if (addressList.isEmpty) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Address', style: appTextTheme.titleSmall),
+                Text(
+                  'Please add an address for service',
+                  style: appTextTheme.bodySmall
+                      ?.copyWith(color: AppColors.secondary),
+                  maxLines: 4,
+                  overflow: TextOverflow.clip,
+                ),
+              ],
+            );
+          }
+
+          final latestAddress = addressList[0];
+          final addressDetails = AppUtils.formatAddress(latestAddress);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Address', style: appTextTheme.titleSmall),
+              Text(
+                latestAddress.addressName ?? 'Address',
+                style: appTextTheme.titleSmall?.copyWith(color: Colors.black),
+              ),
+              Text(
+                maxLines: 4,
+                overflow: TextOverflow.clip,
+                addressDetails,
+                style: appTextTheme.bodySmall
+                    ?.copyWith(color: AppColors.secondary),
+              ),
+            ],
+          );
+        },
+        loading: () => const CircularProgressIndicator(),
+        error: (er, st) => Text(er.toString()));
+  }
 }
+
+//                      Text((service?.finalPrice ?? 0).toStringAsFixed(2)),

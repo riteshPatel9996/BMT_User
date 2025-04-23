@@ -3,9 +3,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:bookmytask/feature/task/provider/fetch_inclusion_exclusion_provider.dart';
-import 'package:bookmytask/feature/task/provider/service_note_provider.dart';
-import 'package:bookmytask/feature/task/provider/service_procedure_step_provider.dart';
+import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
 import 'package:bookmytask/feature/task/web_widgets/inclusive_exclusive_widget.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
@@ -18,13 +16,10 @@ import '../../../profile/screens/web_profile_card/widgets/faq_widget.dart';
 import '../../widgets/join_register_button.dart';
 
 class WebTaskDetailsPage extends ConsumerWidget {
-  const WebTaskDetailsPage({super.key});
+  const WebTaskDetailsPage({ super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final inclusionExclusion = ref.watch(inclusionExclusionProvider);
-    final serviceNote = ref.watch(serviceNotesProvider);
-    final procedureSteps = ref.watch(procedureStepsProvider);
 
     return SafeArea(
       child: Scaffold(
@@ -72,12 +67,12 @@ class WebTaskDetailsPage extends ConsumerWidget {
   }
 
   Widget _buildServiceBody(WidgetRef ref) {
-    final procedureStepsAsync = ref.watch(procedureStepsProvider);
+    final procedureStepsAsync = ref.watch(procedureStepsProvider(12)); //todo static id write now
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const ServiceInclusionGroupWidget(),
+        ServiceInclusionGroupWidget(serviceId:12),
         verticalSpaceRegular,
         const JoinRegisterButtons(),
         verticalSpaceLarge,
@@ -90,7 +85,7 @@ class WebTaskDetailsPage extends ConsumerWidget {
             borderRadius: BorderRadius.circular(10),
             color: const Color(0xfff2f2f2),
           ),
-          child: const TaskNotesCard(),
+          child: TaskNotesCard(serviceId: 12),
         ),
         verticalSpaceLarge,
         Container(

@@ -1,9 +1,3 @@
-enum DurationUnitType {
-  HOURS,
-  VISIT,
-  MINUTES
-}
-
 class ServiceModel {
   int? id;
   String? name;

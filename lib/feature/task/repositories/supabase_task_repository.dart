@@ -1,9 +1,12 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'dart:developer';
-
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
-import 'package:bookmytask/feature/task/models/service.dart';
+import 'package:bookmytask/feature/task/models/addons_model.dart';
+import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/tag.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:dartz/dartz.dart';
@@ -110,10 +113,10 @@ class TaskRepositoryImpl implements TaskRepository {
 
   @override
   Future<Either<Failure, List<QuestionModel>>> getNextQuestions(
-    int serviceId,
-    int parentQuestionId,
-    int parentOptionId,
-  ) async {
+      int serviceId,
+      int parentQuestionId,
+      int parentOptionId,
+      ) async {
     try {
       final response = await supabaseDatabase
           .from('questions_with_heirarchy_view')
@@ -124,7 +127,7 @@ class TaskRepositoryImpl implements TaskRepository {
           .eq('soft_delete', false);
 
       final questions =
-          response.map((question) => QuestionModel.fromJson(question)).toList();
+      response.map((question) => QuestionModel.fromJson(question)).toList();
 
       return Right(questions);
     } catch (e) {
@@ -146,4 +149,114 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure(e.toString(), 0));
     }
   }
+
+  @override
+  Future<Either<Failure, List<AddOnModel>>> fetchAddons(int serviceId) async {
+    try {
+      final response = await supabaseDatabase
+          .rpc('get_addons', params: {'_user_id': userId})
+          .eq('service_id', serviceId)
+          .select()
+          .order('created_at', ascending: false);
+
+      final addOns =
+          response.map<AddOnModel>((e) => AddOnModel.fromMap(e)).toList();
+      return Right(addOns);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, int>> addBooking(BookingModel booking) async {
+    try {
+      final res = await supabaseDatabase
+          .from('bookings')
+          .insert(booking.toJson())
+          .select()
+          .single();
+
+      return Right(res['id']);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(
+      String serviceId, List<String>? addonIds, String? optionId) async {
+    try {
+      final url = Uri.parse(
+          'https://jpjifftizbzffttvvdlo.supabase.co/functions/v1/get_pricing_breakdown');
+      final jwt = Supabase.instance.client.auth.currentSession?.accessToken;
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $jwt',
+        },
+        body: jsonEncode({
+          "service_id": serviceId,
+          "option_id": optionId,
+          "addon_ids": addonIds
+        }),
+      );
+      if (response.statusCode == 200) {
+        final jsonData = jsonDecode(response.body);
+        final breakdown = BreakDownPrice.fromJson(jsonData['breakdown']);
+        return Right(breakdown);
+      } else {
+        return Left(Failure('Error: ${response.statusCode} - ${response.body}',
+            response.statusCode));
+      }
+    } catch (e) {
+      return Left(Failure('Exception occurred: $e', 500));
+    }
+  }
+
+
+  /// Function to book a service through the API
+  @override
+  Future<Either<Failure, BookingModel>> addBookingApi({
+    BookingModel? booking,
+  }) async {
+    try {
+      final url = Uri.parse('https://jpjifftizbzffttvvdlo.supabase.co/functions/v1/book_service');
+      final jwt = Supabase.instance.client.auth.currentSession?.accessToken;
+
+      final requestBody = {
+        'service_id': booking?.serviceId,
+        'note': booking?.note,
+        'name': booking?.name,
+        'phone': booking?.phone,
+        'address_id': booking?.addressId,
+        'schedule_slot': booking?.scheduleSlot?.toUtc().toIso8601String(),
+        'breakdown': booking?.pricingBreakdown.toJson(),
+        'question_option_id': booking?.questionOptionId,
+      };
+
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $jwt',
+        },
+        body: jsonEncode(requestBody),
+      );
+      print("requestBody ::::: $requestBody");
+      print("response ::::: $response");
+      if (response.statusCode == 200) {
+        final jsonData = jsonDecode(response.body);
+        return Right(BookingModel.fromJson(jsonData['booking'] ?? jsonData));
+      } else {
+        return Left(Failure('Error: ${response.statusCode} - ${response.body}', response.statusCode));
+      }
+    } catch (e) {
+      return Left(Failure('Exception occurred during booking: $e', 500));
+    }
+  }
+}
+
+
+// select * from get_addons('61d4d16b-ad05-447d-8c39-bec8a94d94f4') where service_id = 12
 }
