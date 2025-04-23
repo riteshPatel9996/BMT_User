@@ -11,37 +11,41 @@ class ServiceItemCard extends ConsumerWidget {
   const ServiceItemCard({
     super.key,
     required this.category,
+    this.first = false,
+    this.last = false
   });
 
   final CategoryModel category;
+  final bool first;
+  final bool last;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isMobileDevice = ref.watch(checkDeviceProvider);
 
-    return SizedBox(
-      width: isMobileDevice ? 112 : 144,
-      height: isMobileDevice ? 112 : 144,
-      child: Column(
-        children: [
-          Container(
-            height: isMobileDevice ? 112 : 144,
-            width: isMobileDevice ? 112 : 144,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: const Color(0XFFF2F2F2), width: 1),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.5),
-                  spreadRadius: 1,
-                  blurRadius: 4,
-                  offset: const Offset(1, 2),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(0),
+    return Padding(
+      padding: EdgeInsets.only(left: first ? 10 : 0, right: last ? 10 : 0),
+      child: SizedBox(
+        width: isMobileDevice ? 112 : 144,
+        height: isMobileDevice ? 112 : 144,
+        child: Column(
+          children: [
+            Container(
+              height: isMobileDevice ? 112 : 144,
+              width: isMobileDevice ? 112 : 144,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0XFFF2F2F2), width: 1),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.5),
+                    spreadRadius: 1,
+                    blurRadius: 4,
+                    offset: const Offset(1, 2),
+                  ),
+                ],
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -67,8 +71,8 @@ class ServiceItemCard extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

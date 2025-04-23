@@ -1,3 +1,9 @@
+enum DurationUnitType {
+  HOURS,
+  VISIT,
+  MINUTES
+}
+
 class ServiceModel {
   int? id;
   String? name;
@@ -13,12 +19,16 @@ class ServiceModel {
   num? avgDuration;
   int? totalServicesOffered;
   int? startingPrice;
-  int? serviceId;
-  num? directPrice;
-  num? directPriceUnitQuantity;
-  String? directPriceUnitType;
-  num? directPriceDiscountFactor;
+  num? preBookingAddonDiscount;
+  num? price;
+  String? discountType;
+  num? discountValue;
+  num? finalPrice;
+  String? membershipTypeForDiscount;
   int? categoryId;
+  int? tagId;
+  String? unitType;
+  num? unitQuantity;
 
   ServiceModel({
     this.id,
@@ -35,15 +45,19 @@ class ServiceModel {
     this.avgDuration,
     this.totalServicesOffered,
     this.startingPrice,
-    this.serviceId,
-    this.directPrice,
-    this.directPriceUnitQuantity,
-    this.directPriceUnitType,
-    this.directPriceDiscountFactor,
+    this.preBookingAddonDiscount,
+    this.price,
+    this.discountType,
+    this.discountValue,
+    this.finalPrice,
+    this.membershipTypeForDiscount,
     this.categoryId,
+    this.tagId,
+    this.unitType,
+    this.unitQuantity
   });
 
-  static ServiceModel fromJson(Map<String, dynamic> json) {
+  factory ServiceModel.fromJson(Map<String, dynamic> json) {
     return ServiceModel(
       id: json['id'],
       name: json['name'],
@@ -51,9 +65,7 @@ class ServiceModel {
       description: json['description'],
       serviceClassificationId: json['service_classification_id'],
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
-      updatedAt: json['updated_at'] != null
-          ? DateTime.parse(json['updated_at'])
-          : null,
+      updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at']) : null,
       softDelete: json['soft_delete'],
       pricingType: json['pricing_type'],
       duration: json['duration'],
@@ -61,12 +73,16 @@ class ServiceModel {
       avgDuration: json['avg_duration'],
       totalServicesOffered: json['total_services_offered'],
       startingPrice: json['starting_price'],
-      serviceId: json['service_id'],
-      directPrice: json['direct_price'],
-      directPriceUnitQuantity: json['direct_price_unit_quantity'],
-      directPriceUnitType: json['direct_price_unit_type'],
-      directPriceDiscountFactor: json['direct_price_discount_factor'],
+      preBookingAddonDiscount: json['pre_booking_addon_discount'],
+      price: json['price'],
+      discountType: json['discount_type'],
+      discountValue: json['discount_value'],
+      finalPrice: json['final_price'],
+      membershipTypeForDiscount: json['membership_type_for_discount'],
       categoryId: json['category_id'],
+      tagId: json['tag_id'],
+      unitType: json['unit_type'],
+      unitQuantity: json['unit_quantity']
     );
   }
 
@@ -86,12 +102,16 @@ class ServiceModel {
       'avg_duration': avgDuration,
       'total_services_offered': totalServicesOffered,
       'starting_price': startingPrice,
-      'service_id': serviceId,
-      'direct_price': directPrice,
-      'direct_price_unit_quantity': directPriceUnitQuantity,
-      'direct_price_unit_type': directPriceUnitType,
-      'direct_price_discount_factor': directPriceDiscountFactor,
+      'pre_booking_addon_discount': preBookingAddonDiscount,
+      'price': price,
+      'discount_type': discountType,
+      'discount_value': discountValue,
+      'final_price': finalPrice,
+      'membership_type_for_discount': membershipTypeForDiscount,
       'category_id': categoryId,
+      'tag_id': tagId,
+      'unit_type': unitType,
+      'unit_quantity': unitQuantity
     };
   }
 }
