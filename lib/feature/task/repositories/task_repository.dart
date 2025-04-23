@@ -4,6 +4,8 @@ import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
+import 'package:bookmytask/feature/task/models/option.dart';
+import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_note_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
@@ -24,6 +26,14 @@ abstract class TaskRepository {
   Future<Either<Failure, List<ServiceModel>>> getServices(int categoryId);
   Future<Either<Failure, List<ServiceModel>>> getServicesByTag(
       int categoryId, int tagId);
+  Future<Either<Failure, QuestionModel>> getInitialQuestion(int serviceId);
+  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(int questionId);
+  Future<Either<Failure, List<QuestionModel>>> getNextQuestions(
+      int serviceId,
+      int parentQuestionId,
+      int parentOptionId,
+      );
+  Future<Either<Failure, ServiceModel>> getServiceById(int serviceId);
   Future<Either<Failure, List<InclusionExclusionModel>>>
       fetchInclusionExclusionList(int serviceId);
   Future<Either<Failure, List<ServiceNoteModel>>> fetchServiceNotes(
@@ -32,8 +42,6 @@ abstract class TaskRepository {
       int serviceId);
 
   Future<Either<Failure, List<AddOnModel>>> fetchAddons(int serviceId);
-
-  // Future<Either<Failure, int>> addBooking(BookingModel booking);
   Future<Either<Failure, BookingModel>> fetchBookingById(int bookingId);
   Future<Either<Failure, FaqModel>> fetchFAQById(int serviceId);
 

@@ -1,6 +1,6 @@
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
-import 'package:bookmytask/feature/task/models/service.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../repositories/task_repository.dart';
 

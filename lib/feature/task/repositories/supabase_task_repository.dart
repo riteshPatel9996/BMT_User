@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:developer';
+import 'package:bookmytask/feature/task/models/option.dart';
+import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:http/http.dart' as http;
 import 'package:bookmytask/core/exceptions/failure.dart';
@@ -40,7 +43,7 @@ class TaskRepositoryImpl implements TaskRepository {
   @override
   Future<Either<Failure, List<ServiceModel>>> getServices(
       int categoryId) async {
-    print("Getting services for $categoryId");
+    log("Getting services for $categoryId");
     try {
       final response = await supabaseDatabase.rpc('get_services',
           params: {'_user_id': userId, '_category_id': categoryId});
@@ -69,6 +72,84 @@ class TaskRepositoryImpl implements TaskRepository {
           .toList();
 
       return Right(services);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, QuestionModel>> getInitialQuestion(
+      int serviceId) async {
+    try {
+      final response = await supabaseDatabase
+          .from('questions_with_heirarchy_view')
+          .select()
+          .eq('service_id', serviceId)
+          .isFilter('parent_question_id', null)
+          .isFilter('parent_option_id', null)
+          .eq('soft_delete', false)
+          .single();
+
+      return Right(QuestionModel.fromJson(response));
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(
+      int questionId) async {
+    try {
+      final response = await supabaseDatabase
+          .rpc('get_options_with_pricing', params: {'_user_id': userId})
+          .eq('question_id', questionId)
+          .eq('soft_deleted', false);
+
+      log("RESPONSE::::::::::::::: $response");
+
+      final options = List<OptionModel>.from(
+          response.map((option) => OptionModel.fromJson(option)));
+
+      return Right(options);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<QuestionModel>>> getNextQuestions(
+      int serviceId,
+      int parentQuestionId,
+      int parentOptionId,
+      ) async {
+    try {
+      final response = await supabaseDatabase
+          .from('questions_with_heirarchy_view')
+          .select()
+          .eq('service_id', serviceId)
+          .eq('parent_question_id', parentQuestionId)
+          .eq('parent_option_id', parentOptionId)
+          .eq('soft_delete', false);
+
+      final questions =
+      response.map((question) => QuestionModel.fromJson(question)).toList();
+
+      return Right(questions);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ServiceModel>> getServiceById(int serviceId) async {
+    try {
+      final response = await supabaseDatabase
+          .from('services')
+          .select()
+          .eq('id', serviceId)
+          .single();
+
+      return Right(ServiceModel.fromJson(response));
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
