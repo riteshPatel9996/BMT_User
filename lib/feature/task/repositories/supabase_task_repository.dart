@@ -266,21 +266,22 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, FaqModel>> fetchFAQById(int serviceId) async {
+  Future<Either<Failure, List<FaqModel>>> fetchFAQById(int serviceId) async {
     try {
       final res = await supabaseDatabase
           .from('service_faq')
           .select()
-          .eq('service_id', serviceId)
-          .single();
+          .eq('service_id', serviceId);
 
-      final faq = FaqModel.fromJson(res);
-      return Right(faq);
+      final faqList = (res as List).map((item) => FaqModel.fromJson(item)).toList();
+      return Right(faqList);
     } catch (e) {
-      if (e.toString().contains('Row not found')) {
-        return const Left(Failure("faq not found", 404));
+      if (e is PostgrestException) {
+        if (e.code == 'PGRST116') {
+          return const Left(Failure("FAQ not found", 404));
+        }
       }
-      return Left(Failure("Error fetching booking: $e", 500));
+      return Left(Failure("Error fetching FAQ: $e", 500));
     }
   }
 

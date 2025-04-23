@@ -22,7 +22,7 @@ import '../widgets/add_task.dart';
 import '../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
-  const TaskDetailsScreen({required this.service,super.key});
+  const TaskDetailsScreen({required this.service, super.key});
   final ServiceModel service;
 
   @override
@@ -203,7 +203,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
     );
   }
 
-  Widget _buildHeader( ServiceModel service) {
+  Widget _buildHeader(ServiceModel service) {
     return Container(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -312,7 +312,8 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
   }
 
   Widget _buildServicesList(int serviceId) {
-    final inclusionExclusionAsync = ref.watch(inclusionExclusionProvider(serviceId));
+    final inclusionExclusionAsync =
+        ref.watch(inclusionExclusionProvider(serviceId));
 
     return inclusionExclusionAsync.when(
       data: (inclusionExclusion) {
@@ -416,22 +417,24 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 16.0),
               ),
-              onPressed: isLoading ? null : () {
-                _isLoadingNotifier.value = true;
-                
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) {
-                    _isLoadingNotifier.value = false;
-                    return AddTaskModelSheet(
-                      service: widget.service,
-                    );
-                  },
-                );
-              },
-              child: isLoading 
+              onPressed: isLoading
+                  ? null
+                  : () {
+                      _isLoadingNotifier.value = true;
+
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) {
+                          _isLoadingNotifier.value = false;
+                          return AddTaskModelSheet(
+                            service: widget.service,
+                          );
+                        },
+                      );
+                    },
+              child: isLoading
                   ? const SizedBox(
                       height: 20,
                       width: 20,
@@ -456,7 +459,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
 }
 
 class TaskNotesCard extends ConsumerWidget {
-   TaskNotesCard({ this.serviceId ,super.key});
+  TaskNotesCard({this.serviceId, super.key});
   int? serviceId;
 
   @override
@@ -561,43 +564,40 @@ class FaqCard extends StatelessWidget {
 }
 
 class ServiceProcedureCard extends ConsumerWidget {
-   ServiceProcedureCard({required this.serviceId,super.key});
+  ServiceProcedureCard({required this.serviceId, super.key});
   int serviceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final procedureStepsAsync = ref.watch(procedureStepsProvider(serviceId));
 
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xffF2F2F2),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Service procedure',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                )),
-            verticalSpaceRegular,
-            procedureStepsAsync.when(
-              data: (steps) {
-                if (steps.isEmpty) {
-                  return const Center(
-                    child: Text("No procedure steps available"),
-                  );
-                }
+    return procedureStepsAsync.when(
+      data: (steps) {
+        if (steps.isEmpty) {
+          return const SizedBox.shrink();
+        }
 
-                // Sort steps by stepOrder if needed
-                final sortedSteps = List.of(steps);
-                sortedSteps.sort(
-                    (a, b) => (a.stepOrder ?? 0).compareTo(b.stepOrder ?? 0));
+        final sortedSteps = List.of(steps);
+        sortedSteps
+            .sort((a, b) => (a.stepOrder ?? 0).compareTo(b.stepOrder ?? 0));
 
-                return Column(
+        return Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xffF2F2F2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Service procedure',
+                    style: appTextTheme.titleMedium?.copyWith(
+                      color: AppColors.primary,
+                    )),
+                verticalSpaceRegular,
+                Column(
                   children: List.generate(sortedSteps.length, (index) {
                     final step = sortedSteps[index];
 
@@ -634,22 +634,21 @@ class ServiceProcedureCard extends ConsumerWidget {
                       isLast: index == sortedSteps.length - 1,
                     );
                   }),
-                );
-              },
-              loading: () => const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primary,
                 ),
-              ),
-              error: (error, stack) => Center(
-                child: Text(
-                  "Error loading procedure steps: ${error.toString()}",
-                  style:
-                      appTextTheme.headlineSmall?.copyWith(color: Colors.red),
-                ),
-              ),
+              ],
             ),
-          ],
+          ),
+        );
+      },
+      loading: () => const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+        ),
+      ),
+      error: (error, stack) => Center(
+        child: Text(
+          "Error loading procedure steps: ${error.toString()}",
+          style: appTextTheme.headlineSmall?.copyWith(color: Colors.red),
         ),
       ),
     );

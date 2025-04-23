@@ -3,14 +3,17 @@ import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final faqProvider =
-FutureProvider.family<FaqModel, int>((ref, serviceId) async {
+    FutureProvider.family<List<FaqModel>, int>((ref, serviceId) async {
   final result = await ref.watch(taskRepositoryProvider).fetchFAQById(
-    serviceId,
-  );
+        serviceId,
+      );
   return result.fold(
-        (f) {
+    (f) {
+      if (f.errorCode == 404) {
+        return <FaqModel>[];
+      }
       throw Exception(f.message);
     },
-        (r) => r,
+    (r) => r,
   );
 });
