@@ -55,11 +55,11 @@ class BookingModel {
       note: json['note'],
       name: json['name'],
       phone: json['phone'],
-      service: json['service'] != null
-          ? ServiceModel.fromJson(json['service'])
+      service: json['service'] != null 
+          ? ServiceModel.fromJson(json['service']) 
           : null,
-      address: json['address'] != null
-          ? AddressModel.fromMap(json['address'])
+      address: json['address'] != null 
+          ? AddressModel.fromMap(json['address']) 
           : null,
     );
   }

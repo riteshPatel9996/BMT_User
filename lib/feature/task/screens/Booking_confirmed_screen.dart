@@ -349,7 +349,7 @@ class _BookingConfirmedScreenState
                                         ),
                                         verticalSpaceSmall,
                                         Text(
-                                          "Amazon pay wallet | ₹${details.subTotal}",
+                                          "Amazon pay wallet | ₹${details.pricingBreakdown.subtotal}",
                                           style: appTextTheme
                                               .headlineSmall
                                               ?.copyWith(
@@ -373,7 +373,7 @@ class _BookingConfirmedScreenState
                                     ),
                                     Spacer(),
                                     Text(
-                                      "₹ ${details.subTotal}",
+                                      "₹ ${details.pricingBreakdown.subtotal}",
                                       style: appTextTheme.titleSmall
                                           ?.copyWith(color: Colors.black),
                                     ),
@@ -404,7 +404,7 @@ class _BookingConfirmedScreenState
                     );
                   },
                   error: (er, st) => Text(er.toString()),
-                  loading: () => const CircularProgressIndicator())),
+                  loading: () => const Center(child: CircularProgressIndicator()))),
         ),
       ),
     );
