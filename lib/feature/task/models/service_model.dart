@@ -21,8 +21,6 @@ class ServiceModel {
   String? membershipTypeForDiscount;
   int? categoryId;
   int? tagId;
-  String? unitType;
-  num? unitQuantity;
 
   ServiceModel({
     this.id,
@@ -47,8 +45,6 @@ class ServiceModel {
     this.membershipTypeForDiscount,
     this.categoryId,
     this.tagId,
-    this.unitType,
-    this.unitQuantity
   });
 
   factory ServiceModel.fromJson(Map<String, dynamic> json) {
@@ -75,8 +71,6 @@ class ServiceModel {
       membershipTypeForDiscount: json['membership_type_for_discount'],
       categoryId: json['category_id'],
       tagId: json['tag_id'],
-      unitType: json['unit_type'],
-      unitQuantity: json['unit_quantity']
     );
   }
 
@@ -104,8 +98,6 @@ class ServiceModel {
       'membership_type_for_discount': membershipTypeForDiscount,
       'category_id': categoryId,
       'tag_id': tagId,
-      'unit_type': unitType,
-      'unit_quantity': unitQuantity
     };
   }
 }

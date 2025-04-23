@@ -1,12 +1,14 @@
 import 'dart:convert';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:http/http.dart' as http;
-import 'dart:developer';
 import 'package:bookmytask/core/exceptions/failure.dart';
-import 'package:bookmytask/feature/task/models/option.dart';
-import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/models/faq_model.dart';
+import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/models/service_note_model.dart';
+import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart';
 import 'package:bookmytask/feature/task/models/tag.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:dartz/dartz.dart';
@@ -38,7 +40,7 @@ class TaskRepositoryImpl implements TaskRepository {
   @override
   Future<Either<Failure, List<ServiceModel>>> getServices(
       int categoryId) async {
-    log("Getting services for $categoryId");
+    print("Getting services for $categoryId");
     try {
       final response = await supabaseDatabase.rpc('get_services',
           params: {'_user_id': userId, '_category_id': categoryId});
@@ -73,78 +75,59 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, QuestionModel>> getInitialQuestion(
+  Future<Either<Failure, List<InclusionExclusionModel>>>
+      fetchInclusionExclusionList(
+    int serviceId,
+  ) async {
+    try {
+      final response = await supabaseDatabase
+          .from('inclusion_exclusion_list_view')
+          .select('*')
+          .eq('service_id', serviceId);
+
+      final list = response
+          .map<InclusionExclusionModel>(
+              (e) => InclusionExclusionModel.fromMap(e))
+          .toList();
+
+      return Right(list);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<ServiceNoteModel>>> fetchServiceNotes(
       int serviceId) async {
     try {
       final response = await supabaseDatabase
-          .from('questions_with_heirarchy_view')
+          .from('service_notes')
+          .select()
+          .eq('service_id', serviceId);
+
+      final notes = response.map((e) => ServiceNoteModel.fromMap(e)).toList();
+      return Right(notes);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<ServiceProcedureStepModel>>> fetchProcedureSteps(
+      int serviceId) async {
+    try {
+      final response = await supabaseDatabase
+          .from('service_procedure_steps')
           .select()
           .eq('service_id', serviceId)
-          .isFilter('parent_question_id', null)
-          .isFilter('parent_option_id', null)
-          .eq('soft_delete', false)
-          .single();
+          .order('step_order', ascending: true);
 
-      return Right(QuestionModel.fromJson(response));
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
+      final steps = response
+          .map<ServiceProcedureStepModel>(
+              (e) => ServiceProcedureStepModel.fromMap(e))
+          .toList();
 
-  @override
-  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(
-      int questionId) async {
-    try {
-      final response = await supabaseDatabase
-          .rpc('get_options_with_pricing', params: {'_user_id': userId})
-          .eq('question_id', questionId)
-          .eq('soft_deleted', false);
-
-      log("RESPONSE::::::::::::::: $response");
-
-      final options = List<OptionModel>.from(
-          response.map((option) => OptionModel.fromJson(option)));
-
-      return Right(options);
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<QuestionModel>>> getNextQuestions(
-      int serviceId,
-      int parentQuestionId,
-      int parentOptionId,
-      ) async {
-    try {
-      final response = await supabaseDatabase
-          .from('questions_with_heirarchy_view')
-          .select()
-          .eq('service_id', serviceId)
-          .eq('parent_question_id', parentQuestionId)
-          .eq('parent_option_id', parentOptionId)
-          .eq('soft_delete', false);
-
-      final questions =
-      response.map((question) => QuestionModel.fromJson(question)).toList();
-
-      return Right(questions);
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
-
-  @override
-  Future<Either<Failure, ServiceModel>> getServiceById(int serviceId) async {
-    try {
-      final response = await supabaseDatabase
-          .from('services')
-          .select()
-          .eq('id', serviceId)
-          .single();
-
-      return Right(ServiceModel.fromJson(response));
+      return Right(steps);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
@@ -167,18 +150,56 @@ class TaskRepositoryImpl implements TaskRepository {
     }
   }
 
+  // @override
+  // Future<Either<Failure, int>> addBooking(BookingModel booking) async {
+  //   try {
+  //     final res = await supabaseDatabase
+  //         .from('bookings')
+  //         .insert(booking.toJson())
+  //         .select()
+  //         .single();
+  //
+  //     return Right(res['id']);
+  //   } catch (e) {
+  //     return Left(Failure(e.toString(), 0));
+  //   }
+  // }
+
   @override
-  Future<Either<Failure, int>> addBooking(BookingModel booking) async {
+  Future<Either<Failure, BookingModel>> fetchBookingById(int bookingId) async {
     try {
       final res = await supabaseDatabase
           .from('bookings')
-          .insert(booking.toJson())
-          .select()
+          .select('*, service:service_id(*), address:address_id(*)')
+          .eq('id', bookingId)
           .single();
 
-      return Right(res['id']);
+      final booking = BookingModel.fromJson(res);
+      return Right(booking);
     } catch (e) {
-      return Left(Failure(e.toString(), 0));
+      if (e.toString().contains('Row not found')) {
+        return const Left(Failure("Booking not found", 404));
+      }
+      return Left(Failure("Error fetching booking: $e", 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, FaqModel>> fetchFAQById(int serviceId) async {
+    try {
+      final res = await supabaseDatabase
+          .from('service_faq')
+          .select()
+          .eq('service_id', serviceId)
+          .single();
+
+      final faq = FaqModel.fromJson(res);
+      return Right(faq);
+    } catch (e) {
+      if (e.toString().contains('Row not found')) {
+        return const Left(Failure("faq not found", 404));
+      }
+      return Left(Failure("Error fetching booking: $e", 500));
     }
   }
 
@@ -255,8 +276,4 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Exception occurred during booking: $e', 500));
     }
   }
-}
-
-
-// select * from get_addons('61d4d16b-ad05-447d-8c39-bec8a94d94f4') where service_id = 12
 }

@@ -3,25 +3,34 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:bookmytask/feature/task/models/service.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 
 class CategoryServiceCard extends StatelessWidget {
   const CategoryServiceCard({
     super.key,
     this.subtitle,
+    this.hasDiscount = false,
+    this.hasMembership = false,
     required this.onViewDetailsTap,
-    required this.onAddTaskTap,
-    required this.service,
+    required this.onAddTaskTap, required this.service,
   });
 
   final String? subtitle;
+  final bool hasDiscount;
+  final bool hasMembership;
   final VoidCallback onViewDetailsTap;
   final VoidCallback onAddTaskTap;
   final ServiceModel service;
 
+  // title: service.name ?? '-',
+  // price: '₹${service.directPrice}',
+  // duration: '${service.duration} ${service.durationUnit}',
+  // features: (service.description ?? '').split('\n'),
+
   @override
   Widget build(BuildContext context) {
+    print("serviceId ${service.id}");
     return SymmetricPadding.horizontal(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,12 +39,22 @@ class CategoryServiceCard extends StatelessWidget {
             Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: getBoxDecorationByMembership(),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0XFFFFBB00),
+                      Color(0XFFFF9800),
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 child: Text(
-                  service.discountType == "FLAT" ? 'Flat ${service.discountValue ?? 0}% off' : '${service.discountValue ?? 0}% Savings',
+                  'Flat ${service.discountValue ?? 0}% off',
                   style: appTextTheme.titleSmall?.copyWith(fontSize: 14),
                 )),
-          /*if (service.discountValue != null && service.discountValue != 0)
+          if(service.discountValue != null && service.discountValue != 0) //todo: add membership check
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -53,12 +72,12 @@ class CategoryServiceCard extends StatelessWidget {
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(8)),
               child: Text(
-                '${service.directPriceDiscountFactor ?? 0}% Savings',
+                '${service.discountValue ?? 0}% Savings',
                 style: appTextTheme.bodySmall?.copyWith(
                   color: Colors.white,
                 ),
               ),
-            ),*/
+            ),
           verticalSpaceSmall,
           Container(
             padding: const EdgeInsets.all(16),
@@ -121,12 +140,16 @@ class CategoryServiceCard extends StatelessWidget {
                             children: [
                               if (subtitle != null)
                                 Text(
-                                  '$subtitle',
+                                  '₹${service.price ?? 0}',
                                   style: appTextTheme.headlineSmall?.copyWith(
                                       decoration: TextDecoration.lineThrough,
                                       color: Colors.grey.shade400),
                                 ),
                               horizontalSpaceSmall,
+                              // Text(
+                              //   '₹${service.directPrice ?? 0} / ${service.duration ?? '-'} ${(service.duration ?? 0) > 1 ? service.durationUnit?.toTitleCase() ?? '-' : ''}',
+                              //   style: appTextTheme.headlineSmall,
+                              // ),
                               RichText(
                                 text: TextSpan(
                                   style: appTextTheme.headlineSmall,
@@ -135,17 +158,14 @@ class CategoryServiceCard extends StatelessWidget {
                                         service.discountValue != 0) ...[
                                       TextSpan(
                                         text: '₹${service.price ?? 0}',
-                                        style: appTextTheme.headlineSmall
-                                            ?.copyWith(
+                                        style: appTextTheme.headlineSmall?.copyWith(
                                           color: AppColors.greyColor2,
-                                          decoration:
-                                              TextDecoration.lineThrough,
+                                          decoration: TextDecoration.lineThrough,
                                         ),
                                       ),
                                       const TextSpan(text: ' '),
                                       TextSpan(
-                                        text:
-                                            '₹${service.finalPrice?.toStringAsFixed(2)}',
+                                        text: '₹${service.finalPrice?.toStringAsFixed(2)}',
                                       ),
                                     ] else ...[
                                       TextSpan(
@@ -154,8 +174,7 @@ class CategoryServiceCard extends StatelessWidget {
                                     ],
                                     // Duration part
                                     TextSpan(
-                                      text:
-                                          ' / ${service.unitQuantity ?? '-'} ${(service.unitQuantity ?? 0) > 1 ? service.unitType?.toTitleCase() ?? '-' : (service.unitType ?? '').isNotEmpty ? (service.unitType ?? '').substring(0, (service.unitType ?? '').length - 1).toTitleCase() : ''}',
+                                      text: ' / ${service.duration ?? '-'} ${(service.duration ?? 0) > 1 ? service.durationUnit?.toTitleCase() ?? '-' : ''}',
                                     ),
                                   ],
                                 ),
@@ -175,9 +194,10 @@ class CategoryServiceCard extends StatelessWidget {
                                   ),
                                   child: Text(
                                     'View details',
-                                    style: appTextTheme.headlineSmall?.copyWith(
-                                        fontSize: 12,
-                                        color: AppColors.greyColor2),
+                                    style: appTextTheme.headlineSmall
+                                        ?.copyWith(
+                                      fontSize: 12,
+                                            color: AppColors.greyColor2),
                                   ),
                                 ),
                               ),
@@ -195,8 +215,8 @@ class CategoryServiceCard extends StatelessWidget {
                                   ),
                                   child: Text(
                                     'Add task',
-                                    style: appTextTheme.headlineSmall?.copyWith(
-                                        color: Colors.white, fontSize: 12),
+                                    style: appTextTheme.headlineSmall
+                                        ?.copyWith(color: Colors.white, fontSize: 12),
                                   ),
                                 ),
                               ),
@@ -210,28 +230,25 @@ class CategoryServiceCard extends StatelessWidget {
                 verticalSpaceSmall,
                 const Divider(color: AppColors.greyColor2),
                 verticalSpaceSmall,
-                ...(service.description ?? '').split('-').map((feature) =>
-                    Padding(
+                ...(service.description ?? '').split('\\n').map((feature) => Padding(
                       padding: const EdgeInsets.only(bottom: 8.0),
-                      child: feature.isNotEmpty
-                          ? Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '•  ',
-                                  style: appTextTheme.headlineSmall
-                                      ?.copyWith(color: AppColors.greyColor2),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    feature,
-                                    style: appTextTheme.headlineSmall
-                                        ?.copyWith(color: AppColors.secondary),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : const SizedBox(),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '•  ',
+                            style: appTextTheme.headlineSmall
+                                ?.copyWith(color: AppColors.greyColor2),
+                          ),
+                          Expanded(
+                            child: Text(
+                              feature,
+                              style: appTextTheme.headlineSmall
+                                  ?.copyWith(color: AppColors.secondary),
+                            ),
+                          ),
+                        ],
+                      ),
                     )),
               ],
             ),
@@ -239,46 +256,5 @@ class CategoryServiceCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  getBoxDecorationByMembership(){
-    switch(service.membershipTypeForDiscount){
-      case "Standard Members":
-        return BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF61007D),
-                Color(0xFFB000E3),
-              ],
-            ),
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(8));
-      case "Club Members":
-        return BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              Color(0XFFFFBB00),
-              Color(0XFFFF9800),
-            ],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-          borderRadius: BorderRadius.circular(8),
-        );
-      case "Enterprise Solutions":
-        return BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF61007D),
-                Color(0xFFB000E3),
-              ],
-            ),
-            color: AppColors.greyColor2,
-            borderRadius: BorderRadius.circular(8));
-    }
   }
 }
