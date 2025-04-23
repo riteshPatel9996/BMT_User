@@ -3,6 +3,8 @@ import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
+import 'package:bookmytask/feature/task/widgets/add_task.dart';
+import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,7 +41,7 @@ class ServicesList extends ConsumerWidget {
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (context) => const TaskDetailsScreen(),
+                  builder: (context) =>  TaskDetailsScreen(service: service,),
                 );
               },
               onAddTaskTap: () {

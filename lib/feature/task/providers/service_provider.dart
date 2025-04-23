@@ -1,5 +1,5 @@
 import 'package:bookmytask/feature/home/providers/selected_category_provider.dart';
-import 'package:bookmytask/feature/task/models/service.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,5 +1,7 @@
+import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:firebase_dynamic_links/firebase_dynamic_links.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../theme/text_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -18,6 +20,36 @@ class AppUtils {
 
     return null;
   }
+
+  static String formatAddress(AddressModel address) {
+    return [
+      address.buildingName,
+      address.houseFlatFloorNo,
+      address.directionsToLocation,
+      address.area,
+      address.pincode,
+    ].where((e) => e != null && e.isNotEmpty).join(', ');
+  }
+
+  static String formatScheduleDateTime(DateTime dateTime) {
+    try {
+      final timeFormat = DateFormat('hh:mm a');
+      final dayFormat = DateFormat('E');
+      final monthFormat = DateFormat('MMM');
+
+      final formattedTime = timeFormat.format(dateTime);
+      final formattedDay = dayFormat.format(dateTime);
+      final formattedMonth = monthFormat.format(dateTime);
+      final dayNumber = dateTime.day;
+
+      return "$formattedTime | $formattedDay, $formattedMonth $dayNumber";
+    } catch (e) {
+      final hour = dateTime.hour > 12 ? dateTime.hour - 12 : dateTime.hour;
+      final ampm = dateTime.hour >= 12 ? "PM" : "AM";
+      return "${hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')} $ampm | ${dateTime.day}/${dateTime.month}";
+    }
+  }
+
   // static bool emailValidation(String value) {
   //   final validEmail = RegExp(r"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
   //   return validEmail.hasMatch(value);

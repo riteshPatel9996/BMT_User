@@ -1,3 +1,4 @@
+import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
@@ -77,38 +78,8 @@ class _BookingDetailsPageState extends State<BookingDetailsPage> {
                 verticalSpaceMedium,
                 const ContactDetailsSection(),
                 verticalSpaceMedium,
-                Text('BMT assurance', style: appTextTheme.titleMedium),
-                verticalSpaceRegular,
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.primary),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      bmtAssuranceInfoRow(
-                          leadingIcon: Icons.calendar_today_outlined,
-                          leadingText: '30 days service warranty*',
-                          trailingIcon: Icons.currency_rupee,
-                          trailingText: 'Transparent pricing'),
-                      verticalSpaceRegular,
-                      bmtAssuranceInfoRow(
-                          leadingIcon: Icons.lock_outline,
-                          leadingText: 'Secure booking process',
-                          trailingIcon: Icons.star_border,
-                          trailingText: '100% task satisfaction'),
-                      verticalSpaceRegular,
-                      bmtAssuranceInfoRow(
-                          leadingIcon: Icons.security_outlined,
-                          leadingText: 'Task insurance*',
-                          trailingIcon: Icons.verified_user_outlined,
-                          trailingText: 'Verified by Securitas'),
-                    ],
-                  ),
-                ),
-                verticalSpaceMedium,
+             BmTaskAssuranceCard()
+,                verticalSpaceMedium,
                  BmtAssuranceWidget(),
                 verticalSpaceMedium,
                 Column(

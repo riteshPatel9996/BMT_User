@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/widgets/common_model_sheet.dart';
-import '../provider/add_task_provider.dart';
+import '../providers/add_task_provider.dart';
 
 class ChooseSpaceModelSheetWidget extends ConsumerStatefulWidget {
   ChooseSpaceModelSheetWidget({required this.heading, super.key});

@@ -25,6 +25,8 @@ import 'package:bookmytask/feature/home/widgets/service_category_bar.dart';
 import 'package:bookmytask/feature/home/widgets/interior_design_services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import '../../task/screens/Booking_confirmed_screen.dart';
+
 const double kTabletBreakpoint = 768.0;
 const double kDesktopBreakpoint = 1024.0;
 
@@ -213,9 +215,6 @@ class _HomePageState extends ConsumerState<HomePage> {
         _testimonialVideoController.play();
         _testimonialVideoController.setLooping(true);
         _testimonialVideoController.setVolume(0);
-        setState(() {
-
-        });
       });
 
     _expertiseVideoController = VideoPlayerController.network(
@@ -224,9 +223,6 @@ class _HomePageState extends ConsumerState<HomePage> {
         _expertiseVideoController.play();
         _expertiseVideoController.setLooping(true);
         _expertiseVideoController.setVolume(0);
-        setState(() {
-
-        });
       });
 
     _testimonialChewieController = ChewieController(

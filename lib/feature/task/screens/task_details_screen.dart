@@ -4,12 +4,14 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/core/widgets/checkmark_indicator.dart';
-import 'package:bookmytask/feature/task/provider/fetch_inclusion_exclusion_provider.dart';
-import 'package:bookmytask/feature/task/provider/service_note_provider.dart';
-import 'package:bookmytask/feature/task/provider/service_procedure_step_provider.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_provider.dart';
+import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
+import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
 import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
+import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -20,7 +22,9 @@ import '../widgets/add_task.dart';
 import '../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
-  const TaskDetailsScreen({super.key});
+  const TaskDetailsScreen({required this.service,super.key});
+  final ServiceModel service;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,7 +53,7 @@ class TaskDetailsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const TaskDetails(),
+                TaskDetails(service: service),
               ],
             );
           }),
@@ -58,13 +62,22 @@ class TaskDetailsScreen extends StatelessWidget {
 }
 
 class TaskDetails extends ConsumerStatefulWidget {
-  const TaskDetails({super.key});
+  const TaskDetails({required this.service, super.key});
+  final ServiceModel service;
 
   @override
   ConsumerState<TaskDetails> createState() => _TaskDetailsState();
 }
 
 class _TaskDetailsState extends ConsumerState<TaskDetails> {
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _isLoadingNotifier.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -79,17 +92,17 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(),
+                  _buildHeader(widget.service),
                   _buildPricingTiers(),
-                  _buildServicesList(),
+                  _buildServicesList(widget.service.id ?? 0),
                   verticalSpaceMedium,
                   const SymmetricPadding.horizontal(
                       child: JoinRegisterButtons()),
                   verticalSpaceMedium,
                   const BmTaskAssuranceCard(),
-                  const TaskNotesCard(),
-                  const ServiceProcedureCard(),
-                  const FaqCard(),
+                   TaskNotesCard(serviceId: widget.service.id ?? 0,),
+                   ServiceProcedureCard(serviceId:widget.service.id ?? 0,),
+                   TaskFaqWidget(serviceId: widget.service.id ?? 0,),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Text(
@@ -190,14 +203,14 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader( ServiceModel service) {
     return Container(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Electrical Service',
+            service.name ?? 'Electrical Service',
             style: appTextTheme.titleMedium,
           ),
           verticalSpaceMedium,
@@ -298,8 +311,8 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
     );
   }
 
-  Widget _buildServicesList() {
-    final inclusionExclusionAsync = ref.watch(inclusionExclusionProvider);
+  Widget _buildServicesList(int serviceId) {
+    final inclusionExclusionAsync = ref.watch(inclusionExclusionProvider(serviceId));
 
     return inclusionExclusionAsync.when(
       data: (inclusionExclusion) {
@@ -392,29 +405,50 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
       padding: const EdgeInsets.all(16),
       child: SizedBox(
         width: double.infinity,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
-          ),
-          onPressed: () {
-            showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (context) => AddTaskModelSheet(),
+        child: ValueListenableBuilder<bool>(
+          valueListenable: _isLoadingNotifier,
+          builder: (context, isLoading, _) {
+            return ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
+              ),
+              onPressed: isLoading ? null : () {
+                _isLoadingNotifier.value = true;
+                
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) {
+                    _isLoadingNotifier.value = false;
+                    return AddTaskModelSheet(
+                      service: widget.service,
+                    );
+                  },
+                );
+              },
+              child: isLoading 
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.0,
+                      ),
+                    )
+                  : const Text(
+                      'Add task',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
+                    ),
             );
           },
-          child: const Text(
-            'Add task',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-            ),
-          ),
         ),
       ),
     );
@@ -422,11 +456,12 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
 }
 
 class TaskNotesCard extends ConsumerWidget {
-  const TaskNotesCard({super.key});
+   TaskNotesCard({ this.serviceId ,super.key});
+  int? serviceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final serviceNoteAsync = ref.watch(serviceNotesProvider);
+    final serviceNoteAsync = ref.watch(serviceNotesProvider(serviceId ?? 0));
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
@@ -526,11 +561,12 @@ class FaqCard extends StatelessWidget {
 }
 
 class ServiceProcedureCard extends ConsumerWidget {
-  const ServiceProcedureCard({super.key});
+   ServiceProcedureCard({required this.serviceId,super.key});
+  int serviceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final procedureStepsAsync = ref.watch(procedureStepsProvider);
+    final procedureStepsAsync = ref.watch(procedureStepsProvider(serviceId));
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
