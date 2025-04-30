@@ -358,4 +358,23 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Exception occurred during booking: $e', 500));
     }
   }
+
+  @override
+  Future<Either<Failure, List<BookingModel>>> fetchAllBookings() async {
+    try {
+      final res = await supabaseDatabase
+          .from('bookings')
+          .select('*, service:service_id(*), address:address_id(*)')
+          .order('created_at', ascending: false);
+
+      final bookings = (res as List)
+          .map((e) => BookingModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+      return Right(bookings);
+    } catch (e) {
+      return Left(Failure("Error fetching bookings: $e", 500));
+    }
+  }
+
 }

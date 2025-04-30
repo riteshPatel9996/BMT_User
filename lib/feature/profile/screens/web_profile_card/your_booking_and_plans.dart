@@ -119,10 +119,12 @@ class _YourBookingAndPlansCardWebState extends State<YourBookingAndPlansCardWeb>
             ServiceInfo(
               icon: Icons.electrical_services,
               title: 'Electrician',
+              serviceName: ""
             ),
             ServiceInfo(
               icon: Icons.handyman,
               title: 'Carpenty',
+              serviceName: ""
             ),
           ],
           onBookingDetails: () {},

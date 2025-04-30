@@ -50,6 +50,24 @@ class AppUtils {
     }
   }
 
+  static String formatDateTime(DateTime dateTime) {
+    try {
+      final timeFormat = DateFormat('HH:mm');
+      final weekFormat = DateFormat('E');
+      final dateMonthFormat = DateFormat('d MMM');
+
+      final formattedTime = timeFormat.format(dateTime);
+      final formattedWeek = weekFormat.format(dateTime);
+      final formattedDateMonth = dateMonthFormat.format(dateTime);
+
+      return "$formattedTime, $formattedWeek, $formattedDateMonth";
+    } catch (e) {
+      // Fallback in case of an error
+      return "${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}, "
+          "${dateTime.weekday}, ${dateTime.day} ${dateTime.month}";
+    }
+  }
+
   // static bool emailValidation(String value) {
   //   final validEmail = RegExp(r"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
   //   return validEmail.hasMatch(value);

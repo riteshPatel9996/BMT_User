@@ -34,14 +34,14 @@ class ProcedureTimelineStepsWidget extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: const BoxDecoration(
-                    color: Color(0xffD9D9D9),
+                    color: Color(0xffE5E5E5),
                     shape: BoxShape.circle,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: SizedBox(
-                      width: 24,
-                      height: 24,
+                      width: 20,
+                      height: 20,
                       child: Center(child: icon),
                     ),
                   ),
@@ -49,7 +49,7 @@ class ProcedureTimelineStepsWidget extends StatelessWidget {
                 if (!isLast)
                   Expanded(
                     child: Container(
-                      width: 2,
+                      width: 1,
                       color: AppColors.primary,
                     ),
                   ),

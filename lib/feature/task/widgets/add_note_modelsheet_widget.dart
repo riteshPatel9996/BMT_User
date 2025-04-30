@@ -5,18 +5,57 @@ import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class AddNoteModelSheet extends StatelessWidget {
+class AddNoteModelSheet extends StatefulWidget {
   const AddNoteModelSheet({this.isUpdate = false, super.key});
   final bool isUpdate;
 
   @override
+  State<AddNoteModelSheet> createState() => _AddNoteModelSheetState();
+}
+
+class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
+  bool _isKeyboardVisible = false;
+  
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (mounted) {
+          final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+          setState(() {
+            _isKeyboardVisible = keyboardHeight > 0;
+          });
+        }
+      });
+    });
+  }
+  
+  @override
   Widget build(BuildContext context) {
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    if ((keyboardHeight > 0) != _isKeyboardVisible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _isKeyboardVisible = keyboardHeight > 0;
+          });
+        }
+      });
+    }
+    
+    final screenHeight = MediaQuery.of(context).size.height;
+    final initialSize = _isKeyboardVisible ? 0.65 : 0.35;
+    
     return Scaffold(
       backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: true,
       body: DraggableScrollableSheet(
-        initialChildSize: 0.32,
-        minChildSize: 0.32,
-        maxChildSize: 0.95,
+        initialChildSize: initialSize,
+        minChildSize: 0.35,
+        maxChildSize: 0.94,
+        snapSizes: const [0.35, 0.7, 0.94],
+        snap: true,
         builder: (context, scrollController) {
           return Stack(
             clipBehavior: Clip.none,
@@ -37,7 +76,10 @@ class AddNoteModelSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              AddNote(isUpdate: isUpdate),
+              AddNote(isUpdate: widget.isUpdate,
+                scrollController: scrollController,
+                isKeyboardVisible: _isKeyboardVisible,
+              ),
             ],
           );
         },
@@ -47,8 +89,16 @@ class AddNoteModelSheet extends StatelessWidget {
 }
 
 class AddNote extends ConsumerStatefulWidget {
-  const AddNote({this.isUpdate = false, super.key});
+  const AddNote({
+    required this.scrollController, 
+    this.isUpdate = false, 
+    this.isKeyboardVisible = false,
+    super.key
+  });
+  
   final bool isUpdate;
+  final ScrollController scrollController;
+  final bool isKeyboardVisible;
 
   @override
   ConsumerState<AddNote> createState() => _AddNoteState();
@@ -57,11 +107,11 @@ class AddNote extends ConsumerStatefulWidget {
 class _AddNoteState extends ConsumerState<AddNote> {
   final TextEditingController _noteController = TextEditingController();
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  final FocusNode _focusNode = FocusNode();
 
   @override
   void initState() {
     super.initState();
-    // If we're updating, initialize with existing note
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final notes = ref.read(bookingProvider).notes;
       if (notes != null && notes.isNotEmpty) {
@@ -74,6 +124,7 @@ class _AddNoteState extends ConsumerState<AddNote> {
   void dispose() {
     _noteController.dispose();
     _isLoadingNotifier.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -103,6 +154,7 @@ class _AddNoteState extends ConsumerState<AddNote> {
                     verticalSpaceMedium,
                     TextField(
                       controller: _noteController,
+                      focusNode: _focusNode,
                       maxLines: 5,
                       decoration: InputDecoration(
                         hintText: 'Leave your message here',
@@ -119,7 +171,7 @@ class _AddNoteState extends ConsumerState<AddNote> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppColors.primary),
+                          borderSide: const BorderSide(color: AppColors.primary),
                         ),
                       ),
                     ),
@@ -140,14 +192,8 @@ class _AddNoteState extends ConsumerState<AddNote> {
                           ? null
                           : () {
                         _isLoadingNotifier.value = true;
-
-                        // Save the note to the booking provider
                         final note = _noteController.text.trim();
                         ref.read(bookingProvider.notifier).updateNotes(note);
-
-                        // Print debug info
-                        print("${widget.isUpdate ? 'Updated' : 'Added'} note: $note");
-
                         Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(

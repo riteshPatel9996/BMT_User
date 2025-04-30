@@ -35,34 +35,66 @@ class BookingModel {
     this.address,
   });
 
+
   factory BookingModel.fromJson(Map<String, dynamic> json) {
+
     return BookingModel(
-      id: json['id'],
-      serviceId: json['service_id'],
-      questionOptionId: json['question_option_id'],
-      addressId: json['address_id'],
-      pricingBreakdown: BreakDownPrice.fromJson(json['pricing_breakdown']),
-      softDelete: json['soft_delete'],
+      id: json['id'] as int?,
+      serviceId: json['service_id'] as int?,
+      questionOptionId: json['question_option_id'] as int?,
+      addressId: json['address_id'] as int?,
+      pricingBreakdown: json['pricing_breakdown'] != null
+          ? BreakDownPrice.fromJson(json['pricing_breakdown'])
+          : BreakDownPrice.fromJson({}),
+      softDelete: json['soft_delete'] as bool?,
       scheduleSlot: json['schedule_slot'] != null
-          ? DateTime.parse(json['schedule_slot'])
+          ? DateTime.tryParse(json['schedule_slot'])
           : null,
       createdAt: json['created_at'] != null
-          ? DateTime.parse(json['created_at'])
+          ? DateTime.tryParse(json['created_at'])
           : null,
       updatedAt: json['updated_at'] != null
-          ? DateTime.parse(json['updated_at'])
+          ? DateTime.tryParse(json['updated_at'])
           : null,
-      note: json['note'],
-      name: json['name'],
-      phone: json['phone'],
-      service: json['service'] != null 
-          ? ServiceModel.fromJson(json['service']) 
+      note: json['note'] as String?,
+      name: json['name'] as String?,
+      phone: json['phone'] as String?,
+      service: json['service'] != null
+          ? ServiceModel.fromJson(json['service'])
           : null,
-      address: json['address'] != null 
-          ? AddressModel.fromMap(json['address']) 
+      address: json['address'] != null
+          ? AddressModel.fromMap(json['address'])
           : null,
     );
   }
+
+  // return BookingModel(
+  //     id: json['id'],
+  //     serviceId: json['service_id'],
+  //     questionOptionId: json['question_option_id'],
+  //     addressId: json['address_id'],
+  //     pricingBreakdown: BreakDownPrice.fromJson(json['pricing_breakdown']),
+  //     softDelete: json['soft_delete'],
+  //     scheduleSlot: json['schedule_slot'] != null
+  //         ? DateTime.parse(json['schedule_slot'])
+  //         : null,
+  //     createdAt: json['created_at'] != null
+  //         ? DateTime.parse(json['created_at'])
+  //         : null,
+  //     updatedAt: json['updated_at'] != null
+  //         ? DateTime.parse(json['updated_at'])
+  //         : null,
+  //     note: json['note'],
+  //     name: json['name'],
+  //     phone: json['phone'],
+  //     service: json['service'] != null
+  //         ? ServiceModel.fromJson(json['service'])
+  //         : null,
+  //     address: json['address'] != null
+  //         ? AddressModel.fromMap(json['address'])
+  //         : null,
+  //   );
+  // }
 
   Map<String, dynamic> toJson() {
     return {

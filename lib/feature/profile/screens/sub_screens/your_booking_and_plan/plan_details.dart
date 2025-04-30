@@ -57,16 +57,20 @@ class PlanDetails extends StatelessWidget {
                       const ClubCard(),
                       verticalSpaceMedium,
                       BookingCard(
+                        bookingId: 0,
+                        scheduleSlot: '',
                         status: 'Booked',
                         price: '3234',
                         services: [
                           ServiceInfo(
                             icon: Icons.electrical_services,
                             title: 'Electrician',
+                            serviceName: ""
                           ),
                           ServiceInfo(
                             icon: Icons.handyman,
                             title: 'Carpenty',
+                            serviceName: ""
                           ),
                         ],
                         onBookingDetails: () {},
@@ -74,16 +78,21 @@ class PlanDetails extends StatelessWidget {
                       ),
                       verticalSpaceMedium,
                       BookingCard(
+                        scheduleSlot:"" ,
+                        bookingId: 0,
                         status: 'Booked',
                         price: '3234',
                         services: [
                           ServiceInfo(
                             icon: Icons.electrical_services,
                             title: 'Electrician',
+                            serviceName: ""
                           ),
+
                           ServiceInfo(
                             icon: Icons.handyman,
                             title: 'Carpenty',
+                            serviceName: ""
                           ),
                         ],
                         onBookingDetails: () {},

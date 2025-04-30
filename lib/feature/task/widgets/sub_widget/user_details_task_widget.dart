@@ -7,17 +7,113 @@ import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class UserDetailsModelSheet extends ConsumerStatefulWidget {
-  const UserDetailsModelSheet({super.key});
+
+class UserDetailsModelSheet extends StatefulWidget {
+  const UserDetailsModelSheet({ super.key});
 
   @override
-  ConsumerState<UserDetailsModelSheet> createState() =>
-      _UserDetailsModelSheetState();
+  State<UserDetailsModelSheet> createState() => _UserDetailModelSheetState();
 }
 
-class _UserDetailsModelSheetState extends ConsumerState<UserDetailsModelSheet> {
+class _UserDetailModelSheetState extends State<UserDetailsModelSheet> {
+  bool _isKeyboardVisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (mounted) {
+          final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+          setState(() {
+            _isKeyboardVisible = keyboardHeight > 0;
+          });
+        }
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    if ((keyboardHeight > 0) != _isKeyboardVisible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _isKeyboardVisible = keyboardHeight > 0;
+          });
+        }
+      });
+    }
+
+    final initialSize = _isKeyboardVisible ? 0.6 : 0.35;
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: true,
+      body: DraggableScrollableSheet(
+        initialChildSize: initialSize,
+        minChildSize: 0.35,
+        maxChildSize: 0.6,
+        snapSizes: const [0.35, 0.6,],
+        snap: true,
+        builder: (context, scrollController) {
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -28,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 12),
+                    width: 48,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
+              ),
+              UserDetailsContext(
+                scrollController: scrollController,
+                isKeyboardVisible: _isKeyboardVisible,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+
+
+
+
+
+class UserDetailsContext extends ConsumerStatefulWidget {
+  const UserDetailsContext({
+    required this.scrollController,
+    this.isKeyboardVisible = false,
+    super.key
+  });
+  final ScrollController scrollController;
+  final bool isKeyboardVisible;
+
+  @override
+  ConsumerState<UserDetailsContext> createState() =>
+      _UserDetailsContextState();
+}
+
+class _UserDetailsContextState extends ConsumerState<UserDetailsContext> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
+  final FocusNode nameFocusNode = FocusNode();
+  final FocusNode phoneFocusNode = FocusNode();
 
   @override
   void initState() {
@@ -42,6 +138,8 @@ class _UserDetailsModelSheetState extends ConsumerState<UserDetailsModelSheet> {
   void dispose() {
     nameController.dispose();
     phoneController.dispose();
+    nameFocusNode.dispose();
+    phoneFocusNode.dispose();
     super.dispose();
   }
 
@@ -49,78 +147,70 @@ class _UserDetailsModelSheetState extends ConsumerState<UserDetailsModelSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DraggableScrollableSheet(
-        initialChildSize: 0.4,
-        minChildSize: 0.4,
-        maxChildSize: 0.8,
-        builder: (context, scrollController) {
-          return Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: Colors.white,
-            ),
-            child: SingleChildScrollView(
-              controller: scrollController,
-              child: Padding(
-                padding:
-                    EdgeInsets.fromLTRB(16.0, 16.0, 16.0, bottomInset + 16.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Your details',
-                        style: appTextTheme.titleMedium
-                            ?.copyWith(color: AppColors.primary)),
-                    verticalSpaceRegular,
-                    Text(
-                        'Booking details will be shared via WhatsApp at the number you provide. The taskman may also contact you for directions if needed.',
-                        style: appTextTheme.displaySmall
-                            ?.copyWith(color: AppColors.secondary)),
-                    verticalSpaceMedium,
-                    CustomTextFieldWidget(
-                      controller: nameController,
-                      hintText: "Name",
-                      prefixIcon: Icons.person_outline,
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+      ),
+      child: SingleChildScrollView(
+        controller: widget.scrollController,
+        child: Padding(
+          padding:
+          EdgeInsets.fromLTRB(16.0, 16.0, 16.0, bottomInset + 16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Your details',
+                  style: appTextTheme.titleMedium
+                      ?.copyWith(color: AppColors.primary)),
+              verticalSpaceRegular,
+              Text(
+                  'Booking details will be shared via WhatsApp at the number you provide. The taskman may also contact you for directions if needed.',
+                  style: appTextTheme.displaySmall
+                      ?.copyWith(color: AppColors.secondary)),
+              verticalSpaceMedium,
+              CustomTextFieldWidget(
+                controller: nameController,
+                hintText: "Name",
+                prefixIcon: Icons.person_outline,
+                focusNode: nameFocusNode,
+              ),
+              verticalSpaceSmall,
+              CustomTextFieldWidget(
+                controller: phoneController,
+                hintText: "Phone number",
+                prefixIcon: Icons.phone_outlined,
+                isPhone: true,
+                focusNode: phoneFocusNode,
+              ),
+              verticalSpaceMedium,
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    final name = nameController.text.trim();
+                    final phone = phoneController.text.trim();
+                    ref
+                        .read(bookingProvider.notifier)
+                        .updateName(name, phone);
+                    Navigator.pop(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    verticalSpaceSmall,
-                    CustomTextFieldWidget(
-                      controller: phoneController,
-                      hintText: "Phone number",
-                      prefixIcon: Icons.phone_outlined,
-                      isPhone: true,
-                    ),
-                    verticalSpaceMedium,
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          final name = nameController.text.trim();
-                          final phone = phoneController.text.trim();
-                          ref
-                              .read(bookingProvider.notifier)
-                              .updateName(name, phone);
-                          Navigator.pop(context);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: Text('Submit',
-                            style: appTextTheme.bodyMedium
-                                ?.copyWith(color: Colors.white)),
-                      ),
-                    ),
-                  ],
+                  ),
+                  child: Text('Submit',
+                      style: appTextTheme.bodyMedium
+                          ?.copyWith(color: Colors.white)),
                 ),
               ),
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
     );
   }

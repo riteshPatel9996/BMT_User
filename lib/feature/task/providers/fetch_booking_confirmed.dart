@@ -15,3 +15,15 @@ FutureProvider.family<BookingModel, int>((ref, bookingId) async {
         (r) => r,
   );
 });
+
+
+final fetchAllBookingProvider =
+FutureProvider<List<BookingModel>>((ref) async {
+  final result = await ref.watch(taskRepositoryProvider).fetchAllBookings();
+  return result.fold(
+        (f) {
+      throw Exception(f.message);
+    },
+        (r) => r,
+  );
+});

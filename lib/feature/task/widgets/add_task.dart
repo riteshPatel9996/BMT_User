@@ -22,7 +22,9 @@ class AddTaskModelSheet extends StatelessWidget {
       body: DraggableScrollableSheet(
         initialChildSize: 0.5,
         minChildSize: 0.5,
-        maxChildSize: 0.95,
+        maxChildSize: 0.94,
+        snap: true,
+        snapSizes: const [0.5, 0.94],
         builder: (context, scrollController) {
           return Stack(
             clipBehavior: Clip.none,
@@ -46,6 +48,7 @@ class AddTaskModelSheet extends StatelessWidget {
               AddTaskDetails(
                 isYourTaskList: isYourTaskList,
                 service: service,
+                scrollController: scrollController,
               ),
             ],
           );
@@ -56,9 +59,13 @@ class AddTaskModelSheet extends StatelessWidget {
 }
 
 class AddTaskDetails extends ConsumerStatefulWidget {
-  AddTaskDetails({this.service, this.isYourTaskList = false, super.key});
+  AddTaskDetails({this.service,
+    required this.scrollController,
+    this.isYourTaskList = false, super.key});
   bool isYourTaskList;
   final ServiceModel? service;
+  final ScrollController scrollController;
+
 
   @override
   ConsumerState<AddTaskDetails> createState() => _AddTaskDetailsState();
@@ -66,10 +73,17 @@ class AddTaskDetails extends ConsumerStatefulWidget {
 
 class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  // Temporary list to hold selected addons until "Add task" or "Confirm" is clicked
+  List<AddOnModel> tempSelectedAddons = [];
 
   @override
   void initState() {
     super.initState();
+    
+    // Immediately load current selections from bookingProvider
+    final bookingData = ref.read(bookingProvider);
+    tempSelectedAddons = List.from(bookingData.addons);
+    
     // Handle free addons after the widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _handleFreeAddons();
@@ -78,20 +92,17 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
 
   Future<void> _handleFreeAddons() async {
     final addOns = await ref.read(addOnsProvider(widget.service?.id ?? 0).future);
-    final bookingData = ref.read(bookingProvider);
     
     for (final addon in addOns) {
       if (addon.preBookingFinalPrice?.toInt() == 0) {
-        final isAlreadyAdded = bookingData.addons
-            .any((selectedAddon) => selectedAddon.id == addon.id);
-        if (!isAlreadyAdded) {
-          ref.read(bookingProvider.notifier).toggleAddon(addon);
+        // Only add to temporary list
+        if (!tempSelectedAddons.any((a) => a.id == addon.id)) {
+          setState(() {
+            tempSelectedAddons.add(addon);
+          });
         }
       }
     }
-    
-    // Update price breakdown after adding free addons
-    await _updatePriceBreakdown(addOns.first);
   }
 
   Future<void> _updatePriceBreakdown(AddOnModel addon) async {
@@ -104,7 +115,36 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
         (serviceId, addonIds.isEmpty ? [] : addonIds, "")
       ).future);
       
-      print("BreakDown:::: $breakdown");
+      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+    } catch (e) {
+      print('Error updating price breakdown: $e');
+    }
+  }
+  
+  // Commit all selected addons to the bookingProvider
+  Future<void> _commitAddons() async {
+    // Clear current addons by resetting
+    ref.read(bookingProvider.notifier).reset();
+    
+    // Add all temp selected addons to bookingProvider
+    for (final addon in tempSelectedAddons) {
+      ref.read(bookingProvider.notifier).toggleAddon(addon);
+    }
+    
+    // Update price breakdown with final selections
+    await _updateFinalPriceBreakdown();
+  }
+  
+  // Update the final price breakdown
+  Future<void> _updateFinalPriceBreakdown() async {
+    final serviceId = widget.service?.id.toString() ?? '';
+    final addonIds = tempSelectedAddons.map((a) => a.id.toString()).toList();
+    
+    try {
+      final breakdown = await ref.read(breakdownPriceProvider(
+        (serviceId, addonIds.isEmpty ? [] : addonIds, "")
+      ).future);
+      
       ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
     } catch (e) {
       print('Error updating price breakdown: $e');
@@ -131,10 +171,11 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: addOnsAsync.when(
+            child: ListView(
+              controller: widget.scrollController,
+              padding: const EdgeInsets.all(16.0),
+              children: [
+                addOnsAsync.when(
                   data: (addOns) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,7 +198,7 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                                     style: appTextTheme.titleMedium),
                               verticalSpaceSmall,
                               ...addOns.map((addon) {
-                                final isSelected = bookingData.addons
+                                final isSelected = tempSelectedAddons
                                     .any((selectedAddon) => selectedAddon.id == addon.id);
                                     
                                 final membershipType = addon.membershipType;
@@ -249,12 +290,15 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                                             InkWell(
                                                 onTap: addon.preBookingFinalPrice?.toInt() == 0 
                                                     ? null  // Free add-ons can't be toggled (they're always selected)
-                                                    : () async {
-                                                        ref.read(bookingProvider.notifier).toggleAddon(addon);
-                                                        await _updatePriceBreakdown(addon);
-                                                        print(isSelected
-                                                            ? "Removed addon: ${addon.name} ${addon.id}"
-                                                            : "Added addon: ${addon.name} ${addon.id}");
+                                                    : () {
+                                                        setState(() {
+                                                          // Toggle in temporary list only
+                                                          if (isSelected) {
+                                                            tempSelectedAddons.removeWhere((a) => a.id == addon.id);
+                                                          } else {
+                                                            tempSelectedAddons.add(addon);
+                                                          }
+                                                        });
                                                     },
                                                 child: Container(
                                                   padding: EdgeInsets.symmetric(
@@ -304,7 +348,7 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
           // Bottom Add Task Button
@@ -322,38 +366,39 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                             ? () async {
                                 _isLoadingNotifier.value = true;
                                 
-                                // Explicitly update price breakdown before closing
-                                final bookingData = ref.read(bookingProvider);
-                                final serviceId = widget.service?.id.toString() ?? '';
-                                final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
-                                
                                 try {
-                                  final breakdown = await ref.read(breakdownPriceProvider(
-                                    (serviceId, addonIds.isEmpty ? [] : addonIds, "")
-                                  ).future);
-
-                                  ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
-                                  ref.refresh(breakdownPriceProvider((serviceId, addonIds.isEmpty ? [] : addonIds, "")));
-                                  
+                                  // Commit all selected addons when Confirm is clicked
+                                  await _commitAddons();
                                   _isLoadingNotifier.value = false;
                                   Navigator.pop(context);
                                 } catch (e) {
-                                  print('Error updating price breakdown on confirm: $e');
+                                  print('Error confirming addons: $e');
                                   _isLoadingNotifier.value = false;
                                   Navigator.pop(context);
                                 }
                               }
-                            : () {
+                            : () async {
                                 _isLoadingNotifier.value = true;
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) {
-                                          _isLoadingNotifier.value = false;
-                                          return YourTaskList(
-                                            service: widget.service,
-                                          );
-                                        }));
+                                
+                                try {
+                                  // Commit all selected addons when Add task is clicked
+                                  await _commitAddons();
+                                  // Close the modal sheet first
+                                  Navigator.pop(context);
+
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) {
+                                            _isLoadingNotifier.value = false;
+                                            return YourTaskList(
+                                              service: widget.service,
+                                            );
+                                          }));
+                                } catch (e) {
+                                  print('Error adding task: $e');
+                                  _isLoadingNotifier.value = false;
+                                }
                               },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
