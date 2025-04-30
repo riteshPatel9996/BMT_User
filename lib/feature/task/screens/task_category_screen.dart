@@ -2,6 +2,7 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/gradients.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/home/providers/selected_category_provider.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
@@ -27,34 +28,44 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Stack(
           children: [
-            SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 80),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _TaskCategoryAppBar(),
-                  // Category Filter Bar
-                  const TaskCategoryFilterWidget(),
-                  verticalSpaceRegular,
-                  const TaskCategoryBanner(),
-                  verticalSpaceRegular,
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const BmTaskAssuranceCard(),
-                      verticalSpaceMedium,
-                      const ServicesList(),
-                      AnotherServicesListings(
-                          width: MediaQuery.of(context).size.width),
-                      const DemandTaskWidget(),
-                    ],
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _TaskCategoryAppBar(),
+                // Category Filter Bar
+                const TaskCategoryFilterWidget(),
+                Expanded(
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context)
+                        .copyWith(overscroll: false),
+                    child: SingleChildScrollView(
+                      physics: const ClampingScrollPhysics(),
+                      padding: const EdgeInsets.only(bottom: 80),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          verticalSpaceRegular,
+                          const TaskCategoryBanner(),
+                          verticalSpaceRegular,
+                          const SymmetricPadding.horizontal(
+                              child
+                              : BmTaskAssuranceCard()),
+                          verticalSpaceRegular,
+                          const ServicesList(),
+                          AnotherServicesListings(
+                              width: MediaQuery.of(context).size.width),
+                          const DemandTaskWidget(),
+                        ],
+                      ),
+                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
             const _BookMyTaskBenfietsCard(),
           ],
@@ -185,13 +196,13 @@ class _TaskCategoryAppBar extends StatelessWidget {
           Row(
             children: [
               InkWell(
-                onTap: (){
+                onTap: () {
                   Navigator.pop(context);
                 },
-                child: Icon(
+                child: const Icon(
                   Icons.arrow_back_ios,
                   size: 15,
-                  color: AppColors.greyColor2,
+                  color: AppColors.secondary,
                 ),
               ),
               horizontalSpaceSmall,
@@ -203,14 +214,12 @@ class _TaskCategoryAppBar extends StatelessWidget {
             children: [
               SvgPicture.asset(
                 SvgPaths.checklist,
-                height: 20,
-                width: 20,
-                color: AppColors.greyColor2,
+                color: AppColors.secondary,
               ),
-              horizontalSpaceRegular,
+              horizontalSpaceMedium,
               const Icon(
                 Icons.person_outline,
-                color: AppColors.greyColor2,
+                color: AppColors.secondary,
               ),
             ],
           ),

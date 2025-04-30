@@ -9,6 +9,8 @@ import '../screens/sub_screens/your_booking_and_plan/booking_details.dart';
 
 class BookingCard extends StatefulWidget {
   final String status;
+  final int bookingId;
+  final String scheduleSlot;
   final String? price;
   final List<ServiceInfo> services;
   final VoidCallback onBookingDetails;
@@ -17,6 +19,8 @@ class BookingCard extends StatefulWidget {
   const BookingCard({
     super.key,
     required this.status,
+    required this.bookingId,
+    required this.scheduleSlot,
     this.price,
     required this.services,
     required this.onBookingDetails,
@@ -46,12 +50,12 @@ class _BookingCardState extends State<BookingCard> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Booking #21938',
+                "Booking #${widget.bookingId.toString()} ",
                 style:
                     appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
               ),
               Text(
-                "23 Jun",
+                widget.scheduleSlot,
                 style: appTextTheme.labelMedium?.copyWith(
                   color: const Color(0xFF6A6A6A),
                 ),
@@ -79,7 +83,7 @@ class _BookingCardState extends State<BookingCard> {
               if (widget.price != null) ...[
                 horizontalSpaceSmall,
                 Text(
-                  '| ${widget.price}',
+                  '| ₹ ${widget.price}',
                   style: appTextTheme.bodySmall
                       ?.copyWith(color: const Color(0xff6A6A6A)),
                 ),
@@ -100,6 +104,7 @@ class _BookingCardState extends State<BookingCard> {
                         child: ServiceCard(
                           icon: service.icon,
                           title: service.title,
+                          serviceName: service.serviceName,
                         ),
                       ))
                   .toList(),
@@ -151,7 +156,7 @@ class _BookingCardState extends State<BookingCard> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const BookingDetailsPage(),
+                      builder: (context) =>  BookingDetailsPage(bookingId:widget.bookingId ,),
                     ),
                   );
                 },
@@ -186,21 +191,25 @@ class _BookingCardState extends State<BookingCard> {
 class ServiceInfo {
   final IconData icon;
   final String title;
+  final String serviceName;
 
   ServiceInfo({
     required this.icon,
     required this.title,
+    required this.serviceName,
   });
 }
 
 class ServiceCard extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String serviceName;
 
   const ServiceCard({
     super.key,
     required this.icon,
     required this.title,
+    required this.serviceName,
   });
 
   @override
@@ -217,7 +226,7 @@ class ServiceCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 32, color: const Color(0xffDFC9E4)),
-          SizedBox(width: 16,),
+          horizontalSpaceRegular,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -225,7 +234,7 @@ class ServiceCard extends StatelessWidget {
                   style: appTextTheme.titleSmall?.copyWith(color: Colors.black)),
               verticalSpaceTiny,
               Text(
-                "Inspection visit",
+                serviceName,
                 style: appTextTheme.bodySmall?.copyWith(
                   color: const Color(0xFF6A6A6A),
                 ),

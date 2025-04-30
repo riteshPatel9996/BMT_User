@@ -8,6 +8,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
+import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
@@ -32,7 +33,9 @@ class TaskDetailsScreen extends StatelessWidget {
       body: DraggableScrollableSheet(
           initialChildSize: 0.7,
           minChildSize: 0.5,
-          maxChildSize: 0.95,
+          maxChildSize: 0.94,
+          snap: true,
+          snapSizes: const [0.7, 0.94],
           builder: (context, scrollController) {
             return Stack(
               clipBehavior: Clip.none,
@@ -53,7 +56,10 @@ class TaskDetailsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                TaskDetails(service: service),
+                TaskDetails(
+                  service: service,
+                  scrollController: scrollController,
+                ),
               ],
             );
           }),
@@ -62,8 +68,14 @@ class TaskDetailsScreen extends StatelessWidget {
 }
 
 class TaskDetails extends ConsumerStatefulWidget {
-  const TaskDetails({required this.service, super.key});
+  const TaskDetails({
+    required this.service, 
+    required this.scrollController,
+    super.key
+  });
+  
   final ServiceModel service;
+  final ScrollController scrollController;
 
   @override
   ConsumerState<TaskDetails> createState() => _TaskDetailsState();
@@ -87,50 +99,53 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
       ),
       child: Stack(
         children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeader(widget.service),
-                  _buildPricingTiers(),
-                  _buildServicesList(widget.service.id ?? 0),
-                  verticalSpaceMedium,
-                  const SymmetricPadding.horizontal(
-                      child: JoinRegisterButtons()),
-                  verticalSpaceMedium,
-                  const BmTaskAssuranceCard(),
-                   TaskNotesCard(serviceId: widget.service.id ?? 0,),
-                   ServiceProcedureCard(serviceId:widget.service.id ?? 0,),
-                   TaskFaqWidget(serviceId: widget.service.id ?? 0,),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Text(
+          Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(vertical: 24,horizontal: 16),
+                  controller: widget.scrollController,
+                  children: [
+                    _buildHeader(widget.service),
+                    verticalSpaceMedium,
+                    _buildPricingTiers(),
+                    _buildServicesList(widget.service.id ?? 0),
+                    verticalSpaceMedium,
+                    const JoinRegisterButtons(),
+                    verticalSpaceMedium,
+                    const BmTaskAssuranceCard(),
+                     verticalSpaceMedium,
+                     TaskNotesCard(serviceId: widget.service.id ?? 0,),
+                    verticalSpaceMedium,
+                     ServiceProcedureCard(serviceId:widget.service.id ?? 0,),
+                    verticalSpaceMedium,
+                     TaskFaqWidget(serviceId: widget.service.id ?? 0,),
+                    verticalSpaceMedium,
+                    Text(
                       "Best selling service",
                       style: appTextTheme.titleMedium,
                     ),
-                  ),
-                  verticalSpaceRegular,
-                  SizedBox(
-                    height: 200,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        _buildServiceCard('IKEA Assembly', 'Flat 30% off'),
-                        _buildServiceCard('IKEA Assembly', 'Flat 30% off'),
-                        _buildServiceCard('IKEA Assembly', 'Flat 30% off'),
-                        horizontalSpaceRegular
-                      ],
+                    verticalSpaceRegular,
+                    SizedBox(
+                      height: 200,
+                      child: ListView(
+                        physics: const ClampingScrollPhysics(),
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _buildServiceCard('IKEA Assembly', 'Flat 30% off'),
+                          _buildServiceCard('IKEA Assembly', 'Flat 30% off'),
+                          _buildServiceCard('IKEA Assembly', 'Flat 30% off'),
+                          horizontalSpaceRegular
+                        ],
+                      ),
                     ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.all(16.0),
-                    child: ServicePolicyWidget(),
-                  ),
-                  verticalSpaceLarge100
-                ],
+                    verticalSpaceMedium,
+                    const ServicePolicyWidget(),
+                    verticalSpaceLarge100
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
           Align(
               alignment: Alignment.bottomCenter,
@@ -142,124 +157,116 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
 
   Widget _buildServiceCard(String title, String discount) {
     return Padding(
-      padding: const EdgeInsets.only(left: 16.0),
+      padding: const EdgeInsets.only(right: 8.0),
       child: Container(
         decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(5),
             color: const Color(0xfff2f2f2)),
-        child: Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 144,
-                height: 144,
-                decoration: BoxDecoration(
-                    image: const DecorationImage(
-                        image: AssetImage(AppPaths.carPersonIcon),
-                        fit: BoxFit.cover),
-                    borderRadius: BorderRadius.circular(5),
-                    color: const Color(0xff9a31b7)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0xff61007D), Color(0xffB000E3)]),
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      child: Text(
-                        discount,
-                        style: appTextTheme.titleSmall
-                            ?.copyWith(color: Colors.white, fontSize: 14),
-                      ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 144,
+              height: 144,
+              decoration: BoxDecoration(
+                  image: const DecorationImage(
+                      image: AssetImage(AppPaths.carPersonIcon),
+                      fit: BoxFit.cover),
+                  borderRadius: BorderRadius.circular(5),
+                  color: const Color(0xff9a31b7)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xff61007D), Color(0xffB000E3)]),
+                      borderRadius: BorderRadius.circular(5),
                     ),
-                  ],
-                ),
+                    child: Text(
+                      discount,
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(color: Colors.white, fontSize: 14),
+                    ),
+                  ),
+                ],
               ),
-              verticalSpaceSmall,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text('IKEA Assembly',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(color: AppColors.primary)),
-              ),
-              verticalSpaceSmall,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text('Starting at ₹32 an hour',
-                    style: appTextTheme.displaySmall
-                        ?.copyWith(color: AppColors.secondary)),
-              ),
-            ],
-          ),
+            ),
+            verticalSpaceSmall,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text('IKEA Assembly',
+                  style: appTextTheme.headlineSmall
+                      ?.copyWith(color: AppColors.primary)),
+            ),
+            verticalSpaceSmall,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text('Starting at ₹32 an hour',
+                  style: appTextTheme.displaySmall
+                      ?.copyWith(color: AppColors.secondary)),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildHeader(ServiceModel service) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            service.name ?? 'Electrical Service',
-            style: appTextTheme.titleMedium,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          service.name ?? 'Electrical Service',
+          style: appTextTheme.titleMedium,
+        ),
+        verticalSpaceMedium,
+        Text(
+          'Need electrical work? Just BookMyTask!\n'
+          'Our licensed electricians handle any job, big or small, at a fixed hourly rate.',
+          style: appTextTheme.headlineSmall?.copyWith(
+            color: AppColors.secondary,
           ),
-          verticalSpaceMedium,
-          Text(
-            'Need electrical work? Just BookMyTask!\n'
-            'Our licensed electricians handle any job, big or small, at a fixed hourly rate.',
-            style: appTextTheme.headlineSmall?.copyWith(
-              color: AppColors.greyColor2,
-            ),
+        ),
+        verticalSpaceRegular,
+        Text(
+          'Pay only for the time spent on your project—total control over your expenses!',
+          style: appTextTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w500,
           ),
-          verticalSpaceRegular,
-          Text(
-            'Pay only for the time spent on your project—total control over your expenses!',
-            style: appTextTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildPricingTiers() {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildPricingCard(
-            title: 'Standard',
-            color: Colors.white,
-            boxColor: AppColors.primary,
-          ),
-          horizontalSpaceTiny,
-          _buildPricingCard(
-            title: 'Club',
-            subtitle: 'Introductory offer',
-            price: '₹50 for 3 months',
-          ),
-          horizontalSpaceTiny,
-          _buildPricingCard(
-            title: 'Enterprise',
-            color: Colors.white,
-            boxColor: AppColors.greyColor2,
-            subtitle: 'Get',
-            price: 'GST Tax Invoices',
-          ),
-        ],
-      ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildPricingCard(
+          title: 'Standard',
+          color: Colors.white,
+          boxColor: AppColors.primary,
+        ),
+        horizontalSpaceTiny,
+        _buildPricingCard(
+          title: 'Club',
+          subtitle: 'Introductory offer',
+          price: '₹50 for 3 months',
+        ),
+        horizontalSpaceTiny,
+        _buildPricingCard(
+          title: 'Enterprise',
+          color: Colors.white,
+          boxColor: AppColors.greyColor2,
+          subtitle: 'Get',
+          price: 'GST Tax Invoices',
+        ),
+      ],
     );
   }
 
@@ -356,26 +363,37 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
 
             return Column(
               children: [
-                ExpansionTile(
-                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  iconColor: AppColors.greyColor2,
-                  collapsedIconColor: AppColors.greyColor2,
-                  title: Text(
-                    firstItem.name ?? 'Unknown Service',
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+                Theme(
+                  data: Theme.of(context).copyWith(
+                    dividerColor: Colors.transparent,
                   ),
-                  children: [
-                    Text(
-                      firstItem.description ?? 'No description available',
-                      style: appTextTheme.displaySmall?.copyWith(
-                        color: AppColors.greyColor2,
-                        height: 1.2,
+                  child: ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                    iconColor: AppColors.greyColor2,
+                    title: Text(
+                      firstItem.name ?? 'Unknown Service',
+                      style: appTextTheme.titleSmall?.copyWith(
+                        fontSize: 16,
+                        color: Colors.black
                       ),
                     ),
-                  ],
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                        child: Text(
+                          firstItem.description ?? 'No description available',
+                          style: appTextTheme.displaySmall?.copyWith(
+                            color: AppColors.greyColor2,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const Divider(height: 1, thickness: 1, indent: 0, endIndent: 0),
+                verticalSpaceSmall,
                 SymmetricPadding.horizontal(
                   child: CheckmarkIndicator(
                     standardInclusion: standardInclusion,
@@ -386,6 +404,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                     enterpriseNote: enterpriseNote,
                   ),
                 ),
+                verticalSpaceSmall
               ],
             );
           }).toList(),
@@ -420,8 +439,9 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
               onPressed: isLoading
                   ? null
                   : () {
+                Navigator.pop(context);
                       _isLoadingNotifier.value = true;
-
+                      ref.read(bookingProvider.notifier).reset();
                       showModalBottomSheet(
                         context: context,
                         isScrollControlled: true,
@@ -466,79 +486,76 @@ class TaskNotesCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final serviceNoteAsync = ref.watch(serviceNotesProvider(serviceId ?? 0));
 
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xffF2F2F2),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            serviceNoteAsync.when(
-              data: (notes) {
-                if (notes.isEmpty) {
-                  return const Center(
-                    child: Text("No service notes available"),
-                  );
-                }
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xffF2F2F2),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          serviceNoteAsync.when(
+            data: (notes) {
+              if (notes.isEmpty) {
+                return const Center(
+                  child: Text("No service notes available"),
+                );
+              }
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: notes.map((note) {
-                    return HtmlWidget(
-                      note.note ?? '',
-                      customStylesBuilder: (element) {
-                        if (element.localName == 'strong' ||
-                            element.localName == 'b') {
-                          return {
-                            'color':
-                                '#${AppColors.primary.value.toRadixString(16).substring(2)}'
-                          };
-                        }
-                        if (element.localName == 'h3') {
-                          return {
-                            'color':
-                                '#${AppColors.primary.value.toRadixString(16).substring(2)}',
-                            'font-size': '18px',
-                            'font-weight': 'bold',
-                            'margin-bottom': '16px',
-                          };
-                        }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: notes.map((note) {
+                  return HtmlWidget(
+                    note.note ?? '',
+                    customStylesBuilder: (element) {
+                      if (element.localName == 'strong' ||
+                          element.localName == 'b') {
                         return {
                           'color':
-                              '#${AppColors.secondary.value.toRadixString(16).substring(2)}',
-                          'font-size': '14px',
+                              '#${AppColors.primary.value.toRadixString(16).substring(2)}'
                         };
-                      },
-                      textStyle: appTextTheme.displaySmall?.copyWith(
-                        fontSize: 14,
-                        color: AppColors.secondary,
-                      ),
-                      onTapUrl: (url) {
-                        // Handle URL taps if needed
-                        return true;
-                      },
-                    );
-                  }).toList(),
-                );
-              },
-              loading: () => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              error: (error, stack) => Center(
-                child: Text(
-                  "Error loading notes: ${error.toString()}",
-                  style: appTextTheme.headlineSmall?.copyWith(
-                    color: Colors.red,
-                  ),
+                      }
+                      if (element.localName == 'h3') {
+                        return {
+                          'color':
+                              '#${AppColors.primary.value.toRadixString(16).substring(2)}',
+                          'font-size': '18px',
+                          'font-weight': 'bold',
+                          'margin-bottom': '16px',
+                        };
+                      }
+                      return {
+                        'color':
+                            '#${AppColors.secondary.value.toRadixString(16).substring(2)}',
+                        'font-size': '14px',
+                      };
+                    },
+                    textStyle: appTextTheme.displaySmall?.copyWith(
+                      fontSize: 14,
+                      color: AppColors.secondary,
+                    ),
+                    onTapUrl: (url) {
+                      // Handle URL taps if needed
+                      return true;
+                    },
+                  );
+                }).toList(),
+              );
+            },
+            loading: () => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            error: (error, stack) => Center(
+              child: Text(
+                "Error loading notes: ${error.toString()}",
+                style: appTextTheme.headlineSmall?.copyWith(
+                  color: Colors.red,
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -581,62 +598,59 @@ class ServiceProcedureCard extends ConsumerWidget {
         sortedSteps
             .sort((a, b) => (a.stepOrder ?? 0).compareTo(b.stepOrder ?? 0));
 
-        return Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xffF2F2F2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Service procedure',
-                    style: appTextTheme.titleMedium?.copyWith(
-                      color: AppColors.primary,
-                    )),
-                verticalSpaceRegular,
-                Column(
-                  children: List.generate(sortedSteps.length, (index) {
-                    final step = sortedSteps[index];
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xffF2F2F2),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Service procedure',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                  )),
+              verticalSpaceRegular,
+              Column(
+                children: List.generate(sortedSteps.length, (index) {
+                  final step = sortedSteps[index];
 
-                    // Select icon based on step index
-                    Widget icon;
-                    switch (index) {
-                      case 0:
-                        icon = SvgPicture.asset(SvgPaths.distance,
-                            color: AppColors.secondary);
-                        break;
-                      case 1:
-                        icon = const Icon(Icons.search,
-                            color: AppColors.secondary);
-                        break;
-                      case 2:
-                        icon = SvgPicture.asset(SvgPaths.ruleSettings,
-                            color: AppColors.secondary);
-                        break;
-                      case 3:
-                        icon = SvgPicture.asset(SvgPaths.logo,
-                            color: AppColors.secondary);
-                        break;
-                      default:
-                        icon = const Icon(Icons.star_border_outlined,
-                            color: AppColors.secondary);
-                    }
+                  // Select icon based on step index
+                  Widget icon;
+                  switch (index) {
+                    case 0:
+                      icon = SvgPicture.asset(SvgPaths.distance,
+                          color: AppColors.secondary);
+                      break;
+                    case 1:
+                      icon = const Icon(Icons.search,
+                          color: AppColors.secondary);
+                      break;
+                    case 2:
+                      icon = SvgPicture.asset(SvgPaths.ruleSettings,
+                          color: AppColors.secondary);
+                      break;
+                    case 3:
+                      icon = SvgPicture.asset(SvgPaths.logo,
+                          color: AppColors.secondary);
+                      break;
+                    default:
+                      icon = const Icon(Icons.star_border_outlined,
+                          color: AppColors.secondary);
+                  }
 
-                    return ProcedureTimelineStepsWidget(
-                      icon: icon,
-                      title: step.name ?? 'Step ${index + 1}',
-                      description:
-                          step.description ?? 'No description available',
-                      isFirst: index == 0,
-                      isLast: index == sortedSteps.length - 1,
-                    );
-                  }),
-                ),
-              ],
-            ),
+                  return ProcedureTimelineStepsWidget(
+                    icon: icon,
+                    title: step.name ?? 'Step ${index + 1}',
+                    description:
+                        step.description ?? 'No description available',
+                    isFirst: index == 0,
+                    isLast: index == sortedSteps.length - 1,
+                  );
+                }),
+              ),
+            ],
           ),
         );
       },

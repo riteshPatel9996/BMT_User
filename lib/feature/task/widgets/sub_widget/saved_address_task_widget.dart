@@ -11,16 +11,81 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final selectedAddressIndexProvider =
     StateProvider.autoDispose<int?>((ref) => null);
 
-class SavedAddressModelSheet extends ConsumerStatefulWidget {
+
+class SavedAddressModelSheet extends StatefulWidget {
   const SavedAddressModelSheet({super.key});
 
   @override
-  ConsumerState<SavedAddressModelSheet> createState() =>
-      _SavedAddressModelSheetState();
+  State<SavedAddressModelSheet> createState() => _SavedAddressModelSheetState();
 }
 
-class _SavedAddressModelSheetState
-    extends ConsumerState<SavedAddressModelSheet> {
+class _SavedAddressModelSheetState extends State<SavedAddressModelSheet> {
+  final DraggableScrollableController _controller =
+  DraggableScrollableController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: DraggableScrollableSheet(
+        initialChildSize: 0.7,
+        minChildSize: 0.7,
+        maxChildSize: 0.94,
+        snap: true,
+        snapSizes: const [0.7, 0.94],
+        controller: _controller,
+        builder: (context, scrollController) {
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -28,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 12),
+                    width: 48,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
+              ),
+              SavedAddressContent(
+                scrollController: scrollController,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+
+
+class SavedAddressContent extends ConsumerStatefulWidget {
+  const SavedAddressContent({required this.scrollController,super.key});
+  final ScrollController scrollController;
+
+
+  @override
+  ConsumerState<SavedAddressContent> createState() =>
+      _SavedAddressContentState();
+}
+
+class _SavedAddressContentState
+    extends ConsumerState<SavedAddressContent> {
   bool _initialized = false;
 
   @override
@@ -59,122 +124,114 @@ class _SavedAddressModelSheetState
     final addresses = ref.watch(addressProvider);
     final selectedIndex = ref.watch(selectedAddressIndexProvider);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DraggableScrollableSheet(
-        initialChildSize: 0.6,
-        minChildSize: 0.4,
-        maxChildSize: 0.9,
-        builder: (_, scrollController) => Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Colors.white,
-          ),
-          child: Column(
-            children: [
-              // Main content
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: ListView(
-                    controller: scrollController,
-                    children: [
-                      Text('Saved addresses', style: appTextTheme.titleMedium),
-                      verticalSpaceRegular,
-                      InkWell(
-                        onTap: () => AddNewAddressSheet.show(context),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.add_circle_outline_rounded,
-                                color: AppColors.primary),
-                            horizontalSpaceSmall,
-                            Text('Add another address',
-                                style: appTextTheme.titleSmall),
-                          ],
-                        ),
-                      ),
-                      verticalSpaceRegular,
-                      addresses.when(
-                        data: (list) {
-                          return list.isEmpty
-                              ? Center(
-                                  child: Text('No addresses saved yet',
-                                      style: appTextTheme.titleSmall))
-                              : Column(
-                                  children: list.asMap().entries.map((entry) {
-                                    final index = entry.key;
-                                    final address = entry.value;
-
-                                    return Column(
-                                      children: [
-                                        if (index >= 0)
-                                          const Divider(
-                                            color: Color(0xffCACACA),
-                                          ),
-                                        addressCard(
-                                          title:
-                                              address.addressName ?? 'Address',
-                                          address:
-                                              AppUtils.formatAddress(address),
-                                          isSelected: selectedIndex == index,
-                                          onEdit: () => AddNewAddressSheet.show(
-                                              context,
-                                              addressToEdit: address),
-                                          onTap: () => ref
-                                              .read(selectedAddressIndexProvider
-                                                  .notifier)
-                                              .state = index,
-                                        ),
-                                      ],
-                                    );
-                                  }).toList(),
-                                );
-                        },
-                        loading: () =>
-                            const Center(child: CircularProgressIndicator()),
-                        error: (err, _) => Center(
-                          child: Text('Error loading addresses: $err',
-                              style: appTextTheme.bodySmall
-                                  ?.copyWith(color: Colors.red)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Proceed button
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+      ),
+      child: Column(
+        children: [
+          // Main content
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ListView(
+                controller: widget.scrollController,
+                children: [
+                  Text('Saved addresses', style: appTextTheme.titleMedium),
+                  verticalSpaceRegular,
+                  InkWell(
+                    onTap: () => AddNewAddressSheet.show(context),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.add_circle_outline_rounded,
+                            color: AppColors.primary),
+                        horizontalSpaceSmall,
+                        Text('Add another address',
+                            style: appTextTheme.titleSmall),
+                      ],
                     ),
-                    onPressed: () {
-                      addresses.whenData((addressList) {
-                        final index = ref.read(selectedAddressIndexProvider);
-                        if (index != null && index < addressList.length) {
-                          ref
-                              .read(bookingProvider.notifier)
-                              .updateAddress(addressList[index]);
-                        }
-                      });
-                      Navigator.pop(context);
-                    },
-                    child: Text('Proceed',
-                        style: appTextTheme.bodyMedium
-                            ?.copyWith(color: Colors.white)),
                   ),
-                ),
+                  verticalSpaceRegular,
+                  addresses.when(
+                    data: (list) {
+                      return list.isEmpty
+                          ? Center(
+                          child: Text('No addresses saved yet',
+                              style: appTextTheme.titleSmall))
+                          : Column(
+                        children: list.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final address = entry.value;
+
+                          return Column(
+                            children: [
+                              if (index >= 0)
+                                const Divider(
+                                  color: Color(0xffCACACA),
+                                ),
+                              addressCard(
+                                title:
+                                address.addressName ?? 'Address',
+                                address:
+                                AppUtils.formatAddress(address),
+                                isSelected: selectedIndex == index,
+                                onEdit: () => AddNewAddressSheet.show(
+                                    context,
+                                    addressToEdit: address),
+                                onTap: () => ref
+                                    .read(selectedAddressIndexProvider
+                                    .notifier)
+                                    .state = index,
+                              ),
+                            ],
+                          );
+                        }).toList(),
+                      );
+                    },
+                    loading: () =>
+                    const Center(child: CircularProgressIndicator()),
+                    error: (err, _) => Center(
+                      child: Text('Error loading addresses: $err',
+                          style: appTextTheme.bodySmall
+                              ?.copyWith(color: Colors.red)),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+
+          // Proceed button
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () {
+                  addresses.whenData((addressList) {
+                    final index = ref.read(selectedAddressIndexProvider);
+                    if (index != null && index < addressList.length) {
+                      ref
+                          .read(bookingProvider.notifier)
+                          .updateAddress(addressList[index]);
+                    }
+                  });
+                  Navigator.pop(context);
+                },
+                child: Text('Proceed',
+                    style: appTextTheme.bodyMedium
+                        ?.copyWith(color: Colors.white)),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

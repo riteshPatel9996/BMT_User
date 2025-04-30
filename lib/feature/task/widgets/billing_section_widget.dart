@@ -31,7 +31,7 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
           style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
         ),
         Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                   begin: Alignment.topCenter,
@@ -43,9 +43,9 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
               borderRadius: BorderRadius.circular(5),
             ),
             child: Text(
-              "You saved \$300 with BMT club ",
+              "You saved ₹${widget.breakDownPrice.discountTotal?.toStringAsFixed(0)} with BMT club! ",
               style: appTextTheme.titleSmall?.copyWith(
-                fontSize: 14,
+                fontSize: 15,
                 decorationColor: const Color(0xFFF8AF3C),
                 foreground: Paint()
                   ..shader = const LinearGradient(
@@ -58,7 +58,7 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                     ],
                     stops: [0.0, 0.25, 0.5, 0.75, 1.0],
                   ).createShader(
-                    const Rect.fromLTWH(0.0, 0.0, 200.0, 70.0),
+                    const Rect.fromLTWH(0.0, 0.0, 400.0, 300.0),
                   ),
               ),
             ))
@@ -146,7 +146,9 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                               Text('BMT Wallet Balance',
                                   style: appTextTheme.titleSmall),
                               Text(
-                                  '- ₹ ${widget.breakDownPrice.walletDeduction?.toStringAsFixed(0)}',
+                                  widget.breakDownPrice.walletDeduction != null && widget.breakDownPrice.walletDeduction! > 0 
+                                      ? '- ₹ ${widget.breakDownPrice.walletDeduction!.toStringAsFixed(0)}'
+                                      : '₹ ${widget.breakDownPrice.walletDeduction?.toStringAsFixed(0) ?? '0'}',
                                   style: appTextTheme.titleSmall),
                             ],
                           ),

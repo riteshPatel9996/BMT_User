@@ -12,74 +12,70 @@ class BmTaskAssuranceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SymmetricPadding.horizontal(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('BMT assurance', style: appTextTheme.titleMedium),
-          verticalSpaceRegular,
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.primary),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    children: [
-                      _buildAssuranceRow(
-                        icon: SvgPaths.eventAvailableIcon,
-                        text1: '30 days service warranty*',
-                      ),
-                      verticalSpaceSmall,
-                      _buildAssuranceRow(
-                        icon: SvgPaths.secureBookingProcessIcon,
-                        text1: 'Secure booking process',
-                      ),
-                      verticalSpaceSmall,
-                      _buildAssuranceRow(
-                        icon: SvgPaths.taskInsuranceIcon,
-                        text1: 'Task insurance*',
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      _buildAssuranceRow(
-                        icon: SvgPaths.currencyRupeeIcon,
-                        text1: 'Transparent pricing',
-                      ),
-                      verticalSpaceSmall,
-                      _buildAssuranceRow(
-                        icon: SvgPaths.familyStarIcon,
-                        text1: '100% task satisfaction',
-                      ),
-                      verticalSpaceSmall,
-                      _buildAssuranceRow(
-                        icon: SvgPaths.verifiedBySecurity,
-                        text1: 'Verified by Securitas',
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('BMT assurance', style: appTextTheme.titleMedium),
+        verticalSpaceRegular,
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.primary),
+            borderRadius: BorderRadius.circular(12),
           ),
-          verticalSpaceTiny,
-          SymmetricPadding.horizontal(
-            child: Align(
-              alignment: Alignment.bottomRight,
-              child: Text('*Terms & Conditions apply',
-                  style: appTextTheme.displaySmall?.copyWith(
-                      color: const Color(0XFF000000), fontSize: 10.sp)),
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    _buildAssuranceRow(
+                      icon: SvgPaths.eventAvailableIcon,
+                      text1: '30 days service warranty*',
+                    ),
+                    verticalSpaceSmall,
+                    _buildAssuranceRow(
+                      icon: SvgPaths.secureBookingProcessIcon,
+                      text1: 'Secure booking process',
+                    ),
+                    verticalSpaceSmall,
+                    _buildAssuranceRow(
+                      icon: SvgPaths.taskInsuranceIcon,
+                      text1: 'Task insurance*',
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    _buildAssuranceRow(
+                      icon: SvgPaths.currencyRupeeIcon,
+                      text1: 'Transparent pricing',
+                    ),
+                    verticalSpaceSmall,
+                    _buildAssuranceRow(
+                      icon: SvgPaths.familyStarIcon,
+                      text1: '100% task satisfaction',
+                    ),
+                    verticalSpaceSmall,
+                    _buildAssuranceRow(
+                      icon: SvgPaths.verifiedBySecurity,
+                      text1: 'Verified by Securitas',
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        verticalSpaceTiny,
+        Align(
+          alignment: Alignment.bottomRight,
+          child: Text('*Terms & Conditions apply',
+              style: appTextTheme.displaySmall?.copyWith(
+                  color: AppColors.secondary , fontSize: 10.sp)),
+        ),
+      ],
     );
   }
 
@@ -91,14 +87,12 @@ class BmTaskAssuranceCard extends StatelessWidget {
       children: [
         SvgPicture.asset(
           icon,
-          height: 22,
-          width: 22,
         ),
         horizontalSpaceSmall,
         Expanded(
           child: Text(
             text1,
-            style: const TextStyle(fontSize: 13, color: AppColors.greyColor2),
+            style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary,fontSize: 12),
           ),
         ),
       ],

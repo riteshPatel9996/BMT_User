@@ -51,4 +51,6 @@ abstract class TaskRepository {
   Future<Either<Failure, BookingModel>> addBookingApi({
     BookingModel? booking,
   });
+
+  Future<Either<Failure, List<BookingModel>>> fetchAllBookings();
 }

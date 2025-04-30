@@ -1,7 +1,10 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
+import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/booking_card.dart';
@@ -127,65 +130,90 @@ class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerPr
   }
 }
 
-class BookingsList extends StatelessWidget {
+class BookingsList extends ConsumerStatefulWidget {
   const BookingsList({super.key});
 
   @override
+  ConsumerState<BookingsList> createState() => _BookingsListState();
+}
+
+class _BookingsListState extends ConsumerState<BookingsList> {
+  @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        BookingCard(
-          status: 'Booked',
-          price: "QMC",
-          services: [
-            ServiceInfo(
-              icon: Icons.electrical_services,
-              title: 'Electrician',
+    final bookings = ref.watch(fetchAllBookingProvider);
+    return  bookings.when(data: (data){
+     return ListView.builder(
+        physics: const BouncingScrollPhysics(),
+        scrollDirection: Axis.vertical,
+        itemCount: data.length,
+        itemBuilder: (context, index) {
+          final booking = data[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: BookingCard(
+              bookingId: booking.id ?? 0,
+              scheduleSlot: AppUtils.formatDateTime(booking.scheduleSlot!),
+              status: 'Booked',
+              price: booking.pricingBreakdown.toPay.toString(),
+              services: [
+                ServiceInfo(
+                  icon: Icons.electrical_services,
+                  title: 'Electrician',
+                  serviceName: booking.service?.name ?? ""
+                ),
+              ],
+              onBookingDetails: () {},
+              onBookAgain: () {},
             ),
-            ServiceInfo(
-              icon: Icons.handyman,
-              title: 'Carpenty',
-            ),
-          ],
-          onBookingDetails: () {},
-          onBookAgain: () {},
-        ),
-        verticalSpaceRegular,
-        BookingCard(
-          status: 'Booked',
-          price: '3234',
-          services: [
-            ServiceInfo(
-              icon: Icons.electrical_services,
-              title: 'Electrician',
-            ),
-            ServiceInfo(
-              icon: Icons.handyman,
-              title: 'Carpenty',
-            ),
-          ],
-          onBookingDetails: () {},
-          onBookAgain: () {},
-        ),
-        verticalSpaceRegular,
-        BookingCard(
-          status: 'Cancelled',
-          services: [
-            ServiceInfo(
-              icon: Icons.electrical_services_rounded,
-              title: 'Electrician',
-            ),
-            ServiceInfo(
-              icon: Icons.handyman_rounded,
-              title: 'Carpenty',
-            ),
-          ],
-          onBookingDetails: () {},
-          onBookAgain: () {},
-        ),
-      ],
-    );
+          );
+        },
+      );
+    },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) {
+          return Center(
+            child: Text('Error: ${error.toString()}'),
+          );},);
+
+
+
+    //   ListView(
+    //   padding: EdgeInsets.zero,
+    //   children: [
+    //     BookingCard(
+    //       status: 'Booked',
+    //       price: '3234',
+    //       services: [
+    //         ServiceInfo(
+    //           icon: Icons.electrical_services,
+    //           title: 'Electrician',
+    //         ),
+    //         ServiceInfo(
+    //           icon: Icons.handyman,
+    //           title: 'Carpenty',
+    //         ),
+    //       ],
+    //       onBookingDetails: () {},
+    //       onBookAgain: () {},
+    //     ),
+    //     verticalSpaceRegular,
+    //     BookingCard(
+    //       status: 'Cancelled',
+    //       services: [
+    //         ServiceInfo(
+    //           icon: Icons.electrical_services_rounded,
+    //           title: 'Electrician',
+    //         ),
+    //         ServiceInfo(
+    //           icon: Icons.handyman_rounded,
+    //           title: 'Carpenty',
+    //         ),
+    //       ],
+    //       onBookingDetails: () {},
+    //       onBookAgain: () {},
+    //     ),
+    //   ],
+    // );
   }
 }
 

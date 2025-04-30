@@ -1,5 +1,8 @@
 class SvgPaths {
 
+  static const String editIcon = 'assets/svg/edit.svg';
+  static const String calenderClock = 'assets/svg/calendar_clock.svg';
+  static const String checkTaskAlt = 'assets/svg/task_alt.svg';
   static const String acute = 'assets/svg/acute.svg';
   static const String bookTask = 'assets/svg/book_task.svg';
   static const String locationAway = 'assets/svg/location_away.svg';
@@ -26,6 +29,7 @@ class SvgPaths {
   static const String call = 'assets/svg/call.svg';
   static const String chat_bubble = 'assets/svg/chat_bubble.svg';
   static const String whatsapp = 'assets/svg/whatsapp.svg';
+  static const String smileIcon = 'assets/svg/smile_icon.svg';
   static const String person = 'assets/svg/person.svg';
   static const String visa1 = 'assets/svg/visa.svg';
   static const String credit_card = 'assets/svg/credit_card.svg';
@@ -93,12 +97,12 @@ class SvgPaths {
   static const String bookmarkIcon = 'assets/svg/bookmark_star.svg';
   static const String checkIcon = 'assets/svg/check.svg';
   static const String doneAllIcon = 'assets/svg/done_all.svg';
-  static const String verifiedBySecurity = 'assets/svg/verified_by_security.svg';
-  static const String familyStarIcon = 'assets/svg/family_star_icon.svg';
+  static const String verifiedBySecurity = 'assets/svg/sensor_occupied.svg';
+  static const String familyStarIcon = 'assets/svg/family_star.svg';
   static const String currencyRupeeIcon = 'assets/svg/currency_rupee_icon.svg';
   static const String taskInsuranceIcon = 'assets/svg/task_insurance_icon.svg';
-  static const String secureBookingProcessIcon ='assets/svg/secure_booking_process_icon.svg';
-  static const String eventAvailableIcon = 'assets/svg/event_available_icon.svg';
+  static const String secureBookingProcessIcon ='assets/svg/lock_reset.svg';
+  static const String eventAvailableIcon = 'assets/svg/event_available.svg';
   static const String bookMyTaskClubIcon = 'assets/svg/book_my_task_club_icon.svg';
   static const String crossIcon = 'assets/svg/cross_icon.svg';
   static const String visa = 'assets/svg/visa.svg';

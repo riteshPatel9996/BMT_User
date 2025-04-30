@@ -26,6 +26,8 @@ class BookingConfirmedScreen extends ConsumerStatefulWidget {
 
 class _BookingConfirmedScreenState
     extends ConsumerState<BookingConfirmedScreen> {
+  bool _isExpanded = false;
+
   @override
   Widget build(BuildContext context) {
     final bookingConfirmDetails =
@@ -47,25 +49,25 @@ class _BookingConfirmedScreenState
                                 onTap: () {
                                   context.router.push(const HomeRoute());
                                 },
-                                child: const Icon(
-                                    Icons.keyboard_arrow_left)),
+                                child: const Icon(Icons.keyboard_arrow_left)),
                             Text(
                               "Booking Confirmed!",
                               style: appTextTheme.titleSmall,
                             ),
                             const Spacer(),
-                            const Icon(Icons.person_outline_outlined)
+                            const Icon(
+                              Icons.person_outline_outlined,
+                              color: AppColors.secondary,
+                            )
                           ]),
                           verticalSpaceMedium,
                           Container(
                             width: double.infinity,
-                            height:
-                                MediaQuery.of(context).size.height * .2,
+                            height: MediaQuery.of(context).size.height * .2,
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
                                 image: const DecorationImage(
-                                    image: AssetImage(
-                                        AppPaths.appRunningPic),
+                                    image: AssetImage(AppPaths.appRunningPic),
                                     fit: BoxFit.cover)),
                           ),
                           verticalSpaceMedium,
@@ -73,14 +75,13 @@ class _BookingConfirmedScreenState
                             children: [
                               SvgPicture.asset(
                                 SvgPaths.logo,
-                                color: Color(0xffFF9800),
-                                height: 64,
-                                width: 64,
+                                color: const Color(0xffFF9800),
+                                height: 45,
+                                width: 45,
                               ),
                               horizontalSpaceSmall,
                               Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     "Woohoo!",
@@ -89,8 +90,7 @@ class _BookingConfirmedScreenState
                                   Text(
                                     "Your space just got a happiness upgrade!",
                                     style: appTextTheme.headlineSmall
-                                        ?.copyWith(
-                                            color: AppColors.secondary),
+                                        ?.copyWith(color: AppColors.secondary),
                                   ),
                                 ],
                               )
@@ -123,8 +123,7 @@ class _BookingConfirmedScreenState
                                     Text(
                                       "Task details",
                                       style: appTextTheme.bodyMedium
-                                          ?.copyWith(
-                                              color: AppColors.primary),
+                                          ?.copyWith(color: AppColors.primary),
                                     ),
                                     Text(
                                       "Booking ID #${details.id.toString()}",
@@ -136,8 +135,7 @@ class _BookingConfirmedScreenState
                                 ),
                                 verticalSpaceMedium,
                                 Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     const Icon(
                                       Icons.electrical_services_rounded,
@@ -153,8 +151,7 @@ class _BookingConfirmedScreenState
                                               'Electrical Service',
                                           style: appTextTheme.titleSmall
                                               ?.copyWith(
-                                                  color:
-                                                      AppColors.primary,
+                                                  color: AppColors.primary,
                                                   fontSize: 18),
                                         ),
                                         verticalSpaceTiny,
@@ -163,29 +160,23 @@ class _BookingConfirmedScreenState
                                             Text(
                                               details.service?.type ??
                                                   'Inspection visit',
-                                              style: appTextTheme
-                                                  .headlineSmall
+                                              style: appTextTheme.headlineSmall
                                                   ?.copyWith(
-                                                color: const Color(
-                                                    0xFF6A6A6A),
+                                                color: const Color(0xFF6A6A6A),
                                               ),
                                             ),
                                             Text(
                                               ' | ',
-                                              style: appTextTheme
-                                                  .headlineSmall
+                                              style: appTextTheme.headlineSmall
                                                   ?.copyWith(
-                                                color: const Color(
-                                                    0xFF6A6A6A),
+                                                color: const Color(0xFF6A6A6A),
                                               ),
                                             ),
                                             Text(
                                               '${details.service?.duration ?? 1} hour',
-                                              style: appTextTheme
-                                                  .headlineSmall
+                                              style: appTextTheme.headlineSmall
                                                   ?.copyWith(
-                                                color: const Color(
-                                                    0xFF6A6A6A),
+                                                color: const Color(0xFF6A6A6A),
                                               ),
                                             ),
                                           ],
@@ -209,11 +200,9 @@ class _BookingConfirmedScreenState
                                             children: [
                                               Text(
                                                 'Edit Add-ons',
-                                                style: appTextTheme
-                                                    .titleSmall
+                                                style: appTextTheme.titleSmall
                                                     ?.copyWith(
-                                                  color:
-                                                      AppColors.primary,
+                                                  color: AppColors.primary,
                                                 ),
                                               ),
                                               horizontalSpaceTiny,
@@ -227,14 +216,14 @@ class _BookingConfirmedScreenState
                                         ),
                                       ],
                                     ),
-                                    // const Spacer(),
-                                    // Text(
-                                    //   '₹${details.service?.price?.toInt() ?? 250}',
-                                    //   style: appTextTheme.headlineSmall
-                                    //       ?.copyWith(
-                                    //           color: AppColors.secondary,
-                                    //           fontSize: 18),
-                                    // ),
+                                    const Spacer(),
+                                    Text(
+                                      '₹${details.service?.price?.toInt() ?? 250}',
+                                      style: appTextTheme.headlineSmall
+                                          ?.copyWith(
+                                              color: AppColors.secondary,
+                                              fontSize: 18),
+                                    ),
                                   ],
                                 ),
                               ],
@@ -255,37 +244,49 @@ class _BookingConfirmedScreenState
                               children: [
                                 bookingInfoCard(
                                     context,
-                                    Icons.person_outline_outlined,
+                                    const Icon(
+                                      Icons.person_outline_outlined,
+                                      color: Color(0xffCACACA),
+                                    ),
                                     "Contact details",
                                     "${details.name} | ${details.phone}"),
                                 verticalSpaceSmall,
-                                Divider(),
+                                const Divider(),
                                 verticalSpaceSmall,
                                 bookingInfoCard(
                                     context,
-                                    Icons.location_on_outlined,
+                                    const Icon(
+                                      Icons.location_on_outlined,
+                                      color: Color(0xffCACACA),
+                                    ),
                                     "Address",
-                                    AppUtils.formatAddress(
-                                        details.address ??
-                                            AddressModel())),
+                                    "${details.address?.addressName} \n${AppUtils.formatAddress(details.address ?? AddressModel())}"),
                                 verticalSpaceSmall,
-                                Divider(),
+                                const Divider(),
                                 verticalSpaceSmall,
                                 bookingInfoCard(
                                     context,
-                                    Icons.calendar_today_outlined,
+                                    SvgPicture.asset(SvgPaths.calenderClock,
+                                        width: 20,
+                                        height: 20,
+                                        color: const Color(0xffCACACA)),
                                     "Task scheduled for",
-                                    AppUtils.formatScheduleDateTime(
-                                        details.scheduleSlot
-                                                ?.toUtc()
-                                                .toLocal() ??
-                                            DateTime.now())),
+                                    AppUtils.formatScheduleDateTime(details
+                                            .scheduleSlot
+                                            ?.toUtc()
+                                            .toLocal() ??
+                                        DateTime.now())),
                                 verticalSpaceSmall,
                                 Divider(),
                                 verticalSpaceSmall,
                                 bookingInfoCard(
                                   context,
-                                  Icons.edit_outlined,
+                                  SvgPicture.asset(
+                                    SvgPaths.editIcon,
+                                    width: 20,
+                                    height: 20,
+                                    color: const Color(0xffCACACA),
+                                  ),
                                   "Note for the task man",
                                   details.note ?? "N/A",
                                 )
@@ -303,34 +304,49 @@ class _BookingConfirmedScreenState
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   "Payment details",
                                   style: appTextTheme.bodyMedium
-                                      ?.copyWith(
-                                          color: AppColors.primary),
+                                      ?.copyWith(color: AppColors.primary),
                                 ),
                                 verticalSpaceRegular,
                                 Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          Color(0xff61007D),
-                                          Color(0xffB000E3),
-                                        ]),
-                                    borderRadius:
-                                        BorderRadius.circular(5),
-                                  ),
-                                  child: FittedBox(
-                                      child: SvgPicture.asset(
-                                          SvgPaths.youSaved300)),
-                                ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Color(0xff61007D),
+                                            Color(0xffB000E3),
+                                          ]),
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    child: Text(
+                                      "You saved ₹${details.pricingBreakdown.discountTotal?.toStringAsFixed(0)} with BMT club! ",
+                                      style: appTextTheme.titleSmall?.copyWith(
+                                        fontSize: 15,
+                                        decorationColor:
+                                            const Color(0xFFF8AF3C),
+                                        foreground: Paint()
+                                          ..shader = const LinearGradient(
+                                            colors: [
+                                              Color(0xFFFFEA75),
+                                              Color(0xFFFEE66C),
+                                              Color(0xFFFDD84E), // #FDD84E
+                                              Color(0xFFF8AF3C), // #F8AF3C
+                                              Color(0xFFBD7611), // #BD7611
+                                            ],
+                                            stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                                          ).createShader(
+                                            const Rect.fromLTWH(
+                                                0.0, 0.0, 230.0, 50.0),
+                                          ),
+                                      ),
+                                    )),
                                 verticalSpaceSmall,
                                 Row(
                                   children: [
@@ -349,42 +365,128 @@ class _BookingConfirmedScreenState
                                         ),
                                         verticalSpaceSmall,
                                         Text(
-                                          "Amazon pay wallet | ₹${details.pricingBreakdown.subtotal}",
-                                          style: appTextTheme
-                                              .headlineSmall
+                                          "Amazon pay wallet | ₹${details.pricingBreakdown.toPay}",
+                                          style: appTextTheme.headlineSmall
                                               ?.copyWith(
-                                            color:
-                                                const Color(0xff6A6A6A),
+                                            color: const Color(0xff6A6A6A),
                                           ),
                                         ),
                                       ],
                                     )
                                   ],
                                 ),
-                                Divider(),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "Grand total",
-                                      style: appTextTheme.titleSmall
-                                          ?.copyWith(color: Colors.black),
-                                    ),
-                                    Spacer(),
-                                    Text(
-                                      "₹ ${details.pricingBreakdown.subtotal}",
-                                      style: appTextTheme.titleSmall
-                                          ?.copyWith(color: Colors.black),
-                                    ),
-                                    horizontalSpaceTiny,
-                                    InkWell(
-                                        onTap: () {},
-                                        child: const Icon(
-                                          Icons.keyboard_arrow_down_sharp,
-                                          color: AppColors.secondary,
-                                        ))
-                                  ],
+                                const Divider(),
+                                if (_isExpanded)
+                                  Column(
+                                    children: [
+                                      verticalSpaceRegular,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Total of all tasks',
+                                            style: appTextTheme.bodySmall
+                                                ?.copyWith(
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                          Text(
+                                            '₹ ${details.pricingBreakdown.subtotal?.toStringAsFixed(0)}',
+                                            style: appTextTheme.bodySmall
+                                                ?.copyWith(
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      verticalSpaceSmall,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Taxes',
+                                            style: appTextTheme.bodySmall
+                                                ?.copyWith(
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                          Text(
+                                            '₹ ${details.pricingBreakdown.taxes?.toStringAsFixed(0)}',
+                                            style: appTextTheme.bodySmall
+                                                ?.copyWith(
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      verticalSpaceSmall,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text('BMT Club discount',
+                                              style: appTextTheme.titleSmall),
+                                          Text(
+                                              '- ₹ ${details.pricingBreakdown.discountTotal?.toStringAsFixed(0)}',
+                                              style: appTextTheme.titleSmall),
+                                        ],
+                                      ),
+                                      verticalSpaceSmall,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text('BMT Wallet Balance',
+                                              style: appTextTheme.titleSmall),
+                                          Text(
+                                              details.pricingBreakdown
+                                                              .walletDeduction !=
+                                                          null &&
+                                                      details.pricingBreakdown
+                                                              .walletDeduction! >
+                                                          0
+                                                  ? '- ₹ ${details.pricingBreakdown.walletDeduction!.toStringAsFixed(0)}'
+                                                  : '₹ ${details.pricingBreakdown.walletDeduction?.toStringAsFixed(0) ?? '0'}',
+                                              style: appTextTheme.titleSmall),
+                                        ],
+                                      ),
+                                      verticalSpaceSmall,
+                                      const Divider(
+                                        color: AppColors.secondary,
+                                      ),
+                                    ],
+                                  ),
+                                InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      _isExpanded = !_isExpanded;
+                                    });
+                                  },
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "Grand total",
+                                        style: appTextTheme.titleSmall
+                                            ?.copyWith(color: Colors.black),
+                                      ),
+                                      const Spacer(),
+                                      Text(
+                                        "₹ ${details.pricingBreakdown.toPay}",
+                                        style: appTextTheme.titleSmall
+                                            ?.copyWith(color: Colors.black),
+                                      ),
+                                      horizontalSpaceTiny,
+                                      InkWell(
+                                          onTap: () {},
+                                          child: const Icon(
+                                            Icons.keyboard_arrow_down_sharp,
+                                            color: AppColors.secondary,
+                                          ))
+                                    ],
+                                  ),
                                 )
                               ],
                             ),
@@ -404,21 +506,19 @@ class _BookingConfirmedScreenState
                     );
                   },
                   error: (er, st) => Text(er.toString()),
-                  loading: () => const Center(child: CircularProgressIndicator()))),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()))),
         ),
       ),
     );
   }
 
   Widget bookingInfoCard(
-      BuildContext context, IconData icon, String title, String body) {
+      BuildContext context, Widget widget, String title, String body) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          color: const Color(0xffCACACA),
-        ),
+        widget,
         horizontalSpaceSmall,
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,7 +532,7 @@ class _BookingConfirmedScreenState
             Text(
               body,
               style: appTextTheme.headlineSmall
-                  ?.copyWith(color: AppColors.secondary,fontSize: 16),
+                  ?.copyWith(color: AppColors.secondary, fontSize: 16),
             )
           ],
         )
@@ -440,10 +540,6 @@ class _BookingConfirmedScreenState
     );
   }
 }
-
-
-
-
 
 //dummy write now
 class ServiceTimelineCard extends StatelessWidget {
@@ -453,17 +549,17 @@ class ServiceTimelineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<Map<String, dynamic>> steps = [
       {
-        'icon': Icons.whatshot,
+        'svgIcon': SvgPaths.whatsapp,
         'title': 'Booking confirmation',
         'description': 'sent via whatsapp',
       },
       {
-        'icon': Icons.headset_mic,
+        'svgIcon': SvgPaths.supportAgent,
         'title': 'Reminder call',
         'description': '3 hours prior to the scheduled booking',
       },
       {
-        'icon': Icons.sentiment_satisfied_alt,
+        'svgIcon': SvgPaths.smileIcon,
         'title': 'Follow up',
         'description': 'post task completion to ensure 100% satisfaction',
       }
@@ -480,11 +576,15 @@ class ServiceTimelineCard extends StatelessWidget {
             Column(
               children: [
                 CircleAvatar(
-                  radius: 24,
                   backgroundColor: const Color(0xFFF2F2F2),
-                  child: Icon(
-                    step['icon'],
-                    color: AppColors.primary, // Purple color
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: SvgPicture.asset(
+                      step['svgIcon'],
+                      width: 20,
+                      height: 20,
+                      color: AppColors.primary, // Purple color
+                    ),
                   ),
                 ),
                 if (!isLast)

@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
+import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,6 +38,7 @@ class ServicesList extends ConsumerWidget {
             final service = services[index];
             return CategoryServiceCard(
               onViewDetailsTap: () {
+                ref.read(bookingProvider.notifier).reset();
                 showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
@@ -46,6 +48,7 @@ class ServicesList extends ConsumerWidget {
               },
               onAddTaskTap: () {
                 if(service.pricingType == "QUESTION_BASED") {
+                  ref.read(bookingProvider.notifier).reset();
                   showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,

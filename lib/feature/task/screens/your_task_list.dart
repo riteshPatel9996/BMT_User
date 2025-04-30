@@ -35,7 +35,7 @@ class YourTaskList extends ConsumerStatefulWidget {
 
 class _YourTaskListState extends ConsumerState<YourTaskList> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
-  
+
   @override
   void initState() {
     super.initState();
@@ -50,10 +50,9 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
     final serviceId = widget.service?.id.toString() ?? '';
     final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
     try {
-      final breakdown = await ref.read(
-        breakdownPriceProvider((serviceId, addonIds.isEmpty ? [] : addonIds, "")).future
-      );
-      
+      final breakdown = await ref.read(breakdownPriceProvider(
+          (serviceId, addonIds.isEmpty ? [] : addonIds, "")).future);
+
       ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
     } catch (e) {
       print('Error updating price breakdown in YourTaskList: $e');
@@ -305,7 +304,6 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                                   ? addresses[0].id
                                                   : null);
 
-
                                       final booking = BookingModel(
                                         serviceId: widget.service?.id,
                                         addressId: addressId,
@@ -313,13 +311,13 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                         note: bookingData.notes,
                                         name: name,
                                         phone: phone,
-                                        pricingBreakdown: bookingData.priceBreakdown!,
+                                        pricingBreakdown:
+                                            bookingData.priceBreakdown!,
                                       );
 
                                       ref
                                           .read(taskRepositoryProvider)
-                                          .addBookingApi(
-                                              booking: booking)
+                                          .addBookingApi(booking: booking)
                                           .then((r) => r.fold(
                                                 (failure) {
                                                   _isLoadingNotifier.value =
@@ -355,7 +353,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                                               )));
                                                 },
                                               ));
-                                      },
+                                    },
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 40.0),
@@ -588,7 +586,7 @@ class ClubCardTask extends StatelessWidget {
                           ],
                           stops: [0.0, 0.25, 0.5, 0.75, 1.0],
                         ).createShader(
-                          const Rect.fromLTWH(0.0, 0.0, 200.0, 70.0),
+                          const Rect.fromLTWH(0.0, 0.0, 400.0, 50.0),
                         ),
                     ),
                   )
@@ -642,9 +640,9 @@ class BookingConfirmationSection extends ConsumerWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.all(10),
           decoration: const BoxDecoration(
-            color: Color(0xffD9D9D9),
+            color: Color(0xffE5E5E5),
             shape: BoxShape.circle,
           ),
           child: Padding(
@@ -660,10 +658,7 @@ class BookingConfirmationSection extends ConsumerWidget {
         const Spacer(),
         InkWell(
           onTap: onTap,
-          child: const Icon(
-            Icons.edit_outlined,
-            color: AppColors.secondary,
-          ),
+          child: SvgPicture.asset(SvgPaths.editIcon),
         ),
       ],
     );
@@ -694,14 +689,14 @@ class BookingConfirmationSection extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.all(10),
                 decoration: const BoxDecoration(
-                  color: Color(0xffD9D9D9),
+                  color: Color(0xffE5E5E5),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.percent,
+                  size: 20,
                   color: AppColors.secondary,
                 ),
               ),
@@ -735,6 +730,7 @@ class BookingConfirmationSection extends ConsumerWidget {
               _taskInfoCard(
                 context,
                 const Icon(
+                  size: 20,
                   Icons.person_outline_outlined,
                   color: AppColors.secondary,
                 ),
@@ -772,6 +768,7 @@ class BookingConfirmationSection extends ConsumerWidget {
                 context,
                 const Icon(
                   Icons.location_on_outlined,
+                  size: 20,
                   color: AppColors.secondary,
                 ),
                 _buildAddressSection(ref),
@@ -790,31 +787,32 @@ class BookingConfirmationSection extends ConsumerWidget {
               ),
               verticalSpaceSmall,
               _taskInfoCard(
-                context,
-                const Icon(
-                  Icons.edit_calendar_outlined,
-                  color: AppColors.secondary,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Task scheduled for', style: appTextTheme.titleSmall),
-                    Text(
-                      maxLines: 2,
-                      overflow: TextOverflow.clip,
-                      bookingData.taskSchedule != null
-                          ? AppUtils.formatScheduleDateTime(
-                              bookingData.taskSchedule!)
-                          : 'Choose a date to schedule',
-                      style: appTextTheme.titleSmall
-                          ?.copyWith(color: Colors.black),
-                    ),
-                  ],
-                ),
-                () {
-                  TaskScheduleBottomSheet(context: context).show();
-                },
-              ),
+                  context,
+                  SvgPicture.asset(
+                      height: 20, width: 20, SvgPaths.calenderClock),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Task scheduled for',
+                          style: appTextTheme.titleSmall),
+                      Text(
+                        maxLines: 2,
+                        overflow: TextOverflow.clip,
+                        bookingData.taskSchedule != null
+                            ? AppUtils.formatScheduleDateTime(
+                                bookingData.taskSchedule!)
+                            : 'Choose a date to schedule',
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: Colors.black),
+                      ),
+                    ],
+                  ), () {
+                showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const TaskScheduleModelSheet());
+              }),
             ],
           ),
         ),
@@ -822,7 +820,7 @@ class BookingConfirmationSection extends ConsumerWidget {
         Row(
           children: [
             SvgPicture.asset(
-              SvgPaths.logo,
+              SvgPaths.checkTaskAlt,
               height: 24,
               width: 24,
               color: AppColors.primary,
@@ -839,7 +837,7 @@ class BookingConfirmationSection extends ConsumerWidget {
         Row(
           children: [
             SvgPicture.asset(
-              SvgPaths.logo,
+              SvgPaths.checkTaskAlt,
               height: 24,
               width: 24,
               color: AppColors.primary,

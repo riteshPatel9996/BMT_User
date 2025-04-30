@@ -333,6 +333,7 @@ class _BookingCardState extends State<BookingCardWeb> {
                             child: ServiceCard(
                               icon: service.icon,
                               title: service.title,
+                              serviceName: "",
                             ),
                           ))
                       .toList(),
