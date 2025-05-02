@@ -24,11 +24,11 @@ class HelpAndSupport extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    InkWell(
+                    GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded),
+                      child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
                     ),
-                    horizontalSpaceSmall,
+                    horizontalSpaceTiny,
                     Text(
                       'Help & support',
                       style: appTextTheme.titleSmall,
@@ -72,11 +72,11 @@ class HelpAndSupport extends StatelessWidget {
                 ),
                 verticalSpaceSmall,
                 _buildSupportCard(
-                  icon: Icons.checklist_rtl_outlined,
+                  icon: Icons.chat_outlined,
                   title: "Chat with us",
                   content: "Next support executive is available in 2 min",
                 ),
-                verticalSpaceMedium,
+                verticalSpaceSmall,
                 _buildHelpCategory(
                   'Account related',
                   SvgPaths.person,
@@ -88,6 +88,7 @@ class HelpAndSupport extends StatelessWidget {
                   },
                 ),
                 const Divider(
+                  height: 0,
                   color: Color(0xff6A6A6A),
                 ),
                 _buildHelpCategory(
@@ -96,6 +97,7 @@ class HelpAndSupport extends StatelessWidget {
                   () {},
                 ),
                 const Divider(
+                  height: 0,
                   color: Color(0xff6A6A6A),
                 ),
                 _buildHelpCategory(
@@ -104,6 +106,7 @@ class HelpAndSupport extends StatelessWidget {
                   () {},
                 ),
                 const Divider(
+                  height: 0,
                   color: Color(0xff6A6A6A),
                 ),
                 _buildHelpCategory(
@@ -112,6 +115,7 @@ class HelpAndSupport extends StatelessWidget {
                   () {},
                 ),
                 const Divider(
+                  height: 0,
                   color: Color(0xff6A6A6A),
                 ),
                 _buildHelpCategory(
@@ -120,6 +124,7 @@ class HelpAndSupport extends StatelessWidget {
                   () {},
                 ),
                 const Divider(
+                  height: 0,
                   color: Color(0xff6A6A6A),
                 ),
                 _buildHelpCategory(
@@ -128,6 +133,7 @@ class HelpAndSupport extends StatelessWidget {
                   () {},
                 ),
                 const Divider(
+                  height: 0,
                   color: Color(0xff6A6A6A),
                 ),
                 _buildHelpCategory(
@@ -157,9 +163,13 @@ class HelpAndSupport extends StatelessWidget {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: Color(0XFFCACACA),
-            child: Icon(icon, color: Colors.white),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0XFFCACACA),
+              borderRadius: BorderRadius.circular(100),
+            ),
+            child: Icon(icon, color: Colors.white,size: 20,),
           ),
           horizontalSpaceSmall,
           Column(
@@ -187,24 +197,27 @@ class HelpAndSupport extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 16.0),
         child: Row(
           children: [
             SvgPicture.asset(
               icon,
-              height: 32,
-              width: 32,
+              color: const Color(0xffCACACA),
+              height: 30,
+              width: 30,
             ),
             horizontalSpaceSmall,
             Text(
               title,
               style: appTextTheme.bodySmall
-                  ?.copyWith(color: const Color(0xff6A6A6A)),
+                  ?.copyWith(
+                  fontSize: 18,
+                  color: const Color(0xff6A6A6A)),
             ),
             const Spacer(),
             const Icon(
               Icons.arrow_forward_ios_rounded,
-              size: 20,
+              size: 18,
               color: Color(0xff6A6A6A),
             )
           ],

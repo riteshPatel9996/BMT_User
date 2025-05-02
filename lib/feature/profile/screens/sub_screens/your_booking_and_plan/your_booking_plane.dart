@@ -44,9 +44,9 @@ class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerPr
             children: [
                   Row(
                     children: [
-                      InkWell(
+                      GestureDetector(
                         onTap: () => Navigator.pop(context),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,),
+                        child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
                       ),
                       horizontalSpaceTiny,
                       Text(
@@ -104,7 +104,6 @@ class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerPr
                       color: const Color(0xFFDFC9E4),
                       borderRadius: BorderRadius.circular(5),
                     ),
-
                     indicatorSize: TabBarIndicatorSize.tab,
                     dividerColor: Colors.transparent,
                     labelStyle: appTextTheme.labelMedium,

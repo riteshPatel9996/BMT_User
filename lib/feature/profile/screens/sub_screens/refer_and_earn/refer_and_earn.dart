@@ -31,10 +31,11 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
               children: [
                 Row(
                   children: [
-                    InkWell(
+                    GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded),
+                      child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
                     ),
+                    horizontalSpaceTiny,
                     Text(
                       "Refer & earn",
                       style: appTextTheme.titleSmall,
@@ -59,16 +60,15 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
                     horizontalSpaceSmall,
                     Expanded(
                       child: WalletCard(
-                        startColor: const Color(0xffFFBB00),
-                        endColor: const Color(0xffFF9800),
-                        title: "Your wallet balance",
-                        subtitle: "₹0",
-                        action: "Add money",
-                        icon: Icons.chevron_right,
-                        isTrue: false,
-                        isTitle: true,
-                        isPrice: false,
-                      ),
+                          startColor: const Color(0xffFFBB00),
+                          endColor: const Color(0xffFF9800),
+                          title: "Your wallet balance",
+                          subtitle: "₹0",
+                          action: "Add money",
+                          icon: Icons.chevron_right,
+                          isTrue: false,
+                          isPrice: false,
+                          isTitle: false),
                     ),
                   ],
                 ),
@@ -79,9 +79,8 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xffCACACA))
-                    ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xffCACACA))),
                     child: Padding(
                       padding: EdgeInsets.all(16),
                       child: Row(
@@ -99,7 +98,7 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
                           horizontalSpaceSmall,
                           Text("Enter your friend's phone number",
                               style: appTextTheme.titleSmall
-                                  ?.copyWith(color:  AppColors.secondary)),
+                                  ?.copyWith(color: AppColors.secondary)),
                         ],
                       ),
                     ),
@@ -155,12 +154,13 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
                             TextStyle(fontSize: 20, color: Color(0xffFF9800)),
                       ),
                     ),
-                    Spacer(),
+                    const Spacer(),
                     SizedBox(
                       width: MediaQuery.of(context).size.width * .8,
-                      child: Divider(
+                      child: const Divider(
                         color: AppColors.greyColor2,
                         thickness: 1,
+                        height: 0,
                       ),
                     ),
                   ],
@@ -180,10 +180,11 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
                             TextStyle(fontSize: 20, color: Color(0xffFF9800)),
                       ),
                     ),
-                    Spacer(),
+                    const Spacer(),
                     SizedBox(
                       width: MediaQuery.of(context).size.width * .8,
-                      child: Divider(
+                      child: const Divider(
+                        height: 0,
                         color: AppColors.greyColor2,
                         thickness: 1,
                       ),
@@ -227,10 +228,13 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
                           ),
                         ],
                       ),
+                      verticalSpaceRegular,
                       const Divider(
                         color: Colors.white,
                         thickness: 1,
+                        height: 0,
                       ),
+                      verticalSpaceSmall,
                       Text(
                         "Cash in every time you bring a buddy to our task master tribe. Use your earnings for any service booking!",
                         style: appTextTheme.bodySmall

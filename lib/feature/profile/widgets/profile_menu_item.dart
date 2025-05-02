@@ -26,20 +26,21 @@ class ProfileMenuItem extends StatelessWidget {
       child: Row(
         children: [
           Container(
-              height: 32,
-              width: 32,
               decoration: BoxDecoration(
                   color: isSelected == true
                       ? AppColors.primary
                       : const Color(0xfff2f2f2),
                   borderRadius: BorderRadius.circular(50)),
-              child: Center(
-                  child: SvgPicture.asset(icon,
-                      width: 15,
-                      height: 15,
-                      color: isSelected == true
-                          ? Colors.white
-                          : const Color(0xff6A6A6A)))),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Center(
+                    child: SvgPicture.asset(icon,
+                        width: 20,
+                        height: 20,
+                        color: isSelected == true
+                            ? Colors.white
+                            : const Color(0xff6A6A6A))),
+              )),
           horizontalSpaceSmall,
           Expanded(
               child: Text(

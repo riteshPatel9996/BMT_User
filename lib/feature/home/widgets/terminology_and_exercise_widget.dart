@@ -263,8 +263,8 @@ class _RunningVideoCardWithRatingState
               left: 0,
               child: Container(
                 padding: EdgeInsets.only(
-                    top: isMobileDevice ? 10 : 21,
-                    bottom: isMobileDevice ? 10 : 21,
+                    top: isMobileDevice ? 17 : 21,
+                    bottom: isMobileDevice ? 17 : 21,
                     left: 10),
                 decoration: const BoxDecoration(color: Color(0XFFEBEBEB)),
                 child: Column(

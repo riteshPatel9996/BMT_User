@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
@@ -68,12 +69,15 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                       children: [
                         Row(
                           children: [
-                            InkWell(
+                            GestureDetector(
                               onTap: () {
                                 Navigator.pop(context);
                               },
-                              child:
-                                  const Icon(Icons.arrow_back_ios_new_rounded),
+                              child:  const Icon(
+                                Icons.arrow_back_ios,
+                                size: 16,
+                                color: AppColors.secondary,
+                              ),
                             ),
                             Text(
                               "Your information",
@@ -170,27 +174,49 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                               ..text = user.userName ?? '',
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(8)),
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
                               ),
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 12),
-                            ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(color: Color(0xffCACACA)),
+                              ),),
                           ),
                         ),
                         verticalSpaceRegular,
                         LabeledWidget(
                           label: "Your name",
-                          child: TextField(
+                          child:
+
+                          TextField(
                             controller: _nameController..text = user.name ?? '',
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(8)),
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
                               ),
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 12),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(color: Color(0xffCACACA)),
+                              ),
+                              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             ),
+                            // decoration: const InputDecoration(
+                            //   border: OutlineInputBorder(
+                            //     borderRadius:
+                            //         BorderRadius.all(Radius.circular(8)),
+                            //   ),
+                            //   contentPadding: EdgeInsets.symmetric(
+                            //       horizontal: 16, vertical: 12),
+                            // ),
                           ),
                         ),
                         verticalSpaceRegular,
@@ -201,12 +227,17 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                               ..text = user.phoneNumber ?? '',
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(8)),
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
                               ),
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 12),
-                            ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(color: Color(0xffCACACA)),
+                              ),),
                           ),
                         ),
                         verticalSpaceRegular,
@@ -217,12 +248,17 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                               ..text = user.email ?? '',
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(8)),
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
                               ),
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 12),
-                            ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(color: Color(0xffCACACA)),
+                              ),),
                           ),
                         ),
                         verticalSpaceRegular,

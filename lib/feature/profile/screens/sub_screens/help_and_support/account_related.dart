@@ -27,13 +27,11 @@ class _AccountRelatedState extends State<AccountRelated> {
             children: [
               Row(
                 children: [
-                  InkWell(
+                  GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Color(0xff6A6A6A),
-                    ),
+                    child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
                   ),
+                  horizontalSpaceTiny,
                   Text(
                     'Account related',
                     style: appTextTheme.titleSmall,
@@ -41,29 +39,28 @@ class _AccountRelatedState extends State<AccountRelated> {
                 ],
               ),
               verticalSpaceMedium,
-              Expanded(
-                child: ListView.separated(
-                  itemCount: 7,
-                  separatorBuilder: (context, index) => const Divider(
-                    color: Color(0xffCACACA),
-                    thickness: 1,
-                  ),
-                  itemBuilder: (context, index) {
-                    return ExpandableSection(
-                      index: index,
-                      expandedIndex: expandedIndex,
-                      onToggle: (newIndex) {
-                        setState(() {
-                          expandedIndex = newIndex;
-                        });
-                      },
-                      title:
-                          "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-                      expandedText:
-                          "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed ",
-                    );
-                  },
+              ListView.separated(
+                shrinkWrap: true,
+                itemCount: 7,
+                separatorBuilder: (context, index) => const Divider(
+                  color: Color(0xffCACACA),
+                  thickness: 1,
                 ),
+                itemBuilder: (context, index) {
+                  return ExpandableSection(
+                    index: index,
+                    expandedIndex: expandedIndex,
+                    onToggle: (newIndex) {
+                      setState(() {
+                        expandedIndex = newIndex;
+                      });
+                    },
+                    title:
+                        "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
+                    expandedText:
+                        "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed ",
+                  );
+                },
               ),
               verticalSpaceMedium,
               Text(

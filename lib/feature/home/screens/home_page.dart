@@ -161,9 +161,18 @@ class _HomePageState extends ConsumerState<HomePage> {
                           verticalSpaceMedium,
                           const ServiceCategoryBar(),
                           verticalSpaceMedium,
-                          const EnterpriseSolutionCard(),
-                          const TodayDiscountedServices(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            color: const Color(0xffF2F2F2),
+                            child: const Column(
+                              children: [
+                                EnterpriseSolutionCard(),
+                                TodayDiscountedServices(),
+                              ],
+                            ),
+                          ),
                           const DemandTaskWidget(),
+                          verticalSpaceMedium
                         ],
                       ),
                     ),
@@ -181,7 +190,9 @@ class _HomePageState extends ConsumerState<HomePage> {
           "Experience the change with our ",
           textAlign: TextAlign.center,
           style: appTextTheme.titleLarge
-              ?.copyWith(fontSize: isMobileDevice ? 24 : 46),
+              ?.copyWith(
+              foreground: Paint()..shader = linearGradientTextColor,
+              fontSize: isMobileDevice ? 24 : 46),
         ),
         Text(
           "trained professionals verified by securitas",

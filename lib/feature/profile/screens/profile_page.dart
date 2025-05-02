@@ -69,266 +69,299 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           )
         : Scaffold(
             body: SafeArea(
-              child: SingleChildScrollView(
-                child: SymmetricPadding(
-                  vertical: 24,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          InkWell(
-                              onTap: () {
-                                Navigator.pop(context);
-                              },
-                              child: const Icon(
-                                Icons.arrow_back_ios,
-                                size: 20,
-                                color: AppColors.secondary,
-                              )),
-                          userDetails.when(
-                              data: (data) {
-                                return Flexible(
-                                  child: ProfileHeaderCard(
-                                    name: data.name ?? "",
-                                    phoneNumber:
-                                        "+91 ${data.phoneNumber ?? '1234567890'} ",
-                                    onTap: () {
-                                      Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (context) =>
-                                                  const EditProfilePage()));
-                                    },
-                                  ),
-                                );
-                              },
-                              error: (er, st) => Text(er.toString()),
-                              loading: () => const CircularProgressIndicator())
-                        ],
-                      ),
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(overscroll: false),
+                child: SingleChildScrollView(
+                  child: SymmetricPadding(
+                    vertical: 24,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            // InkWell(
+                            //     onTap: () {
+                            //       Navigator.pop(context);
+                            //     },
+                            //     child: const Icon(
+                            //       Icons.arrow_back_ios,
+                            //       size: 20,
+                            //       color: AppColors.secondary,
+                            //     )),
+                            userDetails.when(
+                                data: (data) {
+                                  return Flexible(
+                                    child: ProfileHeaderCard(
+                                      name: data.name ?? "",
+                                      phoneNumber:
+                                          "+91 ${data.phoneNumber ?? '1234567890'} ",
+                                      onTap: () {
+                                        Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                                builder: (context) =>
+                                                    const EditProfilePage()));
+                                      },
+                                    ),
+                                  );
+                                },
+                                error: (er, st) => Text(er.toString()),
+                                loading: () => const CircularProgressIndicator())
+                          ],
+                        ),
 
-                      verticalSpaceRegular,
-                      Column(
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: WalletCard(
-                                    onPressed: () {
-                                      Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (context) =>
-                                                  BmtClubPage()));
-                                    },
-                                    startColor: const Color(0xff61007D),
-                                    endColor: const Color(0xffB000E3),
-                                    subtitle: "Savings ₹1,200",
-                                    action: "Explore benefits",
-                                    icon: Icons.chevron_right,
-                                    isTrue: true,
-                                    isPrice: false,
-                                    isTitle: false),
-                              ),
-                              horizontalSpaceSmall,
-                              Expanded(
-                                child: WalletCard(
-                                    startColor: const Color(0xffFFBB00),
-                                    endColor: const Color(0xffFF9800),
-                                    title: "Your wallet balance",
-                                    subtitle: "₹0",
-                                    action: "Add money",
-                                    icon: Icons.chevron_right,
-                                    isTrue: false,
-                                    isPrice: false,
-                                    isTitle: false),
-                              ),
-                            ],
-                          ),
-                          verticalSpaceSmall,
-                          Row(
-                            children: [
-                              Expanded(
-                                child: WalletCard(
-                                  startColor: Color(0xffF2F2F2),
-                                  endColor: Color(0xffF2F2F2),
-                                  title: "Earned via referrals",
-                                  subtitle: "₹0",
-                                  action: "Start earning",
-                                  icon: Icons.chevron_right,
-                                  isTrue: false,
-                                  isTitle: true,
-                                  isPrice: false,
+                        verticalSpaceRegular,
+                        Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: WalletCard(
+                                      onPressed: () {
+                                        Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                                builder: (context) =>
+                                                    const BmtClubPage()));
+                                      },
+                                      startColor: const Color(0xff61007D),
+                                      endColor: const Color(0xffB000E3),
+                                      subtitle: "Savings ₹1,200",
+                                      action: "Explore benefits",
+                                      icon: Icons.chevron_right,
+                                      isTrue: true,
+                                      isPrice: false,
+                                      isTitle: false),
                                 ),
-                              ),
-                              horizontalSpaceSmall,
-                              Expanded(
-                                child: WalletCard(
-                                    startColor: const Color(0xffDFC9E4),
-                                    endColor: const Color(0xffDFC9E4),
-                                    title: "Curated deals just for you",
-                                    action: "Feel lucky today",
+                                horizontalSpaceSmall,
+                                Expanded(
+                                  child: WalletCard(
+                                      startColor: const Color(0xffFFBB00),
+                                      endColor: const Color(0xffFF9800),
+                                      title: "Your wallet balance",
+                                      subtitle: "₹0",
+                                      action: "Add money",
+                                      icon: Icons.chevron_right,
+                                      isTrue: false,
+                                      isPrice: false,
+                                      isTitle: false),
+                                ),
+                              ],
+                            ),
+                            verticalSpaceSmall,
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: WalletCard(
+                                    startColor: Color(0xffF2F2F2),
+                                    endColor: Color(0xffF2F2F2),
+                                    title: "Earned via referrals",
+                                    subtitle: "₹0",
+                                    action: "Start earning",
                                     icon: Icons.chevron_right,
                                     isTrue: false,
                                     isTitle: true,
-                                    isPrice: true),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      verticalSpaceMediumLarge,
-                      // Rest of the UI
-                      ProfileMenuItem(
-                        icon: SvgPaths.checklists,
-                        title: "Your bookings & plans",
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) =>
-                                      const YourBookingPlane()));
-                        },
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.logo,
-                        title: "BMT wallet",
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => const BmtClubWallet()));
-                        },
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.partner,
-                        title: "Refer & earn",
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => const ReferAndEarn()));
-                        },
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.locationOnn,
-                        title: "Addresses",
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => AddressPage()));
-                        },
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.accountBalance,
-                        title: "Payment methods",
-                        onTap: () {},
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.idCard,
-                        title: "Your business details",
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => EditProfilePage()));
-                        },
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.business,
-                        title: "Request enterprise services",
-                        onTap: () {},
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.supportAgent,
-                        title: "Help & support",
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => HelpAndSupport()));
-                        },
-                      ),
-                      verticalSpaceMediumLarge,
-                      Center(
-                          child: Text(
-                        "The Task Masters Community!",
-                        style: appTextTheme.titleMedium,
-                      )),
-                      verticalSpaceRegular,
-                      ProfileMenuItem(
-                        icon: SvgPaths.heartCheck,
-                        title: "Trust, safety, & reliability",
-                        onTap: () {},
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.rateReview,
-                        title: "Send feedback",
-                        onTap: () {},
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.info,
-                        title: "About",
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => const AboutPage()));
-                        },
-                      ),
-                      const Divider(
-                        color: Color(0xff6A6A6A),
-                      ),
-                      ProfileMenuItem(
-                        icon: SvgPaths.logout,
-                        title: "Logout",
-                        onTap: () async {
-                          final value =
-                              await ref.read(authRepositoryProvider).signOut();
-                          value.fold((l) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                    "Error when try to login ${l.toString()}"),
-                                backgroundColor: Colors.red,
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                          }, (r) {
-                            context.router.replace(const EmailLoginRoute());
-                          });
-                        },
-                      ),
-                    ],
+                                    isPrice: false,
+                                  ),
+                                ),
+                                horizontalSpaceSmall,
+                                Expanded(
+                                  child: WalletCard(
+                                      startColor: const Color(0xffDFC9E4),
+                                      endColor: const Color(0xffDFC9E4),
+                                      title: "Curated deals just for you",
+                                      action: "Feel lucky today",
+                                      icon: Icons.chevron_right,
+                                      isTrue: false,
+                                      isTitle: true,
+                                      isPrice: true),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        verticalSpaceMediumLarge,
+                        // Rest of the UI
+                        ProfileMenuItem(
+                          icon: SvgPaths.checklists,
+                          title: "Your bookings & plans",
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                        const YourBookingPlane()));
+                          },
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.logo,
+                          title: "BMT wallet",
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => const BmtClubWallet()));
+                          },
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.partner,
+                          title: "Refer & earn",
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => const ReferAndEarn()));
+                          },
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.locationOnn,
+                          title: "Addresses",
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => AddressPage()));
+                          },
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.accountBalance,
+                          title: "Payment methods",
+                          onTap: () {},
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.idCard,
+                          title: "Your business details",
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => EditProfilePage()));
+                          },
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.business,
+                          title: "Request enterprise services",
+                          onTap: () {},
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.supportAgent,
+                          title: "Help & support",
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => HelpAndSupport()));
+                          },
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.heartCheck,
+                          title: "Trust, safety, & reliability",
+                          onTap: () {},
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.rateReview,
+                          title: "Send feedback",
+                          onTap: () {},
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.info,
+                          title: "About",
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => const AboutPage()));
+                          },
+                        ),
+                        verticalSpaceRegular,
+                        const Divider(
+                          height: 0,
+                          color: Color(0xff6A6A6A),
+                        ),
+                        verticalSpaceRegular,
+                        ProfileMenuItem(
+                          icon: SvgPaths.logout,
+                          title: "Logout",
+                          onTap: () async {
+                            final value =
+                                await ref.read(authRepositoryProvider).signOut();
+                            value.fold((l) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      "Error when try to login ${l.toString()}"),
+                                  backgroundColor: Colors.red,
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }, (r) {
+                              context.router.replace(const EmailLoginRoute());
+                            });
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
