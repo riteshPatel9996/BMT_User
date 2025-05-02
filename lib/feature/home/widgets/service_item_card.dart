@@ -1,7 +1,7 @@
-// lib/feature/home/widgets/service_item_card.dart
 import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/models/category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,12 +37,12 @@ class ServiceItemCard extends ConsumerWidget {
                 color: Colors.white,
                 border: Border.all(color: const Color(0XFFF2F2F2), width: 1),
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(
-                    color: Colors.grey.withOpacity(0.5),
-                    spreadRadius: 1,
-                    blurRadius: 4,
-                    offset: const Offset(1, 2),
+                    color: Color(0xFFE9E9E9),
+                    spreadRadius: 0,
+                    blurRadius: 1,
+                    offset: Offset(2, 2),
                   ),
                 ],
               ),
@@ -65,6 +65,8 @@ class ServiceItemCard extends ConsumerWidget {
                       maxLines: 3,
                       style: appTextTheme.titleSmall?.copyWith(
                           color: AppColors.greyColor2,
+                          fontWeight: FontWeight.normal,
+                          fontSize: 15,
                           overflow: TextOverflow.ellipsis),
                     ),
                   )

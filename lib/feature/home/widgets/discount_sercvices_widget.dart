@@ -27,7 +27,6 @@ class DiscountServicesWidget extends ConsumerWidget {
       padding:
       EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : horizontalPadding),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           verticalSpaceRegular,
           categoriesAsync.when(
@@ -57,12 +56,12 @@ class DiscountServicesWidget extends ConsumerWidget {
                     ),
                     itemCount: categories.length,
                     itemBuilder: (context, index) {
-                      return InkWell(
+                      return GestureDetector(
                         onTap: () {
                           ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
-                          print("CATEGORY ID::::::: ${categories[index].id}");
                           context.router.push(const TaskCategoriesRoute());
                         },
+                        behavior: HitTestBehavior.opaque,
                         child: ServiceItemCard(
                           category: categories[index],
                         ),
