@@ -48,23 +48,18 @@ class BMTGoalsPage extends StatelessWidget {
               ),
               verticalSpaceSmall,
               Text(
-                'Book My Task',
-                style: appTextTheme.bodySmall?.copyWith(
+                'Book My Task\nGlobal Objectives and Actions for Large Social Impact',
+                style: appTextTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w500,
                   color: AppColors.orangeColor,
-                ),
-              ),
-              Text(
-                'Global Objectives and Actions for Large Social Impact',
-                style: appTextTheme.bodySmall?.copyWith(
-                  color: const Color(0xff6A6A6A),
                 ),
               ),
               verticalSpaceMedium,
               Expanded(
                 child: GridView.count(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 4,
+                  crossAxisSpacing: 4,
                   children: const [
                     GoalCard(
                       icon: SvgPaths.rupeeIcon,
@@ -120,6 +115,7 @@ class BMTGoalsPage extends StatelessWidget {
                   ],
                 ),
               ),
+              verticalSpaceMedium
             ],
           ),
         ),

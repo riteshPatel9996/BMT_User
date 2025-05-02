@@ -1,13 +1,12 @@
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/feature/about_us/about_us_screen.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/bmt_club/screens/bmt_club_page.dart';
-import 'package:bookmytask/feature/entry/screens/dummy_login.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/bmt_wallet/bmt_club_wallet.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/edit_profile.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/help_and_support/help_and_support.dart';
@@ -26,7 +25,6 @@ import '../widgets/profile_header_card.dart';
 import '../widgets/profile_menu_item.dart';
 import '../widgets/wallet_card.dart';
 import 'sub_screens/address/address_page.dart';
-import 'sub_screens/about/about_page.dart';
 
 @RoutePage()
 class ProfilePage extends ConsumerStatefulWidget {

@@ -272,7 +272,7 @@ class BmtClubPage extends StatelessWidget {
                                                 ],
                                               ).createShader(
                                                 const Rect.fromLTWH(
-                                                    0.0, 0.0, 200.0, 70.0),
+                                                    0.0, 0.0, 250.0, 70.0),
                                               ),
                                           ),
                                         ),
@@ -300,7 +300,7 @@ class BmtClubPage extends StatelessWidget {
                                                 ],
                                               ).createShader(
                                                 const Rect.fromLTWH(
-                                                    0.0, 0.0, 200.0, 70.0),
+                                                    0.0, 0.0, 250.0, 70.0),
                                               ),
                                           ),
                                         ),

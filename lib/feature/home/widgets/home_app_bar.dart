@@ -85,7 +85,7 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
             title: Padding(
               padding: EdgeInsets.symmetric(
                 // Adjust horizontal padding based on screen size
-                horizontal: screenWidth * (isMobile ? 0.02 : 0.1),
+                horizontal: screenWidth * (isMobile ? 0.02 : 0.08),
                 vertical: 16.0,
               ),
               child: Row(

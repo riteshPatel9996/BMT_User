@@ -2,6 +2,7 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/about_us/about_us_screen.dart';
 import 'package:bookmytask/feature/home/screens/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,6 +17,9 @@ class WebFooterSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 600;
+    // Font size reducer for smaller screens
+    final fontSizeReducer = isMobile ? 2.0 : 0.0;
+    
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: MediaQuery.of(context).size.width * 0.1,
@@ -30,15 +34,15 @@ class WebFooterSection extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!isMobile) _buildStoreButtonsMobileLayout(true),
-                if (isMobile) _buildStoreButtonsDesktopLayout(true),
+                if (!isMobile) _buildStoreButtonsMobileLayout(true, fontSizeReducer),
+                if (isMobile) _buildStoreButtonsDesktopLayout(true, fontSizeReducer),
                 const SizedBox(height: 24),
               ],
             )
           else if (!isMobile)
-            _buildStoreButtonsMobileLayout(false)
+            _buildStoreButtonsMobileLayout(false, fontSizeReducer)
           else
-            _buildStoreButtonsDesktopLayout(false),
+            _buildStoreButtonsDesktopLayout(false, fontSizeReducer),
           verticalSpaceMedium,
           const Divider(
             color: AppColors.orangeColor,
@@ -50,10 +54,10 @@ class WebFooterSection extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildFooterSection('Your account', _yourAccountLinks),
-                _buildFooterSection('For businesses', _businessLinks),
-                _buildFooterSection('Contact us', _contactLinks),
-                _buildFooterSection('Company', _companyLinks),
+                _buildFooterSection(context, 'Your account', _yourAccountLinks, fontSizeReducer),
+                _buildFooterSection(context, 'For businesses', _businessLinks, fontSizeReducer),
+                _buildFooterSection(context, 'Contact us', _contactLinks, fontSizeReducer),
+                _buildFooterSection(context, 'Company', _companyLinks, fontSizeReducer),
               ],
             )
           else
@@ -61,18 +65,21 @@ class WebFooterSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                    child:
-                        _buildFooterSection('Your account', _yourAccountLinks)),
+                    child: _buildFooterSection(
+                        context, 'Your account', _yourAccountLinks, fontSizeReducer)),
+                Expanded(
+                    child: _buildFooterSection(
+                        context, 'For businesses', _businessLinks, fontSizeReducer)),
                 Expanded(
                     child:
-                        _buildFooterSection('For businesses', _businessLinks)),
+                        _buildFooterSection(context, 'Contact us', _contactLinks, fontSizeReducer)),
                 Expanded(
-                    child: _buildFooterSection('Contact us', _contactLinks)),
-                Expanded(child: _buildFooterSection('Company', _companyLinks)),
+                    child:
+                        _buildFooterSection(context, 'Company', _companyLinks, fontSizeReducer)),
               ],
             ),
           const SizedBox(height: 32),
-          Divider(
+          const Divider(
             color: AppColors.greyColor2,
             thickness: 0.6,
           ),
@@ -80,44 +87,52 @@ class WebFooterSection extends StatelessWidget {
           if (width < kTabletBreakpoint)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: _buildCopyrightItems(),
+              children: _buildCopyrightItems(context, fontSizeReducer,isMobile),
             )
           else
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 5,
-              children: _buildCopyrightItems(),
+              children: _buildCopyrightItems(context, fontSizeReducer,isMobile),
             ),
         ],
       ),
     );
   }
 
-  Widget _footerLink(String text) {
+  Widget _footerLink(String text, BuildContext context, double fontSizeReducer) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: InkWell(
-        onTap: () {},
+        onTap: () {
+          if (text == 'About us') {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (ctx) => const AboutPage()),
+            );
+          }
+        },
         child: Text(
           text,
           style: appTextTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w400,
             color: const Color(0XFF222222),
+            fontSize: (appTextTheme.bodyMedium?.fontSize ?? 18) - fontSizeReducer,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildStoreButtonsMobileLayout(bool isBlack) {
+  Widget _buildStoreButtonsMobileLayout(bool isBlack, double fontSizeReducer) {
     return Row(
       mainAxisSize: MainAxisSize.max,
       children: [
         Row(
           children: [
-            _buildStoreButton(SvgPaths.appStoreIcon, 'App Store', isBlack),
+            _buildStoreButton(SvgPaths.appStoreIcon, 'App Store', isBlack, fontSizeReducer),
             const SizedBox(width: 12),
-            _buildStoreButton(SvgPaths.playStoreIcon, 'Google Play', isBlack),
+            _buildStoreButton(SvgPaths.playStoreIcon, 'Google Play', isBlack, fontSizeReducer),
           ],
         ),
         const Spacer(),
@@ -127,6 +142,7 @@ class WebFooterSection extends StatelessWidget {
               'Follow us',
               style: appTextTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
+                fontSize: (appTextTheme.titleMedium?.fontSize ?? 24) - fontSizeReducer,
               ),
               colors: const [
                 Color(0xFF61007D), // Medium purple
@@ -149,15 +165,15 @@ class WebFooterSection extends StatelessWidget {
     );
   }
 
-  Widget _buildStoreButtonsDesktopLayout(bool isBlack) {
+  Widget _buildStoreButtonsDesktopLayout(bool isBlack, double fontSizeReducer) {
     return Column(
       mainAxisSize: MainAxisSize.max,
       children: [
         Row(
           children: [
-            _buildStoreButton(SvgPaths.appStoreIcon, 'App Store', isBlack),
+            _buildStoreButton(SvgPaths.appStoreIcon, 'App Store', isBlack, fontSizeReducer),
             const SizedBox(width: 12),
-            _buildStoreButton(SvgPaths.playStoreIcon, 'Google Play', isBlack),
+            _buildStoreButton(SvgPaths.playStoreIcon, 'Google Play', isBlack, fontSizeReducer),
           ],
         ),
         verticalSpaceRegular,
@@ -167,6 +183,7 @@ class WebFooterSection extends StatelessWidget {
               'Follow us',
               style: appTextTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
+                fontSize: (appTextTheme.titleMedium?.fontSize ?? 24) - fontSizeReducer,
               ),
               colors: const [
                 Color(0xFF61007D), // Medium purple
@@ -201,7 +218,7 @@ class WebFooterSection extends StatelessWidget {
     );
   }
 
-  Widget _buildStoreButton(String iconPath, String text, bool isBlack) {
+  Widget _buildStoreButton(String iconPath, String text, bool isBlack, double fontSizeReducer) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 8),
       decoration: BoxDecoration(
@@ -224,12 +241,13 @@ class WebFooterSection extends StatelessWidget {
                 'Download on the',
                 style: appTextTheme.headlineSmall?.copyWith(
                     color: isBlack ? AppColors.blackColor2 : Colors.white,
-                    fontSize: 10),
+                    fontSize: (10 - fontSizeReducer).clamp(8, 10)),
               ),
               Text(
                 text,
                 style: appTextTheme.bodyMedium?.copyWith(
-                    color: isBlack ? AppColors.blackColor2 : Colors.white),
+                    color: isBlack ? AppColors.blackColor2 : Colors.white,
+                    fontSize: (appTextTheme.bodyMedium?.fontSize ?? 18) - fontSizeReducer),
               ),
             ],
           ),
@@ -238,7 +256,7 @@ class WebFooterSection extends StatelessWidget {
     );
   }
 
-  Widget _buildFooterSection(String title, List<String> links) {
+  Widget _buildFooterSection(BuildContext context, String title, List<String> links, double fontSizeReducer) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
@@ -247,10 +265,12 @@ class WebFooterSection extends StatelessWidget {
           Text(
             title,
             style: appTextTheme.titleMedium?.copyWith(
-                color: AppColors.primary, fontWeight: FontWeight.w700),
+                color: AppColors.primary, 
+                fontWeight: FontWeight.w700,
+                fontSize: (appTextTheme.titleMedium?.fontSize ?? 24) - fontSizeReducer),
           ),
           const SizedBox(height: 16),
-          ...links.map((link) => _footerLink(link)),
+          ...links.map((link) => _footerLink(link, context, fontSizeReducer)),
         ],
       ),
     );
@@ -288,25 +308,33 @@ class WebFooterSection extends StatelessWidget {
     'BMT Team',
   ];
 
-  List<Widget> _buildCopyrightItems() {
+  List<Widget> _buildCopyrightItems(BuildContext context, double fontSizeReducer, bool isMobile) {
     return [
-      _footerLink('© Copyright 2024 BookMyTask - All right reserved'),
-      Text('|',
+      _footerLink('© Copyright 2024 BookMyTask - All right reserved', context, fontSizeReducer),
+      isMobile ? const SizedBox.shrink() :   Text('|',
           style: appTextTheme.bodyMedium?.copyWith(
-              color: AppColors.greyColor2, fontWeight: FontWeight.w300)),
-      _footerLink('Terms of service'),
-      Text('|',
+              color: AppColors.greyColor2, 
+              fontWeight: FontWeight.w300,
+              fontSize: (appTextTheme.bodyMedium?.fontSize ?? 18) - fontSizeReducer)),
+      _footerLink('Terms of service', context, fontSizeReducer),
+      isMobile ? const SizedBox.shrink() :    Text('|',
           style: appTextTheme.bodyMedium?.copyWith(
-              color: AppColors.greyColor2, fontWeight: FontWeight.w300)),
-      _footerLink('Privacy Policy'),
-      Text('|',
+              color: AppColors.greyColor2, 
+              fontWeight: FontWeight.w300,
+              fontSize: (appTextTheme.bodyMedium?.fontSize ?? 18) - fontSizeReducer)),
+      _footerLink('Privacy Policy', context, fontSizeReducer),
+      isMobile ? const SizedBox.shrink() :Text('|',
           style: appTextTheme.bodyMedium?.copyWith(
-              color: AppColors.greyColor2, fontWeight: FontWeight.w300)),
-      _footerLink('Terms & Conditions'),
-      Text('|',
+              color: AppColors.greyColor2, 
+              fontWeight: FontWeight.w300,
+              fontSize: (appTextTheme.bodyMedium?.fontSize ?? 18) - fontSizeReducer)),
+      _footerLink('Terms & Conditions', context, fontSizeReducer),
+      isMobile ? const SizedBox.shrink() :   Text('|',
           style: appTextTheme.bodyMedium?.copyWith(
-              color: AppColors.greyColor2, fontWeight: FontWeight.w300)),
-      _footerLink('Anti-discriminatory Policy'),
+              color: AppColors.greyColor2, 
+              fontWeight: FontWeight.w300,
+              fontSize: (appTextTheme.bodyMedium?.fontSize ?? 18) - fontSizeReducer)),
+      _footerLink('Anti-discriminatory Policy', context, fontSizeReducer),
     ];
   }
 }
