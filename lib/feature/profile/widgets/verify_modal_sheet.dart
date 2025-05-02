@@ -64,6 +64,7 @@ class VerifyModalSheet extends StatelessWidget {
                 onPressed: () => Navigator.pop(context),
               ),
             ),
+            verticalSpaceSmall
           ],
         ),
       ),

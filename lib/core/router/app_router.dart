@@ -24,5 +24,6 @@ class AppRouter extends $AppRouter {
     AutoRoute(page: ProfileRoute.page),
     AutoRoute(page: TaskCategoriesRoute.page),
     AutoRoute(page: EmailLoginRoute.page),
+    AutoRoute(page: AboutRoute.page),
   ];
 }

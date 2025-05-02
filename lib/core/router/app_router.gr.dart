@@ -9,6 +9,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:auto_route/auto_route.dart' as _i17;
+import 'package:bookmytask/feature/about_us/about_us_screen.dart' as _i1;
+import 'package:bookmytask/feature/about_us/sub_screens/bmt_goals_page.dart'
+    as _i2;
+import 'package:bookmytask/feature/about_us/sub_screens/hello_bmt_page.dart'
+    as _i5;
 import 'package:bookmytask/feature/auth/screens/location_selection_page.dart'
     as _i8;
 import 'package:bookmytask/feature/auth/screens/login_page.dart' as _i9;
@@ -23,12 +28,6 @@ import 'package:bookmytask/feature/entry/screens/dummy_login.dart' as _i4;
 import 'package:bookmytask/feature/entry/screens/splash_screen.dart' as _i13;
 import 'package:bookmytask/feature/home/screens/home_page.dart' as _i6;
 import 'package:bookmytask/feature/profile/screens/profile_page.dart' as _i11;
-import 'package:bookmytask/feature/profile/screens/sub_screens/about/about_page.dart'
-    as _i1;
-import 'package:bookmytask/feature/profile/screens/sub_screens/about/sub_screens/bmt_goals_page.dart'
-    as _i2;
-import 'package:bookmytask/feature/profile/screens/sub_screens/about/sub_screens/hello_bmt_page.dart'
-    as _i5;
 import 'package:bookmytask/feature/profile/screens/sub_screens/edit_profile.dart'
     as _i3;
 import 'package:bookmytask/feature/task/screens/task_category_screen.dart'
