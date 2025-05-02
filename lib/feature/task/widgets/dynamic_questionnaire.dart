@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/extensions/string.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:flutter/material.dart';
@@ -109,7 +110,7 @@ class _DynamicQuestionnaireWidgetState
               children: [
                 verticalSpaceSmall,
                 Text(
-                  widget.serviceName,
+                  widget.serviceName.toTitleCase(),
                   style: appTextTheme.titleMedium
                       ?.copyWith(color: AppColors.secondary, fontSize: 22),
                 ),
@@ -680,7 +681,7 @@ class _DynamicQuestionnaireWidgetState
         ),
         child: Text(
           'Add Task',
-          style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+          style: appTextTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: 16),
         ),
       ),
     );
