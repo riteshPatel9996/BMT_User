@@ -31,7 +31,10 @@ class InteriorDesignServices extends ConsumerWidget {
             horizontal: horizontalPadding,
           ),
           child: Container(
-            color: const Color(0XFFF2F2F2),
+            decoration: BoxDecoration(
+              color: const Color(0XFFF2F2F2),
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: Column(
               children: [
                 isMobileLayout
@@ -48,7 +51,8 @@ class InteriorDesignServices extends ConsumerWidget {
   Widget _buildMobileLayout(BuildContext context, bool isMobileDevice) {
     return Column(
       children: [
-        Container(
+        ClipRRect(
+          borderRadius: const BorderRadius.only(topLeft:Radius.circular(10),topRight:Radius.circular(10)),
           child: Image.asset(
             AppPaths.livingHome,
             fit: BoxFit.cover,
@@ -101,7 +105,8 @@ class InteriorDesignServices extends ConsumerWidget {
                       'Verified designers from our inhouse...', isMobileDevice);
                 },
                 separatorBuilder: (BuildContext context, int index) {
-                  return Divider(
+                  return const Divider(
+                    height: 0,
                     color: AppColors.greyColor2,
                     thickness: 1,
                   );

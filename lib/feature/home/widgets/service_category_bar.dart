@@ -13,7 +13,7 @@ class ServiceCategoryBar extends ConsumerStatefulWidget {
   ConsumerState<ServiceCategoryBar> createState() => _ServiceCategoryBarState();
 }
 
-class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> {
+class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with SingleTickerProviderStateMixin {
   static const List<String> categories = [
     'Self Care',
     'Salon & Spa',
@@ -21,13 +21,18 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> {
     'Carpentry & plumbing',
   ];
 
+  int selectedIndex = 0;
+  late final TabController _tabController;
+
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: categories.length, vsync: this);
   }
 
   @override
   void dispose() {
+    _tabController.dispose();
     super.dispose();
   }
 
@@ -71,8 +76,31 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 600;
     final cardHeight = _getCardHeight(context);
+    
+    if (isMobile) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildMobileCategoryChips(),
+          verticalSpaceRegular,
+          SizedBox(
+            height: MediaQuery.of(context).size.height * 0.27,
+            child: TabBarView(
+              controller: _tabController,
+              physics: const BouncingScrollPhysics(),
+              children: List.generate(
+                categories.length,
+                (index) => _buildTaskList(cardHeight, true),
+                growable: false,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    
     return DefaultTabController(
-      length: 4,
+      length: categories.length,
       child: Padding(
         padding:
             EdgeInsets.symmetric(horizontal: _getHorizontalPadding(context)),
@@ -107,18 +135,53 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> {
             ),
             verticalSpaceRegular,
             SizedBox(
-              height: isMobileDevice ? MediaQuery.of(context).size.height * 0.27 : MediaQuery.of(context).size.height * 0.4,
+              height: MediaQuery.of(context).size.height * 0.4,
               child: TabBarView(
                 physics: const NeverScrollableScrollPhysics(),
                 children: List.generate(
                   categories.length,
-                  (index) => _buildTaskList(cardHeight, isMobileDevice),
+                  (index) => _buildTaskList(cardHeight, false),
                   growable: false,
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildMobileCategoryChips() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        children: List.generate(categories.length, (index) {
+          final isSelected = index == selectedIndex;
+          return GestureDetector(
+            onTap: () {
+              setState(() => selectedIndex = index);
+              _tabController.animateTo(index);
+            },
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.primary : Colors.white,
+                border: Border.all(color: AppColors.primary),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                categories[index],
+                style: TextStyle(
+                  color: isSelected ? Colors.white : const Color(0xFF61007D),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          );
+        }),
       ),
     );
   }
@@ -139,6 +202,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> {
           controller: scrollController,
           scrollDirection: Axis.horizontal,
           itemCount: 10,
+          padding: const EdgeInsets.only(left: 16),
           itemBuilder: (context, index) => Padding(
             padding: EdgeInsets.only(
               right: index == 9 ? 16 : 0,

@@ -12,3 +12,10 @@ class AppColors {
   static const Color purpleColor = Color(0xFFDFC9E4);
   static const Color greyColor3 = Color(0xFFD9D9D9);
 }
+
+Shader linearGradientTextColor = const LinearGradient(
+  colors: <Color>[
+    Color(0xFF61007D),
+    Color(0xFFB000E3),
+  ],
+).createShader(const Rect.fromLTWH(0.0, 0.0, 800.0, 40.0));

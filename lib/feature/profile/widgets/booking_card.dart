@@ -92,6 +92,7 @@ class _BookingCardState extends State<BookingCard> {
           ),
           verticalSpaceRegular,
           const Divider(
+            height: 0,
             color: Color(0xffCACACA),
           ),
           verticalSpaceRegular,
@@ -111,8 +112,10 @@ class _BookingCardState extends State<BookingCard> {
             ),
           ),
           verticalSpaceRegular,
-          const Divider(color: Color(0xffCACACA)),
-          verticalSpaceRegular,
+          const Divider(
+            height: 0,
+            color: Color(0xffCACACA),
+          ),          verticalSpaceRegular,
           InkWell(
             onTap: (){
               RatingModalSheet.show(context);
@@ -147,8 +150,10 @@ class _BookingCardState extends State<BookingCard> {
             ),
           ),
           verticalSpaceRegular,
-          const Divider(color: Color(0xffCACACA)),
-          verticalSpaceRegular,
+          const Divider(
+            height: 0,
+            color: Color(0xffCACACA),
+          ),          verticalSpaceRegular,
           Row(
             children: [
               OutlinedButton(
@@ -165,20 +170,17 @@ class _BookingCardState extends State<BookingCard> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 12.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 16.0),
                 ),
-                child:  Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text('Booking details',style:appTextTheme.headlineSmall?.copyWith(color: AppColors.primary)),
-                ),
+                child:  Text('Booking details',style:appTextTheme.headlineSmall?.copyWith(color: AppColors.primary)),
               ),
               horizontalSpaceRegular,
               ElevatedButton(
-                onPressed: widget.onBookAgain,
-                child:  Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text('Book again',style:appTextTheme.headlineSmall?.copyWith(color: Colors.white) ,),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 16.0),
                 ),
+                onPressed: widget.onBookAgain,
+                child:  Text('Book again',style:appTextTheme.headlineSmall?.copyWith(color: Colors.white) ,),
               ),
             ],
           ),

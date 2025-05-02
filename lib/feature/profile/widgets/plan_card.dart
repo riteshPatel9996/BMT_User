@@ -72,7 +72,9 @@ class _PlanCardState extends State<PlanCard> {
                 color: widget.isBookNow ? Colors.white : Color(0XFF6A6A6A)),
           ),
           verticalSpaceSmall,
-          Divider(color: widget.isBookNow ? Colors.white : Color(0xffCACACA)),
+          Divider(
+              height: 0,
+              color: widget.isBookNow ? Colors.white : Color(0xffCACACA)),
           verticalSpaceSmall,
           widget.isBookNow
               ? Column(
@@ -162,7 +164,9 @@ class _PlanCardState extends State<PlanCard> {
                   ],
                 ),
           verticalSpaceRegular,
-          const Divider(color: Color(0xffCACACA)),
+          const Divider(
+              height: 0,
+              color: Color(0xffCACACA)),
           verticalSpaceRegular,
           InkWell(
             onTap: () {
@@ -201,7 +205,9 @@ class _PlanCardState extends State<PlanCard> {
             ),
           ),
           verticalSpaceRegular,
-          const Divider(color: Color(0xffCACACA)),
+          const Divider(
+              height: 0,
+              color: Color(0xffCACACA)),
           verticalSpaceRegular,
           Row(
             children: [

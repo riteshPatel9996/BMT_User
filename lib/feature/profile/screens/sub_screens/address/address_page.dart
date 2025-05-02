@@ -36,12 +36,11 @@ class _AddressPageState extends ConsumerState<AddressPage> {
                     children: [
                       Row(
                         children: [
-                          InkWell(
-                            onTap: () {
-                              Navigator.pop(context);
-                            },
-                            child: const Icon(Icons.arrow_back_ios_new_rounded),
+                          GestureDetector(
+                            onTap: () => Navigator.pop(context),
+                            child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
                           ),
+                          horizontalSpaceTiny,
                           Text(
                             "Addresses",
                             style: appTextTheme.titleSmall,

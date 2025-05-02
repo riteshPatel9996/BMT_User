@@ -183,12 +183,25 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                     controller: widget.businessNameController,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(
-                                            Radius.circular(8)),
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
                                       ),
-                                      contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 12),
-                                    ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide(color: Color(0xffCACACA)),
+                                      ),),
+                                    // decoration: const InputDecoration(
+                                    //   border: OutlineInputBorder(
+                                    //     borderRadius: BorderRadius.all(
+                                    //         Radius.circular(8)),
+                                    //   ),
+                                    //   contentPadding: EdgeInsets.symmetric(
+                                    //       horizontal: 16, vertical: 12),
+                                    // ),
                                   ),
                                 ),
                               ),
@@ -200,12 +213,17 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                     controller: widget.businessPhoneController,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(
-                                            Radius.circular(8)),
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
                                       ),
-                                      contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 12),
-                                    ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide(color: Color(0xffCACACA)),
+                                      ),),
                                   ),
                                 ),
                               ),
@@ -221,12 +239,17 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                     controller: widget.gstNumberController,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(
-                                            Radius.circular(8)),
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
                                       ),
-                                      contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 12),
-                                    ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide(color: Color(0xffCACACA)),
+                                      ),),
                                   ),
                                 ),
                               ),
@@ -259,12 +282,17 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                       controller: widget.msmeNumberController,
                                       decoration: const InputDecoration(
                                         border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.all(
-                                              Radius.circular(8)),
+                                          borderRadius: BorderRadius.all(Radius.circular(8)),
                                         ),
-                                        contentPadding: EdgeInsets.symmetric(
-                                            horizontal: 16, vertical: 12),
-                                      ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                                          borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                                          borderSide: BorderSide(color: Color(0xffCACACA)),
+                                        ),),
                                     ),
                                   ],
                                 ),
@@ -281,12 +309,17 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                               controller: widget.businessNameController,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(8)),
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
                                 ),
-                                contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 12),
-                              ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide(color: Color(0xffCACACA)),
+                                ),),
                             ),
                           ),
                           verticalSpaceRegular,
@@ -296,12 +329,17 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                               controller: widget.businessPhoneController,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(8)),
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
                                 ),
-                                contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 12),
-                              ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide(color: Color(0xffCACACA)),
+                                ),),
                             ),
                           ),
                           verticalSpaceRegular,
@@ -311,12 +349,17 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                               controller: widget.gstNumberController,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(8)),
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
                                 ),
-                                contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 12),
-                              ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide(color: Color(0xffCACACA)),
+                                ),),
                             ),
                           ),
                           verticalSpaceRegular,
@@ -346,12 +389,17 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                 controller: widget.msmeNumberController,
                                 decoration: const InputDecoration(
                                   border: OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(8)),
+                                    borderRadius: BorderRadius.all(Radius.circular(8)),
                                   ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 12),
-                                ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                                    borderSide: BorderSide(color: Color(0xffCACACA)),
+
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                                    borderSide: BorderSide(color: Color(0xffCACACA)),
+                                  ),),
                               ),
                             ],
                           )

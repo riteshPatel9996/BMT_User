@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/feature/about_us/sub_screens/bmt_goals_page.dart';
 import 'package:bookmytask/feature/about_us/sub_screens/hello_bmt_page.dart';
 import 'package:bookmytask/feature/about_us/sub_screens/investor_relations_page.dart';
@@ -17,8 +18,8 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return kIsWeb
-        ? Scaffold(
+    if (kIsWeb) {
+      return Scaffold(
       backgroundColor: Colors.white,
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -42,8 +43,9 @@ class AboutPage extends StatelessWidget {
           );
         },
       ),
-    )
-        : Scaffold(
+    );
+    } else {
+      return Scaffold(
       body: SafeArea(
         child: SymmetricPadding(
           vertical: 24,
@@ -53,21 +55,18 @@ class AboutPage extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  InkWell(
+                  GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(
-                      size: 20,
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Color(0xff6A6A6A),
-                    ),
+                    child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
                   ),
+                  horizontalSpaceTiny,
                   Text(
                     'About',
                     style: appTextTheme.titleSmall,
                   ),
                 ],
               ),
-              verticalSpaceMedium,
+              verticalSpaceSmall,
               aboutMenuItem(
                 title: "Hello BMT!",
                 onTap: () {
@@ -78,9 +77,9 @@ class AboutPage extends StatelessWidget {
                 },
               ),
               const Divider(
+                height: 0,
                 color: Color(0xff6A6A6A),
               ),
-              verticalSpaceRegular,
               aboutMenuItem(
                 title: "BMT GOALS",
                 onTap: () {
@@ -91,9 +90,9 @@ class AboutPage extends StatelessWidget {
                 },
               ),
               const Divider(
+                height: 0,
                 color: Color(0xff6A6A6A),
               ),
-              verticalSpaceRegular,
               aboutMenuItem(
                 title: "Investor relations",
                 onTap: () {
@@ -105,41 +104,41 @@ class AboutPage extends StatelessWidget {
                 },
               ),
               const Divider(
+                height: 0,
                 color: Color(0xff6A6A6A),
               ),
-              verticalSpaceRegular,
               aboutMenuItem(
                 title: "Partner with us",
                 onTap: () {},
               ),
               const Divider(
+                height: 0,
                 color: Color(0xff6A6A6A),
               ),
-              verticalSpaceRegular,
               aboutMenuItem(
                 title: "Terms of Service",
                 onTap: () {},
               ),
               const Divider(
+                height: 0,
                 color: Color(0xff6A6A6A),
               ),
-              verticalSpaceRegular,
               aboutMenuItem(
                 title: "Privacy Policy",
                 onTap: () {},
               ),
               const Divider(
+                height: 0,
                 color: Color(0xff6A6A6A),
               ),
-              verticalSpaceRegular,
               aboutMenuItem(
                 title: "Terms & Conditions",
                 onTap: () {},
               ),
               const Divider(
+                height: 0,
                 color: Color(0xff6A6A6A),
               ),
-              verticalSpaceRegular,
               aboutMenuItem(
                 title: "Anti-discriminatory Policy",
                 onTap: () {},
@@ -150,24 +149,29 @@ class AboutPage extends StatelessWidget {
         ),
       ),
     );
+    }
   }
 
   Widget aboutMenuItem({required String title, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: appTextTheme.bodySmall
-                ?.copyWith(color: const Color(0xff6A6A6A)),
-          ),
-          const Icon(
-            Icons.arrow_forward_ios_rounded,
-            color: Color(0xffCACACA),
-          )
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              style: appTextTheme.bodySmall
+                  ?.copyWith(color: const Color(0xff6A6A6A)),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 20,
+              color: Color(0xffCACACA),
+            )
+          ],
+        ),
       ),
     );
   }
