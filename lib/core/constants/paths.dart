@@ -1,6 +1,7 @@
 class SvgPaths {
 
   static const String editIcon = 'assets/svg/edit.svg';
+  static const String threeDotIcon = 'assets/svg/atr.svg';
   static const String calenderClock = 'assets/svg/calendar_clock.svg';
   static const String checkTaskAlt = 'assets/svg/task_alt.svg';
   static const String acute = 'assets/svg/acute.svg';
@@ -66,6 +67,7 @@ class SvgPaths {
   static const String locationOnn = 'assets/svg/location_onn.svg';
   static const String alternateEmail = 'assets/svg/alternate_email.svg';
   static const String vacuum = 'assets/svg/vacuum.svg';
+  static const String vacuum2Icon = 'assets/svg/vacuum2.svg';
   static const String skillet = 'assets/svg/skillet.svg';
   static const String plumbing = 'assets/svg/plumbing.svg';
   static const String deepClean = 'assets/svg/deep_clean.svg';

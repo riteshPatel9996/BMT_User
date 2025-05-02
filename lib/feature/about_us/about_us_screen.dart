@@ -1,12 +1,15 @@
 import 'package:auto_route/annotations.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/bmt_goals_page.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/hello_bmt_page.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/investor_relations_page.dart';
+import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import '../../../../../core/constants/paths.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
-import '../../../widgets/profile_menu_item.dart';
-import 'sub_screens/bmt_goals_page.dart';
-import 'sub_screens/hello_bmt_page.dart';
+import '../home/widgets/top_nav_bar_web.dart';
+import 'web_widgets/about_us_body.dart';
 
 @RoutePage()
 class AboutPage extends StatelessWidget {
@@ -14,7 +17,33 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return kIsWeb
+        ? Scaffold(
+      backgroundColor: Colors.white,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return Column(
+            children: [
+              const TopNavBarWeb(),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      HomeAppBar(),
+                      AboutUsBody(
+                        maxWidth: constraints.maxWidth,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    )
+        : Scaffold(
       body: SafeArea(
         child: SymmetricPadding(
           vertical: 24,
@@ -39,80 +68,81 @@ class AboutPage extends StatelessWidget {
                 ],
               ),
               verticalSpaceMedium,
-              AboutMenuItem(
+              aboutMenuItem(
                 title: "Hello BMT!",
                 onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context)=>const HelloBMTPage()));
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const HelloBMTPage()));
                 },
               ),
               const Divider(
                 color: Color(0xff6A6A6A),
               ),
               verticalSpaceRegular,
-              AboutMenuItem(
+              aboutMenuItem(
                 title: "BMT GOALS",
                 onTap: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context)=>const BMTGoalsPage()));
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const BMTGoalsPage()));
                 },
               ),
               const Divider(
                 color: Color(0xff6A6A6A),
               ),
               verticalSpaceRegular,
-
-              AboutMenuItem(
+              aboutMenuItem(
                 title: "Investor relations",
                 onTap: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) =>
+                          const InvestorRelationsPage()));
                 },
               ),
               const Divider(
                 color: Color(0xff6A6A6A),
               ),
               verticalSpaceRegular,
-
-              AboutMenuItem(
+              aboutMenuItem(
                 title: "Partner with us",
-                onTap: () {
-                },
+                onTap: () {},
               ),
               const Divider(
                 color: Color(0xff6A6A6A),
               ),
               verticalSpaceRegular,
-
-              AboutMenuItem(
+              aboutMenuItem(
                 title: "Terms of Service",
-                onTap: () {
-                },
+                onTap: () {},
               ),
               const Divider(
                 color: Color(0xff6A6A6A),
               ),
               verticalSpaceRegular,
-
-              AboutMenuItem(
+              aboutMenuItem(
                 title: "Privacy Policy",
-                onTap: () {
-                },
+                onTap: () {},
               ),
               const Divider(
                 color: Color(0xff6A6A6A),
               ),
               verticalSpaceRegular,
-
-              AboutMenuItem(
+              aboutMenuItem(
                 title: "Terms & Conditions",
-                onTap: () {
-                },
+                onTap: () {},
               ),
               const Divider(
                 color: Color(0xff6A6A6A),
               ),
               verticalSpaceRegular,
-              AboutMenuItem(
+              aboutMenuItem(
                 title: "Anti-discriminatory Policy",
-                onTap: () {
-                },
+                onTap: () {},
               ),
               verticalSpaceLarge
             ],
@@ -121,29 +151,22 @@ class AboutPage extends StatelessWidget {
       ),
     );
   }
-}
 
-
-
-class AboutMenuItem extends StatelessWidget {
-  final String title;
-  final VoidCallback onTap;
-
-  const AboutMenuItem({
-    super.key,
-    required this.title,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget aboutMenuItem({required String title, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title,style: appTextTheme.bodySmall?.copyWith(color: const Color(0xff6A6A6A)),),
-          const Icon(Icons.arrow_forward_ios_rounded,color: Color(0xffCACACA),)
+          Text(
+            title,
+            style: appTextTheme.bodySmall
+                ?.copyWith(color: const Color(0xff6A6A6A)),
+          ),
+          const Icon(
+            Icons.arrow_forward_ios_rounded,
+            color: Color(0xffCACACA),
+          )
         ],
       ),
     );
