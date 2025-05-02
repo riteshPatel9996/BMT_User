@@ -99,13 +99,14 @@ class TaskRepositoryImpl implements TaskRepository {
   @override
   Future<Either<Failure, List<OptionModel>>> getQuestionOptions(
       int questionId) async {
+    print("QUESTION ID::::::: $questionId");
     try {
       final response = await supabaseDatabase
-          .rpc('get_options_with_pricing', params: {'_user_id': userId})
-          .eq('question_id', questionId)
+          .rpc('get_options_with_pricing', params: {'_user_id': userId, '_is_package': false})
+          // .eq('question_id', questionId)
           .eq('soft_deleted', false);
 
-      log("RESPONSE::::::::::::::: $response");
+      log("RESPONSE OPTIONS::::::::::::::: $response");
 
       final options = List<OptionModel>.from(
           response.map((option) => OptionModel.fromJson(option)));

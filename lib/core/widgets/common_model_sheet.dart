@@ -12,29 +12,31 @@ class CommonBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IntrinsicHeight(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 48,
-            height: 8,
-            decoration: BoxDecoration(
-              color: const Color(0xffEBEBEB),
-              borderRadius: BorderRadius.circular(24),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 48,
+              height: 8,
+              decoration: BoxDecoration(
+                color: const Color(0xffEBEBEB),
+                borderRadius: BorderRadius.circular(24),
+              ),
             ),
-          ),
-          verticalSpaceSmall,
-          Container(
-            decoration: const BoxDecoration(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              color: Colors.white,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: child,
-            ),
-          )
-        ],
+            verticalSpaceSmall,
+            Container(
+              decoration: const BoxDecoration(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                color: Colors.white,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: child,
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

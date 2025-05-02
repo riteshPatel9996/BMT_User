@@ -109,7 +109,7 @@ class CategoryServiceCard extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  service.name ?? '-',
+                                  service.name?.toTitleCase() ?? '-',
                                   style: appTextTheme.titleLarge
                                       ?.copyWith(fontSize: 14),
                                 ),
