@@ -1,8 +1,6 @@
-import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
-import 'package:bookmytask/feature/about_us/sub_screens/bmt_goals_page.dart';
-import 'package:bookmytask/feature/about_us/sub_screens/hello_bmt_page.dart';
-import 'package:bookmytask/feature/about_us/sub_screens/investor_relations_page.dart';
 import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -70,10 +68,7 @@ class AboutPage extends StatelessWidget {
               aboutMenuItem(
                 title: "Hello BMT!",
                 onTap: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const HelloBMTPage()));
+                  context.router.push(const HelloBMTRoute());
                 },
               ),
               const Divider(
@@ -83,10 +78,7 @@ class AboutPage extends StatelessWidget {
               aboutMenuItem(
                 title: "BMT GOALS",
                 onTap: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const BMTGoalsPage()));
+                  context.router.push(const BMTGoalsRoute());
                 },
               ),
               const Divider(
@@ -96,11 +88,8 @@ class AboutPage extends StatelessWidget {
               aboutMenuItem(
                 title: "Investor relations",
                 onTap: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) =>
-                          const InvestorRelationsPage()));
+                  context.router.push(const InvestorRelationsRoute());
+
                 },
               ),
               const Divider(

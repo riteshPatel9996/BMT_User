@@ -1,3 +1,4 @@
+import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import '../../../../../../core/constants/paths.dart';
 import '../../../../../../core/utility/design_utility.dart';
 import '../../../../../../core/widgets/symmetric_padding.dart';
 
+@RoutePage()
 class InvestorRelationsPage extends StatelessWidget {
   const InvestorRelationsPage({super.key});
 

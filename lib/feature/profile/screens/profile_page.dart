@@ -97,11 +97,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                       phoneNumber:
                                           "+91 ${data.phoneNumber ?? '1234567890'} ",
                                       onTap: () {
-                                        Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                                builder: (context) =>
-                                                    const EditProfilePage()));
+                                        context.router.push(const EditProfileRoute());
                                       },
                                     ),
                                   );
@@ -119,11 +115,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                 Expanded(
                                   child: WalletCard(
                                       onPressed: () {
-                                        Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                                builder: (context) =>
-                                                    const BmtClubPage()));
+                                        context.router.push(const BmtClubRoute());
                                       },
                                       startColor: const Color(0xff61007D),
                                       endColor: const Color(0xffB000E3),
@@ -187,11 +179,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           icon: SvgPaths.checklists,
                           title: "Your bookings & plans",
                           onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        const YourBookingPlane()));
+                            context.router.push(const YourBookingPlaneRoute());
                           },
                         ),
                         verticalSpaceRegular,

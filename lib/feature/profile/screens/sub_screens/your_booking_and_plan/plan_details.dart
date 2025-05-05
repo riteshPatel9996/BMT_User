@@ -1,3 +1,4 @@
+import 'package:auto_route/annotations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
@@ -8,8 +9,9 @@ import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
 
-class PlanDetails extends StatelessWidget {
-  const PlanDetails({super.key});
+@RoutePage()
+class PlanDetailsPage extends StatelessWidget {
+  const PlanDetailsPage({super.key});
 
   @override
   Widget build(BuildContext context) {

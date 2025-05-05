@@ -1,4 +1,6 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -106,10 +108,7 @@ class WebFooterSection extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (text == 'About us') {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (ctx) => const AboutPage()),
-            );
+            context.router.push(const AboutRoute());
           }
         },
         child: Text(

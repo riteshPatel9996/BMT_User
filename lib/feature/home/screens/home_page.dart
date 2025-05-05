@@ -50,6 +50,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final isMobileDevice = ref.watch(checkDeviceProvider);
     return kIsWeb
         ? Scaffold(
+      backgroundColor: Colors.white,
             body: LayoutBuilder(
               builder: (context, constraints) {
                 return Column(

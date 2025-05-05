@@ -1,24 +1,26 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../../core/router/app_router.gr.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/booking_card.dart';
 import '../../../widgets/wallet_card.dart';
 import '../../../widgets/plan_card.dart';
 
-class YourBookingPlane extends StatefulWidget {
-  const YourBookingPlane({super.key});
+@RoutePage()
+class YourBookingPlanePage extends StatefulWidget {
+  const YourBookingPlanePage({super.key});
 
   @override
-  State<YourBookingPlane> createState() => _YourBookingPlaneState();
+  State<YourBookingPlanePage> createState() => _YourBookingPlaneState();
 }
 
-class _YourBookingPlaneState extends State<YourBookingPlane> with SingleTickerProviderStateMixin {
+class _YourBookingPlaneState extends State<YourBookingPlanePage> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -230,7 +232,7 @@ class PlansList extends StatelessWidget {
           planType: 'Quarterly maintenance package',
           services: 'Electrical / Plumbing / Gardening / Carpentry',
           onPlanDetails: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context)=> const PlanDetails()));
+            context.router.push(const PlanDetailsRoute());
           },
           onAction: () {},
         ),

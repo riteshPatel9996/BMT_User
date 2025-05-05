@@ -3,7 +3,6 @@ import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/service/screens/service_web.dart';
 import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 import 'package:bookmytask/feature/home/providers/selected_category_provider.dart';
 import 'package:bookmytask/feature/home/widgets/service_item_card.dart';
@@ -98,7 +97,7 @@ class DiscountServicesWidget extends ConsumerWidget {
                           itemBuilder: (context, index) {
                             return InkWell(
                               onTap: (){
-                                Navigator.push(context, MaterialPageRoute(builder: (context)=> ServiceWeb()));
+                                context.router.push(const ServiceWebRoute());
                               },
                               child: ServiceItemCard(
                                 category: categories[index],

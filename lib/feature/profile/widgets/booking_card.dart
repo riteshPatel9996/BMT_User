@@ -1,11 +1,12 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/widgets/rating_modal_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/text_theme.dart';
-import '../screens/sub_screens/your_booking_and_plan/booking_details.dart';
 
 class BookingCard extends StatefulWidget {
   final String status;
@@ -158,12 +159,8 @@ class _BookingCardState extends State<BookingCard> {
             children: [
               OutlinedButton(
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>  BookingDetailsPage(bookingId:widget.bookingId ,),
-                    ),
-                  );
+                  context.router.push(BookingDetailsRoute(bookingId:widget.bookingId));
+
                 },
                 style: ElevatedButton.styleFrom(
                   side: const BorderSide(color: AppColors.primary),

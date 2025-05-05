@@ -1,11 +1,10 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/provider/check_device_provider.dart';
-import 'package:bookmytask/feature/interior/screens/interior_page.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -195,7 +194,7 @@ class InteriorDesignServices extends ConsumerWidget {
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context)=> const InteriorPage()));
+                    context.router.push(const InteriorRoute());
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.purple[800],

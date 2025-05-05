@@ -1,3 +1,4 @@
+import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -13,6 +14,7 @@ import '../web_widgets/how_it_works_section.dart';
 import '../web_widgets/unique_features_section.dart';
 import '../web_widgets/benefits_section.dart';
 
+@RoutePage()
 class InteriorPage extends StatelessWidget {
   const InteriorPage({super.key});
 

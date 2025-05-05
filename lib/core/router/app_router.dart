@@ -14,6 +14,7 @@ class AppRouter extends $AppRouter {
     AutoRoute(
       page: LoginRoute.page,
     ),
+    AutoRoute(page: EmailLoginRoute.page),
     AutoRoute(page: OtpVerificationRoute.page),
     AutoRoute(page: SignUpRoute.page),
     AutoRoute(page: UsernameSelectionRoute.page),
@@ -21,9 +22,18 @@ class AppRouter extends $AppRouter {
     AutoRoute(page: LocationBottomSheetRoute.page),
     AutoRoute(page: TaskListScreen.page),
     AutoRoute(page: HomeRoute.page),
-    AutoRoute(page: ProfileRoute.page),
+    AutoRoute(page: InteriorRoute.page),
     AutoRoute(page: TaskCategoriesRoute.page),
-    AutoRoute(page: EmailLoginRoute.page),
+    AutoRoute(page: ServiceWebRoute.page),
+    AutoRoute(page: ProfileRoute.page),
+    AutoRoute(page: EditProfileRoute.page),
+    AutoRoute(page: BmtClubRoute.page),
+    AutoRoute(page: YourBookingPlaneRoute.page),
+    AutoRoute(page: BookingDetailsRoute.page),
+    AutoRoute(page: PlanDetailsRoute.page),
     AutoRoute(page: AboutRoute.page),
+    AutoRoute(page: HelloBMTRoute.page),
+    AutoRoute(page: BMTGoalsRoute.page),
+    AutoRoute(page: InvestorRelationsRoute.page),
   ];
 }
