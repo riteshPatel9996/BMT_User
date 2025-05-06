@@ -62,8 +62,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            verticalSpaceMediumLarge,
                             const SearchBarHome(),
+                            verticalSpaceMediumLarge,
                             DiscountServicesWidget(width: constraints.maxWidth),
+                            verticalSpaceSemiLarge,
                             TerminologyAndExerciseWidget(
                               width: constraints.maxWidth,
                               testimonialChewieController:
@@ -103,7 +106,9 @@ class _HomePageState extends ConsumerState<HomePage> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
+                    verticalSpaceRegular,
                      HomeAppBar(),
+                    verticalSpaceRegular,
                     SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

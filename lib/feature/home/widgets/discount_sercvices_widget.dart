@@ -9,15 +9,19 @@ import 'package:bookmytask/feature/home/widgets/service_item_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class DiscountServicesWidget extends ConsumerWidget {
+class DiscountServicesWidget extends ConsumerStatefulWidget {
   const DiscountServicesWidget({super.key, required this.width});
   final double width;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final categoriesAsync = ref.watch(categoriesProvider);
+  ConsumerState<DiscountServicesWidget> createState() => _DiscountServicesWidgetState();
+}
 
-    final horizontalPadding = width * 0.1;
+class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget> {
+  @override
+  Widget build(BuildContext context) {
+    final categoriesAsync = ref.watch(categoriesProvider);
+    final horizontalPadding = widget.width * 0.1;
     final ScrollController scrollController = ScrollController();
     final bool isMobile = MediaQuery.of(context).size.width < 600;
     final isMobileDevice = ref.watch(checkDeviceProvider);
@@ -69,6 +73,9 @@ class DiscountServicesWidget extends ConsumerWidget {
                   ),
                 );
               } else {
+                final cardHeight = isMobileDevice ? 112.0 : 144.0;
+                final listHeight = cardHeight;
+                
                 return Stack(
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
@@ -88,63 +95,74 @@ class DiscountServicesWidget extends ConsumerWidget {
                         ).createShader(bounds);
                       },
                       blendMode: BlendMode.dstIn,
-                      child: SizedBox(
-                        height: 200,
-                        child: ListView.separated(
-                          controller: scrollController,
-                          scrollDirection: Axis.horizontal,
-                          itemCount: categories.length,
-                          itemBuilder: (context, index) {
-                            return InkWell(
-                              onTap: (){
-                                context.router.push(const ServiceWebRoute());
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return SizedBox(
+                            height: listHeight,
+                            child: ListView.separated(
+                              controller: scrollController,
+                              scrollDirection: Axis.horizontal,
+                              itemCount: categories.length,
+                              itemBuilder: (context, index) {
+                                return MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: HoverableServiceCard(
+                                    onTap: () {
+                                      context.router.push(const ServiceWebRoute());
+                                    },
+                                    category: categories[index],
+                                  ),
+                                );
                               },
-                              child: ServiceItemCard(
-                                category: categories[index],
-                              ),
-                            );
-                          },
-                          separatorBuilder: (BuildContext context, int index) {
-                            return horizontalSpaceSmall;
-                          },
-                        ),
+                              separatorBuilder: (BuildContext context, int index) {
+                                return horizontalSpaceSmall;
+                              },
+                            ),
+                          );
+                        },
                       ),
                     ),
                     // Left Arrow
                     Positioned(
                       left: -16,
-                      top: 50,
-                      child: IconButton(
-                        onPressed: () {
-                          scrollController.animateTo(
-                            scrollController.offset - 300,
-                            duration: const Duration(milliseconds: 500),
-                            curve: Curves.easeInOut,
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.chevron_left,
-                          size: 24,
-                          color: AppColors.orangeColor,
+                      top: cardHeight / 3,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: IconButton(
+                          onPressed: () {
+                            scrollController.animateTo(
+                              scrollController.offset - 300,
+                              duration: const Duration(milliseconds: 500),
+                              curve: Curves.easeInOut,
+                            );
+                          },
+                          icon: const Icon(
+                            size: 30,
+                            Icons.chevron_left,
+                            color: AppColors.orangeColor,
+                          ),
                         ),
                       ),
                     ),
                     // Right Arrow
                     Positioned(
-                      top: 50,
+                      top: cardHeight/3,
                       right: -16,
-                      child: IconButton(
-                        onPressed: () {
-                          scrollController.animateTo(
-                            scrollController.offset + 300,
-                            duration: const Duration(milliseconds: 500),
-                            curve: Curves.easeInOut,
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.chevron_right,
-                          size: 24,
-                          color: AppColors.primary,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: IconButton(
+                          onPressed: () {
+                            scrollController.animateTo(
+                              scrollController.offset + 300,
+                              duration: const Duration(milliseconds: 500),
+                              curve: Curves.easeInOut,
+                            );
+                          },
+                          icon: const Icon(
+                            size: 30,
+                            Icons.chevron_right,
+                            color: AppColors.orangeColor,
+                          ),
                         ),
                       ),
                     ),
@@ -154,6 +172,58 @@ class DiscountServicesWidget extends ConsumerWidget {
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+class HoverableServiceCard extends StatefulWidget {
+  final VoidCallback onTap;
+  final dynamic category;
+
+  const HoverableServiceCard({
+    super.key,
+    required this.onTap,
+    required this.category,
+
+  });
+
+  @override
+  State<HoverableServiceCard> createState() => _HoverableServiceCardState();
+}
+
+class _HoverableServiceCardState extends State<HoverableServiceCard> {
+  bool isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final hoverShadow = isHovered
+        ? [
+            BoxShadow(
+              color: AppColors.orangeColor.withOpacity(0.3),
+              blurRadius: 10,
+              spreadRadius: 1,
+            )
+          ]
+        : null;
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => isHovered = true),
+      onExit: (_) => setState(() => isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        transform: isHovered
+            ? (Matrix4.identity()..scale(1.05))
+            : Matrix4.identity(),
+        decoration: BoxDecoration(
+          boxShadow: hoverShadow,
+        ),
+        child: InkWell(
+          onTap: widget.onTap,
+          child: ServiceItemCard(
+            category: widget.category,
+          ),
+        ),
       ),
     );
   }

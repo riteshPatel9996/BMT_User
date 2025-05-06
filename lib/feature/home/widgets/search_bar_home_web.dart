@@ -19,7 +19,6 @@ class SearchBarHome extends ConsumerWidget {
         horizontal: isMobile
             ? MediaQuery.of(context).size.width * 0.05
             : MediaQuery.of(context).size.width * 0.2,
-        vertical: 16.0,
       ),
       child: TextField(
         decoration: InputDecoration(
@@ -38,10 +37,14 @@ class SearchBarHome extends ConsumerWidget {
                 )
               : const Padding(
                   padding: EdgeInsets.only(
-                      left: 20, bottom: 5, top: 5, right: 10),
+                      top: 12,
+                    bottom: 12,
+                    left: 26,
+                    right: 10
+                  ),
                   child: Icon(
                     Icons.search,
-                    size: 30,
+                    size: 40,
                     color: AppColors.greyColor2,
                   ),
                 ),
@@ -51,28 +54,28 @@ class SearchBarHome extends ConsumerWidget {
                   padding: const EdgeInsets.only(right: 10),
                   child: SvgPicture.asset(
                     SvgPaths.searchIcon,
-                    width: 35,
-                    height: 35,
+                    width: 48,
+                    height: 48,
                   ),
                 ),
           hintStyle: appTextTheme.displayMedium?.copyWith(fontSize: 18),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(50),
             borderSide:
                 const BorderSide(color: AppColors.orangeColor, width: 1.5),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(50),
             borderSide:
                 const BorderSide(color: AppColors.orangeColor, width: 1.5),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(50),
             borderSide:
                 const BorderSide(color: AppColors.orangeColor, width: 1.5),
           ),
           disabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(50),
             borderSide:
                 const BorderSide(color: AppColors.orangeColor, width: 1.5),
           ),
