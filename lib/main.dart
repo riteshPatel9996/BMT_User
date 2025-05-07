@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 final getIt = GetIt.instance;
 Future<void> main() async {
@@ -20,13 +21,13 @@ Future<void> main() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   runApp(ProviderScope(
       overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
-      child: MyApp()));
+      child: const MyApp()));
 }
 
 
 
 class MyApp extends ConsumerStatefulWidget {
-  MyApp({super.key});
+  const MyApp({super.key});
   @override
   ConsumerState<MyApp> createState() => _MyAppState();
 }
@@ -45,6 +46,15 @@ class _MyAppState extends ConsumerState<MyApp> {
       splitScreenMode: true,
       designSize: const Size(390, 844),
       child: MaterialApp.router(
+        builder: (context, child) => ResponsiveBreakpoints.builder(
+          child: child!,
+          breakpoints: [
+            const Breakpoint(start: 0, end: 450, name: MOBILE),
+            const Breakpoint(start: 451, end: 800, name: TABLET),
+            const Breakpoint(start: 801, end: 1920, name: DESKTOP),
+            const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
+          ],
+        ),
         routerConfig: appRouter.config(),
         title: 'Book My Task',
         theme: AppTheme.lightTheme,

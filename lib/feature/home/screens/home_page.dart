@@ -20,11 +20,14 @@ import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:video_player/video_player.dart';
 import 'package:bookmytask/feature/home/widgets/service_category_bar.dart';
 import 'package:bookmytask/feature/home/widgets/interior_design_services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import '../../../core/constants/paths.dart';
+import '../../../core/router/app_router.gr.dart';
 import '../../task/screens/Booking_confirmed_screen.dart';
 
 const double kTabletBreakpoint = 768.0;
@@ -56,7 +59,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                 return Column(
                   children: [
                     const TopNavBarWeb(),
-                     HomeAppBar(),
+                    verticalSpaceSemiLarge,
+                     const HomeAppBar(),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
@@ -107,7 +111,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 child: Column(
                   children: [
                     verticalSpaceRegular,
-                     HomeAppBar(),
+                    _homeAppBar(),
                     verticalSpaceRegular,
                     SingleChildScrollView(
                       child: Column(
@@ -255,6 +259,57 @@ class _HomePageState extends ConsumerState<HomePage> {
       looping: true,
       showControls: false,
       aspectRatio: 16/9
+    );
+  }
+
+  Widget _homeAppBar(){
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 8,
+      ),
+      child: Row(
+        children: [
+          Row(
+            children: [
+              Text(
+                'Home',
+                style: appTextTheme.titleSmall?.copyWith(
+                  color: AppColors.greyColor2,
+                ),
+              ),
+              horizontalSpaceSmall,
+              SvgPicture.asset(
+                SvgPaths.arrowDownIcon,
+                height: 8,
+                width: 8,
+                color: AppColors.greyColor2,
+              ),
+            ],
+          ),
+          const Spacer(),
+          Row(
+            children: [
+              SvgPicture.asset(
+                SvgPaths.checklist,
+                height: 20,
+                width: 20,
+                color: AppColors.greyColor2,
+              ),
+              horizontalSpaceRegular,
+              InkWell(
+                onTap: (){
+                  context.router.push( const ProfileRoute());
+                },
+                child: const Icon(
+                  Icons.person_outline,
+                  color: AppColors.greyColor2,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

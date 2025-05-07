@@ -1,133 +1,153 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class TopNavBarWeb extends StatelessWidget {
   const TopNavBarWeb({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 600;
-    final isMediumScreen = screenWidth < 1024;
-
-    if (isSmallScreen) {
-      return _buildMobileNavBar(context);
-    }
 
     return Container(
-      color: AppColors.primary,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(colors: [Color(0xff61007D),Color(0xffB000E3)],
+          begin: Alignment(-0.5, -1.0),
+          end: Alignment.bottomRight,
+          stops: [0.7, 1.0],
+        )
+      ),
       padding: EdgeInsets.symmetric(
-        horizontal: screenWidth * (isMediumScreen ? 0.05 : 0.1),
+        horizontal: screenWidth * (isTablet ? 0.05 : 0.1),
         vertical: 8,
       ),
-      child: Row(
-        children: [
-          if (isMediumScreen)
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildTopNavLink('Enterprise'),
-                    _buildTopNavLink('Bulk Deals'),
-                    _buildTopNavLink('Request a Service'),
-                    _buildTopNavLink('BMT Goals'),
-                  ],
-                ),
-              ),
-            )
-          else
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildTopNavLink('Enterprise'),
-                _buildTopNavLink('Bulk Deals'),
-                _buildTopNavLink('Request a Service'),
-                _buildTopNavLink('BMT Goals'),
-              ],
-            ),
-          if (!isMediumScreen) const Spacer(),
-          if (!isMediumScreen) _buildContactInfo() else _buildContactInfoIcon(),
-        ],
-      ),
+      child: isMobile ? _buildMobileLayout(context) : _buildWebLayout(context, isTablet),
     );
   }
 
-  Widget _buildMobileNavBar(BuildContext context) {
-    return Container(
-      color: AppColors.primary,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.menu, color: Colors.white),
-            onPressed: () {
-              // Show drawer or bottom sheet with navigation links
-              _showMobileMenu(context);
-            },
-          ),
-          _buildContactInfoIcon(),
-        ],
-      ),
+  Widget _buildMobileLayout(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.menu, color: Colors.white),
+          onPressed: () => _showMobileMenu(context),
+        ),
+        _buildContactIcons(),
+      ],
+    );
+  }
+
+  Widget _buildWebLayout(BuildContext context, bool isTablet) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final showCompactContact = constraints.maxWidth < 800;
+        final navWidth = constraints.maxWidth * (showCompactContact ? 0.7 : 0.6);
+
+        return Row(
+          children: [
+            SizedBox(
+              width: navWidth,
+              child: _buildNavigationSection(isTablet),
+            ),
+            if (isTablet) const Spacer(),
+            if (!isTablet) const Spacer(),
+            if (!isTablet)
+              showCompactContact
+                  ? _buildContactIcons()
+                  : _buildContactInfo()
+            else
+              _buildContactIcons(),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildNavigationSection(bool isTablet) {
+    final navigationItems = [
+      'Enterprise',
+      'Bulk Deals',
+      'Request a Service',
+      'BMT Goals',
+    ];
+
+    final navigationRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: navigationItems.map((text) => _buildTopNavLink(text, isTablet)).toList(),
+    );
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: navigationRow,
     );
   }
 
   Widget _buildContactInfo() {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.phone_outlined,
-              color: Colors.white,
-              size: 18,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              '1800 3000 5149',
-              style: appTextTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ],
+        _buildContactItem(
+          icon: Icons.phone_outlined,
+          text: '1800 3000 5149',
         ),
-        const SizedBox(width: 24),
-        Row(
-          children: [
-            const Icon(
-              Icons.chat_bubble_outline,
-              color: Colors.white,
-              size: 18,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              'Chat with us',
-              style: appTextTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ],
+        horizontalSpaceMedium,
+        _buildContactItem(
+          icon: Icons.chat_bubble_outline,
+          text: 'Chat with us',
         ),
       ],
     );
   }
 
-  Widget _buildContactInfoIcon() {
-    return IconButton(
-      icon: const Icon(
-        Icons.phone_outlined,
+  Widget _buildContactIcons() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildContactIconButton(Icons.phone_outlined),
+        horizontalSpaceRegular,
+        _buildContactIconButton(Icons.chat_bubble_outline),
+      ],
+    );
+  }
+
+  Widget _buildContactItem({
+    required IconData icon,
+    required String text,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildContactIconButton(icon),
+        horizontalSpaceSmall,
+        Text(
+          text,
+          style: appTextTheme.bodySmall?.copyWith(
+            color: Colors.white,
+            fontSize: 18
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildContactIconButton(IconData icon) {
+    return InkWell(
+      child: Icon(
+        icon,
         color: Colors.white,
-        size: 18,
       ),
-      onPressed: () {
+      onTap: () {
         // Show contact options dialog/bottom sheet
       },
     );
   }
 
-  Widget _buildTopNavLink(String text) {
+  Widget _buildTopNavLink(String text, bool isTablet) {
     return Padding(
       padding: const EdgeInsets.only(right: 20),
       child: TextButton(
@@ -139,8 +159,9 @@ class TopNavBarWeb extends StatelessWidget {
         onPressed: () {},
         child: Text(
           text,
-          style: appTextTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w400,
+          style: appTextTheme.bodySmall?.copyWith(
+            color: Colors.white,
+            fontSize: isTablet ? 14 : 18,
           ),
         ),
       ),
@@ -148,42 +169,26 @@ class TopNavBarWeb extends StatelessWidget {
   }
 
   void _showMobileMenu(BuildContext context) {
+    final menuItems = [
+      'Enterprise',
+      'Bulk Deals',
+      'Request a Service',
+      'BMT Goals',
+    ];
+
     showModalBottomSheet(
       context: context,
       builder: (context) => Container(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('Enterprise'),
-              onTap: () {
-                Navigator.pop(context);
-                // Handle navigation
-              },
-            ),
-            ListTile(
-              title: const Text('Bulk Deals'),
-              onTap: () {
-                Navigator.pop(context);
-                // Handle navigation
-              },
-            ),
-            ListTile(
-              title: const Text('Request a Service'),
-              onTap: () {
-                Navigator.pop(context);
-                // Handle navigation
-              },
-            ),
-            ListTile(
-              title: const Text('BMT Goals'),
-              onTap: () {
-                Navigator.pop(context);
-                // Handle navigation
-              },
-            ),
-          ],
+          children: menuItems.map((item) => ListTile(
+            title: Text(item),
+            onTap: () {
+              Navigator.pop(context);
+              // Handle navigation
+            },
+          )).toList(),
         ),
       ),
     );
