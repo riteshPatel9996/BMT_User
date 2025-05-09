@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -21,14 +20,13 @@ import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import 'package:video_player/video_player.dart';
 import 'package:bookmytask/feature/home/widgets/service_category_bar.dart';
 import 'package:bookmytask/feature/home/widgets/interior_design_services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-
 import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
-import '../../task/screens/Booking_confirmed_screen.dart';
 
 const double kTabletBreakpoint = 768.0;
 const double kDesktopBreakpoint = 1024.0;
@@ -50,7 +48,8 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final isMobileDevice = ref.watch(checkDeviceProvider);
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return kIsWeb
         ? Scaffold(
       backgroundColor: Colors.white,
@@ -81,7 +80,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                               isExpertiseMuted: isExpertiseMuted,
                             ),
                             verticalSpaceLarge100,
-                            _buildMiddleText(isMobileDevice),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: _buildMiddleText(isMobile, isTablet: isTablet),
+                            ),
                             verticalSpaceLarge100,
                             const TodayDiscountedServices(),
                             verticalSpaceMoreThanRegular,
@@ -95,7 +97,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             const EnterpriseSolutionCard(),
                             const EnterpriseTasks(),
                             const AppPromotion(),
-                            WebFooterSection(width: constraints.maxWidth),
+                            WebFooterSection(),
                           ],
                         ),
                       ),
@@ -121,15 +123,18 @@ class _HomePageState extends ConsumerState<HomePage> {
                           DiscountServicesWidget(
                               width: MediaQuery.of(context).size.width),
                           verticalSpaceMedium,
-                          RunningVideoCard(
-                              screenWidth: MediaQuery.of(context).size.width,
-                              chewieController: _expertiseChewieController,
-                              isMuted: isExpertiseMuted,
-                              isMobile: isMobileDevice),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: RunningVideoCard(
+                                screenWidth: MediaQuery.of(context).size.width,
+                                chewieController: _expertiseChewieController,
+                                isMuted: isExpertiseMuted,
+                                isMobile: isMobile),
+                          ),
                           verticalSpaceLarge,
                           FeaturedTaskCard(
                               screenWidth: MediaQuery.of(context).size.width,
-                              isMobile: isMobileDevice),
+                              isMobile: isMobile),
                           verticalSpaceLarge,
                           SizedBox(
                             height: 309,
@@ -146,7 +151,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     chewieController:
                                         _testimonialChewieController,
                                     isMuted: isTestimonialMuted,
-                                    isMobile: isMobileDevice,
+                                    isMobile: isMobile,
                                   ),
                                 );
                               },
@@ -160,7 +165,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           verticalSpaceMedium,
                           const TodayDiscountedServices(),
                           verticalSpaceMedium,
-                          _buildMiddleText(isMobileDevice),
+                          _buildMiddleText(isMobile),
                           verticalSpaceSmall,
                           verticalSpaceMedium,
                           ScrollingServices(
@@ -193,8 +198,10 @@ class _HomePageState extends ConsumerState<HomePage> {
           );
   }
 
-  Column _buildMiddleText(bool isMobileDevice) {
+  Column _buildMiddleText(bool isMobileDevice, {bool isTablet =false}) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
           "Experience the change with our ",
@@ -202,13 +209,13 @@ class _HomePageState extends ConsumerState<HomePage> {
           style: appTextTheme.titleLarge
               ?.copyWith(
               foreground: Paint()..shader = linearGradientTextColor,
-              fontSize: isMobileDevice ? 24 : 46),
+              fontSize: isMobileDevice ? 24 :isTablet ? 35 : 46),
         ),
         Text(
           "trained professionals verified by securitas",
           textAlign: TextAlign.center,
           style: appTextTheme.titleLarge?.copyWith(
-              fontSize: isMobileDevice ? 24 : 46, color: AppColors.orangeColor),
+              fontSize: isMobileDevice ? 24 : isTablet ? 35: 46, color: AppColors.orangeColor),
         ),
       ],
     );

@@ -72,7 +72,7 @@ class BmtClubPage extends StatelessWidget {
                             verticalSpaceLarge,
                             const CouponCode(),
                             verticalSpaceLarge100,
-                            WebFooterSection(width: constraints.maxWidth),
+                            WebFooterSection(),
                             verticalSpaceLarge200,
                             verticalSpaceLarge200,
                             verticalSpaceLarge200,

@@ -75,7 +75,7 @@ class InteriorPage extends StatelessWidget {
                         ),
                       ),
                       verticalSpaceLarge100,
-                      WebFooterSection(width: maxWidth),
+                      WebFooterSection(),
                     ],
                   ),
                 ),

@@ -16,129 +16,131 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      return Scaffold(
-      backgroundColor: Colors.white,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          return Column(
-            children: [
-              const TopNavBarWeb(),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      HomeAppBar(),
-                      AboutUsBody(
-                        maxWidth: constraints.maxWidth,
+    return kIsWeb
+        ? Scaffold(
+            backgroundColor: Colors.white,
+            body: LayoutBuilder(
+              builder: (context, constraints) {
+                return Column(
+                  children: [
+                    const TopNavBarWeb(),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            verticalSpaceSemiLarge,
+                            const HomeAppBar(),
+                            verticalSpaceSemiLarge,
+                            const AboutUsBody(
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          )
+        : Scaffold(
+            body: SafeArea(
+              child: SymmetricPadding(
+                vertical: 24,
+                horizontal: 16,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 16,
+                            color: AppColors.secondary,
+                          ),
+                        ),
+                        horizontalSpaceTiny,
+                        Text(
+                          'About',
+                          style: appTextTheme.titleSmall,
+                        ),
+                      ],
+                    ),
+                    verticalSpaceSmall,
+                    aboutMenuItem(
+                      title: "Hello BMT!",
+                      onTap: () {
+                        context.router.push(const HelloBMTRoute());
+                      },
+                    ),
+                    const Divider(
+                      height: 0,
+                      color: Color(0xff6A6A6A),
+                    ),
+                    aboutMenuItem(
+                      title: "BMT GOALS",
+                      onTap: () {
+                        context.router.push(const BMTGoalsRoute());
+                      },
+                    ),
+                    const Divider(
+                      height: 0,
+                      color: Color(0xff6A6A6A),
+                    ),
+                    aboutMenuItem(
+                      title: "Investor relations",
+                      onTap: () {
+                        context.router.push(const InvestorRelationsRoute());
+                      },
+                    ),
+                    const Divider(
+                      height: 0,
+                      color: Color(0xff6A6A6A),
+                    ),
+                    aboutMenuItem(
+                      title: "Partner with us",
+                      onTap: () {},
+                    ),
+                    const Divider(
+                      height: 0,
+                      color: Color(0xff6A6A6A),
+                    ),
+                    aboutMenuItem(
+                      title: "Terms of Service",
+                      onTap: () {},
+                    ),
+                    const Divider(
+                      height: 0,
+                      color: Color(0xff6A6A6A),
+                    ),
+                    aboutMenuItem(
+                      title: "Privacy Policy",
+                      onTap: () {},
+                    ),
+                    const Divider(
+                      height: 0,
+                      color: Color(0xff6A6A6A),
+                    ),
+                    aboutMenuItem(
+                      title: "Terms & Conditions",
+                      onTap: () {},
+                    ),
+                    const Divider(
+                      height: 0,
+                      color: Color(0xff6A6A6A),
+                    ),
+                    aboutMenuItem(
+                      title: "Anti-discriminatory Policy",
+                      onTap: () {},
+                    ),
+                    verticalSpaceLarge
+                  ],
                 ),
               ),
-            ],
+            ),
           );
-        },
-      ),
-    );
-    } else {
-      return Scaffold(
-      body: SafeArea(
-        child: SymmetricPadding(
-          vertical: 24,
-          horizontal: 16,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
-                  ),
-                  horizontalSpaceTiny,
-                  Text(
-                    'About',
-                    style: appTextTheme.titleSmall,
-                  ),
-                ],
-              ),
-              verticalSpaceSmall,
-              aboutMenuItem(
-                title: "Hello BMT!",
-                onTap: () {
-                  context.router.push(const HelloBMTRoute());
-                },
-              ),
-              const Divider(
-                height: 0,
-                color: Color(0xff6A6A6A),
-              ),
-              aboutMenuItem(
-                title: "BMT GOALS",
-                onTap: () {
-                  context.router.push(const BMTGoalsRoute());
-                },
-              ),
-              const Divider(
-                height: 0,
-                color: Color(0xff6A6A6A),
-              ),
-              aboutMenuItem(
-                title: "Investor relations",
-                onTap: () {
-                  context.router.push(const InvestorRelationsRoute());
-
-                },
-              ),
-              const Divider(
-                height: 0,
-                color: Color(0xff6A6A6A),
-              ),
-              aboutMenuItem(
-                title: "Partner with us",
-                onTap: () {},
-              ),
-              const Divider(
-                height: 0,
-                color: Color(0xff6A6A6A),
-              ),
-              aboutMenuItem(
-                title: "Terms of Service",
-                onTap: () {},
-              ),
-              const Divider(
-                height: 0,
-                color: Color(0xff6A6A6A),
-              ),
-              aboutMenuItem(
-                title: "Privacy Policy",
-                onTap: () {},
-              ),
-              const Divider(
-                height: 0,
-                color: Color(0xff6A6A6A),
-              ),
-              aboutMenuItem(
-                title: "Terms & Conditions",
-                onTap: () {},
-              ),
-              const Divider(
-                height: 0,
-                color: Color(0xff6A6A6A),
-              ),
-              aboutMenuItem(
-                title: "Anti-discriminatory Policy",
-                onTap: () {},
-              ),
-              verticalSpaceLarge
-            ],
-          ),
-        ),
-      ),
-    );
-    }
   }
 
   Widget aboutMenuItem({required String title, required VoidCallback onTap}) {

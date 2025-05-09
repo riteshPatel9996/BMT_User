@@ -25,7 +25,7 @@ class ServiceWebPage extends StatelessWidget {
                     children: [
                       ProfileSubHeaderCommon(maxWidth: constraints.maxWidth),
                       ServiceBody(maxWidth: constraints.maxWidth),
-                      WebFooterSection(width: constraints.maxWidth)
+                      WebFooterSection()
                     ],
                   ),
                 ),

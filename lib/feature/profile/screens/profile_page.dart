@@ -57,7 +57,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               maxWidth: constraints.maxWidth,
                             ),
                             verticalSpaceRegular,
-                            WebFooterSection(width: constraints.maxWidth),
+                            WebFooterSection(),
                           ],
                         ),
                       ),

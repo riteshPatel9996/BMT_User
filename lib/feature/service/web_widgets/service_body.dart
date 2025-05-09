@@ -603,7 +603,7 @@ class _ServiceBodyState extends State<ServiceBody> {
                         )),
                     InkWell(
                       onTap: (){
-                        Navigator.push(context, MaterialPageRoute(builder: (context)=> WebTaskDetailsPage()));
+                        Navigator.push(context, MaterialPageRoute(builder: (context)=> const WebTaskDetailsPage()));
                       },
                       child: Align(
                         alignment: Alignment.topRight,
@@ -684,7 +684,7 @@ class _ServiceBodyState extends State<ServiceBody> {
         ),
         horizontalSpaceSmall,
         Flexible(
-          child: Text(
+          child: SelectableText(
             text,
             style: appTextTheme.headlineSmall
                 ?.copyWith(color: AppColors.secondary),

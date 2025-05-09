@@ -1,10 +1,14 @@
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/bmt_goals_page.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/hello_bmt_page.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/investor_relations_page.dart';
 import 'package:bookmytask/feature/about_us/web_widgets/hello_bmt_web.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class AboutUsBody extends ConsumerStatefulWidget {
-  const AboutUsBody({required this.maxWidth, super.key});
-  final double maxWidth;
+  const AboutUsBody({super.key});
 
   @override
   ConsumerState<AboutUsBody> createState() => _AboutUsBodyState();
@@ -23,114 +27,104 @@ class _AboutUsBodyState extends ConsumerState<AboutUsBody> {
   Widget _getSelectedContent() {
     switch (selectedIndex) {
       case 0:
-        return HelloBmtWeb(maxWidth: widget.maxWidth);
+        return const HelloBMTPage();
       case 1:
-        return BmtHappyCommunityWeb(maxWidth: widget.maxWidth);
+        return const BmtHappyCommunityWeb();
       case 2:
-        return BmtGoalWeb(maxWidth: widget.maxWidth);
+        return const BMTGoalsPage();
       case 3:
-        return InvestorRelationsWeb(maxWidth: widget.maxWidth);
+        return const InvestorRelationsPage();
       default:
-        return HelloBmtWeb(maxWidth: widget.maxWidth);
+        return const HelloBmtWeb();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final bool isMobile = screenWidth < 600;
-    final bool isTablet = screenWidth >= 600 && screenWidth < 1024;
-    final bool isDesktop = screenWidth >= 1024;
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Custom tab bar
         Container(
           padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: const BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: Colors.grey, width: 0.5),
+          child: Center(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: isMobile
+                  ? 0
+                  : isTablet
+                      ? 1
+                      : 80,
+              runSpacing: 16,
+              children: List.generate(
+                tabTitles.length,
+                (index) => _buildTabItem(index, isMobile),
+              ),
             ),
           ),
-          child: isMobile
-              ? Column(
-                  children: List.generate(
-                    tabTitles.length,
-                    (index) => Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: _buildTabItem(index),
-                    ),
-                  ),
-                )
-              : Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 16,
-                  children: List.generate(
-                    tabTitles.length,
-                    (index) => _buildTabItem(index),
-                  ),
-                ),
         ),
-        
-        // Content based on selected tab
         Padding(
           padding: EdgeInsets.symmetric(
-            vertical: 24, 
+            vertical: 24,
             horizontal: isMobile ? 16 : 32,
           ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: isDesktop ? 1200 : widget.maxWidth,
-            ),
-            child: Center(
-              child: _getSelectedContent(),
-            ),
+          child: Center(
+            child: _getSelectedContent(),
           ),
         )
       ],
     );
   }
 
-  Widget _buildTabItem(int index) {
+  Widget _buildTabItem(int index, bool isMobile) {
     final bool isSelected = selectedIndex == index;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final bool isMobile = screenWidth < 600;
-    
+
     return InkWell(
-      onTap: () {
-        setState(() {
-          selectedIndex = index;
-        });
-      },
+      onTap: () => setState(() => selectedIndex = index),
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: isMobile ? 16 : 24, 
+          horizontal: isMobile ? 16 : 24,
           vertical: 8,
         ),
-        decoration: BoxDecoration(
-          border: isSelected
-              ? const Border(
-                  bottom: BorderSide(
-                    color: Color(0xFF662D91), // Purple color from the images
-                    width: 3,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              tabTitles[index],
+              style: TextStyle(
+                fontSize: isMobile ? 14 : 16,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected ? const Color(0xFF662D91) : Colors.black87,
+              ),
+            ),
+            if (isSelected)
+              Container(
+                margin: const EdgeInsets.only(top: 3),
+                height: 2,
+                width: _getTextWidth(
+                  tabTitles[index],
+                  TextStyle(
+                    fontSize: isMobile ? 14 : 16,
+                    fontWeight: FontWeight.bold,
                   ),
-                )
-              : null,
-        ),
-        child: Text(
-          tabTitles[index],
-          style: TextStyle(
-            fontSize: isMobile ? 14 : 16,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? const Color(0xFF662D91) : Colors.black87,
-          ),
+                ),
+                color: AppColors.primary,
+              ),
+          ],
         ),
       ),
     );
   }
+
+  double _getTextWidth(String text, TextStyle style) {
+    final TextPainter textPainter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      maxLines: 1,
+      textDirection: TextDirection.ltr,
+    )..layout(minWidth: 0, maxWidth: double.infinity);
+
+    return textPainter.width;
+  }
 }
-
-

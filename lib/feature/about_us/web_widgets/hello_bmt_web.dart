@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 class HelloBmtWeb extends StatelessWidget {
-   const HelloBmtWeb({super.key, required this.maxWidth});
-  final double maxWidth;
+   const HelloBmtWeb({super.key,});
 
   @override
   Widget build(BuildContext context) {
@@ -108,109 +107,9 @@ class HelloBmtWeb extends StatelessWidget {
   }
 }
 
-class BmtGoalWeb extends StatelessWidget {
-  const BmtGoalWeb({super.key, required this.maxWidth});
-  final double maxWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final bool isMobile = screenWidth < 600;
-    final bool isTablet = screenWidth >= 600 && screenWidth < 1024;
-    
-    // Determine how many items per row based on screen size
-    final int itemsPerRow = isMobile ? 2 : isTablet ? 3 : 5;
-    
-    // Create the goal items list
-    final List<Map<String, dynamic>> goalItems = [
-      {'title': 'No Poverty', 'icon': Icons.money_off, 'color': const Color(0xFF662D91)},
-      {'title': 'Zero Hunger', 'icon': Icons.fastfood, 'color': const Color(0xFFF7941D)},
-      {'title': 'Good Health & Well Being', 'icon': Icons.favorite, 'color': const Color(0xFF662D91)},
-      {'title': 'Quality Education', 'icon': Icons.school, 'color': const Color(0xFFF7941D)},
-      {'title': 'Clean Energy', 'icon': Icons.wb_sunny, 'color': const Color(0xFF662D91)},
-      {'title': 'Reduce Inequality', 'icon': Icons.balance, 'color': const Color(0xFFF7941D)},
-      {'title': 'Sustainability', 'icon': Icons.recycling, 'color': const Color(0xFF662D91)},
-      {'title': 'Climate Action', 'icon': Icons.thermostat, 'color': const Color(0xFFF7941D)},
-      {'title': 'Hygiene & Sanitisation', 'icon': Icons.cleaning_services, 'color': const Color(0xFF662D91)},
-      {'title': 'Support Social Initiatives', 'icon': Icons.people, 'color': const Color(0xFFF7941D)},
-    ];
-    
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        // Main heading
-        Text(
-          'BMT - GOALS',
-          style: TextStyle(
-            fontSize: isMobile ? 32 : 42,
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF662D91),
-          ),
-        ),
-        const SizedBox(height: 16),
-        
-        // Subheading
-        Text(
-          'Book My Task – Global Objectives and Actions for Large Social Impact',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: isMobile ? 16 : 20,
-            fontWeight: FontWeight.w500,
-            color: const Color(0xFFF7941D), // Orange color from image
-          ),
-        ),
-        const SizedBox(height: 40),
-        
-        // Responsive grid of goals
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 16,
-          runSpacing: 24,
-          children: List.generate(
-            goalItems.length,
-            (index) => _buildGoalItem(
-              goalItems[index]['title'],
-              goalItems[index]['icon'],
-              goalItems[index]['color'],
-              isMobile,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-  
-  Widget _buildGoalItem(String title, IconData icon, Color color, bool isMobile) {
-    return Container(
-      width: isMobile ? 140 : 180,
-      padding: EdgeInsets.all(isMobile ? 12 : 16),
-      decoration: BoxDecoration(
-        border: Border.all(color: color, width: 1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: isMobile ? 36 : 48, color: color),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: isMobile ? 14 : 16,
-              fontWeight: FontWeight.w500,
-              color: Colors.black87,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class BmtHappyCommunityWeb extends StatelessWidget {
-  const BmtHappyCommunityWeb({super.key, required this.maxWidth});
-  final double maxWidth;
+  const BmtHappyCommunityWeb({super.key, });
 
   @override
   Widget build(BuildContext context) {
@@ -265,76 +164,4 @@ class BmtHappyCommunityWeb extends StatelessWidget {
   }
 }
 
-class InvestorRelationsWeb extends StatelessWidget {
-  const InvestorRelationsWeb({super.key, required this.maxWidth});
-  final double maxWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final bool isMobile = screenWidth < 600;
-    
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Main heading
-        Text(
-          'Investor Relations',
-          style: TextStyle(
-            fontSize: isMobile ? 32 : 42,
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF662D91),
-          ),
-        ),
-        const SizedBox(height: 24),
-        
-        // Subheading
-        Text(
-          'We also help you accomplish the task of achieving a high ROI on your investments!',
-          style: TextStyle(
-            fontSize: isMobile ? 20 : 26,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF662D91),
-          ),
-        ),
-        const SizedBox(height: 32),
-        
-        // Content paragraphs
-        _buildParagraph(
-          'We\'re beyond thrilled to announce that BookMyTask is gearing up for its next big leap! Our mission to make life simpler by redefining how everyday tasks get done is already making waves—and now, we\'re ready to take it to the next level.',
-          isMobile,
-        ),
-        const SizedBox(height: 16),
-        
-        _buildParagraph(
-          'As we expand, we\'re on the lookout for visionary investors who are as excited as we are about disrupting the on-demand services industry. If you\'ve ever wished you could be part of something game-changing—this is your chance!',
-          isMobile,
-        ),
-        const SizedBox(height: 16),
-        
-        _buildParagraph(
-          'Interested in learning more? Let\'s talk! Reach out to our CEO at ceo@bookmytask.com and let\'s explore how we can join forces to shape the future of hassle-free task completion, one click at a time.',
-          isMobile,
-        ),
-        const SizedBox(height: 16),
-        
-        _buildParagraph(
-          'Thank you for considering BookMyTask as your next big investment adventure. We can\'t wait to grow, innovate, and conquer the market with you!',
-          isMobile,
-        ),
-      ],
-    );
-  }
-  
-  Widget _buildParagraph(String text, bool isMobile) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: isMobile ? 14 : 16,
-        color: Colors.black87,
-        height: 1.5,
-      ),
-    );
-  }
-}
 
