@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -50,21 +47,30 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBpG8CJySjQ20EGIobTQGHO8VoBgd74Jcw',
-    appId: '1:501554827820:android:770622d63f63a5137bb789',
-    messagingSenderId: '501554827820',
-    projectId: 'leto-app-d2128',
-    storageBucket: 'leto-app-d2128.appspot.com',
+    apiKey: 'AIzaSyDrBzJ1NDH_dr8ZcH-rMTxLgGlkKIR_lV8',
+    appId: '1:237825265435:android:5b2d16085aa97a16f00dbe',
+    messagingSenderId: '237825265435',
+    projectId: 'book-my-task',
+    storageBucket: 'book-my-task.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyB7bSSxJM1nhCzjKJEWse4Thyb_tJpLl6E',
-    appId: '1:501554827820:ios:d872655db71ef9cf7bb789',
-    messagingSenderId: '501554827820',
-    projectId: 'leto-app-d2128',
-    storageBucket: 'leto-app-d2128.appspot.com',
-    androidClientId: '501554827820-343sn2gqk21v4nm8it4kgqn0ij9dsptu.apps.googleusercontent.com',
-    iosClientId: '501554827820-pfgihgvnhqvj8a5ihtkkgn1u3h42db21.apps.googleusercontent.com',
-    iosBundleId: 'com.example.bookmytask',
+    apiKey: 'AIzaSyA1wghUTmwbtOuotqBNr_PfJldLRmD182s',
+    appId: '1:237825265435:ios:f83d305d7b7bfb5ef00dbe',
+    messagingSenderId: '237825265435',
+    projectId: 'book-my-task',
+    storageBucket: 'book-my-task.firebasestorage.app',
+    iosBundleId: 'com.bookmytask.com',
   );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyD3NEC22pBiLiSM67flU2Qxp_6MB_tssBg',
+    appId: '1:237825265435:web:50f0e54bd488d0c8f00dbe',
+    messagingSenderId: '237825265435',
+    projectId: 'book-my-task',
+    authDomain: 'book-my-task.firebaseapp.com',
+    storageBucket: 'book-my-task.firebasestorage.app',
+    measurementId: 'G-H5KG9N8YEC',
+  );
+
 }

@@ -12,37 +12,35 @@ class MobileHelloBMTBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (isTablet) verticalSpaceRegular,
-            _buildIntroSection(),
-            verticalSpaceRegular,
-            _buildImageBanner(context),
-            verticalSpaceMedium,
-            _buildStoryText(),
-            verticalSpaceMedium,
-            _buildCallToAction(),
-            verticalSpaceLargest,
-            _buildTaskMantraSection(),
-            verticalSpaceLargest,
-            _buildCardList(context),
-            verticalSpaceLarge,
-            if (!isTablet) verticalSpaceLarge,
-            _buildExperienceTitle(),
-            verticalSpaceMedium,
-            _buildExperienceDescription(),
-            verticalSpaceMedium,
-            _buildFeatureCards(),
-            verticalSpaceLargest,
-            Text("The taskmen & women", style: appTextTheme.titleLarge),
-            verticalSpaceMedium,
-            _buildTaskmenImage(context),
-            verticalSpaceMedium
-          ],
-        ),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isTablet) verticalSpaceRegular,
+          _buildIntroSection(),
+          verticalSpaceRegular,
+          _buildImageBanner(context),
+          verticalSpaceMedium,
+          _buildStoryText(),
+          verticalSpaceMedium,
+          _buildCallToAction(),
+          verticalSpaceLargest,
+          _buildTaskMantraSection(),
+          verticalSpaceLargest,
+          _buildCardList(context),
+          verticalSpaceLarge,
+          if (!isTablet) verticalSpaceLarge,
+          _buildExperienceTitle(),
+          verticalSpaceMedium,
+          _buildExperienceDescription(),
+          verticalSpaceMedium,
+          _buildFeatureCards(),
+          verticalSpaceLargest,
+          Text("The taskmen & women", style: appTextTheme.titleLarge),
+          verticalSpaceMedium,
+          _buildTaskmenImage(context),
+          verticalSpaceMedium
+        ],
       ),
     );
   }

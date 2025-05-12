@@ -86,7 +86,7 @@ class AppUtils {
         minimumVersion: 0,
       ),
       iosParameters: const IOSParameters(
-        bundleId: 'com.example.bookmytask',
+        bundleId: 'com.bookmytask.com',
         minimumVersion: '1.0.1',
         appStoreId: 'your_app_store_id',
       ),
