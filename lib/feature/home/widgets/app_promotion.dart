@@ -5,18 +5,20 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/store_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class AppPromotion extends StatelessWidget {
   const AppPromotion({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
+    final isDesktop = !ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    
     return Container(
       color: AppColors.primary,
-      child:
-          isMobile ? const _BuildMobileLayout() : const _BuildDesktopLayout(),
+      child: isDesktop 
+          ? const _BuildDesktopLayout() 
+          : const _BuildMobileLayout(),
     );
   }
 }
@@ -35,7 +37,7 @@ class _BuildMobileLayout extends StatelessWidget {
           fit: BoxFit.contain,
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 45.h),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 30.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -46,11 +48,13 @@ class _BuildMobileLayout extends StatelessWidget {
                         text: 'Countless ',
                         style: appTextTheme.titleLarge?.copyWith(
                           color: Colors.white,
+                          fontSize: 26,
                         )),
                     TextSpan(
                       text: 'tasks.',
                       style: appTextTheme.titleLarge?.copyWith(
                         color: AppColors.orangeColor,
+                        fontSize: 26,
                       ),
                     ),
                   ],
@@ -63,11 +67,13 @@ class _BuildMobileLayout extends StatelessWidget {
                         text: 'One ',
                         style: appTextTheme.titleLarge?.copyWith(
                           color: Colors.white,
+                          fontSize: 26,
                         )),
                     TextSpan(
                       text: 'Solution.',
                       style: appTextTheme.titleLarge?.copyWith(
                         color: AppColors.orangeColor,
+                        fontSize: 26,
                       ),
                     ),
                   ],
@@ -76,9 +82,9 @@ class _BuildMobileLayout extends StatelessWidget {
               Text(
                 "Easily book and manage all your tasks in one place with the BookMyTask app.",
                 style: appTextTheme.displayMedium
-                    ?.copyWith(color: AppColors.purpleColor, fontSize: 18),
+                    ?.copyWith(color: AppColors.purpleColor, fontSize: 14),
               ),
-              verticalSpaceRegular,
+              verticalSpaceSmall,
               SizedBox(
                 height: 40,
                 child: TextField(
@@ -90,12 +96,13 @@ class _BuildMobileLayout extends StatelessWidget {
                       minHeight: 20,
                     ),
                     prefixIcon: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         '+91',
                         style: appTextTheme.bodyMedium?.copyWith(
                           color: AppColors.greyColor2,
                           fontWeight: FontWeight.w400,
+                          fontSize: 14,
                         ),
                       ),
                     ),
@@ -105,7 +112,7 @@ class _BuildMobileLayout extends StatelessWidget {
                         backgroundColor: AppColors.orangeColor,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 30,
+                          horizontal: 20,
                         ),
                       ),
                       child: Text(
@@ -113,17 +120,17 @@ class _BuildMobileLayout extends StatelessWidget {
                         style: appTextTheme.bodyMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w400,
+                          fontSize: 14,
                         ),
                       ),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
+                      horizontal: 16,
+                      vertical: 12,
                     ),
                     border: OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.circular(10), // This makes it circular
-                      borderSide: BorderSide.none, // Remove the default border
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide.none,
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -132,25 +139,26 @@ class _BuildMobileLayout extends StatelessWidget {
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: const BorderSide(
-                          color: AppColors
-                              .primary), // Optional: add border color when focused
+                          color: AppColors.primary),
                     ),
                     hintText: 'Your phone number',
                     hintStyle: appTextTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w400,
+                        fontSize: 14,
                         color: AppColors.purpleColor),
                   ),
                 ),
               ),
-              verticalSpaceMedium,
-              Row(
-                children: [
-                  const StoreButtons(
+              verticalSpaceSmall,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: const [
+                  StoreButtons(
                       isBlack: true,
                       iconPath: SvgPaths.appStoreIcon,
                       text: 'App Store'),
-                  horizontalSpaceSmall,
-                  const StoreButtons(
+                  StoreButtons(
                       isBlack: true,
                       iconPath: SvgPaths.playStoreIcon,
                       text: 'Google Play'),
@@ -181,8 +189,7 @@ class _BuildDesktopLayout extends StatelessWidget {
                 RichText(
                   text: TextSpan(
                     children: [
-                      TextSpan(
-                          text: 'Countless ', style: appTextTheme.labelLarge),
+                      TextSpan(text: 'Countless ', style: appTextTheme.labelLarge),
                       TextSpan(
                         text: 'tasks.',
                         style: appTextTheme.labelLarge?.copyWith(
@@ -208,7 +215,7 @@ class _BuildDesktopLayout extends StatelessWidget {
                 Text(
                   "Easily book and manage all your tasks in one place with the BookMyTask app.",
                   style: appTextTheme.displayMedium
-                      ?.copyWith(color: AppColors.purpleColor),
+                      ?.copyWith(color: AppColors.purpleColor, fontSize: 18),
                 ),
                 verticalSpaceLarge,
                 SizedBox(
@@ -228,6 +235,7 @@ class _BuildDesktopLayout extends StatelessWidget {
                           style: appTextTheme.bodyMedium?.copyWith(
                             color: AppColors.greyColor2,
                             fontWeight: FontWeight.w400,
+                            fontSize: 18,
                           ),
                         ),
                       ),
@@ -245,6 +253,7 @@ class _BuildDesktopLayout extends StatelessWidget {
                           style: appTextTheme.bodyMedium?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w400,
+                            fontSize: 18,
                           ),
                         ),
                       ),
@@ -253,10 +262,8 @@ class _BuildDesktopLayout extends StatelessWidget {
                         vertical: 16,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(10), // This makes it circular
-                        borderSide:
-                            BorderSide.none, // Remove the default border
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -265,25 +272,26 @@ class _BuildDesktopLayout extends StatelessWidget {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
                         borderSide: const BorderSide(
-                            color: AppColors
-                                .primary), // Optional: add border color when focused
+                            color: AppColors.primary),
                       ),
                       hintText: 'Your phone number',
                       hintStyle: appTextTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w400,
+                          fontSize: 18,
                           color: AppColors.purpleColor),
                     ),
                   ),
                 ),
                 verticalSpaceLarge,
-                Row(
-                  children: [
-                    const StoreButtons(
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: const [
+                    StoreButtons(
                         isBlack: true,
                         iconPath: SvgPaths.appStoreIcon,
                         text: 'App Store'),
-                    horizontalSpaceSmall,
-                    const StoreButtons(
+                    StoreButtons(
                         isBlack: true,
                         iconPath: SvgPaths.playStoreIcon,
                         text: 'Google Play'),

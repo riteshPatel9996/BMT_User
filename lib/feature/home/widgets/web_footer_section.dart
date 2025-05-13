@@ -112,16 +112,14 @@ class WebFooterSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Flexible(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildStoreButton(context, SvgPaths.appStoreIcon, 'App Store', false),
-              const SizedBox(width: 12),
-              _buildStoreButton(context, SvgPaths.playStoreIcon, 'Google Play', false),
-            ],
-          ),
-        ),
+      Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children:  [
+        _buildStoreButton(context, SvgPaths.appStoreIcon, 'App Store', false),
+        const SizedBox(width: 12),
+        _buildStoreButton(context, SvgPaths.playStoreIcon, 'Google Play', false),
+      ]),
         // Important: Wrap in Flexible to prevent overflow in web
         Flexible(child: _buildSocialButtons(context, false)),
       ],
