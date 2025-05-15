@@ -70,6 +70,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             verticalSpaceMediumLarge,
                             DiscountServicesWidget(width: constraints.maxWidth),
                             verticalSpaceSemiLarge,
+                            verticalSpaceSmall,
                             TerminologyAndExerciseWidget(
                               width: constraints.maxWidth,
                               testimonialChewieController:
@@ -80,24 +81,40 @@ class _HomePageState extends ConsumerState<HomePage> {
                               isExpertiseMuted: isExpertiseMuted,
                             ),
                             verticalSpaceLarge100,
+                            verticalSpaceMoreThanRegular,
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: _buildMiddleText(isMobile, isTablet: isTablet),
                             ),
                             verticalSpaceLarge100,
+                            verticalSpaceMoreThanRegular,
                             const TodayDiscountedServices(),
-                            verticalSpaceMoreThanRegular,
-                            ScrollingServices(width: constraints.maxWidth),
-                            InteriorDesignServices(width: constraints.maxWidth),
-                            verticalSpaceMoreThanRegular,
+                            verticalSpaceLarge100,
                             const MembershipCard(),
-                            verticalSpaceMediumLarge,
+                            verticalSpaceLarge100,
+                            ScrollingServices(width: constraints.maxWidth),
+                            verticalSpaceLargest,
+                            InteriorDesignServices(width: constraints.maxWidth),
+                            verticalSpaceLarge100,
                             const ServiceCategoryBar(),
                             verticalSpaceLarge100,
-                            const EnterpriseSolutionCard(),
-                            const EnterpriseTasks(),
+                            Container(
+                              color: const Color(0XFFF2F2F2),
+                              child:  Padding(
+                                padding:  EdgeInsets.symmetric(horizontal: isMobile ? 16: isTablet ? 24 :120,vertical:isMobile ? 24: isTablet ? 30 : 60),
+                                child: Column(
+                                  children: [
+                                    const EnterpriseSolutionCard(),
+                                    verticalSpaceLargest,
+                                    const EnterpriseTasks(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            verticalSpaceLarge100,
                             const AppPromotion(),
-                            WebFooterSection(),
+                            verticalSpaceLarge100,
+                            const WebFooterSection(),
                           ],
                         ),
                       ),
@@ -208,14 +225,14 @@ class _HomePageState extends ConsumerState<HomePage> {
           textAlign: TextAlign.center,
           style: appTextTheme.titleLarge
               ?.copyWith(
-              foreground: Paint()..shader = linearGradientTextColor,
-              fontSize: isMobileDevice ? 24 :isTablet ? 35 : 46),
+              foreground: Paint()..shader = isTablet ? linearGradientTextColor : linearGradientTextColorWeb,
+              fontSize: isMobileDevice ? 24 :isTablet ? 35 : 48),
         ),
         Text(
           "trained professionals verified by securitas",
           textAlign: TextAlign.center,
           style: appTextTheme.titleLarge?.copyWith(
-              fontSize: isMobileDevice ? 24 : isTablet ? 35: 46, color: AppColors.orangeColor),
+              fontSize: isMobileDevice ? 24 : isTablet ? 35: 48, color: AppColors.orangeColor),
         ),
       ],
     );

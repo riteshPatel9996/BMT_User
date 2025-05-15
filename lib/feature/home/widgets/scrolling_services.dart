@@ -47,7 +47,6 @@ class ScrollingServices extends ConsumerWidget {
       ],
     ];
 
-    final horizontalPadding = width * 0.1;
     final List<ScrollController> controllers = List.generate(
       isMobileDevice ? 4 : 3,
       (index) => ScrollController(),

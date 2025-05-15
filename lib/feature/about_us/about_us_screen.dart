@@ -23,7 +23,9 @@ class AboutPage extends StatelessWidget {
               builder: (context, constraints) {
                 return Column(
                   children: [
-                    const TopNavBarWeb(),
+                    const TopNavBarWeb(
+                      aboutUs: true,
+                    ),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(

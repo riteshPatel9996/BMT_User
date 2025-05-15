@@ -19,3 +19,10 @@ Shader linearGradientTextColor = const LinearGradient(
     Color(0xFFB000E3),
   ],
 ).createShader(const Rect.fromLTWH(0.0, 0.0, 800.0, 40.0));
+
+Shader linearGradientTextColorWeb = const LinearGradient(
+  colors: <Color>[
+    Color(0xFF61007D),
+    Color(0xFFB000E3),
+  ],
+).createShader(const Rect.fromLTWH(0.0, 0.0, 900.0, 20.0));

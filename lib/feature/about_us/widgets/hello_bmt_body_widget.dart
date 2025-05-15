@@ -7,8 +7,10 @@ import '../../../core/theme/text_theme.dart';
 
 class MobileHelloBMTBody extends StatelessWidget {
   final bool isTablet;
+  final bool isMobile;
 
-  const MobileHelloBMTBody({required this.isTablet, super.key});
+  const MobileHelloBMTBody(
+      {required this.isTablet, required this.isMobile, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,36 +18,87 @@ class MobileHelloBMTBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (isTablet) verticalSpaceRegular,
-          _buildIntroSection(),
-          verticalSpaceRegular,
-          _buildImageBanner(context),
+          isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: _buildIntroSection(isTablet: isTablet),
+          ),
+          isTablet ? verticalSpaceRegular : verticalSpaceMediumLarge,
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: _buildImageBanner(context),
+          ),
+          isTablet ? verticalSpaceMedium : verticalSpaceMediumLarge,
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: _buildStoryText(),
+          ),
           verticalSpaceMedium,
-          _buildStoryText(),
-          verticalSpaceMedium,
-          _buildCallToAction(),
-          verticalSpaceLargest,
-          _buildTaskMantraSection(),
-          verticalSpaceLargest,
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: _buildCallToAction(),
+          ),
+          isTablet
+              ? verticalSpaceLargest
+              : const SizedBox(
+                  height: 140,
+                ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: _buildTaskMantraSection(),
+          ),
+          isTablet ? verticalSpaceLargest : verticalSpaceMediumLarge,
           _buildCardList(context),
-          verticalSpaceLarge,
-          if (!isTablet) verticalSpaceLarge,
-          _buildExperienceTitle(),
+          isTablet
+              ? verticalSpaceLargest
+              : const SizedBox(
+                  height: 140,
+                ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: _buildExperienceTitle(),
+          ),
           verticalSpaceMedium,
-          _buildExperienceDescription(),
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: _buildExperienceDescription(),
+          ),
           verticalSpaceMedium,
-          _buildFeatureCards(),
-          verticalSpaceLargest,
-          Text("The taskmen & women", style: appTextTheme.titleLarge),
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: _buildFeatureCards(),
+          ),
+          isTablet
+              ? verticalSpaceLargest
+              : const SizedBox(
+                  height: 140,
+                ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: Text("The taskmen & women", style: appTextTheme.titleLarge),
+          ),
           verticalSpaceMedium,
-          _buildTaskmenImage(context),
+          Padding(
+            padding: EdgeInsets.symmetric(
+                horizontal: isTablet || isMobile ? 16 : 140),
+            child: _buildTaskmenImage(context),
+          ),
           verticalSpaceMedium
         ],
       ),
     );
   }
 
-  Widget _buildIntroSection() {
+  Widget _buildIntroSection({required bool isTablet}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -74,7 +127,9 @@ class MobileHelloBMTBody extends StatelessWidget {
         ),
         verticalSpaceSmall,
         Text(
-          'And you did! Not once, not twice...\nover 80,000 time & counting! That\'s how it all started',
+          isTablet
+              ? 'And you did! Not once, not twice...\nover 80,000 time & counting! That\'s how it all started'
+              : "And you did! Not once, not twice… over 80,000 time & counting! That’s how it all started",
           style: appTextTheme.titleSmall?.copyWith(
             fontSize: isTablet ? 14 : 32,
             color: AppColors.primary,
@@ -121,8 +176,8 @@ class MobileHelloBMTBody extends StatelessWidget {
       children: [
         Text(
           "The task mantra",
-          style: appTextTheme.titleLarge
-              ?.copyWith(fontSize: isTablet ? 32 : 48),
+          style:
+              appTextTheme.titleLarge?.copyWith(fontSize: isTablet ? 32 : 48),
         ),
         verticalSpaceMedium,
         Text(
@@ -131,9 +186,7 @@ Our team of professional "Taskmen" are ready to roll up their sleeves and tackle
 
 As they say, with great power comes great responsibility! To keep things in check, we live by a few fun beliefs: """,
           style: appTextTheme.bodySmall?.copyWith(
-            fontSize: isTablet ? 14 : 18, 
-            color: const Color(0xff6A6A6A)
-          ),
+              fontSize: isTablet ? 14 : 18, color: const Color(0xff6A6A6A)),
         ),
       ],
     );
@@ -153,9 +206,7 @@ The best part? Our in-house team is not only trained but vetted by a global agen
       
 So go ahead, scratch that task off your list, and leave the rest to us. With BMT, your life just got a whole lot smarter, faster, and stress-free. Because hey, why do the chores yourself when we're just one click away?""",
       style: appTextTheme.bodySmall?.copyWith(
-        fontSize: isTablet ? 14 : 18, 
-        color: const Color(0xff6A6A6A)
-      ),
+          fontSize: isTablet ? 14 : 18, color: const Color(0xff6A6A6A)),
     );
   }
 
@@ -173,7 +224,8 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
               ? "Book your task today,\nand experience the BMT magic!"
               : "Book your task today, and experience the BMT magic!",
           textAlign: TextAlign.center,
-          style: appTextTheme.bodyMedium?.copyWith(fontSize: isTablet ? 18 : 24),
+          style:
+              appTextTheme.bodyMedium?.copyWith(fontSize: isTablet ? 18 : 24),
         ),
       ),
     );
@@ -198,9 +250,7 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
   }
 
   Widget _buildFeatureCards() {
-    return isTablet
-        ? _buildTabletFeatureCards()
-        : _buildWebFeatureCards();
+    return isTablet ? _buildTabletFeatureCards() : _buildWebFeatureCards();
   }
 
   Widget _buildTabletFeatureCards() {
@@ -254,7 +304,7 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
                   """When we say "Assurance Guaranteed," we mean it. Our trained Taskmasters are ready for anything—detailed repairs or root solutions, we nail it every time. We don't leave until you're satisfied. Plus, our custom packages are crafted to give you the best value, with all the extras included. We've got you covered!""",
                   SvgPaths.logo),
             ),
-            horizontalSpaceSmall,
+            horizontalSpaceRegular,
             Expanded(
               child: _buildFeatureCard(
                   isTablet,
@@ -266,7 +316,7 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
             ),
           ],
         ),
-        verticalSpaceSmall,
+        verticalSpaceRegular,
         Row(
           children: [
             Expanded(
@@ -278,7 +328,7 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
                   """What sets us apart? Benchmark industry-grade tools and top practices. Our Taskmasters come equipped with the latest gadgets—and trust us, they know how to use them! Tools aside, it's our dedication to quality that makes the real magic. Feel the difference in every corner; every service is exceptional.""",
                   SvgPaths.vacuum2Icon),
             ),
-            horizontalSpaceSmall,
+            horizontalSpaceRegular,
             Expanded(
               child: _buildFeatureCard(
                 isTablet,
@@ -300,7 +350,8 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
   Widget _buildConclusion() {
     return Text(
       """BMT isn't just a service—it's your personal Taskmaster in shining armour. Whether it's your home or office, we're always just a click away, ready to take care of all those pesky chores and tasks. Just Book My Task it! """,
-      style: appTextTheme.headlineSmall?.copyWith(color: AppColors.secondary),
+      style: appTextTheme.headlineSmall
+          ?.copyWith(color: AppColors.secondary, fontSize: isTablet ? 14 : 18),
     );
   }
 
@@ -320,7 +371,8 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
     );
   }
 
-  Widget _buildFeatureCard(bool isTablet, String title, String description, String icon) {
+  Widget _buildFeatureCard(
+      bool isTablet, String title, String description, String icon) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
@@ -399,9 +451,8 @@ class CardWidget extends StatelessWidget {
     final width = isTablet
         ? MediaQuery.of(context).size.width * 0.6
         : screenWidth(context) * 0.5;
-    final height = isTablet
-        ? screenHeight(context) * .36
-        : screenHeight(context) * .6;
+    final height =
+        isTablet ? screenHeight(context) * .36 : screenHeight(context) * .6;
     final maxWidth = isTablet
         ? MediaQuery.of(context).size.width * 0.6
         : screenWidth(context) * 0.25;
@@ -432,7 +483,8 @@ class CardWidget extends StatelessWidget {
           verticalSpaceRegular,
           Text(
             'Creativity Meets Convenience',
-            style: appTextTheme.titleSmall,
+            style:
+                appTextTheme.titleSmall?.copyWith(fontSize: isTablet ? 16 : 18),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),

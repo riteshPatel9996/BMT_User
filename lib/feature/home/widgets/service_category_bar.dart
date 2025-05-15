@@ -2,6 +2,7 @@ import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/task_card.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,7 +77,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 600;
     final cardHeight = _getCardHeight(context);
-    
+
     if (isMobile) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -98,7 +99,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
         ],
       );
     }
-    
+
     return DefaultTabController(
       length: categories.length,
       child: Padding(
@@ -109,34 +110,35 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
           children: [
             Container(
               decoration: BoxDecoration(
-                color: isMobileDevice ? Colors.white : const Color(0XFFF2F2F2),
+                color: const Color(0xFFF5F5F5),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: TabBar(
-                indicator: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.primary),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: TabBar(
+                  controller: _tabController,
+                  labelColor: Colors.white,
+                  unselectedLabelColor: const Color(0xFF6A6A6A),
+                  indicator: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  labelStyle: appTextTheme.displayMedium?.copyWith(fontSize: 22),
+                  unselectedLabelStyle: appTextTheme.displayMedium?.copyWith(fontSize: 22),
+                  isScrollable: MediaQuery.of(context).size.width < 800,
+                  tabs: categories
+                      .map((category) => Tab(text: category))
+                      .toList(growable: false),
                 ),
-                labelStyle: appTextTheme.titleMedium?.copyWith(
-                  color: const Color(0XFFF2F2F2),
-                  fontSize: isMobileDevice ? 18 : null,
-                ),
-                unselectedLabelStyle: appTextTheme.displayMedium?.copyWith(
-                  fontSize: isMobileDevice ? 18 : null,
-                ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicatorPadding: const EdgeInsets.symmetric(horizontal: 4),
-                isScrollable: MediaQuery.of(context).size.width < 800,
-                tabs: categories
-                    .map((category) => _buildTab(category))
-                    .toList(growable: false),
               ),
             ),
             verticalSpaceRegular,
             SizedBox(
-              height: MediaQuery.of(context).size.height * 0.4,
+              height: MediaQuery.of(context).size.height * 0.35,
               child: TabBarView(
+                controller: _tabController,
                 physics: const NeverScrollableScrollPhysics(),
                 children: List.generate(
                   categories.length,
@@ -186,39 +188,31 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
     );
   }
 
-  Widget _buildTab(String category) {
-    return Tab(
-      text: category,
-    );
-  }
-
   Widget _buildTaskList(double cardHeight, bool isMobile) {
     final ScrollController scrollController = ScrollController();
     final cardWidth = _getCardWidth(context);
     return Stack(
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: Clip.none,
       children: [
-        ListView.separated(
-          controller: scrollController,
-          scrollDirection: Axis.horizontal,
-          itemCount: 10,
-          padding: const EdgeInsets.only(left: 16),
-          itemBuilder: (context, index) => Padding(
-            padding: EdgeInsets.only(
-              right: index == 9 ? 16 : 0,
-            ),
-            child: SizedBox(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 70),
+          child: ListView.separated(
+            controller: scrollController,
+            scrollDirection: Axis.horizontal,
+            itemCount: 10,
+            padding: EdgeInsets.zero,
+            itemBuilder: (context, index) => SizedBox(
               width: isMobile
                   ? MediaQuery.of(context).size.width * 0.40
-                  : cardWidth + 30,
-              height: 100,
-              child: const TaskCard(isDiscounted: false),
+                  : cardWidth,
+              child: const TaskCard(isDiscounted: false,
+              color: Colors.white,),
             ),
+            separatorBuilder: (BuildContext context, int index) {
+              return SizedBox(
+                  width: MediaQuery.of(context).size.width > 800 ? 16 : 8);
+            },
           ),
-          separatorBuilder: (BuildContext context, int index) {
-            return SizedBox(
-                width: MediaQuery.of(context).size.width > 800 ? 16 : 8);
-          },
         ),
         // Only show navigation buttons on larger screens
         if (MediaQuery.of(context).size.width > 600) ...[
@@ -230,7 +224,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
             child: Center(
               child: IconButton(
                 color: AppColors.primary,
-                icon: const Icon(Icons.arrow_back_ios_rounded),
+                icon: const Icon(Icons.arrow_back_ios_rounded, size: 24),
                 onPressed: () {
                   final double currentOffset = scrollController.offset;
                   final double targetOffset = currentOffset - cardWidth;
@@ -252,7 +246,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
             child: Center(
               child: IconButton(
                 color: AppColors.primary,
-                icon: const Icon(Icons.arrow_forward_ios_rounded),
+                icon: const Icon(Icons.arrow_forward_ios_rounded, size: 24),
                 onPressed: () {
                   final double currentOffset = scrollController.offset;
                   final double targetOffset = currentOffset + cardWidth;

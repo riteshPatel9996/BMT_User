@@ -17,12 +17,17 @@ class SearchBarHome extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile
-            ? MediaQuery.of(context).size.width * 0.05
-            : MediaQuery.of(context).size.width * 0.2,
+            ? 20
+            : 267,
       ),
       child: TextField(
         decoration: InputDecoration(
           hintText: 'Try searching for "car deep cleaning"',
+          helperStyle: appTextTheme.displayMedium?.copyWith(
+            color: const Color(0xff6A6A6A),
+            height: 1.2,
+            letterSpacing: 0
+          ),
           prefixIcon: isMobileDevice
               ? Padding(
                   padding: const EdgeInsets.symmetric(
@@ -31,8 +36,8 @@ class SearchBarHome extends ConsumerWidget {
                   ),
                   child: SvgPicture.asset(
                     SvgPaths.searchIcon,
-                    width: isMobileDevice ? 40 : 35,
-                    height: isMobileDevice ? 40 : 35,
+                    width: isMobileDevice ? 40 : 30,
+                    height: isMobileDevice ? 40 : 30,
                   ),
                 )
               : const Padding(

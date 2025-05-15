@@ -1,3 +1,6 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/search_profile_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -23,7 +26,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
     return DropdownButtonHideUnderline(
       child: DropdownButton<String>(
         value: selectedCity,
-        icon: Icon(
+        icon: const Icon(
           Icons.keyboard_arrow_down,
           size: 24,
           color: AppColors.greyColor2,
@@ -64,9 +67,20 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                SvgPicture.asset(
-                  SvgPaths.bookMyTask,
-                  height: isSmallScreen ? 32 : 40,
+                InkWell(
+                  splashColor: Colors.transparent,
+                  focusColor: Colors.transparent,
+                  hoverColor: Colors.transparent,
+                  onTap: (){
+                    final currentRoute = context.router.current.name;
+                    if (currentRoute != HomeRoute.name) {
+                      context.router.replaceAll([const HomeRoute()]);
+                    }
+                  },
+                  child: SvgPicture.asset(
+                    SvgPaths.bookMyTask,
+                    height: isSmallScreen ? 32 : 40,
+                  ),
                 ),
                 if (!isSmallScreen) ...[
                   horizontalSpaceSmall,

@@ -180,9 +180,9 @@ class WebFooterSection extends StatelessWidget {
   }
   
   Widget _buildSocialButtons(BuildContext context, bool isSmallScreen) {
-    final size = isSmallScreen ? 24.0 : 32.0;
-    final fontSize = isSmallScreen ? 16.0 : 20.0;
-    final spacing = isSmallScreen ? 8.0 : 12.0;
+    final size = isSmallScreen ? 24.0 : 48.0;
+    final fontSize = isSmallScreen ? 16.0 : 24.0;
+    final spacing = isSmallScreen ? 8.0 : 16.0;
     
     return FittedBox(
       fit: BoxFit.scaleDown,
@@ -397,7 +397,7 @@ class WebFooterSection extends StatelessWidget {
         : Text('|', style: textStyle);
     
     return [
-      _footerLink(context, '© Copyright 2024 BookMyTask', isSmallScreen),
+      _footerLink(context, '© Copyright 2024 BookMyTask - All right reserved', isSmallScreen),
       divider,
       _footerLink(context, 'Terms of service', isSmallScreen),
       divider,

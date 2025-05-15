@@ -81,43 +81,58 @@ class FeaturedTaskCard extends ConsumerWidget {
                                       ?.copyWith(fontSize: 15)),
                             ),
                             verticalSpaceSemiLarge,
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Car cleaning',
-                                      style: appTextTheme.bodyMedium
-                                          ?.copyWith(fontSize: 19)),
-                                  verticalSpaceSmall,
-                                  RichText(
-                                    text: TextSpan(
-                                      children: [
-                                        TextSpan(
-                                            text: 'Starting at ',
+                            Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Color(0xffB000E3),
+                                    Color(0xff61007D),
+                                  ],
+                                ),
+                              ),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 10),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Car cleaning',
+                                        style: appTextTheme.bodyMedium
+                                            ?.copyWith(fontSize: 19)),
+                                    verticalSpaceSmall,
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                              text: 'Starting at ',
+                                              style: appTextTheme.headlineSmall
+                                                  ?.copyWith(
+                                                      fontSize: 15,
+                                                      color:
+                                                          AppColors.orangeColor)),
+                                          TextSpan(
+                                            text: '₹64 ',
                                             style: appTextTheme.headlineSmall
                                                 ?.copyWith(
+                                                    color: AppColors.orangeColor,
                                                     fontSize: 15,
-                                                    color:
-                                                        AppColors.orangeColor)),
-                                        TextSpan(
-                                          text: '₹64 ',
-                                          style: appTextTheme.headlineSmall
-                                              ?.copyWith(
-                                                  color: AppColors.orangeColor,
-                                                  fontSize: 15,
-                                                  decoration:
-                                                      TextDecoration.lineThrough),
-                                        ),
-                                      ],
+                                                    decoration: TextDecoration
+                                                        .lineThrough),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  verticalSpaceSuperTiny,
-                                  Text('₹32 an hour',
-                                      style: appTextTheme.headlineSmall?.copyWith(
-                                          fontSize: 15, color: Colors.white)),
-                                  verticalSpaceRegular
-                                ],
+                                    verticalSpaceSuperTiny,
+                                    Text('₹32 an hour',
+                                        style: appTextTheme.headlineSmall
+                                            ?.copyWith(
+                                                fontSize: 15,
+                                                color: Colors.white)),
+                                    verticalSpaceRegular
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -168,40 +183,52 @@ class FeaturedTaskCard extends ConsumerWidget {
                     ],
                   ),
                   // Car cleaning content
-                  Padding(
-                    padding: EdgeInsets.all(isMobile ? 16 : 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Car cleaning',
-                          style: appTextTheme.titleLarge?.copyWith(
-                            color: Colors.white,
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xffB000E3),
+                            Color(0xff61007D),
+                          ],
+                      ),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(isMobile ? 16 : 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Car cleaning',
+                            style: appTextTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                  text: 'Starting at ',
-                                  style: appTextTheme.labelMedium),
-                              TextSpan(
-                                text: '₹64 ',
-                                style: appTextTheme.labelMedium?.copyWith(
-                                  color: AppColors.orangeColor,
-                                  decoration: TextDecoration.lineThrough,
+                          const SizedBox(height: 8),
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                    text: 'Starting at ',
+                                    style: appTextTheme.labelMedium),
+                                TextSpan(
+                                  text: '₹64 ',
+                                  style: appTextTheme.labelMedium?.copyWith(
+                                    color: AppColors.orangeColor,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
                                 ),
-                              ),
-                              TextSpan(
-                                text: '₹32 an hour',
-                                style: appTextTheme.bodyMedium
-                                    ?.copyWith(fontWeight: FontWeight.w400),
-                              ),
-                            ],
+                                TextSpan(
+                                  text: '₹32 an hour',
+                                  style: appTextTheme.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.w400),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   // Image section
@@ -209,9 +236,12 @@ class FeaturedTaskCard extends ConsumerWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(
-                          AppPaths.carPersonIcon,
-                          fit: BoxFit.cover,
+                        ClipRRect(
+                           borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            AppPaths.carPersonIcon,
+                            fit: BoxFit.cover,
+                          ),
                         ),
                         Positioned(
                           right: 0,

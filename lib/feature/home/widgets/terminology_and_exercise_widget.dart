@@ -12,10 +12,9 @@ import 'package:responsive_framework/responsive_framework.dart';
 
 // Define consistent card dimensions for different screen sizes
 const double kCardHeightMobile = 240;
-const double kCardHeightDesktop = 460;
+// const double kCardHeightDesktop = 460;
 // Use fixed widths instead of percentages for consistent sizing
 const double kCardWidthMobile = 260;
-const double kCardWidthDesktop = 350;
 
 class TerminologyAndExerciseWidget extends StatefulWidget {
   TerminologyAndExerciseWidget({
@@ -102,9 +101,9 @@ class _TerminologyAndExerciseWidgetState
   
   Widget _buildDesktopLayout(double screenWidth) {
     // Fixed height for all containers
-    final cardHeight = kCardHeightDesktop;
+    final cardHeight =  MediaQuery.of(context).size.height*.6;
     // Fixed width for all containers
-    final cardWidth = kCardWidthDesktop;
+    final cardWidth = MediaQuery.of(context).size.width*.25;
     
     return Container(
       height: cardHeight + 20,
@@ -112,37 +111,39 @@ class _TerminologyAndExerciseWidgetState
         horizontal: screenWidth * 0.1,
         vertical: 16,
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            RunningVideoCardWithRating(
-              screenWidth: screenWidth,
-              cardWidth: cardWidth,
-              cardHeight: cardHeight,
-              chewieController: widget.testimonialChewieController,
-              isMuted: widget.isTestimonialMuted,
-              isMobile: false,
-            ),
-            const SizedBox(width: 16),
-            RunningVideoCard(
-              screenWidth: screenWidth,
-              cardWidth: cardWidth,
-              cardHeight: cardHeight,
-              chewieController: widget.expertiseChewieController,
-              isMuted: widget.isExpertiseMuted,
-              isMobile: false,
-            ),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: cardWidth,
-              height: cardHeight,
-              child: FeaturedTaskCard(
-                isMobile: false, 
+      child: Center(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              RunningVideoCardWithRating(
                 screenWidth: screenWidth,
+                cardWidth: cardWidth,
+                cardHeight: cardHeight,
+                chewieController: widget.testimonialChewieController,
+                isMuted: widget.isTestimonialMuted,
+                isMobile: false,
               ),
-            ),
-          ],
+               horizontalSpaceRegular,
+              RunningVideoCard(
+                screenWidth: screenWidth,
+                cardWidth: cardWidth,
+                cardHeight: cardHeight,
+                chewieController: widget.expertiseChewieController,
+                isMuted: widget.isExpertiseMuted,
+                isMobile: false,
+              ),
+              horizontalSpaceRegular,
+              SizedBox(
+                width: cardWidth,
+                height: cardHeight,
+                child: FeaturedTaskCard(
+                  isMobile: false,
+                  screenWidth: screenWidth,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -173,8 +174,8 @@ class RunningVideoCard extends ConsumerStatefulWidget {
 class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
   @override
   Widget build(BuildContext context) {
-    final width = widget.cardWidth ?? (widget.isMobile ? kCardWidthMobile : kCardWidthDesktop);
-    final height = widget.cardHeight ?? (widget.isMobile ? kCardHeightMobile : kCardHeightDesktop);
+    final width = widget.cardWidth ?? (widget.isMobile ? kCardWidthMobile : MediaQuery.of(context).size.width *.25);
+    final height = widget.cardHeight ?? (widget.isMobile ? kCardHeightMobile :  MediaQuery.of(context).size.height*.7);
     
     return SizedBox(
       width: width,
@@ -203,7 +204,7 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
                 text: 'Our experts complete',
                 style: appTextTheme.titleLarge?.copyWith(
                   color: AppColors.orangeColor,
-                  fontSize: widget.isMobile ? 20 : 30,
+                  fontSize:  widget.isMobile ? 20 : 32 ,
                   fontWeight: FontWeight.w500,
                 ),
                 children: <TextSpan>[
@@ -211,7 +212,7 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
                     text: widget.isMobile ? ' 200+ hours' : '\n200+ hours',
                     style: appTextTheme.titleLarge?.copyWith(
                       color: Colors.white,
-                      fontSize: widget.isMobile ? 20 : 30,
+                      fontSize: widget.isMobile ? 20 : 32,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -219,7 +220,7 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
                     text: widget.isMobile ? ' of training' : ' of training',
                     style: appTextTheme.titleLarge?.copyWith(
                       color: Colors.white,
-                      fontSize: widget.isMobile ? 20 : 30,
+                      fontSize:  widget.isMobile ? 20 :32,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -229,7 +230,7 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
                         : '\nto master every task',
                     style: appTextTheme.titleLarge?.copyWith(
                       color: AppColors.orangeColor,
-                      fontSize: widget.isMobile ? 20 : 30,
+                      fontSize:  widget.isMobile ? 20 :32,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -237,7 +238,7 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
                     text: ' for you',
                     style: appTextTheme.titleLarge?.copyWith(
                       color: AppColors.orangeColor,
-                      fontSize: widget.isMobile ? 20 : 30,
+                      fontSize:  widget.isMobile ? 20 :32,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -302,8 +303,8 @@ class _RunningVideoCardWithRatingState
     extends ConsumerState<RunningVideoCardWithRating> {
   @override
   Widget build(BuildContext context) {
-    final width = widget.cardWidth ?? (widget.isMobile ? kCardWidthMobile : kCardWidthDesktop);
-    final height = widget.cardHeight ?? (widget.isMobile ? kCardHeightMobile : kCardHeightDesktop);
+    final width = widget.cardWidth ?? (widget.isMobile ? kCardWidthMobile :  MediaQuery.of(context).size.width*.25);
+    final height = widget.cardHeight ?? (widget.isMobile ? kCardHeightMobile :  MediaQuery.of(context).size.height*.6);
     
     return SizedBox(
       width: width,
@@ -387,7 +388,7 @@ class _RunningVideoCardWithRatingState
                     "Mr Yash Malhotra",
                     style: appTextTheme.displayMedium?.copyWith(
                       color: AppColors.primary,
-                      fontSize: widget.isMobile ? 16 : 18,
+                      fontSize: widget.isMobile ? 16 : 24,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -399,8 +400,7 @@ class _RunningVideoCardWithRatingState
                             fontSize: 12,
                           )
                         : appTextTheme.titleSmall?.copyWith(
-                            color: AppColors.blackColor2,
-                            fontSize: 14,
+                            color: const Color(0xff6A6A6A),
                           ),
                   ),
                 ],

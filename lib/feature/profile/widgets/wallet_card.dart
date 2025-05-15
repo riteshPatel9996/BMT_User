@@ -65,7 +65,7 @@ class WalletCard extends StatelessWidget {
                                 color: isTitle == true
                                     ? const Color(0xff6A6A6A)
                                     : Colors.white,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 18
                               )),
                         )
                       : Text(title ?? "",

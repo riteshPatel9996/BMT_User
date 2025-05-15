@@ -657,7 +657,9 @@ class SupportButtonsWidget extends StatelessWidget {
 }
 
 class PlanDetailsSection extends StatelessWidget {
-  const PlanDetailsSection({super.key});
+   PlanDetailsSection({required this.service ,required this.price,super.key});
+  final String service;
+  final String price;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -673,7 +675,7 @@ class PlanDetailsSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                kIsWeb ?"Electrical / Plumbing / Gardening / Carpentry" : "₹1100",
+                kIsWeb ?service ?? "Electrical / Plumbing / Gardening / Carpentry" : price ?? "₹1100",
                 style: appTextTheme.headlineSmall
                     ?.copyWith(color: Color(0xff6A6A6A)),
               ),

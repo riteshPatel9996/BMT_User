@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 class TopNavBarWeb extends StatelessWidget {
-  const TopNavBarWeb({super.key});
+  const TopNavBarWeb({super.key, this.aboutUs = false});
+  final bool? aboutUs;
 
   @override
   Widget build(BuildContext context) {
@@ -14,14 +15,18 @@ class TopNavBarWeb extends StatelessWidget {
 
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [Color(0xff61007D),Color(0xffB000E3)],
-          begin: Alignment(-0.5, -1.0),
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFF61007D),
+            Color(0xFFB000E3),
+          ],
+          stops: [0.0, 1.0],
+          begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          stops: [0.7, 1.0],
-        )
+        ),
       ),
-      padding: EdgeInsets.symmetric(
-        horizontal: screenWidth * (isTablet ? 0.05 : 0.1),
+      padding:  EdgeInsets.symmetric(
+        horizontal:isMobile ? 20: isTablet ? 50: 121,
         vertical: 8,
       ),
       child: isMobile ? _buildMobileLayout(context) : _buildWebLayout(context, isTablet),
@@ -51,7 +56,10 @@ class TopNavBarWeb extends StatelessWidget {
           children: [
             SizedBox(
               width: navWidth,
-              child: _buildNavigationSection(isTablet),
+              child:aboutUs==true ? Text("Request a Service",style:  appTextTheme.bodySmall?.copyWith(
+                color: Colors.white,
+                fontSize: isTablet ? 14 : 18,
+              ),): _buildNavigationSection(isTablet),
             ),
             if (isTablet) const Spacer(),
             if (!isTablet) const Spacer(),
@@ -127,7 +135,9 @@ class TopNavBarWeb extends StatelessWidget {
           text,
           style: appTextTheme.bodySmall?.copyWith(
             color: Colors.white,
-            fontSize: 18
+            fontSize: 18,
+            height: 1.2, // Line height = 120%
+            letterSpacing: 0.0,
           ),
         ),
       ],

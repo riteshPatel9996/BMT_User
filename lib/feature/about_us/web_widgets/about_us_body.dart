@@ -44,37 +44,40 @@ class _AboutUsBodyState extends ConsumerState<AboutUsBody> {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Center(
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: isMobile
-                  ? 0
-                  : isTablet
-                      ? 1
-                      : 80,
-              runSpacing: 16,
-              children: List.generate(
-                tabTitles.length,
-                (index) => _buildTabItem(index, isMobile),
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding:  EdgeInsets.symmetric(vertical:isTablet ||  isMobile ? 16 : 0 ),
+            child: Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: isMobile
+                    ? 0
+                    : isTablet
+                        ? 1
+                        : 80,
+                runSpacing: 16,
+                children: List.generate(
+                  tabTitles.length,
+                  (index) => _buildTabItem(index, isMobile),
+                ),
               ),
             ),
           ),
-        ),
-        Padding(
-          padding: EdgeInsets.symmetric(
-            vertical: 24,
-            horizontal: isMobile ? 16 : 32,
-          ),
-          child: Center(
-            child: _getSelectedContent(),
-          ),
-        )
-      ],
+          Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: 24,
+              horizontal: isMobile ? 16 : 32,
+            ),
+            child: Center(
+              child: _getSelectedContent(),
+            ),
+          )
+        ],
+      ),
     );
   }
 
@@ -94,9 +97,9 @@ class _AboutUsBodyState extends ConsumerState<AboutUsBody> {
             Text(
               tabTitles[index],
               style: TextStyle(
-                fontSize: isMobile ? 14 : 16,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? const Color(0xFF662D91) : Colors.black87,
+                fontSize: isMobile ? 14 : 18,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                color: AppColors.primary,
               ),
             ),
             if (isSelected)
@@ -106,8 +109,9 @@ class _AboutUsBodyState extends ConsumerState<AboutUsBody> {
                 width: _getTextWidth(
                   tabTitles[index],
                   TextStyle(
-                    fontSize: isMobile ? 14 : 16,
-                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                    fontSize: isMobile ? 14 : 18,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 color: AppColors.primary,

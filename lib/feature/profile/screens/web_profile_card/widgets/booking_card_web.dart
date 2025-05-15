@@ -77,7 +77,10 @@ class _BookingDetailsCardState extends State<PlansBookingCardWeb> {
                       )
                     ],
                   )
-                : const PlanDetailsSection(),
+                :  PlanDetailsSection(
+              price: "23",
+               service:"demo",
+            ),
             verticalSpaceRegular,
             Divider(
               color: widget.isClubCard == true

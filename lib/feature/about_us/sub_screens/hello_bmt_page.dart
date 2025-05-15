@@ -25,12 +25,7 @@ class _HelloBMTPageState extends State<HelloBMTPage> {
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
     return kIsWeb
-        ? Padding(
-            padding: EdgeInsets.symmetric(
-                horizontal: isTablet || isMobile
-                    ? 16
-                    : MediaQuery.of(context).size.width * .1),
-            child:  MobileHelloBMTBody(isTablet: isTablet,))
+        ? MobileHelloBMTBody(isTablet: isTablet,isMobile :isMobile)
         : Scaffold(
             body: SafeArea(
               child: SymmetricPadding(
@@ -41,7 +36,7 @@ class _HelloBMTPageState extends State<HelloBMTPage> {
                   children: [
                     _buildHeader(),
                     verticalSpaceSmall,
-                    MobileHelloBMTBody(isTablet: isTablet,)
+                    MobileHelloBMTBody(isTablet: isTablet,isMobile: isMobile,)
                   ],
                 ),
               ),

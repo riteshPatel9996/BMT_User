@@ -4,6 +4,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/store_buttons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
@@ -88,6 +89,10 @@ class _BuildMobileLayout extends StatelessWidget {
               SizedBox(
                 height: 40,
                 child: TextField(
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
                   decoration: InputDecoration(
                     fillColor: Colors.white,
                     filled: true,
@@ -221,6 +226,10 @@ class _BuildDesktopLayout extends StatelessWidget {
                 SizedBox(
                   height: 40,
                   child: TextField(
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
                     decoration: InputDecoration(
                       fillColor: Colors.white,
                       filled: true,

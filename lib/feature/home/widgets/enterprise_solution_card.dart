@@ -25,14 +25,11 @@ class EnterpriseSolutionCard extends ConsumerWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 600;
 
-    // Calculate number of columns based on screen width
-    int crossAxisCount;
-    double horizontalPadding;
 
     return Padding(
       padding: EdgeInsets.symmetric(
           horizontal:
-              isMobileDevice ? 16 : MediaQuery.of(context).size.width * 0.1),
+              isMobileDevice ? 16 : 0),
       child: isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
     );
   }
@@ -56,7 +53,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
             ),
           ),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 40.h),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -115,7 +112,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
 
   Widget _buildDesktopLayout() {
     return Container(
-      height: 600.h,
+      height: 600,
       decoration: BoxDecoration(
           color: Colors.black87, borderRadius: BorderRadius.circular(12)),
       child: Row(
@@ -129,7 +126,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                   SvgPicture.asset(SvgPaths.bookMyTaskEnterprise),
                   Text('enterprise solutions',
                       style: appTextTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w400,
+                        fontSize: 48,
                           color: AppColors.orangeColor)),
                   Expanded(
                     child: ListView.separated(

@@ -65,8 +65,8 @@ class ServiceItemCard extends ConsumerWidget {
                       maxLines: 3,
                       style: appTextTheme.titleSmall?.copyWith(
                           color: AppColors.greyColor2,
-                          fontWeight: FontWeight.normal,
-                          fontSize: 15,
+                          fontWeight: isMobileDevice ? FontWeight.normal : FontWeight.w500,
+                          fontSize: 16,
                           overflow: TextOverflow.ellipsis),
                     ),
                   )

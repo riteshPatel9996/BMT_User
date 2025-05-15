@@ -10,7 +10,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/router/app_router.gr.dart';
 
 class HomeAppBar extends ConsumerStatefulWidget {
-  const HomeAppBar({super.key, this.isProfileSearch = false});
+  const HomeAppBar({super.key, this.isProfileSearch = false,});
   final bool? isProfileSearch;
 
   @override
@@ -27,7 +27,11 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-          horizontal: MediaQuery.of(context).size.width * .1),
+          horizontal: isMobile
+              ? 20
+              : isTablet
+                  ? 40
+                  : 121),
       child: isTablet ? _buildMobileLayout(isMobile) : _buildWebLayout(),
     );
   }
@@ -35,24 +39,58 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
   Widget _buildMobileLayout(bool isMobile) {
     return Column(
       children: [
-        SvgPicture.asset(
-          SvgPaths.bookMyTask,
-          height: 40,
+        InkWell(
+          splashColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          onTap: () {
+            final currentRoute = context.router.current.name;
+            if (currentRoute != HomeRoute.name) {
+              context.router.replaceAll([const HomeRoute()]);
+            }
+          },
+          child: SvgPicture.asset(
+            SvgPaths.bookMyTask,
+            height: 40,
+          ),
         ),
-        _buildNavigationItems(isMobile),
+        SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: _buildNavigationItems(isMobile)),
       ],
     );
   }
 
   Widget _buildWebLayout() {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        SvgPicture.asset(
-          SvgPaths.bookMyTask,
-          height: 40,
+        Flexible(
+          child: InkWell(
+            splashColor: Colors.transparent,
+            focusColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            onTap: () {
+              final currentRoute = context.router.current.name;
+              if (currentRoute != HomeRoute.name) {
+                context.router.replaceAll([const HomeRoute()]);
+              }
+            },
+            child: SvgPicture.asset(
+              SvgPaths.bookMyTask,
+              height: 39,
+            ),
+          ),
         ),
-        const Spacer(),
-        ..._getNavigationItems(),
+        // Use FittedBox to scale navigation items if needed
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            children: [
+              ..._getNavigationItems(isMobile: false),
+            ],
+          ),
+        )
       ],
     );
   }
@@ -67,19 +105,18 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
         ),
       );
     }
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: _getNavigationItems(isMobile: true),
     );
   }
 
-  List<Widget> _getNavigationItems({bool isMobile = false}) {
+  List<Widget> _getNavigationItems({required bool isMobile}) {
     return [
       _buildCityDropdown(isMobile),
-      horizontalSpaceRegular,
+      isMobile ? horizontalSpaceRegular : horizontalSpaceMedium,
       _buildAllServicesButton(isMobile),
-      horizontalSpaceRegular,
+      isMobile ? horizontalSpaceRegular : horizontalSpaceMedium,
       _buildIconButton(
         SvgPicture.asset(
           width: isMobile ? 22 : 26,
@@ -88,7 +125,7 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
         ),
         () {},
       ),
-      horizontalSpaceRegular,
+      isMobile ? horizontalSpaceRegular : horizontalSpaceMedium,
       _buildIconButton(
         Icon(
           Icons.person_outline,
@@ -101,38 +138,48 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
   }
 
   Widget _buildCityDropdown(bool isMobile) {
-    return DropdownButtonHideUnderline(
-      child: DropdownButton<String>(
-        value: selectedCity,
-        icon: const Icon(
-          Icons.keyboard_arrow_down,
-          size: 32,
-          color: Colors.black54,
+    return DropdownMenuTheme(
+      data: DropdownMenuThemeData(
+        menuStyle: MenuStyle(
+          backgroundColor: MaterialStateProperty.all(Colors.white),
         ),
-        style: appTextTheme.titleMedium?.copyWith(
-          color: Colors.grey.shade600,
-          fontWeight: FontWeight.w400,
-          fontSize: isMobile ? 20 : 24,
-        ),
-        items: ['Mumbai', 'Thane', 'Pune'].map((String value) {
-          return DropdownMenuItem<String>(
-            value: value,
-            child: Text(
-              value,
-              style: appTextTheme.displayMedium?.copyWith(
-                color: AppColors.greyColor2,
-                fontSize: isMobile ? 20 : 24,
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: selectedCity,
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            size: 32,
+            color: Colors.black54,
+          ),
+          style: appTextTheme.titleMedium?.copyWith(
+            color: Colors.grey.shade600,
+            fontWeight: FontWeight.w400,
+            fontSize: isMobile ? 20 : 24,
+          ),
+          items: ['Mumbai', 'Thane', 'Pune'].map((String value) {
+            return DropdownMenuItem<String>(
+              value: value,
+              child: Text(
+                value,
+                style: appTextTheme.displayMedium?.copyWith(
+                  color: AppColors.greyColor2,
+                  fontSize: isMobile ? 20 : 24,
+                ),
               ),
-            ),
-          );
-        }).toList(),
-        onChanged: (value) => setState(() => selectedCity = value!),
+            );
+          }).toList(),
+          onChanged: (value) => setState(() => selectedCity = value!),
+        ),
       ),
     );
   }
 
   Widget _buildAllServicesButton(bool isMobile) {
     return InkWell(
+      splashColor: Colors.transparent,
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
       onTap: () {},
       child: Text(
         'All Services',
@@ -145,6 +192,11 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
   }
 
   Widget _buildIconButton(Widget widget, VoidCallback onPressed) {
-    return InkWell(onTap: onPressed, child: widget);
+    return InkWell(
+        splashColor: Colors.transparent,
+        focusColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        onTap: onPressed,
+        child: widget);
   }
 }

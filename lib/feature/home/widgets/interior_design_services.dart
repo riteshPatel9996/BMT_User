@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
@@ -23,8 +24,7 @@ class InteriorDesignServices extends ConsumerWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final isMobileLayout = constraints.maxWidth < 800;
         final horizontalPadding =
-            isMobileLayout ? 16.0 : MediaQuery.of(context).size.width * 0.12;
-        final verticalPadding = isMobileLayout ? 16.h : 80.h;
+            isMobileLayout ? 16.0 : 121.0;
         return Padding(
           padding: EdgeInsets.symmetric(
             horizontal: horizontalPadding,
@@ -138,95 +138,101 @@ class InteriorDesignServices extends ConsumerWidget {
     );
   }
 
-  Widget _buildDesktopLayout(BuildContext context, bool isMobileDevice) {
-    return Row(
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(30),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.orangeColor,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    'A task you just can\'t miss!',
-                    style: appTextTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text('Interior Design Services',
-                    style: appTextTheme.titleLarge),
-                const SizedBox(height: 8),
-                Text(
-                  'Starting at just ₹1000 / sq. ft',
-                  style: appTextTheme.displayMedium,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus eget',
-                    style: appTextTheme.headlineSmall?.copyWith()),
-                const SizedBox(height: 24),
-                ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: 4,
-                  itemBuilder: (context, index) {
-                    return _buildDesignerItem(
-                        'Verified designers from our inhouse...',
-                        isMobileDevice);
-                  },
-                  separatorBuilder: (BuildContext context, int index) {
-                    return Divider(
-                      color: AppColors.greyColor2,
-                      thickness: 1,
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () {
-                    context.router.push(const InteriorRoute());
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple[800],
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 16,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    'Explore our offerings',
-                    style: appTextTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w400),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        Container(
-          height: MediaQuery.of(context).size.height * 0.7,
-          width: MediaQuery.of(context).size.width * 0.5,
-          child: Image.asset(
-            AppPaths.livingHome,
-            fit: BoxFit.cover,
-          ),
-        ),
-      ],
-    );
-  }
+  // Widget _buildDesktopLayout(BuildContext context, bool isMobileDevice) {
+  //   return Row(
+  //     children: [
+  //       Expanded(
+  //         child: Padding(
+  //           padding: const EdgeInsets.all(30),
+  //           child: Column(
+  //             crossAxisAlignment: CrossAxisAlignment.start,
+  //             children: [
+  //               Container(
+  //                 padding: const EdgeInsets.symmetric(
+  //                   horizontal: 16,
+  //                   vertical: 10,
+  //                 ),
+  //                 decoration: BoxDecoration(
+  //                   color: AppColors.orangeColor,
+  //                   borderRadius: BorderRadius.circular(8),
+  //                 ),
+  //                 child: Text(
+  //                   'A task you just can\'t miss!',
+  //                   style: appTextTheme.bodyMedium?.copyWith(
+  //                     fontWeight: FontWeight.w400,
+  //                   ),
+  //                 ),
+  //               ),
+  //               const SizedBox(height: 24),
+  //               Text('Interior Design Services',
+  //                   style: appTextTheme.titleLarge),
+  //               const SizedBox(height: 8),
+  //               Text(
+  //                 'Starting at just ₹1000 / sq. ft',
+  //                 style: appTextTheme.displayMedium,
+  //               ),
+  //               const SizedBox(height: 16),
+  //               Text(
+  //                   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus eget',
+  //                   style: appTextTheme.headlineSmall?.copyWith()),
+  //               const SizedBox(height: 24),
+  //               ListView.separated(
+  //                 shrinkWrap: true,
+  //                 itemCount: 4,
+  //                 itemBuilder: (context, index) {
+  //                   return _buildDesignerItem(
+  //                       'Verified designers from our inhouse...',
+  //                       isMobileDevice);
+  //                 },
+  //                 separatorBuilder: (BuildContext context, int index) {
+  //                   return Divider(
+  //                     color: AppColors.greyColor2,
+  //                     thickness: 1,
+  //                   );
+  //                 },
+  //               ),
+  //               const SizedBox(height: 24),
+  //               ElevatedButton(
+  //                 onPressed: () {
+  //                   context.router.push(const InteriorRoute());
+  //                 },
+  //                 style: ElevatedButton.styleFrom(
+  //                   backgroundColor: Colors.purple[800],
+  //                   padding: const EdgeInsets.symmetric(
+  //                     horizontal: 10,
+  //                     vertical: 16,
+  //                   ),
+  //                   shape: RoundedRectangleBorder(
+  //                     borderRadius: BorderRadius.circular(8),
+  //                   ),
+  //                 ),
+  //                 child: Text(
+  //                   'Explore our offerings',
+  //                   style: appTextTheme.bodyMedium
+  //                       ?.copyWith(fontWeight: FontWeight.w400),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ),
+  //       ClipRRect(
+  //         borderRadius: const BorderRadius.only(
+  //           topRight: Radius.circular(10),
+  //           bottomRight: Radius.circular(10),
+  //         ),
+  //         child: Container(
+  //           height: 600,
+  //           width: MediaQuery.of(context).size.width * 0.5,
+  //           child: Image.asset(
+  //             AppPaths.livingHome,
+  //             fit: BoxFit.cover,
+  //           ),
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildDesignerItem(String text, bool isMobileDevice) {
     return Padding(
@@ -246,10 +252,115 @@ class InteriorDesignServices extends ConsumerWidget {
             child: Text(text,
                 style: appTextTheme.bodySmall?.copyWith(
                     color: AppColors.greyColor2,
-                    fontSize: isMobileDevice ? 14 : null)),
+                    fontSize: isMobileDevice ? 14 : 16)),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildDesktopLayout(BuildContext context, bool isMobileDevice) {
+    return Container(
+      height: 600,
+      decoration: BoxDecoration(
+          color: const Color(0xffF2F2F2), borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 40.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.orangeColor,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'A task you just can\'t miss!',
+                      style: appTextTheme.labelMedium?.copyWith(
+                        color: Colors.white
+                      ),
+                    ),
+                  ),
+                  verticalSpaceMedium,
+                  Text('Interior Design Services',
+                      style: appTextTheme.titleLarge),
+                  verticalSpaceMoreThanRegular,
+                  Text(
+                    'Starting at just ₹1000 / sq. ft',
+                    style: appTextTheme.displayMedium?.copyWith(color: const Color(0xff6A6A6A)),
+                  ),
+                  verticalSpaceMedium,
+                  Text(
+                      'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus eget',
+                      style: appTextTheme.headlineSmall?.copyWith(
+                        color: Color(0xff6A6A6A)
+                      )),
+                  verticalSpaceMedium,
+                  Expanded(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: 4,
+                      itemBuilder: (context, index) {
+                        return _buildDesignerItem(
+                            'Verified designers from our inhouse...',
+                            isMobileDevice);
+                      },
+                      separatorBuilder: (BuildContext context, int index) {
+                        return const Divider(
+                          color: AppColors.greyColor2,
+                          thickness: 1,
+                        );
+                      },
+                    ),
+                  ),
+                  verticalSpaceMedium,
+                  ElevatedButton(
+                    onPressed: () {
+                      context.router.push(const InteriorRoute());
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Explore our offerings',
+                      style: appTextTheme.labelMedium
+                          ?.copyWith(color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.all(
+                Radius.circular(12),
+              ),
+              child: Image.asset(
+                AppPaths.livingHome,
+                fit: BoxFit.cover,
+                height: double.infinity,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 }
