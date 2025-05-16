@@ -6,12 +6,60 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ScrollingServices extends ConsumerWidget {
+import '../../../core/utility/design_utility.dart';
+import '../../../core/widgets/common_model_sheet.dart';
+
+class ScrollingServices extends ConsumerStatefulWidget {
   const ScrollingServices({super.key, required this.width});
   final double width;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ScrollingServices> createState() => _ScrollingServicesState();
+}
+
+class _ScrollingServicesState extends ConsumerState<ScrollingServices> {
+  final List<Timer> _scrollTimers = [];
+  final List<bool> _isRowHovered = [false, false, false, false];
+  int? _hoveredRowIndex;
+  int? _hoveredItemIndex;
+
+  @override
+  void dispose() {
+    for (var timer in _scrollTimers) {
+      timer.cancel();
+    }
+    super.dispose();
+  }
+
+  void _handleItemTap(String title, int lineIndex, int originalIndex) {
+    debugPrint('Tapped on: $title (Row: $lineIndex, Item: $originalIndex)');
+    showDialog(
+        context: context,
+        builder: (context) {
+          return CommonWebModalSheet(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text( 'Selected service:',
+                  style: appTextTheme.displaySmall
+                      ?.copyWith(color: AppColors.secondary),
+                ),
+
+                verticalSpaceRegular,
+                Text(' $title',
+                  style: appTextTheme.displayMedium
+                      ?.copyWith(color: AppColors.primary),
+                ),
+              ],
+            ),
+          );
+        });
+
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isMobileDevice = ref.watch(checkDeviceProvider);
     final serviceTags = [
       // First line - scrolls right
@@ -51,112 +99,157 @@ class ScrollingServices extends ConsumerWidget {
       isMobileDevice ? 4 : 3,
       (index) => ScrollController(),
     );
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollTimers.clear();
       for (int i = 0; i < controllers.length; i++) {
-        _startContinuousScroll(controllers[i], i == 1);
+        _startContinuousScroll(controllers[i], i == 1, i);
       }
     });
-    return Container(
+    
+    return SizedBox(
       height: isMobileDevice ? 250 : 230,
       child: Column(
         children: List.generate(isMobileDevice ? 4 : 3, (lineIndex) {
-          return Container(
-            height: 40,
-            margin: const EdgeInsets.symmetric(vertical: 10),
-            child: ListView.builder(
-              controller: controllers[lineIndex],
-              scrollDirection: Axis.horizontal,
-              itemCount: serviceTags[lineIndex].length *
-                  2, // Double the items for continuous scroll
-              itemBuilder: (context, index) {
-                final tag = serviceTags[lineIndex]
-                    [index % serviceTags[lineIndex].length];
-                return Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tag['isHighlighted'] == true &&
-                              tag['title'] != "BMT Club @ ₹29 ONLY"
-                          ? const Color(0xFFEBEBEB)
-                          : null,
-                      gradient: tag['title'] == "BMT Club @ ₹29 ONLY"
-                          ? const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFF61007D),
-                                Color(0xFFB000E3),
-                              ],
-                            )
-                          : null,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.greyColor),
-                    ),
-                    child: Row(
-                      children: [
-                        Text(
-                          tag['title'] as String,
-                          style: appTextTheme.bodyMedium?.copyWith(
-                            foreground: tag['title'] != "BMT Club @ ₹29 ONLY"
-                                ? null
-                                : Paint()
-                              ?..shader = const LinearGradient(
-                                colors: [
-                                  Color(0xFFFFEA75), // #FFEA75
-                                  Color(0xFFFEE66C), // #FEE66C
-                                  Color(0xFFFDD84E), // #FDD84E
-                                  Color(0xFFF8AF3C), // #F8AF3C
-                                  Color(0xFFBD7611), // #BD7611
-                                ],
-                                stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                              ).createShader(
-                                const Rect.fromLTWH(0.0, 0.0, 200.0, 70.0),
-                              ),
-                            color: tag['title'] != "BMT Club @ ₹29 ONLY"
-                                ? AppColors.greyColor2
-                                : tag['isHighlighted'] == true &&
-                                        tag['title'] != "BMT Club @ ₹29 ONLY"
-                                    ? const Color(0XFF6A6A6A)
-                                    : null,
-                            fontWeight: FontWeight.w400,
+          return MouseRegion(
+            onEnter: (_) {
+              setState(() {
+                _isRowHovered[lineIndex] = true;
+              });
+            },
+            onExit: (_) {
+              setState(() {
+                _isRowHovered[lineIndex] = false;
+              });
+            },
+            child: Container(
+              height: 40,
+              margin: const EdgeInsets.symmetric(vertical: 10),
+              child: ListView.builder(
+                controller: controllers[lineIndex],
+                scrollDirection: Axis.horizontal,
+                itemCount: serviceTags[lineIndex].length * 2,
+                itemBuilder: (context, index) {
+                  final originalIndex = index % serviceTags[lineIndex].length;
+                  final tag = serviceTags[lineIndex][originalIndex];
+                  final title = tag['title'] as String;
+                  
+                  final isThisItemHovered = _hoveredRowIndex == lineIndex && 
+                      _hoveredItemIndex == index;
+                  
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: GestureDetector(
+                      onTap: () => _handleItemTap(title, lineIndex, originalIndex),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        onEnter: (_) {
+                          setState(() {
+                            _isRowHovered[lineIndex] = true;
+                            _hoveredRowIndex = lineIndex;
+                            _hoveredItemIndex = index;
+                          });
+                        },
+                        onExit: (_) {
+                          setState(() {
+                            _isRowHovered[lineIndex] = false;
+                            if (_hoveredRowIndex == lineIndex && _hoveredItemIndex == index) {
+                              _hoveredRowIndex = null;
+                              _hoveredItemIndex = null;
+                            }
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
                           ),
-                        ),
-                        if (tag['title'] == "BMT Club @ ₹29 ONLY")
-                          ShaderMask(
-                            shaderCallback: (Rect bounds) {
-                              return const LinearGradient(
-                                colors: [
-                                  Color(0xFFFFEA75), // #FFEA75
-                                  Color(0xFFFEE66C), // #FEE66C
-                                  Color(0xFFFDD84E), // #FDD84E
-                                  Color(0xFFF8AF3C), // #F8AF3C
-                                  Color(0xFFBD7611), // #BD7611
-                                ],
-                                stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                              ).createShader(bounds);
-                            },
-                            child: Icon(
-                              Icons.arrow_outward,
-                              size: 20,
-                              color: tag['title'] == "BMT Club @ ₹29 ONLY"
-                                  ? Colors.white
-                                  : Colors.white,
+                          decoration: BoxDecoration(
+                            color: tag['isHighlighted'] == true &&
+                                    tag['title'] != "BMT Club @ ₹29 ONLY"
+                                ? const Color(0xFFEBEBEB)
+                                : null,
+                            gradient: tag['title'] == "BMT Club @ ₹29 ONLY"
+                                ? const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(0xFF61007D),
+                                      Color(0xFFB000E3),
+                                    ],
+                                  )
+                                : null,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: isThisItemHovered
+                                  ? const Color(0xFF61007D) // Purple color for hovered item only
+                                  : AppColors.greyColor,
                             ),
                           ),
-                        if (tag['title'] != "BMT Club @ ₹29 ONLY")
-                          Icon(
-                            Icons.arrow_outward,
-                            size: 20,
-                            color: AppColors.greyColor2,
+                          child: Row(
+                            children: [
+                              Text(
+                                title,
+                                style: appTextTheme.bodyMedium?.copyWith(
+                                  foreground: tag['title'] != "BMT Club @ ₹29 ONLY"
+                                      ? null
+                                      : Paint()
+                                    ?..shader = const LinearGradient(
+                                      colors: [
+                                        Color(0xFFFFEA75), // #FFEA75
+                                        Color(0xFFFEE66C), // #FEE66C
+                                        Color(0xFFFDD84E), // #FDD84E
+                                        Color(0xFFF8AF3C), // #F8AF3C
+                                        Color(0xFFBD7611), // #BD7611
+                                      ],
+                                      stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                                    ).createShader(
+                                      const Rect.fromLTWH(0.0, 0.0, 200.0, 70.0),
+                                    ),
+                                  color: tag['title'] != "BMT Club @ ₹29 ONLY"
+                                      ? AppColors.greyColor2
+                                      : tag['isHighlighted'] == true &&
+                                              tag['title'] != "BMT Club @ ₹29 ONLY"
+                                          ? const Color(0XFF6A6A6A)
+                                          : null,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              if (tag['title'] == "BMT Club @ ₹29 ONLY")
+                                ShaderMask(
+                                  shaderCallback: (Rect bounds) {
+                                    return const LinearGradient(
+                                      colors: [
+                                        Color(0xFFFFEA75), // #FFEA75
+                                        Color(0xFFFEE66C), // #FEE66C
+                                        Color(0xFFFDD84E), // #FDD84E
+                                        Color(0xFFF8AF3C), // #F8AF3C
+                                        Color(0xFFBD7611), // #BD7611
+                                      ],
+                                      stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                                    ).createShader(bounds);
+                                  },
+                                  child: Icon(
+                                    Icons.arrow_outward,
+                                    size: 20,
+                                    color: tag['title'] == "BMT Club @ ₹29 ONLY"
+                                        ? Colors.white
+                                        : Colors.white,
+                                  ),
+                                ),
+                              if (tag['title'] != "BMT Club @ ₹29 ONLY")
+                                const Icon(
+                                  Icons.arrow_outward,
+                                  size: 20,
+                                  color: AppColors.greyColor2,
+                                ),
+                            ],
                           ),
-                      ],
+                        ),
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           );
         }),
@@ -164,25 +257,25 @@ class ScrollingServices extends ConsumerWidget {
     );
   }
 
-  void _startContinuousScroll(ScrollController controller, bool isReverse) {
+  void _startContinuousScroll(ScrollController controller, bool isReverse, int rowIndex) {
     const duration = Duration(milliseconds: 20);
     const pixelsPerFrame = 1.0;
 
-    Timer.periodic(duration, (timer) {
+    final timer = Timer.periodic(duration, (timer) {
       if (!controller.hasClients) return;
+      
+      if (_isRowHovered[rowIndex]) return;
 
       final maxScroll = controller.position.maxScrollExtent;
       final currentScroll = controller.offset;
 
       if (isReverse) {
-        // Scroll left
         if (currentScroll <= 0) {
           controller.jumpTo(maxScroll);
         } else {
           controller.jumpTo(currentScroll - pixelsPerFrame);
         }
       } else {
-        // Scroll right
         if (currentScroll >= maxScroll) {
           controller.jumpTo(0);
         } else {
@@ -190,5 +283,7 @@ class ScrollingServices extends ConsumerWidget {
         }
       }
     });
+    
+    _scrollTimers.add(timer);
   }
 }
