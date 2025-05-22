@@ -1,78 +1,79 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
+import '../../../../../core/constants/paths.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 
-class SearchBarProfile extends StatelessWidget {
-  const SearchBarProfile({super.key});
+class SearchProfileBar extends ConsumerWidget {
+  const SearchProfileBar({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        height: 44,
-        decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFFFBB00)),
-          borderRadius: BorderRadius.circular(30),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    return TextField(
+      style: appTextTheme.labelMedium?.copyWith(
+        fontSize: isMobile
+            ? 12
+            : isTablet
+                ? 14
+                : 18,
+        color: Colors.black,
+      ),
+      decoration: InputDecoration(
+        hintText: 'Try searching for "car deep cleaning"',
+        hintStyle: appTextTheme.labelMedium?.copyWith(
+          fontSize: isMobile
+              ? 12
+              : isTablet
+                  ? 14
+                  : 18,
+          color: const Color(0xff6A6A6A),
         ),
-        child: Row(
-          children: [
-            Expanded(
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'Search for "car deep cleaning"',
-                  hintStyle: appTextTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF6A6A6A),
-                  ),
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Icon(
-                      Icons.search,
-                      color: AppColors.greyColor2,
-                      size: 24,
-                    ),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide.none,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide.none,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                ),
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.all(4),
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () {},
-                  customBorder: const CircleBorder(),
-                  child: const Icon(
-                    Icons.search,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ),
-          ],
+        prefixIcon: Padding(
+          padding:
+               EdgeInsets.only(top: isMobile ? 8: isTablet ? 10: 12, bottom:isMobile ? 8: isTablet ? 10: 12,
+                   left: isMobile ? 16: isTablet ? 20:26, right: isMobile ? 6: isTablet ? 8:10),
+          child: Icon(
+            Icons.search,
+            size: isMobile
+                ? 16
+                : isTablet
+                    ? 20
+                    : 24,
+            color: AppColors.greyColor2,
+          ),
+        ),
+        suffixIcon: Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: SvgPicture.asset(
+            SvgPaths.searchIcon,
+            width: isMobile ? 20:isTablet ? 30: 40,
+            height: isMobile ? 20:isTablet ? 30: 40,
+          ),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(50),
+          borderSide:
+              const BorderSide(color: AppColors.orangeColor, width: 1.5),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(50),
+          borderSide:
+              const BorderSide(color: AppColors.orangeColor, width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(50),
+          borderSide:
+              const BorderSide(color: AppColors.orangeColor, width: 1.5),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(50),
+          borderSide:
+              const BorderSide(color: AppColors.orangeColor, width: 1.5),
         ),
       ),
     );

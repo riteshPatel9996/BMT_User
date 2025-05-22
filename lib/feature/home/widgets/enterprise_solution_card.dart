@@ -25,12 +25,9 @@ class EnterpriseSolutionCard extends ConsumerWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 600;
 
-
     return Padding(
-      padding: EdgeInsets.symmetric(
-          horizontal:
-              isMobileDevice ? 16 : 0),
-      child: isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
+      padding: EdgeInsets.symmetric(horizontal: isMobileDevice ? 16 : 0),
+      child: isMobile ? _buildMobileLayout() : _buildDesktopLayout(context),
     );
   }
 
@@ -110,26 +107,43 @@ class EnterpriseSolutionCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildDesktopLayout() {
+  Widget _buildDesktopLayout(BuildContext context) {
     return Container(
+      width: double.infinity,
       height: 600,
-      decoration: BoxDecoration(
-          color: Colors.black87, borderRadius: BorderRadius.circular(12)),
-      child: Row(
+      child: Stack(
         children: [
-          Expanded(
+          Align(
+            alignment: Alignment.centerRight,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                AppPaths.officeChair,
+                height: double.infinity,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: MediaQuery.of(context).size.width*.42,
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 40.h),
+              padding: const EdgeInsets.symmetric(horizontal: 44, vertical: 65),
+              decoration: BoxDecoration(
+                  color: Colors.black87,
+                  borderRadius: BorderRadius.circular(8)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SvgPicture.asset(SvgPaths.bookMyTaskEnterprise),
                   Text('enterprise solutions',
                       style: appTextTheme.labelLarge?.copyWith(
-                        fontSize: 48,
-                          color: AppColors.orangeColor)),
+                          fontSize: 48, color: AppColors.orangeColor)),
+                  verticalSpaceSemiLarge,
                   Expanded(
                     child: ListView.separated(
+                      shrinkWrap: true,
                       itemCount: enterpriseFeatures.length,
                       itemBuilder: (context, index) {
                         return Padding(
@@ -146,6 +160,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                       },
                     ),
                   ),
+                  verticalSpaceSemiLarge,
                   ElevatedButton(
                       style: ElevatedButton.styleFrom(
                           padding: EdgeInsets.symmetric(
@@ -157,22 +172,9 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                       child: Text(
                         'Start your growth journey now!',
                         style: appTextTheme.bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w500),
+                            ?.copyWith(fontSize: 18),
                       ))
                 ],
-              ),
-            ),
-          ),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(12),
-                bottomLeft: Radius.circular(12),
-              ),
-              child: Image.asset(
-                AppPaths.officeChair,
-                fit: BoxFit.cover,
-                height: double.infinity,
               ),
             ),
           ),
@@ -183,10 +185,11 @@ class EnterpriseSolutionCard extends ConsumerWidget {
 
   Row EnterPriseTile(String text, bool isMobile) => Row(children: [
         SvgPicture.asset(SvgPaths.tickOrangeIcon),
+        horizontalSpaceTiny,
         Expanded(
           child: Text(text,
               style: appTextTheme.displayMedium?.copyWith(
-                  color: Colors.white, fontSize: isMobile ? 18 : 24)),
+                  color: Colors.white, fontSize: isMobile ? 18 : 23)),
         )
       ]);
 }

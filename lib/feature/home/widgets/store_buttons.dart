@@ -27,8 +27,8 @@ class StoreButtons extends StatelessWidget {
     final iconSize = isDesktop ? 30.0 : 24.0;
     final horizontalPadding = isDesktop ? 19.0 : 14.0;
     final verticalPadding = isDesktop ? 8.0 : 6.0;
-    final fontSize = isDesktop ? 18.0 : 14.0;
-    final smallFontSize = isDesktop ? 10.0 : 8.0;
+    final fontSize = isDesktop ? 20.0 : 14.0;
+    final smallFontSize = isDesktop ? 12.0 : 8.0;
     
     return Container(
       constraints: BoxConstraints(
@@ -57,7 +57,7 @@ class StoreButtons extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Download on the',
+                  'GET IT ON',
                   style: appTextTheme.headlineSmall?.copyWith(
                       color: isBlack ? AppColors.blackColor2 : Colors.white,
                       fontSize: smallFontSize),

@@ -10,8 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class DiscountServicesWidget extends ConsumerStatefulWidget {
-  const DiscountServicesWidget({super.key, required this.width});
-  final double width;
+  const DiscountServicesWidget({super.key,});
 
   @override
   ConsumerState<DiscountServicesWidget> createState() => _DiscountServicesWidgetState();
@@ -21,158 +20,153 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(categoriesProvider);
-    final horizontalPadding = widget.width * 0.1;
     final ScrollController scrollController = ScrollController();
     final bool isMobile = MediaQuery.of(context).size.width < 600;
     final isMobileDevice = ref.watch(checkDeviceProvider);
 
-    return Padding(
-      padding:
-      EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : horizontalPadding),
-      child: Column(
-        children: [
-          verticalSpaceRegular,
-          categoriesAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stackTrace) {
-              return Center(
-              child: Text('Error: ${error.toString()}'),
-            );},
-            data: (categories) {
-              if (categories.isEmpty) {
-                return const Center(child: Text('No categories found'));
-              }
+    return Column(
+      children: [
+        verticalSpaceRegular,
+        categoriesAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) {
+            return Center(
+            child: Text('Error: ${error.toString()}'),
+          );},
+          data: (categories) {
+            if (categories.isEmpty) {
+              return const Center(child: Text('No categories found'));
+            }
 
-              if (isMobile) {
-                return SizedBox(
-                  height: isMobileDevice ? 250 : 320,
-                  child: GridView.builder(
-                    shrinkWrap: true,
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.all(4),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 1,
-                      crossAxisSpacing: 1,
-                      mainAxisSpacing: 1,
-                    ),
-                    itemCount: categories.length,
-                    itemBuilder: (context, index) {
-                      return GestureDetector(
-                        onTap: () {
-                          ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
-                          context.router.push(const TaskCategoriesRoute());
-                        },
-                        behavior: HitTestBehavior.opaque,
-                        child: ServiceItemCard(
-                          category: categories[index],
-                        ),
-                      );
-                    },
+            if (isMobile) {
+              return SizedBox(
+                height: isMobileDevice ? 250 : 320,
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.all(4),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 1,
+                    crossAxisSpacing: 1,
+                    mainAxisSpacing: 1,
                   ),
-                );
-              } else {
-                final cardHeight = isMobileDevice ? 112.0 : 144.0;
-                final listHeight = cardHeight;
-                
-                return Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    ShaderMask(
-                      shaderCallback: (Rect bounds) {
-                        return LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [
-                            Colors.white.withOpacity(0),
-                            Colors.white,
-                            Colors.white,
-                            Colors.white.withOpacity(0.0),
-                          ],
-                          stops: const [0.0, 0.05, 0.95, 1.0],
-                        ).createShader(bounds);
+                  itemCount: categories.length,
+                  itemBuilder: (context, index) {
+                    return GestureDetector(
+                      onTap: () {
+                        ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
+                        context.router.push(const TaskCategoriesRoute());
                       },
-                      blendMode: BlendMode.dstIn,
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          return SizedBox(
-                            height: listHeight,
-                            child: ListView.separated(
-                              controller: scrollController,
-                              scrollDirection: Axis.horizontal,
-                              itemCount: categories.length,
-                              itemBuilder: (context, index) {
-                                return MouseRegion(
-                                  cursor: SystemMouseCursors.click,
-                                  child: HoverableServiceCard(
-                                    onTap: () {
-                                      context.router.push(const ServiceWebRoute());
-                                    },
-                                    category: categories[index],
-                                  ),
-                                );
-                              },
-                              separatorBuilder: (BuildContext context, int index) {
-                                return horizontalSpaceSmall;
-                              },
-                            ),
+                      behavior: HitTestBehavior.opaque,
+                      child: ServiceItemCard(
+                        category: categories[index],
+                      ),
+                    );
+                  },
+                ),
+              );
+            } else {
+              final cardHeight = isMobileDevice ? 112.0 : 144.0;
+              final listHeight = cardHeight;
+
+              return Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  ShaderMask(
+                    shaderCallback: (Rect bounds) {
+                      return LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          Colors.white.withOpacity(0),
+                          Colors.white,
+                          Colors.white,
+                          Colors.white.withOpacity(0.0),
+                        ],
+                        stops: const [0.0, 0.05, 0.95, 1.0],
+                      ).createShader(bounds);
+                    },
+                    blendMode: BlendMode.dstIn,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SizedBox(
+                          height: listHeight,
+                          child: ListView.separated(
+                            controller: scrollController,
+                            scrollDirection: Axis.horizontal,
+                            itemCount: categories.length,
+                            itemBuilder: (context, index) {
+                              return MouseRegion(
+                                cursor: SystemMouseCursors.click,
+                                child: HoverableServiceCard(
+                                  onTap: () {
+                                    context.router.push(const ServiceWebRoute());
+                                  },
+                                  category: categories[index],
+                                ),
+                              );
+                            },
+                            separatorBuilder: (BuildContext context, int index) {
+                              return horizontalSpaceSmall;
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  // Left Arrow
+                  Positioned(
+                    left: -16,
+                    top: cardHeight / 3,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: IconButton(
+                        onPressed: () {
+                          scrollController.animateTo(
+                            scrollController.offset - 300,
+                            duration: const Duration(milliseconds: 500),
+                            curve: Curves.easeInOut,
                           );
                         },
-                      ),
-                    ),
-                    // Left Arrow
-                    Positioned(
-                      left: -16,
-                      top: cardHeight / 3,
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: IconButton(
-                          onPressed: () {
-                            scrollController.animateTo(
-                              scrollController.offset - 300,
-                              duration: const Duration(milliseconds: 500),
-                              curve: Curves.easeInOut,
-                            );
-                          },
-                          icon: const Icon(
-                            size: 30,
-                            Icons.chevron_left,
-                            color: AppColors.orangeColor,
-                          ),
+                        icon: const Icon(
+                          size: 40,
+                          Icons.chevron_left,
+                          color: AppColors.orangeColor,
                         ),
                       ),
                     ),
-                    // Right Arrow
-                    Positioned(
-                      top: cardHeight/3,
-                      right: -16,
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: IconButton(
-                          onPressed: () {
-                            scrollController.animateTo(
-                              scrollController.offset + 300,
-                              duration: const Duration(milliseconds: 500),
-                              curve: Curves.easeInOut,
-                            );
-                          },
-                          icon: const Icon(
-                            size: 30,
-                            Icons.chevron_right,
-                            color: AppColors.orangeColor,
-                          ),
+                  ),
+                  // Right Arrow
+                  Positioned(
+                    top: cardHeight/3,
+                    right: -16,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: IconButton(
+                        onPressed: () {
+                          scrollController.animateTo(
+                            scrollController.offset + 300,
+                            duration: const Duration(milliseconds: 500),
+                            curve: Curves.easeInOut,
+                          );
+                        },
+                        icon: const Icon(
+                          size: 40,
+                          Icons.chevron_right,
+                          color: AppColors.orangeColor,
                         ),
                       ),
                     ),
-                  ],
-                );
-              }
-            },
-          ),
-        ],
-      ),
+                  ),
+                ],
+              );
+            }
+          },
+        ),
+      ],
     );
   }
 }

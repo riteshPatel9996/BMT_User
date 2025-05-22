@@ -236,7 +236,7 @@ class InteriorDesignServices extends ConsumerWidget {
 
   Widget _buildDesignerItem(String text, bool isMobileDevice) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Container(
@@ -322,31 +322,32 @@ class InteriorDesignServices extends ConsumerWidget {
                     ),
                   ),
                   verticalSpaceMedium,
-                  ElevatedButton(
-                    onPressed: () {
+                  InkWell(
+                    onTap: (){
                       context.router.push(const InteriorRoute());
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: AppColors.primary,
+                      ),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
+                        horizontal: 16,
                         vertical: 16,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                      child:  Text(
+                        'Explore our offerings',
+                        style: appTextTheme.labelMedium
+                            ?.copyWith(color: Colors.white),
                       ),
                     ),
-                    child: Text(
-                      'Explore our offerings',
-                      style: appTextTheme.labelMedium
-                          ?.copyWith(color: Colors.white),
-                    ),
-                  ),
+                  )
                 ],
               ),
             ),
           ),
-          Expanded(
+          SizedBox(
+            width: MediaQuery.of(context).size.width*0.5 ,
             child: ClipRRect(
               borderRadius: const BorderRadius.all(
                 Radius.circular(12),

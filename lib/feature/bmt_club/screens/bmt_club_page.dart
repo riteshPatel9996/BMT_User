@@ -9,13 +9,9 @@ import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
-import '../web_widgets/benefits_grid.dart';
-import '../web_widgets/coupon_code.dart';
-import '../web_widgets/hero_section.dart';
-import '../web_widgets/testimonial_section.dart';
+import '../web_widgets/bmt_club_body_web.dart';
 import '../widgets/benefits_list.dart';
 import '../widgets/club_header.dart';
-import '../web_widgets/additional_benefits_grid.dart';
 
 @RoutePage()
 class BmtClubPage extends StatelessWidget {
@@ -23,6 +19,7 @@ class BmtClubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     return kIsWeb
         ? Scaffold(
             body: Container(
@@ -35,46 +32,19 @@ class BmtClubPage extends StatelessWidget {
             ])),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final maxWidth = constraints.maxWidth;
                 return Column(
                   children: [
-                    const TopNavBarWeb(),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            HeroSection(maxWidth: maxWidth),
-                            verticalSpaceLarge,
-                            BenefitsGrid(
-                              maxWidth: maxWidth,
+                            const TopNavBarWeb(),
+                            const BmtClubBodyWeb(
+                              maxWidth: double.maxFinite,
                             ),
                             verticalSpaceLarge100,
-                            SignUpButtonWidget(
-                              maxWidth: maxWidth,
-                            ),
-                            verticalSpaceLarge100,
-                            const BuildServiceCard(),
-                            verticalSpaceLarge100,
-                            Center(
-                              child: Text(
-                                "Impressed already?",
-                                style: appTextTheme.titleLarge?.copyWith(
-                                    fontSize: 48, color: Colors.white),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                            verticalSpaceLarge,
-                            AdditionalBenefitsGrid(
-                              maxWidth: maxWidth,
-                            ),
-                            verticalSpaceLarge,
-                            TestimonialSection(maxWidth: maxWidth),
-                            verticalSpaceLarge,
-                            const CouponCode(),
-                            verticalSpaceLarge100,
-                            WebFooterSection(),
-                            verticalSpaceLarge200,
-                            verticalSpaceLarge200,
+                            const WebFooterSection(),
                             verticalSpaceLarge200,
                           ],
                         ),
@@ -347,111 +317,7 @@ class BmtClubPage extends StatelessWidget {
                                 },
                               ),
                             ),
-                            Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Image.asset(AppPaths.card),
-                                Positioned(
-                                  bottom: 40,
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        'Got a coupon code?',
-                                        style:
-                                            appTextTheme.titleMedium?.copyWith(
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                      verticalSpaceSmall,
-                                      Text(
-                                        'Redeem now',
-                                        style: appTextTheme.headlineSmall
-                                            ?.copyWith(
-                                                fontSize: 18,
-                                                foreground: Paint()
-                                                  ..shader =
-                                                      const LinearGradient(
-                                                    colors: [
-                                                      Color(0xffFFEA75),
-                                                      Color(0xffFEE66C),
-                                                      Color(0xffFDD84E),
-                                                      Color(0xffF8AF3C),
-                                                      Color(0xffBD7611),
-                                                    ],
-                                                    stops: [
-                                                      0.0,
-                                                      0.25,
-                                                      0.5,
-                                                      0.75,
-                                                      1.0
-                                                    ],
-                                                  ).createShader(
-                                                    const Rect.fromLTWH(
-                                                        0.0, 0.0, 200.0, 70.0),
-                                                  ),
-                                                decoration:
-                                                    TextDecoration.underline,
-                                                decorationColor:
-                                                    const Color(0xffBD7611)),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            verticalSpaceLargest,
-                            SymmetricPadding(
-                              child: Container(
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      gradient: const LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          stops: [-4, 1],
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            Color(0xffB000E3),
-                                            Color(0xff61007D),
-                                          ])),
-                                  child: const Padding(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 24),
-                                    child: FrequentlyWidget(),
-                                  )),
-                            ),
-                            verticalSpaceMedium,
-                            SymmetricPadding(
-                              child: Container(
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      gradient: const LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          stops: [0.1, 1],
-                                          end: Alignment.bottomCenter,
-                                          colors: [
-                                            Color(0xff62027e),
-                                            Color(0xffaf01e4),
-                                          ])),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 24),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          "Terms & Conditions",
-                                          style: appTextTheme.titleMedium
-                                              ?.copyWith(color: Colors.white),
-                                        ),
-                                        const Icon(
-                                          Icons.keyboard_arrow_down,
-                                          color: Colors.white,
-                                        ),
-                                      ],
-                                    ),
-                                  )),
-                            ),
+                            const CardWidgetMobile(),
                             verticalSpaceLarge100
                           ],
                         ),
@@ -711,6 +577,125 @@ class _FAQWidgetState extends State<FrequentlyWidget> {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+
+class CardWidgetMobile extends StatelessWidget {
+  const CardWidgetMobile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return  Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            Image.asset(AppPaths.card,),
+            Positioned(
+              bottom: 40,
+              child: Column(
+                children: [
+                  Text(
+                    'Got a coupon code?',
+                    style:
+                    appTextTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
+                  verticalSpaceSmall,
+                  Text(
+                    'Redeem now',
+                    style: appTextTheme.headlineSmall
+                        ?.copyWith(
+                        fontSize: 18,
+                        foreground: Paint()
+                          ..shader =
+                          const LinearGradient(
+                            colors: [
+                              Color(0xffFFEA75),
+                              Color(0xffFEE66C),
+                              Color(0xffFDD84E),
+                              Color(0xffF8AF3C),
+                              Color(0xffBD7611),
+                            ],
+                            stops: [
+                              0.0,
+                              0.25,
+                              0.5,
+                              0.75,
+                              1.0
+                            ],
+                          ).createShader(
+                            const Rect.fromLTWH(
+                                0.0, 0.0, 200.0, 70.0),
+                          ),
+                        decoration:
+                        TextDecoration.underline,
+                        decorationColor:
+                        const Color(0xffBD7611)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        verticalSpaceLargest,
+        SymmetricPadding(
+          child: Container(
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      stops: [-4, 1],
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xffB000E3),
+                        Color(0xff61007D),
+                      ])),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(
+                    horizontal: 16, vertical: 24),
+                child: FrequentlyWidget(),
+              )),
+        ),
+        verticalSpaceMedium,
+        SymmetricPadding(
+          child: Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      stops: [0.1, 1],
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xff62027e),
+                        Color(0xffaf01e4),
+                      ])),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 16, vertical: 24),
+                child: Row(
+                  mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "Terms & Conditions",
+                      style: appTextTheme.titleMedium
+                          ?.copyWith(color: Colors.white),
+                    ),
+                    const Icon(
+                      Icons.keyboard_arrow_down,
+                      color: Colors.white,
+                    ),
+                  ],
+                ),
+              )),
+        ),
       ],
     );
   }

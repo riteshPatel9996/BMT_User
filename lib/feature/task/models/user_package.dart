@@ -1,0 +1,150 @@
+import 'dart:convert';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+
+class UserPackage {
+final int? id;
+final DateTime? createdAt;
+final DateTime? updatedAt;
+final int? packageId;
+final int? primaryTotal;
+final int? primaryUsed;
+final String? primaryUnit;
+final int? secondaryTotal;
+final int? secondaryUsed;
+final String? secondaryUnit;
+final int? selectedServiceOptionId;
+final BreakDownPrice? pricingBreakdown;
+final PackageUsages? packageUsages;
+final Package? package;
+
+UserPackage({
+this.id,
+this.createdAt,
+this.updatedAt,
+this.packageId,
+this.primaryTotal,
+this.primaryUsed,
+this.primaryUnit,
+this.secondaryTotal,
+this.secondaryUsed,
+this.secondaryUnit,
+this.selectedServiceOptionId,
+this.pricingBreakdown,
+this.packageUsages,
+this.package,
+});
+
+factory UserPackage.fromRawJson(String str) => UserPackage.fromJson(json.decode(str));
+
+String toRawJson() => json.encode(toJson());
+
+factory UserPackage.fromJson(Map<String, dynamic> json) => UserPackage(
+id: json["id"],
+createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+packageId: json["package_id"],
+primaryTotal: json["primary_total"],
+primaryUsed: json["primary_used"],
+primaryUnit: json["primary_unit"],
+secondaryTotal: json["secondary_total"],
+secondaryUsed: json["secondary_used"],
+secondaryUnit: json["secondary_unit"],
+selectedServiceOptionId: json["selected_service_option_id"],
+pricingBreakdown: json["pricing_breakdown"] == null ? null : BreakDownPrice.fromJson(json["pricing_breakdown"]),
+packageUsages: json["package_usages"] == null ? null : PackageUsages.fromJson(json["package_usages"]),
+package: json["package"] == null ? null : Package.fromJson(json["package"]),
+);
+
+Map<String, dynamic> toJson() => {
+"id": id,
+"created_at": createdAt?.toIso8601String(),
+"updated_at": updatedAt?.toIso8601String(),
+"package_id": packageId,
+"primary_total": primaryTotal,
+"primary_used": primaryUsed,
+"primary_unit": primaryUnit,
+"secondary_total": secondaryTotal,
+"secondary_used": secondaryUsed,
+"secondary_unit": secondaryUnit,
+"selected_service_option_id": selectedServiceOptionId,
+"pricing_breakdown": pricingBreakdown?.toJson(),
+"package_usages": packageUsages?.toJson(),
+"package": package?.toJson(),
+};
+}
+
+class PackageUsages {
+final int? maxUsagePerDuration;
+final String? durationUnit;
+
+PackageUsages({
+this.maxUsagePerDuration,
+this.durationUnit,
+});
+
+factory PackageUsages.fromRawJson(String str) => PackageUsages.fromJson(json.decode(str));
+
+String toRawJson() => json.encode(toJson());
+
+factory PackageUsages.fromJson(Map<String, dynamic> json) => PackageUsages(
+maxUsagePerDuration: json["max_usage_per_duration"],
+durationUnit: json["duration_unit"],
+);
+
+Map<String, dynamic> toJson() => {
+"max_usage_per_duration": maxUsagePerDuration,
+"duration_unit": durationUnit,
+};
+}
+
+class Package {
+final int? id;
+final String? name;
+final String? description;
+final String? packageType;
+final int? serviceId;
+final int? startingPrice;
+final int? averageServiceDuration;
+final List<int>? categoryIds;
+final List<String>? categoryNames;
+
+Package({
+this.id,
+this.name,
+this.description,
+this.packageType,
+this.serviceId,
+this.startingPrice,
+this.averageServiceDuration,
+this.categoryIds,
+this.categoryNames,
+});
+
+factory Package.fromRawJson(String str) => Package.fromJson(json.decode(str));
+
+String toRawJson() => json.encode(toJson());
+
+factory Package.fromJson(Map<String, dynamic> json) => Package(
+id: json["id"],
+name: json["name"],
+description: json["description"],
+packageType: json["package_type"],
+serviceId: json["service_id"],
+startingPrice: json["starting_price"],
+averageServiceDuration: json["average_service_duration"],
+categoryIds: json["category_ids"] == null ? [] : List<int>.from(json["category_ids"]),
+categoryNames: json["category_names"] == null ? [] : List<String>.from(json["category_names"]),
+);
+
+Map<String, dynamic> toJson() => {
+"id": id,
+"name": name,
+"description": description,
+"package_type": packageType,
+"service_id": serviceId,
+"starting_price": startingPrice,
+"average_service_duration": averageServiceDuration,
+"category_ids": categoryIds == null ? [] : List<dynamic>.from(categoryIds!.map((x) => x)),
+"category_names": categoryNames == null ? [] : List<dynamic>.from(categoryNames!.map((x) => x)),
+};
+}

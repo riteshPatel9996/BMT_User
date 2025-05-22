@@ -22,8 +22,16 @@ class MembershipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final horizontalPadding = isMobile ? 16.0 : isTablet ? 32.0 : MediaQuery.of(context).size.width * 0.12;
-    final verticalPadding = isMobile ? 16.0 : isTablet ? 40.0 : 80.0;
+    final horizontalPadding = isMobile
+        ? 16.0
+        : isTablet
+            ? 32.0
+            : 176.0;
+    final verticalPadding = isMobile
+        ? 16.0
+        : isTablet
+            ? 40.0
+            : 80.0;
 
     return Column(
       children: [
@@ -43,7 +51,7 @@ class MembershipCard extends StatelessWidget {
               horizontal: horizontalPadding,
               vertical: verticalPadding,
             ),
-            child: isTablet 
+            child: isTablet
                 ? _buildMobileLayout(context, isMobile)
                 : _buildDesktopLayout(context),
           ),
@@ -93,12 +101,11 @@ class MembershipCard extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              flex: 3,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SvgPicture.asset(SvgPaths.bookMyTaskPlusIcon),
-                  const SizedBox(height: 16),
+                  verticalSpaceMedium,
                   Text(
                     'Qorem ipsum dolor sit amet, consectetur adipiscing elit. Et iam eu turpis molestie, dictum est a, mattis tellus. ',
                     style: appTextTheme.displayMedium?.copyWith(
@@ -106,7 +113,7 @@ class MembershipCard extends StatelessWidget {
                       fontSize: 18,
                     ),
                   ),
-                  verticalSpaceRegular,
+                  verticalSpaceMedium,
                   ..._buildBenefitsList(),
                   const SizedBox(height: 24),
                   _buildBuyNowButton(),
@@ -115,7 +122,6 @@ class MembershipCard extends StatelessWidget {
             ),
             const SizedBox(width: 77),
             Expanded(
-              flex: 3,
               child: GridView.count(
                 shrinkWrap: true,
                 crossAxisCount: 4,
@@ -155,20 +161,11 @@ class MembershipCard extends StatelessWidget {
   }
 
   Widget _buildBuyNowButton() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
-        final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-        final screenWidth = MediaQuery.of(context).size.width;
-        
-        // Calculate button sizing based on container width
-        final buyButtonWidthRatio = isMobile ? 0.4 : 0.45;
-        final buyButtonWidth = constraints.maxWidth * buyButtonWidthRatio;
-        
-        // Calculate responsive padding
-        final horizontalPadding = screenWidth * 0.03;
-        
-        return Container(
+    return LayoutBuilder(builder: (context, constraints) {
+      final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+      final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+
+      return Container(
           decoration: BoxDecoration(
             color: const Color(0XFFa34dbb),
             borderRadius: BorderRadius.circular(8),
@@ -177,37 +174,29 @@ class MembershipCard extends StatelessWidget {
               color: const Color(0xFFFEEA75),
             ),
           ),
-          child: Stack(
-            alignment: Alignment.centerRight,
-            children: [
-              // Left text with proper padding for overlap
-              Padding(
-                padding: EdgeInsets.only(
-                  left: horizontalPadding,
-                  right: buyButtonWidth + horizontalPadding,
-                  top: 16,
-                  bottom: 16,
-                ),
-                child: Center(
-                  child: Text(
-                    'Save upto ₹24,000 a year',
-                    style: appTextTheme.labelMedium?.copyWith(
-                      color: Colors.white,
-                      fontSize: isMobile ? 14 : isTablet ? 16 : 18,
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 29, top: 10, bottom: 10),
+                    child: Text(
+                      'Save upto ₹24,000 a year',
+                      style: appTextTheme.labelMedium?.copyWith(
+                        color: Colors.white,
+                        fontSize: isMobile
+                            ? 14
+                            : isTablet
+                                ? 16
+                                : 18,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
                   ),
                 ),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Container(
-                  width: buyButtonWidth,
-                  padding: EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: horizontalPadding,
-                  ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [
@@ -222,26 +211,23 @@ class MembershipCard extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'Buy Now @599',
-                        style: appTextTheme.displayMedium?.copyWith(
-                          color: AppColors.primary,
-                          fontSize: isMobile ? 16 : isTablet ? 18 : 20,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
+                  child: Text(
+                    "Buy Now @599",
+                    style: appTextTheme.displayMedium?.copyWith(
+                      color: AppColors.primary,
+                      fontSize: isMobile
+                          ? 16
+                          : isTablet
+                              ? 18
+                              : 24,
                     ),
+                    textAlign: TextAlign.center,
                   ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }
-    );
+                )
+              ],
+            ),
+          ));
+    });
   }
 
   Widget _buildBenefitItem(String text) {
@@ -249,10 +235,15 @@ class MembershipCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          SvgPicture.asset(SvgPaths.membershipTickIcon),
-          const SizedBox(width: 8),
+          SvgPicture.asset(
+            SvgPaths.membershipTickIcon,
+            height: 26,
+            width: 26,
+          ),
+          verticalSpaceSmall,
           Expanded(
-            child: Text(text, style: appTextTheme.bodyMedium),
+            child: Text(text,
+                style: appTextTheme.bodyMedium?.copyWith(fontSize: 17)),
           ),
         ],
       ),
@@ -262,8 +253,12 @@ class MembershipCard extends StatelessWidget {
   Widget _buildCelebrationBanner(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final horizontalPadding = isMobile ? 16.0 : isTablet ? 32.0 : MediaQuery.of(context).size.width * 0.12;
-    
+    final horizontalPadding = isMobile
+        ? 16.0
+        : isTablet
+            ? 32.0
+            : MediaQuery.of(context).size.width * 0.12;
+
     return Container(
       width: double.infinity,
       height: 56,
@@ -284,11 +279,14 @@ class MembershipCard extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             'Celebrating 10 years of excellence',
-            style: appTextTheme.titleLarge
-                ?.copyWith(
-                  color: Colors.white, 
-                  fontSize: isMobile ? 16 : isTablet ? 18 : 20,
-                ),
+            style: appTextTheme.titleLarge?.copyWith(
+              color: Colors.white,
+              fontSize: isMobile
+                  ? 16
+                  : isTablet
+                      ? 18
+                      : 32,
+            ),
           ),
         ],
       ),

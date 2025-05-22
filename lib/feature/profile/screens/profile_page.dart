@@ -1,24 +1,21 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
-import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/about_us/about_us_screen.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
-import 'package:bookmytask/feature/bmt_club/screens/bmt_club_page.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/bmt_wallet/bmt_club_wallet.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/edit_profile.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/help_and_support/help_and_support.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/refer_and_earn/refer_and_earn.dart';
-import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/your_booking_plane.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_body.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/theme/text_theme.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
 import '../widgets/profile_header_card.dart';
@@ -37,6 +34,8 @@ class ProfilePage extends ConsumerStatefulWidget {
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final userDetails = ref.watch(fetchCurrentUserProvider);
     return kIsWeb
         ? Scaffold(
@@ -46,18 +45,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 return Column(
                   children: [
                     const TopNavBarWeb(),
+                    verticalSpaceSemiLarge,
+                    const ProfileSubHeaderCommon(),
+                    verticalSpaceMediumLarge,
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            ProfileSubHeaderCommon(
-                                maxWidth: constraints.maxWidth),
-                            ProfileBody(
-                              maxWidth: constraints.maxWidth,
-                            ),
-                            verticalSpaceRegular,
-                            WebFooterSection(),
+                            const ProfileBody(),
+                            verticalSpaceLarge100,
+                            const WebFooterSection(),
                           ],
                         ),
                       ),

@@ -5,7 +5,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/home/providers/selected_category_provider.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
-import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
+import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_sevices.dart';
 import 'package:bookmytask/feature/task/widgets/task_lisitng.dart';

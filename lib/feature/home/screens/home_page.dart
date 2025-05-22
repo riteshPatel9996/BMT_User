@@ -66,38 +66,46 @@ class _HomePageState extends ConsumerState<HomePage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             verticalSpaceMediumLarge,
-                            const SearchBarHome(),
-                            verticalSpaceMediumLarge,
-                            DiscountServicesWidget(width: constraints.maxWidth),
-                            verticalSpaceSemiLarge,
-                            verticalSpaceSmall,
-                            TerminologyAndExerciseWidget(
-                              width: constraints.maxWidth,
-                              testimonialChewieController:
-                                  _testimonialChewieController,
-                              expertiseChewieController:
-                                  _expertiseChewieController,
-                              isTestimonialMuted: isTestimonialMuted,
-                              isExpertiseMuted: isExpertiseMuted,
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isMobile ? 20 : 267,
+                              ),                              child: const SearchBarHome(),
                             ),
-                            verticalSpaceLarge100,
-                            verticalSpaceMoreThanRegular,
+                            verticalSpaceMediumLarge,
+                            Padding(
+                              padding:
+                              EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 121),
+                              child: DiscountServicesWidget(),
+                            ),
+                            const SizedBox(height: 69,),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: isMobile ? 20  : isTablet ? 24 :122),
+                              child: TerminologyAndExerciseWidget(
+                                width: constraints.maxWidth,
+                                testimonialChewieController:
+                                    _testimonialChewieController,
+                                expertiseChewieController:
+                                    _expertiseChewieController,
+                                isTestimonialMuted: isTestimonialMuted,
+                                isExpertiseMuted: isExpertiseMuted,
+                              ),
+                            ),
+                            verticalSpaceLarge120,
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: _buildMiddleText(isMobile, isTablet: isTablet),
                             ),
-                            verticalSpaceLarge100,
-                            verticalSpaceMoreThanRegular,
+                            verticalSpaceLarge120,
                             const TodayDiscountedServices(),
-                            verticalSpaceLarge100,
+                            verticalSpaceLarge120,
                             const MembershipCard(),
-                            verticalSpaceLarge100,
+                            verticalSpaceLarge120,
                             ScrollingServices(width: constraints.maxWidth),
                             verticalSpaceLargest,
                             InteriorDesignServices(width: constraints.maxWidth),
                             verticalSpaceLarge100,
                             const ServiceCategoryBar(),
-                            verticalSpaceLarge100,
+                            verticalSpaceMediumLarge,
                             Container(
                               color: const Color(0XFFF2F2F2),
                               child:  Padding(
@@ -136,9 +144,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const SearchBarHome(),
-                          DiscountServicesWidget(
-                              width: MediaQuery.of(context).size.width),
+                          Padding(
+                            padding :EdgeInsets.symmetric( horizontal: isMobile ? 20 : 267,),
+                            child: const SearchBarHome(),
+                          ),
+                          Padding(
+                            padding:
+                            EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 121),
+                            child: const DiscountServicesWidget(),
+                          ),
                           verticalSpaceMedium,
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),

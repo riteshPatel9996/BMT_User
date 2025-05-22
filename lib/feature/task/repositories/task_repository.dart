@@ -11,6 +11,7 @@ import 'package:bookmytask/feature/task/models/service_note_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart';
 import 'package:bookmytask/feature/task/models/tag.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/supabase_task_repository.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,4 +54,6 @@ abstract class TaskRepository {
   });
 
   Future<Either<Failure, List<BookingModel>>> fetchAllBookings();
+
+  Future<Either<Failure, List<UserPackage>>> getUserPackageBookings();
 }

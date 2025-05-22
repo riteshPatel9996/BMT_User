@@ -1,7 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
-import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -10,6 +9,7 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/app_utiles.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
+import '../../../../service/web_widgets/bmt_assurance.dart';
 import '../../../../user/model/address_model.dart';
 import '../../../widgets/contact_details_widget.dart';
 

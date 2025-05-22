@@ -1,5 +1,6 @@
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/constants/paths.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../widgets/payment_method_item.dart';
@@ -7,19 +8,19 @@ import '../../widgets/payment_methods_section.dart';
 import '../../widgets/wallet_card.dart';
 
 class PaymentCard extends StatelessWidget {
-   PaymentCard({required this.maxWidth,super.key});
-  double maxWidth;
+   PaymentCard({super.key});
   @override
   Widget build(BuildContext context) {
-    final isSmallScreen = maxWidth < 768;
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WalletScreenWidgets(
-          maxWidth:maxWidth,
+        isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
+        const WalletScreenWidgets(
         ),
-        verticalSpaceRegular,
+        verticalSpaceSemiLarge,
         const PaymentMethodsSection(
           title: "Cards",
           widget: Column(
@@ -47,25 +48,24 @@ class PaymentCard extends StatelessWidget {
             ],
           ),
         ),
-        verticalSpaceRegular,
+        verticalSpaceMediumLarge,
         const PaymentMethodsSection(
             title: "UPI",
             widget: Column(
               children: [
                 PaymentMethodItem(
-                  icon: SvgPaths.pay,
+                  icon: SvgPaths.upi,
                   title: "BHIM UPI",
                 ),
                 PaymentMethodItem(
-                  icon: SvgPaths.pay,
+                  icon: SvgPaths.upi,
                   title: "Add new UPI ID",
                   showAddButton: true,
                   showArrow: false,
                 ),
               ],
             )),
-        verticalSpaceRegular,
-
+        verticalSpaceMediumLarge,
         const PaymentMethodsSection(
           title: "Wallet",
           widget: PaymentMethodItem(
@@ -74,11 +74,11 @@ class PaymentCard extends StatelessWidget {
             balance: "₹89.23",
           ),
         ),
-        verticalSpaceRegular,
+        verticalSpaceMediumLarge,
         const PaymentMethodsSection(
           title: "Netbanking",
           widget: PaymentMethodItem(
-            icon: SvgPaths.accountBalance,
+            icon: SvgPaths.bankAccount,
             title: "Netbanking",
             showAddButton: true,
             showArrow: false,

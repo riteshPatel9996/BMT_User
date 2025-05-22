@@ -1,14 +1,21 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
+import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
+import 'package:bookmytask/feature/service/web_widgets/club_category_card.dart';
 import 'package:bookmytask/feature/task/screens/web/web_task_details_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
+import '../../home/widgets/app_promotion.dart';
+import '../../task/widgets/task_category_filter.dart';
 
 class ServiceBody extends StatefulWidget {
-  ServiceBody({required this.maxWidth, super.key});
-  double maxWidth;
+  ServiceBody({super.key});
 
   @override
   State<ServiceBody> createState() => _ServiceBodyState();
@@ -17,489 +24,341 @@ class ServiceBody extends StatefulWidget {
 class _ServiceBodyState extends State<ServiceBody> {
   int selectedIndex = 0;
 
+  final List<Map<String, dynamic>> bestSellerCard = [
+    {
+      "cardTitle": "Inspection Visit",
+      "price": "₹150 / 30 minutes",
+      "image": AppPaths.tableImg,
+      "bulletPoints": [
+        "Inspection & estimation of time & Spares for electrical work.",
+        "Electrical works of any kind like repairs, installation or new work.",
+        "Billed on actual hours utilised and basic consumables included."
+      ],
+    },
+    {
+      "cardTitle": "Minor Repair",
+      "price": "₹200 / 45 minutes",
+      "image": AppPaths.tableImg,
+      "bulletPoints": [
+        "Repair of switches, sockets, and minor fixtures.",
+        "Quick troubleshooting and fixes.",
+        "Includes basic consumables.",
+      ],
+    },
+    {
+      "cardTitle": "Fan Installation",
+      "price": "₹250 / 1 hour",
+      "image": AppPaths.tableImg,
+      "bulletPoints": [
+        "Installation of ceiling or wall fans.",
+        "Wiring and mounting included.",
+        "Safety check post-installation.",
+      ],
+    },
+  ];
+  final List<Map<String, dynamic>> smallTasksCards = [
+    {
+      "cardTitle": "Inspection Visit",
+      "price": "₹150 / 30 minutes",
+      "image": AppPaths.card,
+      "bulletPoints": [
+        "Inspection and consultation for electrical work.",
+        "Basic diagnostic of the work to be performed.",
+        "Estimation of time and spares required for the work.",
+      ],
+    },
+    {
+      "cardTitle": "Minor Repair",
+      "price": "₹200 / 45 minutes",
+      "image": AppPaths.card3x,
+      "bulletPoints": [
+        "Repair of switches, sockets, and minor fixtures.",
+        "Quick troubleshooting and fixes.",
+        "Includes basic consumables.",
+      ],
+    },
+    {
+      "cardTitle": "Fan Installation",
+      "price": "₹250 / 1 hour",
+      "image": AppPaths.card4x,
+      "bulletPoints": [
+        "Installation of ceiling or wall fans.",
+        "Wiring and mounting included.",
+        "Safety check post-installation.",
+      ],
+    },
+  ];
+  final List<Map<String, dynamic>> bigTasksCards = [
+    {
+      "cardTitle": "Inspection Visit",
+      "price": "₹150 / 30 minutes",
+      "image": AppPaths.card,
+      "bulletPoints": [
+        "Inspection and consultation for electrical work.",
+        "Basic diagnostic of the work to be performed.",
+        "Estimation of time and spares required for the work.",
+      ],
+    },
+    {
+      "cardTitle": "Minor Repair",
+      "price": "₹200 / 45 minutes",
+      "image": AppPaths.card3x,
+      "bulletPoints": [
+        "Repair of switches, sockets, and minor fixtures.",
+        "Quick troubleshooting and fixes.",
+        "Includes basic consumables.",
+      ],
+    },
+    {
+      "cardTitle": "Fan Installation",
+      "price": "₹250 / 1 hour",
+      "image": AppPaths.card4x,
+      "bulletPoints": [
+        "Installation of ceiling or wall fans.",
+        "Wiring and mounting included.",
+        "Safety check post-installation.",
+      ],
+    },
+  ];
+  final List<Map<String, dynamic>> bestDealCards = [
+    {
+      "cardTitle": "Inspection Visit",
+      "price": "₹150 / 30 minutes",
+      "image": AppPaths.card,
+      "bulletPoints": [
+        "Inspection and consultation for electrical work.",
+        "Basic diagnostic of the work to be performed.",
+        "Estimation of time and spares required for the work.",
+      ],
+    },
+    {
+      "cardTitle": "Minor Repair",
+      "price": "₹200 / 45 minutes",
+      "image": AppPaths.card3x,
+      "bulletPoints": [
+        "Repair of switches, sockets, and minor fixtures.",
+        "Quick troubleshooting and fixes.",
+        "Includes basic consumables.",
+      ],
+    },
+    {
+      "cardTitle": "Fan Installation",
+      "price": "₹250 / 1 hour",
+      "image": AppPaths.card4x,
+      "bulletPoints": [
+        "Installation of ceiling or wall fans.",
+        "Wiring and mounting included.",
+        "Safety check post-installation.",
+      ],
+    },
+  ];
+  final List<Map<String, dynamic>> homeAuthenticCards = [
+    {
+      "cardTitle": "Inspection Visit",
+      "price": "Free Demo",
+      "image": AppPaths.card,
+      "bulletPoints": [
+        "Transform your Home with our Ultimate Home Automation Solution.",
+        "Experience smart living without any additional wiring or modification.",
+        "Free Application & 5 years Warranty - Life full of convenience & Comfort."
+      ],
+    },
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
-    final isTablet = screenWidth > 600 && screenWidth <= 900;
 
-    double horizontalPadding;
-    if (screenWidth > 1200) {
-      horizontalPadding = screenWidth * 0.12;
-    } else if (screenWidth > 900) {
-      horizontalPadding = screenWidth * 0.08;
-    } else if (screenWidth > 600) {
-      horizontalPadding = screenWidth * 0.06;
-    } else {
-      horizontalPadding = screenWidth * 0.04;
-    }
-
-    return Center(
-      child: Container(
-        width: widget.maxWidth,
-        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-        child: isMobile
-            ? _buildMobileLayout()
-            : isTablet
-                ? _buildTabletLayout()
-                : _buildDesktopLayout(),
-      ),
-    );
+    return isTablet
+        ? _buildTabletLayout()
+        : _buildDesktopLayout(isMobile, isTablet);
   }
 
-  Widget _buildMobileLayout() {
+  Widget _buildTabletLayout() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _buildNavItem(Icons.star_border, "Best Seller", 0),
-              horizontalSpaceMedium,
-              _buildNavItem(Icons.check_circle_outline, "Small Tasks", 1),
-              horizontalSpaceMedium,
-              _buildNavItem(Icons.checklist, "Big Tasks", 2),
-              horizontalSpaceMedium,
-              _buildNavItem(Icons.percent, "Best Deals", 3),
-              horizontalSpaceMedium,
-              _buildNavItem(Icons.home_outlined, "Home\nAutomation", 4),
-            ],
-          ),
-        ),
-        verticalSpaceMedium,
+        const TaskCategoryFilterWidget(),
+        verticalSpaceRegular,
         _buildServiceSection(),
       ],
     );
   }
 
-  Widget _buildTabletLayout() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildDesktopLayout(bool isMobile, bool isTablet) {
+    return Column(
       children: [
-        Column(
-          children: [
-            _buildNavItem(Icons.star_border, "Best Seller", 0),
-            verticalSpaceMedium,
-            _buildNavItem(Icons.check_circle_outline, "Small Tasks", 1),
-            verticalSpaceMedium,
-            _buildNavItem(Icons.checklist, "Big Tasks", 2),
-            verticalSpaceMedium,
-            _buildNavItem(Icons.percent, "Best Deals", 3),
-            verticalSpaceMedium,
-            _buildNavItem(Icons.home_outlined, "Home\nAutomation", 4),
-          ],
+        Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: isMobile
+                  ? 16
+                  : isTablet
+                      ? 0
+                      : 121),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Column(
+                  children: [
+                    _buildNavItem(Icons.star_border, "Best Seller", 0),
+                    verticalSpaceMedium,
+                    _buildNavItem(Icons.check_circle_outline, "Small Tasks", 1),
+                    verticalSpaceMedium,
+                    _buildNavItem(Icons.checklist, "Big Tasks", 2),
+                    verticalSpaceMedium,
+                    _buildNavItem(Icons.percent, "Best Deals", 3),
+                    verticalSpaceMedium,
+                    _buildNavItem(Icons.home_outlined, "Home\nAutomation", 4),
+                  ],
+                ),
+              ),
+              horizontalSpaceMedium,
+              Expanded(
+                child: _buildServiceSection(),
+              ),
+            ],
+          ),
         ),
-        horizontalSpaceMedium,
-        Expanded(
-          child: _buildServiceSection(),
+        verticalSpaceLarge120,
+        Align(
+          alignment: Alignment.center,
+          child: Text(
+            "Looking for Something Else?",
+            textAlign: TextAlign.center,
+            style: appTextTheme.titleLarge?.copyWith(fontSize: 32),
+          ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildDesktopLayout() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
-          children: [
-            _buildNavItem(Icons.star_border, "Best Seller", 0),
-            verticalSpaceMedium,
-            _buildNavItem(Icons.check_circle_outline, "Small Tasks", 1),
-            verticalSpaceMedium,
-            _buildNavItem(Icons.checklist, "Big Tasks", 2),
-            verticalSpaceMedium,
-            _buildNavItem(Icons.percent, "Best Deals", 3),
-            verticalSpaceMedium,
-            _buildNavItem(Icons.home_outlined, "Home\nAutomation", 4),
-          ],
+        verticalSpaceMediumLarge,
+        Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: isMobile
+                  ? 16
+                  : isTablet
+                  ? 0
+                  : 121),
+          child: const DiscountServicesWidget(),
         ),
-        horizontalSpaceMedium,
-        Expanded(
-          child: _buildServiceSection(),
-        ),
+        verticalSpaceLarge120,
+        const AppPromotion(),
+        verticalSpaceLarge120,
       ],
     );
   }
 
   Widget _buildServiceSection() {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
-    final isTablet = screenWidth > 600 && screenWidth <= 900;
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
+    // Get the appropriate list based on selected index
+    List<Map<String, dynamic>> selectedCards;
+    String navTitle = "";
+
+    switch (selectedIndex) {
+      case 0:
+        selectedCards = bestSellerCard;
+        navTitle = "Best Seller";
+        break;
+      case 1:
+        selectedCards = smallTasksCards;
+        navTitle = "Small Tasks";
+        break;
+      case 2:
+        selectedCards = bigTasksCards;
+        navTitle = "Big Tasks";
+        break;
+      case 3:
+        selectedCards = bestDealCards;
+        navTitle = "Best Deals";
+        break;
+      case 4:
+        selectedCards =
+            homeAuthenticCards; // Fallback to bestSeller for Home Automation
+        navTitle = "Home Automation";
+        break;
+      default:
+        selectedCards = bestSellerCard;
+        navTitle = "Best Seller";
+    }
+
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
+        Expanded(
+          child: Column(
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      SvgPicture.asset(
-                        SvgPaths.bookmarkIcon,
-                        color: AppColors.primary,
-                        height: isMobile ? 14 : 16,
-                        width: isMobile ? 14 : 16,
-                      ),
-                      horizontalSpaceSmall,
-                      Text(
-                        "Bestseller",
-                        style: (isMobile
-                                ? appTextTheme.bodySmall
-                                : appTextTheme.displaySmall)
-                            ?.copyWith(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      horizontalSpaceSmall,
-                      Expanded(
-                        child: Container(
-                          height: 1,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
+                  SvgPicture.asset(
+                    SvgPaths.bookmarkIcon,
+                    color: AppColors.primary,
+                    height: 16,
+                    width: 16,
                   ),
-                  verticalSpaceMedium,
-                  _buildServiceCard(
-                    title: "Electrical Service",
-                    price: "250",
-                    duration: "1 hour",
-                    points: [
-                      "Inspection & estimation of time & Spares for electrical work.",
-                      "Electrical works of any kind like repairs, installation or new work.",
-                      "Billed on actual hours utilised and basic consumables included.",
-                    ],
-                  ),
-                  verticalSpaceMedium,
-                  _buildServiceCard(
-                    title: "Inspection Visit",
-                    price: "150",
-                    duration: "30 minutes",
-                    points: [
-                      "Inspection and consultation for electrical work.",
-                      "Basic diagnostic of the work to be performed.",
-                      "Estimation of time and spares required for the work.",
-                    ],
-                  ),
-                  verticalSpaceMedium,
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.check,
-                        color: AppColors.primary,
-                        size: 16,
-                      ),
-                      horizontalSpaceSmall,
-                      Text("Small Tasks",
-                          style: appTextTheme.displaySmall?.copyWith(
-                            color: AppColors.primary,
-                          )),
-                      horizontalSpaceSmall,
-                      Expanded(
-                        child: Container(
-                          height: 1,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  verticalSpaceMedium,
-                  _buildServiceCard(
-                    title: "Inspection Visit",
-                    price: "150",
-                    duration: "30 minutes",
-                    points: [
-                      "Inspection and consultation for electrical work.",
-                      "Basic diagnostic of the work to be performed.",
-                      "Estimation of time and spares required for the work.",
-                    ],
-                  ),
-                  verticalSpaceMedium,
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.done_all_rounded,
-                        color: AppColors.primary,
-                        size: 16,
-                      ),
-                      horizontalSpaceSmall,
-                      Text("Big Tasks",
-                          style: appTextTheme.displaySmall?.copyWith(
-                            color: AppColors.primary,
-                          )),
-                      horizontalSpaceSmall,
-                      Expanded(
-                        child: Container(
-                          height: 1,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  verticalSpaceMedium,
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.orange,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        "Flat 25% off",
-                        style: appTextTheme.bodySmall?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
+                  horizontalSpaceTiny,
+                  Text(
+                    navTitle,
+                    style: (appTextTheme.displaySmall)?.copyWith(
+                      fontSize: 12,
+                      color: AppColors.primary,
                     ),
                   ),
-                  verticalSpaceSmall,
-                  _buildServiceCard(
-                    title: "Electrical Service",
-                    price: "250",
-                    duration: "1 hour",
-                    points: [
-                      "Inspection & estimation of time & Spares for electrical work.",
-                      "Electrical works of any kind like repairs, installation or new work.",
-                      "Billed on actual hours utilised and basic consumables included.",
-                    ],
-                  ),
-                  verticalSpaceMedium,
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.percent,
-                        color: AppColors.primary,
-                        size: 16,
-                      ),
-                      horizontalSpaceSmall,
-                      Text("Best Deals",
-                          style: appTextTheme.displaySmall?.copyWith(
-                            color: AppColors.primary,
-                          )),
-                      horizontalSpaceSmall,
-                      Expanded(
-                        child: Container(
-                          height: 1,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  verticalSpaceMedium,
-                  _buildServiceCard(
-                    title: "Full Day Service",
-                    price: "1500",
-                    duration: "8 hours",
-                    points: [
-                      "Inspection & estimation of time & Spares for electrical work.",
-                      "Electrical works of any kind like repairs, installation or new work.",
-                      "Billed for 8 Hours of Service and basic consumables included.",
-                    ],
-                  ),
+                  horizontalSpaceSmall,
+                  const Expanded(
+                      child: Padding(
+                    padding: EdgeInsets.only(top: 8.0, bottom: 8),
+                    child: Divider(
+                      color: AppColors.primary,
+                    ),
+                  )),
                 ],
               ),
-            ),
-            if (!isMobile) ...[
-              horizontalSpaceMedium,
-              if (!isTablet)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Electrician in Mumbai",
-                        style: appTextTheme.titleMedium?.copyWith(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      verticalSpaceMediumLarge,
-                      Container(
-                        height: 310,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          image: const DecorationImage(
-                            fit: BoxFit.cover,
-                            image: AssetImage(AppPaths.carPersonIcon),
-                          ),
-                        ),
-                      ),
-                      verticalSpaceLarge,
-                      _bmtassurance(),
-                      _clubcard(),
-                    ],
-                  ),
-                ),
+              verticalSpaceMedium,
+              // Build cards for the selected category
+              ...selectedCards
+                  .map((cardData) => Column(
+                        children: [
+                          _buildServiceCardWithTitle(cardData),
+                          verticalSpaceMedium,
+                        ],
+                      ))
+                  .toList(),
             ],
-          ],
+          ),
         ),
-      ],
-    );
-  }
-
-  Widget _clubcard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xff61007D),
-            Color(0xffB000E3),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Column(
+        horizontalSpaceMedium,
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SvgPicture.asset(
-                SvgPaths.bookMyTaskClubIcon,
-                width: 182,
-                height: 45,
-              ),
-              verticalSpaceSmall,
               Text(
-                "Join now ",
-                style: appTextTheme.headlineSmall?.copyWith(
-                    decoration: TextDecoration.underline, color: Colors.white),
-              ),
-            ],
-          ),
-          horizontalSpaceRegular,
-          Expanded(
-            child: GridView.builder(
-              shrinkWrap: true,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                crossAxisSpacing: 8,
-              ),
-              itemCount: 4,
-              itemBuilder: (context, index) {
-                return Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    image: const DecorationImage(
-                      image: AssetImage(
-                        AppPaths.carPersonIcon,
-                      ),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _bmtassurance() {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.primary),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "BMT assurance",
-                style: appTextTheme.bodyMedium?.copyWith(
+                "Electrician in Mumbai",
+                style: appTextTheme.titleMedium?.copyWith(
+                  fontSize: 24,
                   color: AppColors.primary,
                 ),
               ),
-              horizontalSpaceMedium,
-              Expanded(
-                child: Column(
-                  children: [
-                    _buildAssuranceRow(
-                      icon: SvgPaths.eventAvailableIcon,
-                      text1: '30 days service warranty*',
-                    ),
-                    verticalSpaceSmall,
-                    _buildAssuranceRow(
-                      icon: SvgPaths.secureBookingProcessIcon,
-                      text1: 'Secure booking process',
-                    ),
-                    verticalSpaceSmall,
-                    _buildAssuranceRow(
-                      icon: SvgPaths.taskInsuranceIcon,
-                      text1: 'Task insurance*',
-                    ),
-                  ],
+              verticalSpaceMediumLarge,
+              Container(
+                height: 307,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  image: const DecorationImage(
+                    fit: BoxFit.cover,
+                    image: AssetImage(AppPaths.carPersonIcon),
+                  ),
                 ),
               ),
-              Expanded(
-                child: Column(
-                  children: [
-                    _buildAssuranceRow(
-                      icon: SvgPaths.currencyRupeeIcon,
-                      text1: 'Transparent pricing',
-                    ),
-                    verticalSpaceSmall,
-                    _buildAssuranceRow(
-                      icon: SvgPaths.familyStarIcon,
-                      text1: '100% task satisfaction',
-                    ),
-                    verticalSpaceSmall,
-                    _buildAssuranceRow(
-                      icon: SvgPaths.verifiedBySecurity,
-                      text1: 'Verified by Securitas',
-                    ),
-                  ],
-                ),
-              ),
+              verticalSpaceMedium,
+              const BmTaskAssuranceCardWeb(),
+              verticalSpaceMedium,
+              const ClubCardCategory(),
             ],
           ),
-        ),
-        verticalSpaceSmall,
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text(
-            "*Term and conditions apply",
-            style: appTextTheme.bodySmall?.copyWith(
-              color: AppColors.secondary,
-              fontSize: 10,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAssuranceRow({
-    required String icon,
-    required String text1,
-  }) {
-    return Row(
-      children: [
-        SvgPicture.asset(
-          icon,
-          height: 20,
-          width: 18,
-        ),
-        horizontalSpaceSmall,
-        Expanded(
-          child: Text(text1,
-              style: appTextTheme.displaySmall
-                  ?.copyWith(color: AppColors.secondary)),
         ),
       ],
     );
@@ -525,10 +384,10 @@ class _ServiceBodyState extends State<ServiceBody> {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(8),
               child: Icon(
                 icon,
-                color: isSelected ? Colors.white : const Color(0xffCACACA),
+                color: isSelected ? Colors.white : const Color(0xff6A6A6A),
                 size: 24,
               ),
             ),
@@ -537,18 +396,15 @@ class _ServiceBodyState extends State<ServiceBody> {
         verticalSpaceSmall,
         Text(
           text,
+          style: appTextTheme.displaySmall
+              ?.copyWith(color: const Color(0xff6A6A6A)),
           textAlign: TextAlign.center,
         ),
       ],
     );
   }
 
-  Widget _buildServiceCard({
-    required String title,
-    required String price,
-    required String duration,
-    required List<String> points,
-  }) {
+  Widget _buildServiceCardWithTitle(Map<String, dynamic> data) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -563,109 +419,115 @@ class _ServiceBodyState extends State<ServiceBody> {
             width: double.infinity,
             decoration: BoxDecoration(
               color: const Color(0xffF2F2F2),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              title,
-              style: appTextTheme.titleMedium?.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-              ),
+              data["cardTitle"] ?? '',
+              style: appTextTheme.bodyMedium
+                  ?.copyWith(color: AppColors.primary, fontSize: 18),
             ),
           ),
-          verticalSpaceMedium,
+          verticalSpaceRegular,
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 120,
-                height: 120,
+                width: 112,
+                height: 112,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(5),
-                  image: const DecorationImage(
+                  image: DecorationImage(
                     fit: BoxFit.cover,
                     image: AssetImage(
-                      AppPaths.carPersonIcon,
+                      data["image"],
                     ),
                   ),
                 ),
               ),
               horizontalSpaceRegular,
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ...points.map((point) => Column(
-                          children: [
-                            _buildServicePoint(point),
-                            verticalSpaceSmall,
-                          ],
-                        )),
-                    InkWell(
-                      onTap: (){
-                        Navigator.push(context, MaterialPageRoute(builder: (context)=> const WebTaskDetailsPage()));
+                  child: Column(
+                children: [
+                  _buildServicePoint(data["bulletPoints"]),
+                  verticalSpaceSmall,
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    const WebTaskDetailsPage()));
                       },
-                      child: Align(
-                        alignment: Alignment.topRight,
-                        child: Text(
-                          "View details",
-                          style: appTextTheme.titleSmall?.copyWith(
-                              fontSize: 14,
-                              decoration: TextDecoration.underline,
-                              decorationColor: AppColors.primary),
-                        ),
+                      child: Text(
+                        "View details",
+                        style: appTextTheme.titleSmall?.copyWith(
+                            fontSize: 14, decoration: TextDecoration.underline),
                       ),
-                    )
-                  ],
-                ),
-              ),
+                    ),
+                  )
+                ],
+              )),
             ],
           ),
           verticalSpaceRegular,
           const Divider(
+            height: 0,
             color: AppColors.secondary,
           ),
           verticalSpaceRegular,
           Row(
             children: [
-              Text(
-                "₹$price / $duration",
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.primary,
+              Flexible(
+                child: Text(
+                  data["price"] ?? '',
+                  style: appTextTheme.bodyMedium?.copyWith(
+                    fontSize: 18,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
               const Spacer(),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () {},
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.primary),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
+              horizontalSpaceSmall,
+              InkWell(
+                onTap: () {
+                  context.router.push(WebServiceBookingRoute());
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                      border: Border.all(
+                        color: AppColors.primary,
+                      ),
+                      borderRadius: BorderRadius.circular(8)),
                   child: Text(
                     "Book now",
-                    style: appTextTheme.bodyMedium?.copyWith(
+                    style: appTextTheme.labelMedium?.copyWith(
                       color: AppColors.primary,
                     ),
                   ),
                 ),
               ),
               horizontalSpaceSmall,
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
+              InkWell(
+                onTap: () {
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(8)),
                   child: Text(
                     "Add task",
-                    style: appTextTheme.bodyMedium?.copyWith(
+                    style: appTextTheme.labelMedium?.copyWith(
                       color: Colors.white,
                     ),
                   ),
                 ),
-              ),
+              )
             ],
           ),
         ],
@@ -673,27 +535,35 @@ class _ServiceBodyState extends State<ServiceBody> {
     );
   }
 
-  Widget _buildServicePoint(String text) {
-    return Row(
-      children: [
-        Container(
-          width: 6,
-          height: 6,
-          decoration: const BoxDecoration(
-              shape: BoxShape.circle, color: AppColors.secondary),
-        ),
-        horizontalSpaceSmall,
-        Flexible(
-          child: SelectableText(
-            text,
-            style: appTextTheme.headlineSmall
-                ?.copyWith(color: AppColors.secondary),
-          ),
-        ),
-      ],
+  Widget _buildServicePoint(List<String> points) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: points.map((point) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              margin: const EdgeInsets.only(top: 6), // align bullet vertically
+              width: 6,
+              height: 6,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.secondary,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: SelectableText(
+                point,
+                style: appTextTheme.headlineSmall?.copyWith(
+                  fontSize: 14,
+                  color: AppColors.secondary,
+                ),
+              ),
+            ),
+          ],
+        );
+      }).toList(),
     );
   }
 }
-
-
-

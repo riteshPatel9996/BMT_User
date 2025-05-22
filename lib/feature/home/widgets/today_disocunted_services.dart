@@ -12,7 +12,6 @@ class TodayDiscountedServices extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final screenWidth = MediaQuery.of(context).size.width;
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobileDevice = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 

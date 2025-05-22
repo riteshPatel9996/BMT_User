@@ -1,17 +1,16 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:bookmytask/core/router/app_router.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/search_profile_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../../core/constants/paths.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
-import '../../../../../core/utility/design_utility.dart';
 
 class ProfileSubHeaderCommon extends StatefulWidget {
-  ProfileSubHeaderCommon({required this.maxWidth,super.key});
-  double maxWidth;
+  const ProfileSubHeaderCommon({super.key});
 
   @override
   State<ProfileSubHeaderCommon> createState() => _ProfileBodyState();
@@ -19,141 +18,225 @@ class ProfileSubHeaderCommon extends StatefulWidget {
 
 class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
   String selectedCity = 'Mumbai';
-  int selectedIndex = 0;
+  final List<String> cities = ['Mumbai', 'Thane', 'Pune'];
 
 
-  Widget _buildCityDropdown() {
+  Widget _buildLogo({required double height}) {
+    return InkWell(
+      splashColor: Colors.transparent,
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      onTap: (){
+        final currentRoute = context.router.current.name;
+        if (currentRoute != HomeRoute.name) {
+          context.router.replaceAll([const HomeRoute()]);
+        }
+      },
+      child: SvgPicture.asset(
+        SvgPaths.bookMyTask,
+        height: height,
+      ),
+    );
+  }
+
+  Widget _buildCityDropdown(bool isMobile, bool isTablet) {
+    final fontSize = isMobile ? 16.0 : isTablet ? 20.0 : 24.0;
+    
     return DropdownButtonHideUnderline(
       child: DropdownButton<String>(
         value: selectedCity,
-        icon: const Icon(
+        icon: Icon(
           Icons.keyboard_arrow_down,
-          size: 24,
+          size: fontSize,
           color: AppColors.greyColor2,
         ),
         style: appTextTheme.titleMedium?.copyWith(
+          fontSize: fontSize,
           color: AppColors.greyColor2,
           fontWeight: FontWeight.w400,
         ),
-        items: ['Mumbai', 'Thane', 'Pune'].map((String value) {
+        items: cities.map((String value) {
           return DropdownMenuItem<String>(
             value: value,
             child: Text(value),
           );
         }).toList(),
         onChanged: (value) {
-          setState(() {
-            selectedCity = value!;
-          });
+          if (value != null) {
+            setState(() => selectedCity = value);
+          }
         },
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final isSmallScreen = widget.maxWidth < 768;
-    final isMediumScreen = widget.maxWidth < 1024;
-    final contentWidth = isSmallScreen ? widget.maxWidth : widget.maxWidth * 0.85;
-    final bool showFullMenu = widget.maxWidth >= 600;
-
-    return Center(
-      child: Container(
-        width: contentWidth,
-        padding: EdgeInsets.all(isSmallScreen ? 16 : 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                InkWell(
-                  splashColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  onTap: (){
-                    final currentRoute = context.router.current.name;
-                    if (currentRoute != HomeRoute.name) {
-                      context.router.replaceAll([const HomeRoute()]);
-                    }
-                  },
-                  child: SvgPicture.asset(
-                    SvgPaths.bookMyTask,
-                    height: isSmallScreen ? 32 : 40,
-                  ),
-                ),
-                if (!isSmallScreen) ...[
-                  horizontalSpaceSmall,
-                  const Expanded(
-                    flex: 3,
-                    child: SearchBarProfile(),
-                  ),
-                ],
-                horizontalSpaceSmall,
-                _buildCityDropdown(),
-                if (showFullMenu) ...[
-                  TextButton(
-                    onPressed: () {},
-                    child: Text(
-                      'All Services',
-                      style: appTextTheme.titleMedium?.copyWith(
-                        fontSize: isMediumScreen ? 16 : 19,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.greyColor2,
-                      ),
-                    ),
-                  ),
-                  Stack(
-                    children: [
-                      IconButton(
-                        onPressed: () {},
-                        icon: SvgPicture.asset(
-                          SvgPaths.checklist,
-                          height: 20,
-                          width: 20,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      Positioned(
-                        right: 2,
-                        top: 2,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: Colors.orange,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Text(
-                            '2',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                IconButton(
-                  icon: Icon(
-                    Icons.person_outline,
-                    color: AppColors.greyColor2,
-                    size: isSmallScreen ? 22 : 25,
-                  ),
-                  onPressed: () {},
-                ),
-              ],
-            ),
-            if (isSmallScreen) ...[
-              verticalSpaceRegular,
-              const SearchBarProfile(),
-            ],
-            SizedBox(height: 16,),
-          ],
+  Widget _buildAllServicesButton(bool isMobile,bool isTablet) {
+    return InkWell(
+      onTap: () {},
+      child: Text(
+        'All Services',
+        style: appTextTheme.titleMedium?.copyWith(
+          fontSize: isMobile ? 16 : isTablet ?20 :24,
+          fontWeight: FontWeight.w400,
+          color: AppColors.greyColor2,
         ),
       ),
+    );
+  }
+
+  Widget _buildNotificationBadge({double iconSize = 20, double? iconWidth}) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        IconButton(
+          onPressed: () {},
+          icon: SvgPicture.asset(
+            SvgPaths.checklist,
+            height: iconSize,
+            width: iconWidth ?? iconSize,
+            color: AppColors.primary,
+          ),
+        ),
+        Positioned(
+          right: -4,
+          top: -2,
+          child: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: const BoxDecoration(
+              color: Color(0xffFF9800),
+              shape: BoxShape.circle,
+            ),
+            child: Text('2', style: appTextTheme.headlineSmall),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProfileIcon(bool isMobile,bool isTablet) {
+    return InkWell(
+      splashColor: Colors.transparent,
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      onTap: (){
+        final currentRoute = context.router.current.name;
+        if (currentRoute != ProfileRoute.name) {
+          context.router.replaceAll([const ProfileRoute()]);
+        }
+      },
+      child: Icon(
+        Icons.person_outline,
+        color: AppColors.greyColor2,
+        size: isMobile ? 20 : isTablet ? 24 :  30,
+      ),
+    );
+  }
+
+  Widget _buildSpacing(bool isMobile) {
+    return isMobile ? horizontalSpaceTiny : horizontalSpaceSmall;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final screenWidth = MediaQuery.of(context).size.width;
+    
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile || isTablet ? screenWidth * .02 : 120.0,
+      ),
+      child: isMobile || isTablet 
+          ? _buildMobileLayout(isMobile,isTablet)
+          : _buildDesktopLayout(isMobile, isTablet),
+    );
+  }
+
+  Widget _buildMobileLayout(bool isMobile, isTablet) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _buildLogo(height: isMobile ? 25 : 35),
+            if (isMobile)
+              Flexible(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            _buildCityDropdown(isMobile,isTablet),
+                            _buildSpacing(isMobile),
+                            _buildAllServicesButton(isMobile,isTablet),
+                            _buildSpacing(isMobile),
+                            _buildNotificationBadge(
+                              iconSize: isMobile ? 12 : 16,
+                              iconWidth: isMobile ? 12 : 16,
+                            ),
+                            _buildSpacing(isMobile),
+                            _buildProfileIcon(isMobile, isTablet),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              )
+            else
+              Row(
+                children: [
+                  _buildCityDropdown(isMobile,isTablet),
+                  _buildSpacing(isMobile),
+                  _buildAllServicesButton(isMobile,isTablet),
+                  _buildSpacing(isMobile),
+                  _buildNotificationBadge(
+                    iconSize: isMobile ? 12 : 16,
+                    iconWidth: isMobile ? 12 : 16,
+                  ),
+                  _buildSpacing(isMobile),
+                  _buildProfileIcon(isMobile, isTablet),
+                ],
+              )
+          ],
+        ),
+        verticalSpaceRegular,
+        Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.of(context).size.width * .04),
+          child: const SearchProfileBar(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopLayout(bool isMobile, bool isTablet) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _buildLogo(height: 40),
+        horizontalSpaceRegular,
+        const Expanded(child: SearchProfileBar()),
+        horizontalSpaceRegular,
+        Row(
+          children: [
+            _buildCityDropdown(isMobile, isTablet),
+            horizontalSpaceRegular,
+            _buildAllServicesButton(isMobile,isTablet),
+            horizontalSpaceMedium,
+            _buildNotificationBadge(),
+            horizontalSpaceSmall,
+            _buildProfileIcon(isMobile,isTablet),
+          ],
+        )
+      ],
     );
   }
 }

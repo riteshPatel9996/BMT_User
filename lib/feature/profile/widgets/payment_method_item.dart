@@ -1,5 +1,7 @@
+import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 
@@ -25,6 +27,8 @@ class PaymentMethodItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return Padding(
       padding: EdgeInsets.all(8),
       child: Column(
@@ -34,14 +38,14 @@ class PaymentMethodItem extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xfff2f2f2),
+                color: Colors.white.withOpacity(0.5),
                 borderRadius: BorderRadius.circular(5),
                 border: Border.all(width: 1, color: const Color(0xffCACACA)),
               ),
               child: IntrinsicHeight(
                 child: Row(
                   children: [
-                    SvgPicture.asset(icon),
+                    SvgPicture.asset(icon,),
                       const SizedBox(width: 16),
                       const VerticalDivider(
                         color: Color(0xff6A6A6A),
@@ -56,13 +60,16 @@ class PaymentMethodItem extends StatelessWidget {
                           Text(
                             title,
                             style: appTextTheme.bodyMedium?.copyWith(
+                              fontSize: isMobile ? 14 :isTablet ?16: 18,
                               color: const Color(0xff6A6A6A),
                             ),
                           ),
+                          verticalSpaceRegular,
                           if (subtitle != null)
                             Text(
                               subtitle!,
                               style: appTextTheme.labelMedium?.copyWith(
+                                fontSize: isMobile ? 14 :isTablet ?16: 18,
                                 color: const Color(0xff6A6A6A),
                               ),
                             ),
@@ -70,6 +77,7 @@ class PaymentMethodItem extends StatelessWidget {
                             Text(
                               "Balance $balance",
                               style: appTextTheme.labelMedium?.copyWith(
+                                fontSize: isMobile ? 14 :isTablet ?16: 18,
                                 color: const Color(0xff6A6A6A),
                               ),
                             ),
@@ -77,12 +85,13 @@ class PaymentMethodItem extends StatelessWidget {
                       ),
                     ),
                     if (showAddButton)
-               const Icon(
+                Icon(
               Icons.add_circle_outline_rounded,
+               size: isMobile ? 30: isTablet ? 35: 40,
               color: AppColors.primary,
             )
                     else if (showArrow)
-                      const Icon(Icons.keyboard_arrow_down_rounded),
+                       Icon(Icons.keyboard_arrow_down_rounded,size: isMobile ? 30: isTablet ? 35: 40,color: AppColors.secondary,),
                   ],
                 ),
               ),

@@ -4,6 +4,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/task_card.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -73,7 +74,6 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
 
   @override
   Widget build(BuildContext context) {
-    final isMobileDevice = ref.watch(checkDeviceProvider);
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth <= 600;
     final cardHeight = _getCardHeight(context);
@@ -134,7 +134,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
                 ),
               ),
             ),
-            verticalSpaceRegular,
+            verticalSpaceMediumLarge,
             SizedBox(
               height: MediaQuery.of(context).size.height * 0.35,
               child: TabBarView(
@@ -191,28 +191,37 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
   Widget _buildTaskList(double cardHeight, bool isMobile) {
     final ScrollController scrollController = ScrollController();
     final cardWidth = _getCardWidth(context);
+    final isWeb = ref.watch(deviceTypeProvider).isWeb;
+    
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 70),
-          child: ListView.separated(
-            controller: scrollController,
-            scrollDirection: Axis.horizontal,
-            itemCount: 10,
-            padding: EdgeInsets.zero,
-            itemBuilder: (context, index) => SizedBox(
-              width: isMobile
-                  ? MediaQuery.of(context).size.width * 0.40
-                  : cardWidth,
-              child: const TaskCard(isDiscounted: false,
-              color: Colors.white,),
-            ),
-            separatorBuilder: (BuildContext context, int index) {
-              return SizedBox(
-                  width: MediaQuery.of(context).size.width > 800 ? 16 : 8);
-            },
-          ),
+          child: isWeb && !isMobile
+              ? Listener(
+                  onPointerDown: (_) {
+                    // Allow pointer down events to be processed normally
+                  },
+                  onPointerMove: (PointerMoveEvent event) {
+                    // This will handle the drag regardless if another pointer is down
+                    if (scrollController.hasClients) {
+                      final double delta = event.delta.dx;
+                      // Apply the scroll effect only if there's a significant movement
+                      if (delta.abs() > 0.5) {
+                        scrollController.position.jumpTo(
+                          (scrollController.position.pixels - delta).clamp(
+                            0.0,
+                            scrollController.position.maxScrollExtent,
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  behavior: HitTestBehavior.opaque, // Ensures all events are captured
+                  child: _buildScrollableList(scrollController, isMobile, cardWidth),
+                )
+              : _buildScrollableList(scrollController, isMobile, cardWidth),
         ),
         // Only show navigation buttons on larger screens
         if (MediaQuery.of(context).size.width > 600) ...[
@@ -262,6 +271,26 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildScrollableList(ScrollController scrollController, bool isMobile, double cardWidth) {
+    return ListView.separated(
+      controller: scrollController,
+      scrollDirection: Axis.horizontal,
+      itemCount: 10,
+      padding: EdgeInsets.zero,
+      itemBuilder: (context, index) => SizedBox(
+        width: isMobile
+            ? MediaQuery.of(context).size.width * 0.40
+            : cardWidth,
+        child: const TaskCard(isDiscounted: false,
+        color: Colors.white,),
+      ),
+      separatorBuilder: (BuildContext context, int index) {
+        return SizedBox(
+            width: MediaQuery.of(context).size.width > 800 ? 16 : 8);
+      },
     );
   }
 }

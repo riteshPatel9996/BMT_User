@@ -27,6 +27,12 @@ class FeaturedTaskCard extends ConsumerWidget {
               clipBehavior: Clip.antiAlias,
               width: double.infinity,
               decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xff61007D), Color(0xffB000E3)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.0, 1.0],
+                ),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: IntrinsicHeight(

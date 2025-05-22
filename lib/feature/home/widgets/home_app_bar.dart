@@ -10,7 +10,10 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/router/app_router.gr.dart';
 
 class HomeAppBar extends ConsumerStatefulWidget {
-  const HomeAppBar({super.key, this.isProfileSearch = false,});
+  const HomeAppBar({
+    super.key,
+    this.isProfileSearch = false,
+  });
   final bool? isProfileSearch;
 
   @override
@@ -127,13 +130,16 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
       ),
       isMobile ? horizontalSpaceRegular : horizontalSpaceMedium,
       _buildIconButton(
-        Icon(
-          Icons.person_outline,
-          color: AppColors.greyColor2,
-          size: isMobile ? 26 : 30,
-        ),
-        () => context.router.push(const ProfileRoute()),
-      ),
+          Icon(
+            Icons.person_outline,
+            color: AppColors.greyColor2,
+            size: isMobile ? 26 : 30,
+          ), () {
+        final currentRoute = context.router.current.name;
+        if (currentRoute != ProfileRoute.name) {
+          context.router.replaceAll([const ProfileRoute()]);
+        }
+      }),
     ];
   }
 
@@ -153,7 +159,7 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
             color: Colors.black54,
           ),
           style: appTextTheme.titleMedium?.copyWith(
-            color: Colors.grey.shade600,
+            color: const Color(0xff6A6A6A),
             fontWeight: FontWeight.w400,
             fontSize: isMobile ? 20 : 24,
           ),

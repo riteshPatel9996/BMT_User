@@ -7,6 +7,7 @@ Widget horizontalSpaceSmall = const SizedBox(width: 8.0);
 Widget horizontalSpaceLessThenRegular = const SizedBox(width: 12.0);
 Widget horizontalSpaceRegular = const SizedBox(width: 16.0);
 Widget horizontalSpaceMedium = const SizedBox(width: 24.0);
+Widget horizontalSpaceMediumLarge = const SizedBox(width: 32.0);
 Widget horizontalSpaceSemiLarge = const SizedBox(width: 40.0);
 Widget horizontalSpaceLarge = const SizedBox(width: 50.0);
 Widget horizontalSpaceExtraLarge = const SizedBox(width: 70.0);
@@ -24,6 +25,7 @@ Widget verticalSpaceLarge = const SizedBox(height: 50.0);
 Widget verticalSpaceLargest = const SizedBox(height: 60.0);
 Widget verticalSpaceLarge80 = const SizedBox(height: 80.0);
 Widget verticalSpaceLarge100 = const SizedBox(height: 100.0);
+Widget verticalSpaceLarge120 = const SizedBox(height: 120.0);
 Widget verticalSpaceLarge200 = const SizedBox(height: 200.0);
 
 // Screen Size helpers

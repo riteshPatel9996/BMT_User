@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../../core/constants/paths.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
@@ -219,10 +220,11 @@ class _BookingCardState extends State<BookingCardWeb> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isSmallScreen = constraints.maxWidth < 600;
+        final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+        final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
         return Container(
           margin: const EdgeInsets.symmetric(vertical: 10),
-          padding: EdgeInsets.all(isSmallScreen ? 12 : 16),
+          padding: EdgeInsets.all(isMobile ? 12 : 16),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
@@ -231,7 +233,7 @@ class _BookingCardState extends State<BookingCardWeb> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (isSmallScreen)
+              if (isMobile)
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -325,7 +327,7 @@ class _BookingCardState extends State<BookingCardWeb> {
                   ],
                 ),
               verticalSpaceRegular,
-              const Divider(color: Color(0xffCACACA)),
+              const Divider(color: Color(0xffCACACA),height: 0,),
               verticalSpaceRegular,
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -343,9 +345,9 @@ class _BookingCardState extends State<BookingCardWeb> {
                 ),
               ),
               verticalSpaceRegular,
-              const Divider(color: Color(0xffCACACA)),
+              const Divider(color: Color(0xffCACACA),height: 0,),
               verticalSpaceRegular,
-              if (isSmallScreen)
+              if (isMobile)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -358,9 +360,11 @@ class _BookingCardState extends State<BookingCardWeb> {
                       },
                       child: Row(
                         children: [
-                          Text(
-                            'Rate your experience',
-                            style: appTextTheme.titleSmall,
+                          Flexible(
+                            child: Text(
+                              'Rate your experience',
+                              style: appTextTheme.titleSmall,
+                            ),
                           ),
                           horizontalSpaceSmall,
                           Row(
@@ -419,7 +423,9 @@ class _BookingCardState extends State<BookingCardWeb> {
                             child: Text(
                               'Book again',
                               style: appTextTheme.labelMedium
-                                  ?.copyWith(color: Colors.white),
+                                  ?.copyWith(color: Colors.white
+                                  ,fontSize: 14
+                              ),
                             ),
                           ),
                         ),
@@ -467,45 +473,48 @@ class _BookingCardState extends State<BookingCardWeb> {
                         ],
                       ),
                     ),
-                    Row(
-                      children: [
-                        OutlinedButton(
-                          onPressed: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => BookingDetailsWeb()));
-                          },
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: AppColors.primary),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          OutlinedButton(
+                            onPressed: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => BookingDetailsWeb()));
+                            },
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: AppColors.primary),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 16, horizontal: 16),
                             ),
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 16, horizontal: 16),
+                            child: Text(
+                              'Booking details',
+                              style: appTextTheme.labelMedium
+                                  ?.copyWith(color: AppColors.primary),
+                            ),
                           ),
-                          child: Text(
-                            'Booking details',
-                            style: appTextTheme.labelMedium
-                                ?.copyWith(color: AppColors.primary),
+                          const SizedBox(width: 8),
+                          ElevatedButton(
+                            onPressed: widget.onBookAgain,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xff61007D),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 16),
+                            ),
+                            child: Text(
+                              'Book again',
+                              style: appTextTheme.labelMedium
+                                  ?.copyWith(color: Colors.white),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton(
-                          onPressed: widget.onBookAgain,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xff61007D),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 16),
-                          ),
-                          child: Text(
-                            'Book again',
-                            style: appTextTheme.labelMedium
-                                ?.copyWith(color: Colors.white),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

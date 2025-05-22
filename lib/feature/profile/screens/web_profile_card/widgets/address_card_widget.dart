@@ -57,7 +57,9 @@ class AddressCard extends StatelessWidget {
                         verticalSpaceRegular,
                         Text(
                             address,
-                            style: appTextTheme.bodySmall?.copyWith(color: const Color(0xff6A6A6A))
+                            style: appTextTheme.bodySmall?.copyWith(
+                                fontSize: 16,
+                                color: const Color(0xff6A6A6A))
                         ),
                       ],
                     ),

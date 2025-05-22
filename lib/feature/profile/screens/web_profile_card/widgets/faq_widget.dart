@@ -76,6 +76,7 @@ class _FAQWidgetState extends State<FAQWidget> {
                   child: Text(
                     title,
                     style: appTextTheme.bodySmall?.copyWith(
+                      fontSize: 16,
                       color: const Color(0xff6A6A6A),
                     ),
                   ),
@@ -84,6 +85,7 @@ class _FAQWidgetState extends State<FAQWidget> {
                   isExpanded
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
+                  size: 32,
                   color: const Color(0xff6A6A6A),
                 ),
               ],
@@ -96,6 +98,7 @@ class _FAQWidgetState extends State<FAQWidget> {
             child: Text(
               content,
               style: appTextTheme.headlineSmall?.copyWith(
+                fontSize: 16,
                 color: const Color(0xff6A6A6A),
               ),
             ),

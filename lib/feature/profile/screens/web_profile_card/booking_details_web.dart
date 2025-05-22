@@ -5,6 +5,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../home/widgets/top_nav_bar_web.dart';
 import '../../widgets/contact_details_widget.dart';
 
@@ -13,6 +14,8 @@ class BookingDetailsWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return Scaffold(
       backgroundColor: Colors.white,
       body: LayoutBuilder(
@@ -25,7 +28,8 @@ class BookingDetailsWeb extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ProfileSubHeaderCommon(maxWidth: constraints.maxWidth),
+                      verticalSpaceSemiLarge,
+                      const ProfileSubHeaderCommon(),
                       BookingDetailsBody(
                         maxWidth: constraints.maxWidth,
                       )
@@ -52,143 +56,143 @@ class BookingDetailsBody extends StatefulWidget {
 class _BookingDetailsBodyState extends State<BookingDetailsBody> {
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final isSmallScreen = widget.maxWidth < 768;
     final isMediumScreen = widget.maxWidth < 1024;
     final contentWidth = isSmallScreen ? widget.maxWidth : widget.maxWidth * 0.85;
 
-    return Center(
-      child: Container(
-        width: contentWidth,
-        padding: EdgeInsets.all(isSmallScreen ? 16 : 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Section with Responsive Support Buttons
-            if (isSmallScreen)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Back Button and Booking Info
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Booking #21938",
-                            style: appTextTheme.titleMedium?.copyWith(
-                              color: const Color(0xFF6A1B9A),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            "Booked",
-                            style: appTextTheme.bodyMedium?.copyWith(
-                              color: const Color(0xff6A6A6A),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  // Support Buttons in Wrap for Small Screens
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      supportButton(icon: SvgPaths.whatsapp, text: "Whatsapp us"),
-                      supportButton(icon: SvgPaths.call, text: "1800 3000 5149"),
-                      supportButton(icon: SvgPaths.chat_bubble, text: "24 x 7 Chat Support"),
-                    ],
-                  ),
-                ],
-              )
-            else
-              // Desktop Layout for Header
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Booking #21938",
-                            style: appTextTheme.titleMedium?.copyWith(
-                              color: const Color(0xFF6A1B9A),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            "Booked",
-                            style: appTextTheme.bodyMedium?.copyWith(
-                              color: const Color(0xff6A6A6A),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      supportButton(icon: SvgPaths.whatsapp, text: "Whatsapp us"),
-                      supportButton(icon: SvgPaths.call, text: "1800 3000 5149"),
-                      supportButton(icon: SvgPaths.chat_bubble, text: "24 x 7 Chat Support"),
-                    ],
-                  ),
-                ],
-              ),
-            verticalSpaceMedium,
-
-            // Main Content with Responsive Layout
-            if (isSmallScreen)
-              SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 30),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildLeftSection(),
-                      const SizedBox(height: 24),
-                      _buildRightSection(),
-                    ],
-                  ),
-                ),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.only(left: 30),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding:  EdgeInsets.symmetric(horizontal:isSmallScreen ? 12: 121.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          verticalSpaceSemiLarge,
+          // Header Section with Responsive Support Buttons
+          if (isSmallScreen)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Back Button and Booking Info
+                Row(
                   children: [
-                    Expanded(
-                      flex: 2,
-                      child: SingleChildScrollView(child: _buildLeftSection()),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    const SizedBox(width: 50),
-                    Expanded(
-                      flex: 3,
-                      child: SingleChildScrollView(child: _buildRightSection()),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Booking #21938",
+                          style: appTextTheme.titleMedium?.copyWith(
+                            color: const Color(0xFF6A1B9A),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Booked",
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: const Color(0xff6A6A6A),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                // Support Buttons in Wrap for Small Screens
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    supportButton(icon: SvgPaths.whatsapp, text: "Whatsapp us"),
+                    supportButton(icon: SvgPaths.call, text: "1800 3000 5149"),
+                    supportButton(icon: SvgPaths.chat_bubble, text: "24 x 7 Chat Support"),
+                  ],
+                ),
+              ],
+            )
+          else
+            // Desktop Layout for Header
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Booking #21938",
+                          style: appTextTheme.titleMedium?.copyWith(
+                            color: const Color(0xFF6A1B9A),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Booked",
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: const Color(0xff6A6A6A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    supportButton(icon: SvgPaths.whatsapp, text: "Whatsapp us"),
+                    supportButton(icon: SvgPaths.call, text: "1800 3000 5149"),
+                    supportButton(icon: SvgPaths.chat_bubble, text: "24 x 7 Chat Support"),
+                  ],
+                ),
+              ],
+            ),
+          verticalSpaceMedium,
+
+          // Main Content with Responsive Layout
+          if (isSmallScreen)
+            SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildLeftSection(),
+                    const SizedBox(height: 24),
+                    _buildRightSection(),
+                  ],
+                ),
               ),
-          ],
-        ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(left: 30),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: SingleChildScrollView(child: _buildLeftSection()),
+                  ),
+                  const SizedBox(width: 50),
+                  Expanded(
+                    flex: 3,
+                    child: SingleChildScrollView(child: _buildRightSection()),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

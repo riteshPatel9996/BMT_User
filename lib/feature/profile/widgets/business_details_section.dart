@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import 'package:super_tooltip/super_tooltip.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
@@ -46,6 +47,9 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+
     return WillPopScope(
       onWillPop: _willPopCallback,
       child: Container(
@@ -67,13 +71,10 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                 },
                 child: Row(
                   children: [
-                    Expanded(
-                      flex: 2,
-                      child: Text(
-                        "Add business details to receive a GST invoice",
-                        style: appTextTheme.titleSmall?.copyWith(
-                          color: const Color(0xff6A6A6A),
-                        ),
+                    Text(
+                      "Add business details to receive a GST invoice",
+                      style: appTextTheme.titleSmall?.copyWith(
+                        color: const Color(0xff6A6A6A),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -141,6 +142,7 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                       _isExpanded
                           ? Icons.remove_circle_outline_rounded
                           : Icons.add_circle_outline_rounded,
+                      size: isMobile ? 24 : 32,
                       color: Colors.grey,
                     ),
                   ],
@@ -148,28 +150,30 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
               ),
               verticalSpaceSmall,
               if (_isExpanded) ...[
-                RichText(
-                  text: TextSpan(
-                    text:
-                        "Add your business details to receive a GST invoice for all your bookings. Not just that! Avail exclusive discounts by simply providing us with your MSME number. Know more ",
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: const Color(0xff6A6A6A),
-                    ),
-                    children: [
-                      TextSpan(
-                        text: "here",
-                        style: appTextTheme.headlineSmall?.copyWith(
-                          color: AppColors.primary,
-                          decoration: TextDecoration.underline,
+                kIsWeb
+                    ? const SizedBox.shrink()
+                    : RichText(
+                        text: TextSpan(
+                          text:
+                              "Add your business details to receive a GST invoice for all your bookings. Not just that! Avail exclusive discounts by simply providing us with your MSME number. Know more ",
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            color: const Color(0xff6A6A6A),
+                          ),
+                          children: [
+                            TextSpan(
+                              text: "here",
+                              style: appTextTheme.headlineSmall?.copyWith(
+                                color: AppColors.primary,
+                                decoration: TextDecoration.underline,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  print("Redirect to GST details page");
+                                },
+                            ),
+                          ],
                         ),
-                        recognizer: TapGestureRecognizer()
-                          ..onTap = () {
-                            print("Redirect to GST details page");
-                          },
                       ),
-                    ],
-                  ),
-                ),
                 verticalSpaceMedium,
                 kIsWeb
                     ? Column(
@@ -180,20 +184,28 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                 child: LabeledWidget(
                                   label: "Business name",
                                   child: TextField(
+                                    style: appTextTheme.labelMedium?.copyWith(
+                                        color: AppColors.secondary,
+                                        fontSize: isMobile ? 16 : 18),
                                     controller: widget.businessNameController,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
                                       ),
                                       enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                                        borderSide: BorderSide(color: Color(0xffCACACA)),
-
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
+                                        borderSide: BorderSide(
+                                            color: Color(0xffCACACA)),
                                       ),
                                       focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                                        borderSide: BorderSide(color: Color(0xffCACACA)),
-                                      ),),
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
+                                        borderSide: BorderSide(
+                                            color: Color(0xffCACACA)),
+                                      ),
+                                    ),
                                     // decoration: const InputDecoration(
                                     //   border: OutlineInputBorder(
                                     //     borderRadius: BorderRadius.all(
@@ -205,55 +217,75 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                   ),
                                 ),
                               ),
-                              horizontalSpaceSmall,
+                              isMobile
+                                  ? horizontalSpaceSmall
+                                  : horizontalSpaceRegular,
                               Expanded(
                                 child: LabeledWidget(
                                   label: "Business contact number",
                                   child: TextField(
+                                    style: appTextTheme.labelMedium?.copyWith(
+                                        color: AppColors.secondary,
+                                        fontSize: isMobile ? 16 : 18),
                                     controller: widget.businessPhoneController,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
                                       ),
                                       enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                                        borderSide: BorderSide(color: Color(0xffCACACA)),
-
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
+                                        borderSide: BorderSide(
+                                            color: Color(0xffCACACA)),
                                       ),
                                       focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                                        borderSide: BorderSide(color: Color(0xffCACACA)),
-                                      ),),
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
+                                        borderSide: BorderSide(
+                                            color: Color(0xffCACACA)),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          verticalSpaceSmall,
+                          isMobile ? verticalSpaceSmall : verticalSpaceMedium,
                           Row(
                             children: [
                               Expanded(
                                 child: LabeledWidget(
                                   label: "GST number",
                                   child: TextField(
+                                    style: appTextTheme.labelMedium?.copyWith(
+                                        color: AppColors.secondary,
+                                        fontSize: isMobile ? 16 : 18),
                                     controller: widget.gstNumberController,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
                                       ),
                                       enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                                        borderSide: BorderSide(color: Color(0xffCACACA)),
-
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
+                                        borderSide: BorderSide(
+                                            color: Color(0xffCACACA)),
                                       ),
                                       focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                                        borderSide: BorderSide(color: Color(0xffCACACA)),
-                                      ),),
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(8)),
+                                        borderSide: BorderSide(
+                                            color: Color(0xffCACACA)),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                              horizontalSpaceSmall,
+                              isMobile
+                                  ? horizontalSpaceSmall
+                                  : horizontalSpaceRegular,
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,20 +311,28 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                                     ),
                                     verticalSpaceSmall,
                                     TextField(
+                                      style: appTextTheme.labelMedium?.copyWith(
+                                          color: AppColors.secondary,
+                                          fontSize: isMobile ? 16 : 18),
                                       controller: widget.msmeNumberController,
                                       decoration: const InputDecoration(
                                         border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(8)),
                                         ),
                                         enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                                          borderSide: BorderSide(color: Color(0xffCACACA)),
-
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(8)),
+                                          borderSide: BorderSide(
+                                              color: Color(0xffCACACA)),
                                         ),
                                         focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                                          borderSide: BorderSide(color: Color(0xffCACACA)),
-                                        ),),
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(8)),
+                                          borderSide: BorderSide(
+                                              color: Color(0xffCACACA)),
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -306,60 +346,84 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                           LabeledWidget(
                             label: "Business name",
                             child: TextField(
+                              style: appTextTheme.labelMedium?.copyWith(
+                                  color: AppColors.secondary,
+                                  fontSize: isMobile ? 16 : 18),
                               controller: widget.businessNameController,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(color: Color(0xffCACACA)),
-
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(color: Color(0xffCACACA)),
-                                ),),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
+                              ),
                             ),
                           ),
                           verticalSpaceRegular,
                           LabeledWidget(
                             label: "Business contact number",
                             child: TextField(
+                              style: appTextTheme.labelMedium?.copyWith(
+                                  color: AppColors.secondary,
+                                  fontSize: isMobile ? 16 : 18),
                               controller: widget.businessPhoneController,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(color: Color(0xffCACACA)),
-
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(color: Color(0xffCACACA)),
-                                ),),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
+                              ),
                             ),
                           ),
                           verticalSpaceRegular,
                           LabeledWidget(
                             label: "GST number",
                             child: TextField(
+                              style: appTextTheme.labelMedium?.copyWith(
+                                  color: AppColors.secondary,
+                                  fontSize: isMobile ? 16 : 18),
                               controller: widget.gstNumberController,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(color: Color(0xffCACACA)),
-
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(color: Color(0xffCACACA)),
-                                ),),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
+                              ),
                             ),
                           ),
                           verticalSpaceRegular,
@@ -386,20 +450,28 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                               ),
                               verticalSpaceSmall,
                               TextField(
+                                style: appTextTheme.labelMedium?.copyWith(
+                                    color: AppColors.secondary,
+                                    fontSize: isMobile ? 16 : 18),
                                 controller: widget.msmeNumberController,
                                 decoration: const InputDecoration(
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
                                   ),
                                   enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide(color: Color(0xffCACACA)),
-
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                    borderSide:
+                                        BorderSide(color: Color(0xffCACACA)),
                                   ),
                                   focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide(color: Color(0xffCACACA)),
-                                  ),),
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                    borderSide:
+                                        BorderSide(color: Color(0xffCACACA)),
+                                  ),
+                                ),
                               ),
                             ],
                           )

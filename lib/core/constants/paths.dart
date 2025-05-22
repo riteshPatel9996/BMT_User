@@ -56,6 +56,8 @@ class SvgPaths {
   static const String partner = 'assets/svg/partner.svg';
   static const String idCard = 'assets/svg/id_card.svg';
   static const String accountBalance = 'assets/svg/account_balance.svg';
+  static const String bankAccount = 'assets/svg/bank_account.svg';
+  static const String upi = 'assets/svg/upi.svg';
   static const String locationOn = 'assets/svg/location_on.svg';
   static const String business = 'assets/svg/business_center.svg';
   static const String supportAgent = 'assets/svg/support_agent.svg';
@@ -64,6 +66,7 @@ class SvgPaths {
   static const String info = 'assets/svg/info_i.svg';
   static const String logout = 'assets/svg/logout.svg';
   static const String checklists = 'assets/svg/a_checklist.svg';
+  static const String checklistsWhite = 'assets/svg/checklistweb.svg';
   static const String locationOnn = 'assets/svg/location_onn.svg';
   static const String alternateEmail = 'assets/svg/alternate_email.svg';
   static const String vacuum = 'assets/svg/vacuum.svg';
@@ -122,6 +125,7 @@ class AppPaths {
   static const String interior = 'assets/images/interior.png';
   static const String card = 'assets/images/card.png';
   static const String card3x = 'assets/images/3x/card.png';
+  static const String card4x = 'assets/images/3x/card.png';
   static const String maskGroup = 'assets/images/Mask_group.png';
   static const String maskGroup3x = 'assets/images/3x/Mask_group.png';
   static const String track = 'assets/images/track.png';

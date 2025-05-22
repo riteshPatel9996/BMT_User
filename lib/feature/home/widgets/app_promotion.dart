@@ -14,12 +14,11 @@ class AppPromotion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = !ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
-    
+
     return Container(
       color: AppColors.primary,
-      child: isDesktop 
-          ? const _BuildDesktopLayout() 
-          : const _BuildMobileLayout(),
+      child:
+          isDesktop ? const _BuildDesktopLayout() : const _BuildMobileLayout(),
     );
   }
 }
@@ -89,6 +88,8 @@ class _BuildMobileLayout extends StatelessWidget {
               SizedBox(
                 height: 40,
                 child: TextField(
+                  style: appTextTheme.headlineSmall
+                      ?.copyWith(color: AppColors.purpleColor),
                   keyboardType: TextInputType.number,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
@@ -143,14 +144,11 @@ class _BuildMobileLayout extends StatelessWidget {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(
-                          color: AppColors.primary),
+                      borderSide: const BorderSide(color: AppColors.primary),
                     ),
                     hintText: 'Your phone number',
-                    hintStyle: appTextTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 14,
-                        color: AppColors.purpleColor),
+                    hintStyle: appTextTheme.headlineSmall
+                        ?.copyWith(color: AppColors.purpleColor),
                   ),
                 ),
               ),
@@ -183,140 +181,146 @@ class _BuildDesktopLayout extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 45.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(text: 'Countless ', style: appTextTheme.labelLarge),
-                      TextSpan(
-                        text: 'tasks.',
-                        style: appTextTheme.labelLarge?.copyWith(
-                          color: AppColors.orangeColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(text: 'One ', style: appTextTheme.labelLarge),
-                      TextSpan(
-                        text: 'Solution.',
-                        style: appTextTheme.labelLarge?.copyWith(
-                          color: AppColors.orangeColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  "Easily book and manage all your tasks in one place with the BookMyTask app.",
-                  style: appTextTheme.displayMedium
-                      ?.copyWith(color: AppColors.purpleColor, fontSize: 18),
-                ),
-                verticalSpaceLarge,
-                SizedBox(
-                  height: 40,
-                  child: TextField(
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
-                    decoration: InputDecoration(
-                      fillColor: Colors.white,
-                      filled: true,
-                      prefixIconConstraints: const BoxConstraints(
-                        minWidth: 20,
-                        minHeight: 20,
-                      ),
-                      prefixIcon: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          '+91',
-                          style: appTextTheme.bodyMedium?.copyWith(
-                            color: AppColors.greyColor2,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 18,
+    return Container(
+      width: double.infinity,
+      child: Row(
+        children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width * .45,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 45.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                            text: 'Countless ', style: appTextTheme.labelLarge),
+                        TextSpan(
+                          text: 'tasks.',
+                          style: appTextTheme.labelLarge?.copyWith(
+                            color: AppColors.orangeColor,
                           ),
                         ),
-                      ),
-                      suffixIcon: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.orangeColor,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 30,
-                          ),
-                        ),
-                        child: Text(
-                          'Get the app',
-                          style: appTextTheme.bodyMedium?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 18,
-                          ),
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 16,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                            color: AppColors.primary),
-                      ),
-                      hintText: 'Your phone number',
-                      hintStyle: appTextTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 18,
-                          color: AppColors.purpleColor),
+                      ],
                     ),
                   ),
-                ),
-                verticalSpaceLarge,
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: const [
-                    StoreButtons(
-                        isBlack: true,
-                        iconPath: SvgPaths.appStoreIcon,
-                        text: 'App Store'),
-                    StoreButtons(
-                        isBlack: true,
-                        iconPath: SvgPaths.playStoreIcon,
-                        text: 'Google Play'),
-                  ],
-                ),
-              ],
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(text: 'One ', style: appTextTheme.labelLarge),
+                        TextSpan(
+                          text: 'Solution.',
+                          style: appTextTheme.labelLarge?.copyWith(
+                            color: AppColors.orangeColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  verticalSpaceMedium,
+                  Text(
+                    "Easily book and manage all your tasks in one place with the BookMyTask app.",
+                    style: appTextTheme.displayMedium
+                        ?.copyWith(color: const Color(0XFFDFC9E4)),
+                  ),
+                  verticalSpaceLarge,
+                  SizedBox(
+                    height: 40,
+                    child: TextField(
+                      style: appTextTheme.headlineSmall?.copyWith(
+                          fontSize: 18, color: AppColors.primary),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      decoration: InputDecoration(
+                        fillColor: Colors.white,
+                        filled: true,
+                        prefixIconConstraints: const BoxConstraints(
+                          minWidth: 20,
+                          minHeight: 20,
+                        ),
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            '+91',
+                            style: appTextTheme.bodyMedium?.copyWith(
+                              color: AppColors.greyColor2,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 18,
+                            ),
+                          ),
+                        ),
+                        suffixIcon: ElevatedButton(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.orangeColor,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 30,
+                            ),
+                          ),
+                          child: Text(
+                            'Get the app',
+                            style: appTextTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 18,
+                            ),
+                          ),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 16,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide:
+                              const BorderSide(color: AppColors.primary),
+                        ),
+                        hintText: 'Your phone number',
+                        hintStyle: appTextTheme.headlineSmall?.copyWith(
+                            fontSize: 18, color: AppColors.purpleColor),
+                      ),
+                    ),
+                  ),
+                  verticalSpaceLarge,
+                  const Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      StoreButtons(
+                          isBlack: true,
+                          iconPath: SvgPaths.appStoreIcon,
+                          text: 'App Store'),
+                      StoreButtons(
+                          isBlack: true,
+                          iconPath: SvgPaths.playStoreIcon,
+                          text: 'Google Play'),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        Expanded(
-          child: Image.asset(
-            AppPaths.appRunningPic,
-            fit: BoxFit.contain,
+          Expanded(
+            child: Image.asset(
+              AppPaths.appRunningPic,
+              fit: BoxFit.contain,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

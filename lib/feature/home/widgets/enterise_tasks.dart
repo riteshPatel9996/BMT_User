@@ -6,121 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
-// class EnterpriseTasks extends StatelessWidget {
-//   const EnterpriseTasks({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final screenWidth = MediaQuery.of(context).size.width;
-//     final isMobile = screenWidth <= 600;
-//
-//     // Calculate number of columns based on screen width
-//     int crossAxisCount;
-//     double horizontalPadding;
-//
-//     if (screenWidth > 1200) {
-//       crossAxisCount = 5;
-//       horizontalPadding = screenWidth * 0.1;
-//     } else if (screenWidth > 900) {
-//       crossAxisCount = 4;
-//       horizontalPadding = screenWidth * 0.08;
-//     } else if (screenWidth > 600) {
-//       crossAxisCount = 3;
-//       horizontalPadding = screenWidth * 0.06;
-//     } else {
-//       crossAxisCount = 2;
-//       horizontalPadding = screenWidth * 0.04;
-//     }
-//
-//     return Padding(
-//       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Padding(
-//             padding: const EdgeInsets.symmetric(vertical: 16.0),
-//             child: Row(
-//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//               children: [
-//                 Flexible(
-//                   child: FittedBox(
-//                     fit: BoxFit.scaleDown,
-//                     alignment: Alignment.centerLeft,
-//                     child: Text(
-//                       "Enterprise tasks",
-//                       style: appTextTheme.titleLarge,
-//                     ),
-//                   ),
-//                 ),
-//                 const SizedBox(width: 16), // Add some spacing
-//                 OutlinedButton(
-//                   onPressed: () {},
-//                   child: Padding(
-//                     padding: const EdgeInsets.symmetric(
-//                       vertical: 10,
-//                     ),
-//                     child: Text(
-//                       'View all',
-//                       style: appTextTheme.bodyMedium?.copyWith(
-//                         color: AppColors.primary,
-//                         fontWeight: FontWeight.w400,
-//                       ),
-//                     ),
-//                   ),
-//                 ),
-//               ],
-//             ),
-//           ),
-//           verticalSpaceRegular,
-//           if (isMobile)
-//             SizedBox(
-//               height: 280, // Adjust this height as needed
-//               child: ListView.builder(
-//                 scrollDirection: Axis.horizontal,
-//                 itemCount: 10,
-//                 itemBuilder: (context, index) {
-//                   return const Padding(
-//                     padding: EdgeInsets.only(right: 16.0),
-//                     child: SizedBox(
-//                       width: 200, // Adjust this width as needed
-//                       child: TaskCard(
-//                         isDiscounted: false,
-//                       ),
-//                     ),
-//                   );
-//                 },
-//               ),
-//             )
-//           else
-//             GridView.builder(
-//               shrinkWrap: true,
-//               physics: const NeverScrollableScrollPhysics(),
-//               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-//                 crossAxisCount: crossAxisCount,
-//                 childAspectRatio: 0.8,
-//                 crossAxisSpacing: 16,
-//                 mainAxisSpacing: 16,
-//               ),
-//               itemCount: 10,
-//               itemBuilder: (context, index) {
-//                 return const TaskCard(
-//                   isDiscounted: false,
-//                 );
-//               },
-//             ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-
 
 class EnterpriseTasks extends ConsumerWidget {
   const EnterpriseTasks({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final screenWidth = MediaQuery.of(context).size.width;
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobileDevice = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
@@ -174,7 +65,7 @@ class EnterpriseTasks extends ConsumerWidget {
                       return const Padding(
                           padding: EdgeInsets.only(right: 12),
                           child: TaskCard(
-                            isDiscounted: true,
+                            isDiscounted: false,
                           ));
                     })))
           // SizedBox(
@@ -205,7 +96,8 @@ class EnterpriseTasks extends ConsumerWidget {
                         (index) => const Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: 16.0, bottom: 16.0),
-                        child: TaskCard(isDiscounted: true),
+                        child: TaskCard(isDiscounted: false,                        color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -217,7 +109,7 @@ class EnterpriseTasks extends ConsumerWidget {
                         (index) => const Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: 16.0),
-                        child: TaskCard(isDiscounted: true,
+                        child: TaskCard(isDiscounted: false,
                         color: Colors.white,
                         ),
                       ),

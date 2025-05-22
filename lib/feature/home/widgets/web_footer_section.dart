@@ -55,7 +55,7 @@ class WebFooterSection extends StatelessWidget {
         ? 16.0 
         : isTablet 
             ? screenWidth * 0.05
-            : screenWidth * 0.1;
+            : 121.0;
     
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,17 +189,21 @@ class WebFooterSection extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          GradientText(
-            'Follow us',
-            style: appTextTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: fontSize,
-            ),
-            colors: const [
-              Color(0xFF61007D),
-              Color(0xFFB000E3),
-            ],
-          ),
+          Text("Follow us",  style: appTextTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+            fontSize: fontSize,)),
+          // GradientText(
+          //   'Follow us',
+          //   style: appTextTheme.titleMedium?.copyWith(
+          //     fontWeight: FontWeight.w700,
+          //     fontSize: fontSize,
+          //   ),
+          //   colors: const [
+          //     Color(0xFF61007D),
+          //     Color(0xFFB000E3),
+          //   ],
+          // ),
           SizedBox(width: spacing),
           _buildSocialIcon(SvgPaths.twitterIcon, size),
           SizedBox(width: spacing),
@@ -273,8 +277,8 @@ class WebFooterSection extends StatelessWidget {
     final horizontalPadding = isVerySmallScreen ? 10.0 : (isSmallScreen ? 12.0 : 19.0);
     final verticalPadding = isVerySmallScreen ? 4.0 : (isSmallScreen ? 5.0 : 8.0);
     final iconSize = isVerySmallScreen ? 20.0 : (isSmallScreen ? 22.0 : 30.0);
-    final smallTextSize = isVerySmallScreen ? 6.0 : (isSmallScreen ? 8.0 : 10.0);
-    final largeTextSize = isVerySmallScreen ? 10.0 : (isSmallScreen ? 12.0 : 18.0);
+    final smallTextSize = isVerySmallScreen ? 6.0 : (isSmallScreen ? 8.0 : 12.0);
+    final largeTextSize = isVerySmallScreen ? 10.0 : (isSmallScreen ? 12.0 : 20.0);
     
     return Container(
       padding: EdgeInsets.symmetric(
@@ -300,7 +304,7 @@ class WebFooterSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Download on the',
+                'GET IT ON',
                 style: appTextTheme.headlineSmall?.copyWith(
                   color: Colors.white,
                   fontSize: smallTextSize,
@@ -376,6 +380,7 @@ class WebFooterSection extends StatelessWidget {
             fontWeight: FontWeight.w400,
             color: const Color(0XFF222222),
             fontSize: fontSize,
+            decoration: text == 'WhatsApp' ? TextDecoration.underline : null,
           ),
         ),
       ),

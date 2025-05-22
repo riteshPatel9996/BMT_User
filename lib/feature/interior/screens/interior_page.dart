@@ -36,7 +36,7 @@ class InteriorPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ProfileSubHeaderCommon(maxWidth: maxWidth),
+                      ProfileSubHeaderCommon(),
                       SizedBox(
                         width: double.infinity,
                         child: Image.asset(

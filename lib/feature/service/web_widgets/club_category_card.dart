@@ -1,0 +1,150 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
+
+import '../../../core/constants/paths.dart';
+import '../../../core/theme/text_theme.dart';
+import '../../../core/utility/design_utility.dart';
+
+class ClubCardCategory extends StatelessWidget {
+  const ClubCardCategory({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    return Container(
+      padding:  EdgeInsets.symmetric(horizontal:isMobile ||isTablet ? 16: 29,vertical:isMobile ||isTablet ? 16: 8),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xff61007D),
+            Color(0xffB000E3),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: isMobile ||isTablet ? clubCardMobileView():clubCardWebView(),
+    );}
+
+  clubCardMobileView(){
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SvgPicture.asset(
+          SvgPaths.bookMyTaskClubIcon,
+          width: 182,
+        ),
+        verticalSpaceTiny,
+        Text(
+          "Join now ",
+          style: appTextTheme.headlineSmall?.copyWith(
+              fontSize: 14,
+              decoration: TextDecoration.underline, color: Colors.white),
+        ),
+        verticalSpaceSmall,
+        const Divider(
+          color: Colors.white,
+        ),
+        verticalSpaceSmall,
+        ScrollConfiguration(
+          behavior: const ScrollBehavior().copyWith(
+            dragDevices: {
+              PointerDeviceKind.touch,
+              PointerDeviceKind.mouse,
+              PointerDeviceKind.trackpad,
+            },
+          ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal, // ← THIS IS LIKELY THE PROBLEM
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: List.generate(8, (index) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 4.0),
+                  child: Container(
+                    height: 80,
+                    width: 80,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.white),
+                      borderRadius: BorderRadius.circular(8),
+                      image: const DecorationImage(
+                        image: AssetImage(AppPaths.livingHome), // dynamic image list
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        )
+
+      ],
+    );
+  }
+
+  clubCardWebView() {
+    return  Row(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SvgPicture.asset(
+              SvgPaths.bookMyTaskClubIcon,
+              width: 182,
+            ),
+            verticalSpaceTiny,
+            Text(
+              "Join now ",
+              style: appTextTheme.headlineSmall?.copyWith(
+                  fontSize: 14,
+                  decoration: TextDecoration.underline, color: Colors.white),
+            ),
+          ],
+        ),
+        horizontalSpaceLessThenRegular,
+        Flexible(
+          child:  ScrollConfiguration(
+            behavior: const ScrollBehavior().copyWith(
+              dragDevices: {
+                PointerDeviceKind.touch,
+                PointerDeviceKind.mouse,
+                PointerDeviceKind.trackpad,
+              },
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: List.generate(8, (index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 4.0),
+                    child: Container(
+                      height: 80,
+                      width: 80,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.white),
+                        borderRadius: BorderRadius.circular(8),
+                        image: const DecorationImage(
+                          image: AssetImage(AppPaths.livingHome), // dynamic image list
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ),
+        )
+
+      ],
+    );
+  }
+
+}

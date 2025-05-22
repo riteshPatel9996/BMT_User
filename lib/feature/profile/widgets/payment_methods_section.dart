@@ -17,9 +17,11 @@ class PaymentMethodsSection extends StatelessWidget {
       children: [
         Text(
           title,
-          style: appTextTheme.labelMedium?.copyWith(color: Color(0xff6A6A6A)),
+          style: appTextTheme.labelMedium?.copyWith(
+              fontSize: 18,
+              color: const Color(0xff6A6A6A)),
         ),
-        verticalSpaceSmall,
+        verticalSpaceRegular,
         Container(
             decoration: BoxDecoration(
                 color: const Color(0xfff2f2f2),
@@ -27,8 +29,8 @@ class PaymentMethodsSection extends StatelessWidget {
             child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xffF2F2F2),
-                  borderRadius: BorderRadius.circular(5),
+                  color:  Colors.white.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: widget)),
       ],

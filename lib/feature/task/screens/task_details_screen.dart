@@ -9,7 +9,6 @@ import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_prov
 import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
-import 'package:bookmytask/feature/task/widgets/bmt_asuurance_card.dart';
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
@@ -19,6 +18,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import '../../../core/constants/paths.dart';
 import '../../interior/web_widgets/faq.dart';
+import '../../service/web_widgets/bmt_assurance.dart';
 import '../widgets/add_task.dart';
 import '../widgets/service_policy_widget.dart';
 

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
+import '../../../core/widgets/gradient_text_widget.dart';
 
 class TestimonialSection extends StatefulWidget {
-  final double maxWidth;
 
   const TestimonialSection({
-    required this.maxWidth,
     super.key,
   });
 
@@ -22,192 +23,228 @@ class _TestimonialSectionState extends State<TestimonialSection> {
 
   final List<TestimonialData> testimonials = [
     TestimonialData(
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
       author: 'Divya K',
-      role: 'member',
+      role: 'BMT Club member',
     ),
     TestimonialData(
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
       author: 'Divya K',
-      role: 'member',
+      role: 'BMT Club member',
     ),
     TestimonialData(
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
       author: 'Divya K',
-      role: 'member',
+      role: 'BMT Club member',
     ),
     TestimonialData(
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
       author: 'Divya K',
-      role: 'member',
+      role: 'BMT Club member',
     ),
     TestimonialData(
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
       author: 'Divya K',
-      role: 'member',
+      role: 'BMT Club member',
+    ),
+    TestimonialData(
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      author: 'Divya K',
+      role: 'BMT Club member',
+    ),
+    TestimonialData(
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      author: 'Divya K',
+      role: 'BMT Club member',
+    ),
+    TestimonialData(
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      author: 'Divya K',
+      role: 'BMT Club member',
+    ),
+    TestimonialData(
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      author: 'Divya K',
+      role: 'BMT Club member',
+    ),
+    TestimonialData(
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      author: 'Divya K',
+      role: 'BMT Club member',
+    ),
+    TestimonialData(
+      text: 'Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con',
+      author: 'Divya K',
+      role: 'BMT Club member',
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            height: 250,
-            child: PageView.builder(
-              controller: _pageController,
-              onPageChanged: (index) {
-                setState(() {
-                  _currentPage = index;
-                });
-              },
-              itemCount: testimonials.length,
-              itemBuilder: (context, index) {
-                return _buildTestimonialCard(testimonials[index]);
-              },
-            ),
-          ),
-          verticalSpaceMedium,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-              testimonials.length,
-              (index) => GestureDetector(
-                onTap: () {
-                  _pageController.animateToPage(
-                    index,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Column(
+          children: [
+            Container(
+              constraints: const BoxConstraints(maxWidth: double.infinity),
+              height: isMobile ? 180: isTablet ?190 : 200,
+              child: PageView.builder(
+                controller: _pageController,
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentPage = index;
+                  });
+                },
+                itemCount: (testimonials.length / (isMobile ? 1 : isTablet ? 2 : 3)).ceil(),
+                itemBuilder: (context, pageIndex) {
+                  final startIndex = pageIndex * (isMobile ? 1 : isTablet ? 2 : 3);
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (int i = 0; i < (isMobile ? 1 : isTablet ? 2 : 3); i++)
+                        if (startIndex + i < testimonials.length)
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isMobile ? 16 : isTablet ? 18 : 20,
+                              ),
+                              child: _buildTestimonialCard(
+                                testimonials[startIndex + i], 
+                                isMobile, 
+                                isTablet
+                              ),
+                            ),
+                          ),
+                    ],
                   );
                 },
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFF6A6A6A),
-                      width: 2,
-                    ),
-                  ),
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _currentPage == index
-                          ? Colors.white
-                          : Colors.transparent,
-                    ),
-                  ),
-                ),
               ),
             ),
-          ),
-        ],
-      ),
+            verticalSpaceMedium,
+            // Pagination indicators
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (int i = 0; i < (testimonials.length / (isMobile ? 1 : isTablet ? 2 : 3)).ceil(); i++)
+                  GestureDetector(
+                    onTap: () {
+                      _pageController.animateToPage(
+                        i,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 5),
+                      height: 16,
+                      width: 16,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color:  AppColors.primary,
+                          width: 2,
+                        ),
+                      ),
+                      child: i == _currentPage
+                          ? Container(
+                              margin: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppColors.primary,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 
-  Widget _buildTestimonialCard(TestimonialData testimonial) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      constraints: BoxConstraints(maxWidth: widget.maxWidth * 0.4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-              5,
-              (index) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: SvgPicture.asset(
-                  SvgPaths.starIcon,
-                  height: 20,
-                  color: const Color(0xFFFFEA75),
-                ),
+  Widget _buildTestimonialCard(TestimonialData testimonial, bool isMobile, bool isTablet) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(
+            5,
+            (index) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: SvgPicture.asset(
+                SvgPaths.gradientStar,
+                height: 20,
               ),
             ),
           ),
-          verticalSpaceMedium,
-          RichText(
+        ),
+        verticalSpaceMedium,
+        Expanded(
+          child: RichText(
             textAlign: TextAlign.center,
             text: TextSpan(
-              style: appTextTheme.titleMedium?.copyWith(
+              style: appTextTheme.headlineSmall?.copyWith(
                 color: Colors.white,
-               
+                fontSize: isMobile ? 14 : isTablet ? 15 : 16,
               ),
               children: [
                 TextSpan(text: testimonial.text),
                 TextSpan(
                   text: ' read more',
-                  style: appTextTheme.titleMedium?.copyWith(
-                    color: const Color(0xFFFFEA75),
+                  style: appTextTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
                     decoration: TextDecoration.underline,
-                    decorationColor: const Color(0xFFFFEA75),
-                    fontSize: 14,
+                    fontSize: isMobile ? 14 : isTablet ? 15 : 16,
                   ),
                 ),
               ],
             ),
           ),
-          verticalSpaceMedium,
-          Text(
-            testimonial.author,
-            style: appTextTheme.titleMedium?.copyWith(
-              fontSize: 18,
-              foreground: Paint()
-                ..shader = const LinearGradient(
-                  colors: [
-                    Color(0xffFFEA75),
-                    Color(0xffFEE66C),
-                    Color(0xffFDD84E),
-                    Color(0xffF8AF3C),
-                    Color(0xffBD7611),
-                  ],
-                  stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                ).createShader(
-                  const Rect.fromLTWH(0.0, 0.0, 200.0, 70.0),
-                ),
-            ),
-          ),
-          verticalSpaceSmall,
-          RichText(
-            text: TextSpan(
-              text: 'BMT Club ',
-              style: appTextTheme.titleSmall?.copyWith(
-                color: Colors.white,
-                fontSize: 12,
-              ),
-              children: [
-                TextSpan(
-                  text: testimonial.role,
-                  style: appTextTheme.titleSmall?.copyWith(
-                    foreground: Paint()
-                      ..shader = const LinearGradient(
-                        colors: [
-                          Color(0xffFFEA75),
-                          Color(0xffFEE66C),
-                          Color(0xffFDD84E),
-                          Color(0xffF8AF3C),
-                          Color(0xffBD7611),
-                        ],
-                        stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                      ).createShader(
-                        const Rect.fromLTWH(0.0, 0.0, 200.0, 70.0),
-                      ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+    verticalSpaceRegular,
+        GradientText(
+          text:  testimonial.author,
+          style: appTextTheme.displayMedium?.copyWith(
+            fontSize: isMobile
+                ? 18
+                : isTablet
+                ? 20
+                : 24,
+          ) ?? const TextStyle(fontSize: 20, height: 1.2),
+          gradientColors: const [
+            Color(0xffFFEA75),
+            Color(0xffFEE66C),
+            Color(0xffFDD84E),
+            Color(0xffF8AF3C),
+            Color(0xffBD7611),
+          ],
+          stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+        ),
+        verticalSpaceRegular,
+        GradientText(
+          text:  testimonial.role,
+          style: appTextTheme.titleSmall?.copyWith(
+            fontSize: isMobile
+                ? 12
+                : 14,
+          ) ?? const TextStyle(fontSize: 20, height: 1.2),
+          gradientColors: const [
+            Color(0xffFFEA75),
+            Color(0xffFEE66C),
+            Color(0xffFDD84E),
+            Color(0xffF8AF3C),
+            Color(0xffBD7611),
+          ],
+          stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+        ),
+      ],
     );
   }
 

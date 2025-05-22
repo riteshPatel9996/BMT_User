@@ -6,15 +6,37 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/app_utiles.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
+import '../../../../task/models/user_package.dart';
 import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
 
 @RoutePage()
-class PlanDetailsPage extends StatelessWidget {
-  const PlanDetailsPage({super.key});
+class PlanDetailsPage extends StatefulWidget {
+   const PlanDetailsPage({super.key, required this.userPackage});
+final UserPackage userPackage ;
+
+  @override
+  State<PlanDetailsPage> createState() => _PlanDetailsPageState();
+}
+
+class _PlanDetailsPageState extends State<PlanDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final package = widget.userPackage.package;
+    final services = package?.categoryNames?.join(' / ') ?? '';
+    final pricingBreakdown = widget.userPackage.pricingBreakdown;
+    num packageAmount = 0;
+    if (pricingBreakdown != null &&
+        pricingBreakdown.items != null &&
+        pricingBreakdown.items!.isNotEmpty) {
+      final packageItem = pricingBreakdown.items!.firstWhere(
+            (item) => item.type == 'package',
+        orElse: () => pricingBreakdown.items!.first,
+      );
+      packageAmount = packageItem.amount ?? 0;
+    }
+
     return  Scaffold(
       body: SafeArea(
         child: Column(
@@ -37,7 +59,7 @@ class PlanDetailsPage extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            "Booking #21938",
+                            "Booking #${package?.id}",
                             style: appTextTheme.titleSmall,
                           ),
                           const Spacer(),
@@ -50,11 +72,14 @@ class PlanDetailsPage extends StatelessWidget {
                         ],
                       ),
                       verticalSpaceMedium,
-                      Text("Quarterly maintenance package",style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),),
+                      Text(package?.name ?? "Quarterly maintenance package",style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),),
                        verticalSpaceRegular,
-                       Text("Electrical / Plumbing / Gardening / Carpentry",style: appTextTheme.displaySmall?.copyWith(color: Color(0xff6A6A6A)),),
+                       Text(services,style: appTextTheme.displaySmall?.copyWith(color: Color(0xff6A6A6A)),),
                        verticalSpaceMedium,
-                      const PlanDetailsSection(),
+                       PlanDetailsSection(
+                         service: services,
+                         price: packageAmount.toString(),
+                       ),
                       verticalSpaceMedium,
                       const ClubCard(),
                       verticalSpaceMedium,

@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:flutter/material.dart';
@@ -18,13 +19,15 @@ class ServiceWebPage extends StatelessWidget {
           return Column(
             children: [
               const TopNavBarWeb(),
+              verticalSpaceMediumLarge,
+              const ProfileSubHeaderCommon(),
+              verticalSpaceMediumLarge,
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ProfileSubHeaderCommon(maxWidth: constraints.maxWidth),
-                      ServiceBody(maxWidth: constraints.maxWidth),
+                      ServiceBody(),
                       WebFooterSection()
                     ],
                   ),

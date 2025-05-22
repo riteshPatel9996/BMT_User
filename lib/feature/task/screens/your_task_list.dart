@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/widgets/gradient_text_widget.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -16,6 +17,7 @@ import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/symmetric_padding.dart';
@@ -387,6 +389,8 @@ class TaskDetailsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final bookingData = ref.watch(bookingProvider);
 
     return Container(
@@ -414,30 +418,33 @@ class TaskDetailsSection extends ConsumerWidget {
                     style: appTextTheme.titleSmall
                         ?.copyWith(color: AppColors.primary, fontSize: 18),
                   ),
-                  verticalSpaceTiny,
+                  isMobile ? verticalSpaceTiny : verticalSpaceSmall,
                   Row(
                     children: [
                       Text(
                         service?.type ?? 'Inspection visit',
                         style: appTextTheme.headlineSmall?.copyWith(
+                          fontSize: isMobile ? 14 : 16,
                           color: const Color(0xFF6A6A6A),
                         ),
                       ),
                       Text(
                         ' | ',
                         style: appTextTheme.headlineSmall?.copyWith(
+                          fontSize: isMobile ? 14 : 16,
                           color: const Color(0xFF6A6A6A),
                         ),
                       ),
                       Text(
                         '${service?.duration ?? 1} hour',
                         style: appTextTheme.headlineSmall?.copyWith(
+                          fontSize: isMobile ? 14 : 16,
                           color: const Color(0xFF6A6A6A),
                         ),
                       ),
                     ],
                   ),
-                  verticalSpaceTiny,
+                  isMobile ? verticalSpaceTiny : verticalSpaceSmall,
                   InkWell(
                     onTap: () {
                       showModalBottomSheet(
@@ -455,13 +462,14 @@ class TaskDetailsSection extends ConsumerWidget {
                         Text(
                           'Edit Add-ons',
                           style: appTextTheme.titleSmall?.copyWith(
+                            fontSize: isTablet ? 16 : 14,
                             color: AppColors.primary,
                           ),
                         ),
-                        horizontalSpaceTiny,
-                        const Icon(
+                        isMobile ? horizontalSpaceTiny : horizontalSpaceSmall,
+                        Icon(
                           Icons.arrow_forward_ios,
-                          size: 16,
+                          size: isMobile ? 16 : 12,
                           color: AppColors.primary,
                         ),
                       ],
@@ -476,14 +484,16 @@ class TaskDetailsSection extends ConsumerWidget {
                     ?.copyWith(color: AppColors.secondary, fontSize: 18),
               ),
               horizontalSpaceSmall,
-              const Icon(
+              Icon(
                 Icons.delete_outline,
-                size: 20,
-                color: Color(0xffD9D9D9),
+                size: isMobile ? 20 : 22,
+                color: isMobile
+                    ? const Color(0xffD9D9D9)
+                    : const Color(0xff6A6A6A),
               ),
             ],
           ),
-          verticalSpaceRegular,
+          isMobile ? verticalSpaceRegular : verticalSpaceMedium,
           Text(
             "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
             style: appTextTheme.headlineSmall
@@ -539,6 +549,8 @@ class ClubCardTask extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -562,41 +574,70 @@ class ClubCardTask extends StatelessWidget {
               SvgPicture.asset(
                 SvgPaths.bookMyTaskClubGroupIcon,
               ),
+              isMobile?
               Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     "Saved ₹ 120 with",
-                    style:
-                        appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+                    style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
                   ),
                   verticalSpaceTiny,
-                  Text(
-                    "Club Membership",
-                    style: appTextTheme.bodyMedium?.copyWith(
+                  GradientText(
+                    text: "Club Membership",
+                    style: appTextTheme.bodyMedium!.copyWith(
                       decoration: TextDecoration.underline,
                       decorationColor: const Color(0xFFF8AF3C),
-                      foreground: Paint()
-                        ..shader = const LinearGradient(
-                          colors: [
-                            Color(0xFFFFEA75),
-                            Color(0xFFFEE66C),
-                            Color(0xFFFDD84E), // #FDD84E
-                            Color(0xFFF8AF3C), // #F8AF3C
-                            Color(0xFFBD7611), // #BD7611
-                          ],
-                          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                        ).createShader(
-                          const Rect.fromLTWH(0.0, 0.0, 400.0, 50.0),
-                        ),
                     ),
+                    gradientColors: const [
+                      Color(0xFFFFEA75),
+                      Color(0xFFFEE66C),
+                      Color(0xFFFDD84E),
+                      Color(0xFFF8AF3C),
+                      Color(0xFFBD7611),
+                    ],
                   )
                 ],
-              )
+              ) :
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            "Saved ₹ 120 with",
+                            style:
+                            appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+                          ),
+                        ),
+                        horizontalSpaceTiny,
+                        Flexible(
+                          child: GradientText(
+                            text: "Club Membership",
+                            style: appTextTheme.bodyMedium!.copyWith(
+                              decoration: TextDecoration.underline,
+                              decorationColor: const Color(0xFFF8AF3C),
+                            ),
+                            gradientColors: const [
+                              Color(0xFFFFEA75),
+                              Color(0xFFFEE66C),
+                              Color(0xFFFDD84E), // #FDD84E
+                              Color(0xFFF8AF3C), // #F8AF3C
+                              Color(0xFFBD7611), // #BD7611
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  )
             ],
           ),
           verticalSpaceRegular,
-          const Divider(
-            thickness: 2,
+           Divider(
+            height: 0,
+            thickness: isMobile ? 2 :1,
             color: Colors.white,
           ),
           verticalSpaceRegular,
@@ -606,7 +647,7 @@ class ClubCardTask extends StatelessWidget {
               Text(
                 "Added for ₹50 for 3 months",
                 style: appTextTheme.bodyMedium
-                    ?.copyWith(color: Colors.white, fontSize: 14),
+                    ?.copyWith(color: Colors.white, fontSize: isMobile? 14: 18),
               ),
               Container(
                 decoration: BoxDecoration(
@@ -615,7 +656,7 @@ class ClubCardTask extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10)),
                 child: Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+                       EdgeInsets.symmetric(horizontal:isMobile ? 10 :16, vertical: 16),
                   child: Text(
                     "Remove",
                     style: appTextTheme.headlineSmall
@@ -817,41 +858,7 @@ class BookingConfirmationSection extends ConsumerWidget {
           ),
         ),
         verticalSpaceMedium,
-        Row(
-          children: [
-            SvgPicture.asset(
-              SvgPaths.checkTaskAlt,
-              height: 24,
-              width: 24,
-              color: AppColors.primary,
-            ),
-            horizontalSpaceSmall,
-            Expanded(
-                child: Text(
-                    'I agree to provide a ladder and treat the service professional with respect.',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(color: AppColors.secondary))),
-          ],
-        ),
-        verticalSpaceSmall,
-        Row(
-          children: [
-            SvgPicture.asset(
-              SvgPaths.checkTaskAlt,
-              height: 24,
-              width: 24,
-              color: AppColors.primary,
-            ),
-            horizontalSpaceSmall,
-            Text('I solemnly ',
-                style: appTextTheme.headlineSmall
-                    ?.copyWith(color: AppColors.secondary)),
-            Text("pledge to uphold dignity.",
-                style: appTextTheme.headlineSmall?.copyWith(
-                    color: AppColors.secondary,
-                    decoration: TextDecoration.underline))
-          ],
-        ),
+        const ServiceAgreementList()
       ],
     );
   }
@@ -927,3 +934,51 @@ class BookingConfirmationSection extends ConsumerWidget {
 }
 
 //                      Text((service?.finalPrice ?? 0).toStringAsFixed(2)),
+class ServiceAgreementList extends StatelessWidget {
+  const ServiceAgreementList({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            SvgPicture.asset(
+              SvgPaths.checkTaskAlt,
+              height: isMobile ? 24:20,
+              width: isMobile ? 24:20,
+              color: AppColors.primary,
+            ),
+            horizontalSpaceSmall,
+            Expanded(
+                child: Text(
+                    'I agree to provide a ladder and treat the service professional with respect.',
+                    style: appTextTheme.headlineSmall
+                        ?.copyWith(color: AppColors.secondary))),
+          ],
+        ),
+        verticalSpaceSmall,
+        Row(
+          children: [
+            SvgPicture.asset(
+              SvgPaths.checkTaskAlt,
+              height: isMobile ? 24:20,
+              width: isMobile ? 24:20,
+              color: AppColors.primary,
+            ),
+            horizontalSpaceSmall,
+            Text('I solemnly ',
+                style: appTextTheme.headlineSmall
+                    ?.copyWith(color: AppColors.secondary)),
+            Text("pledge to uphold dignity.",
+                style: appTextTheme.headlineSmall?.copyWith(
+                    color: AppColors.secondary,
+                    decoration: TextDecoration.underline))
+          ],
+        ),
+      ],
+    );
+  }
+}

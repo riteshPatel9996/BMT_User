@@ -4,12 +4,12 @@ import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/addr
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
 
 class AddressPageWeb extends ConsumerStatefulWidget {
-  const AddressPageWeb({required this.maxWidth, super.key});
-  final double maxWidth;
+  const AddressPageWeb({ super.key});
 
   @override
   ConsumerState<AddressPageWeb> createState() => _AddressPageWebState();
@@ -18,12 +18,15 @@ class AddressPageWeb extends ConsumerStatefulWidget {
 class _AddressPageWebState extends ConsumerState<AddressPageWeb> {
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final addresses = ref.watch(addressProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        WalletScreenWidgets(maxWidth: widget.maxWidth),
+        isMobile  || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
+        const WalletScreenWidgets(),
         verticalSpaceRegular,
         Align(
           alignment: Alignment.topRight,

@@ -2,13 +2,13 @@ import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/faq_
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/constants/paths.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
 
 class ReferAndEarnWeb extends StatefulWidget {
-  const ReferAndEarnWeb({required this.maxWidth, super.key});
-  final double maxWidth;
+  const ReferAndEarnWeb({super.key});
 
   @override
   State<ReferAndEarnWeb> createState() => _ReferAndEarnWebState();
@@ -26,114 +26,116 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < 600;
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        WalletScreenWidgets(maxWidth: widget.maxWidth),
-        SizedBox(
-          height: 40,
-        ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Container(
-                width: 450,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: <Color>[
-                    Color(0xffFFBB00),
-                    Color(0xffFF9800),
-                  ]),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        SvgPicture.asset(SvgPaths.rupee),
-                        const SizedBox(
-                          width: 16,
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+        isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
+        const WalletScreenWidgets(),
+        verticalSpaceSemiLarge,
+        isMobile
+            ? isMobileView(isMobile)
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Container(
+                      width: 432,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: <Color>[
+                          Color(0xffFFBB00),
+                          Color(0xffFF9800),
+                        ]),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
                             children: [
-                              Text(
-                                "Earned through referrals",
-                                style: appTextTheme.titleSmall
-                                    ?.copyWith(color: Colors.white),
-                              ),
-                              Text(
-                                "₹ 0",
-                                style: appTextTheme.titleLarge?.copyWith(
-                                    fontSize: 48, color: Colors.white),
+                              SvgPicture.asset(SvgPaths.rupee),
+                              horizontalSpaceRegular,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Earned through referrals",
+                                      style: appTextTheme.titleSmall
+                                          ?.copyWith(color: Colors.white),
+                                    ),
+                                    Text(
+                                      "₹ 0",
+                                      style: appTextTheme.titleLarge?.copyWith(
+                                          fontSize: 48, color: Colors.white),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
+                          verticalSpaceRegular,
+                          const Divider(
+                            color: Colors.white,
+                            thickness: 1,
+                            height: 0,
+                          ),
+                          verticalSpaceSmall,
+                          Text(
+                            "Cash in every time you bring a buddy to our task master tribe. Use your earnings for any service booking!",
+                            style: appTextTheme.bodySmall
+                                ?.copyWith(color: Colors.white),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                  horizontalSpaceMedium,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "It's like free money!",
+                          style: appTextTheme.titleMedium,
                         ),
+                        verticalSpaceMedium,
+                        _buildBenefitRow(
+                          "Earn ₹50 cashback when a friend orders with your code!",
+                        ),
+                        _buildDivider(),
+                        _buildBenefitRow(
+                          "They get ₹100 off + a free DIY kit on their first order",
+                        ),
+                        _buildDivider(),
+                        _buildBenefitRow(
+                          "Bag upto ₹2500 on your first 25 successful referrals!",
+                        ),
+
+                        verticalSpaceMedium,
+                        // Phone Input Field
                       ],
                     ),
-                    const Divider(
-                      color: Colors.white,
-                      thickness: 1,
-                    ),
-                    Text(
-                      "Cash in every time you bring a buddy to our task master tribe. Use your earnings for any service booking!",
-                      style:
-                          appTextTheme.bodySmall?.copyWith(color: Colors.white),
-                    )
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 32,
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "It's like free money!",
-                    style: appTextTheme.titleMedium,
                   ),
-                  verticalSpaceMedium,
-                  _buildBenefitRow(
-                    "Earn ₹50 cashback when a friend orders with your code!",
-                  ),
-                  verticalSpaceTiny,
-                  _buildDivider(),
-                  verticalSpaceTiny,
-                  _buildBenefitRow(
-                    "They get ₹100 off + a free DIY kit on their first order",
-                  ),
-                  verticalSpaceTiny,
-                  _buildDivider(),
-                  verticalSpaceTiny,
-                  _buildBenefitRow(
-                    "Bag upto ₹2500 on your first 25 successful referrals!",
-                  ),
-
-                  verticalSpaceMedium,
-                  // Phone Input Field
                 ],
               ),
-            ),
-          ],
-        ),
         verticalSpaceMedium,
         TextField(
+          style: appTextTheme.displayMedium?.copyWith(
+            color: Colors.black,
+          ),
           controller: _phoneController,
           keyboardType: TextInputType.phone,
           decoration: InputDecoration(
             suffixIcon: Padding(
-              padding: const EdgeInsets.only(right: 25.0),
-              child: Text("Invite",style: appTextTheme.titleMedium
-                  ?.copyWith(decoration: TextDecoration.underline),),
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 20),
+              child: Text(
+                "Invite",
+                style: appTextTheme.titleMedium
+                    ?.copyWith(decoration: TextDecoration.underline),
+              ),
             ),
             prefixIcon: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -142,7 +144,9 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
                 children: [
                   SvgPicture.asset(
                     SvgPaths.partner,
-                    color: Color(0xffCACACA),
+                    height: 32,
+                    width: 32,
+                    color: const Color(0xffCACACA),
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -155,6 +159,11 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
             ),
             hintText: "Enter your friend's phone number",
             hintStyle: appTextTheme.displayMedium?.copyWith(
+              fontSize: isMobile
+                  ? 18
+                  : isTablet
+                      ? 22
+                      : 24,
               color: const Color(0xff6A6A6A),
             ),
             border: OutlineInputBorder(
@@ -180,10 +189,10 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Padding(
-          padding: EdgeInsets.only(left: 15.0),
+          padding: EdgeInsets.only(left: 12.0, top: 4, bottom: 4),
           child: Text(
             "|",
-            style: TextStyle(fontSize: 20, color: Color(0xffFF9800)),
+            style: TextStyle(fontSize: 10, color: Color(0xffFF9800)),
           ),
         ),
         SizedBox(
@@ -191,6 +200,7 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
         ),
         Expanded(
           child: Divider(
+            height: 0,
             color: Color(0xffCACACA),
             thickness: 1,
           ),
@@ -203,13 +213,15 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
     return Row(
       children: [
         Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              border: Border.all(width: 1, color: Color(0xffFF9800)),
+              border: Border.all(width: 1, color: const Color(0xffFF9800)),
               shape: BoxShape.circle,
             ),
             child: SvgPicture.asset(
               SvgPaths.logo,
+              height: 12,
+              width: 12,
               color: const Color(0xffFF9800),
             )),
         horizontalSpaceSmall,
@@ -225,4 +237,84 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
     );
   }
 
+  isMobileView(bool isMobile) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 432,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: <Color>[
+              Color(0xffFFBB00),
+              Color(0xffFF9800),
+            ]),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  SvgPicture.asset(SvgPaths.rupee),
+                  horizontalSpaceRegular,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Earned through referrals",
+                          style: appTextTheme.titleSmall
+                              ?.copyWith(color: Colors.white),
+                        ),
+                        Text(
+                          "₹ 0",
+                          style: appTextTheme.titleLarge
+                              ?.copyWith(fontSize: 48, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              verticalSpaceRegular,
+              const Divider(
+                color: Colors.white,
+                thickness: 1,
+                height: 0,
+              ),
+              verticalSpaceSmall,
+              Text(
+                "Cash in every time you bring a buddy to our task master tribe. Use your earnings for any service booking!",
+                style: appTextTheme.bodySmall?.copyWith(color: Colors.white),
+              )
+            ],
+          ),
+        ),
+        verticalSpaceRegular,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "It's like free money!",
+              style: appTextTheme.titleMedium,
+            ),
+            verticalSpaceMedium,
+            _buildBenefitRow(
+              "Earn ₹50 cashback when a friend orders with your code!",
+            ),
+            _buildDivider(),
+            _buildBenefitRow(
+              "They get ₹100 off + a free DIY kit on their first order",
+            ),
+            _buildDivider(),
+            _buildBenefitRow(
+              "Bag upto ₹2500 on your first 25 successful referrals!",
+            ),
+            verticalSpaceMedium,
+            // Phone Input Field
+          ],
+        ),
+      ],
+    );
+  }
 }
