@@ -2,8 +2,11 @@ import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:firebase_dynamic_links/firebase_dynamic_links.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../theme/app_colors.dart';
 import '../theme/text_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import 'design_utility.dart';
 
 class AppUtils {
 

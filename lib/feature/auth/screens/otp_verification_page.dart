@@ -65,13 +65,13 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
   }
 
   Future<void> setDataInPrefs(UserModel user) async {
-    ref.read(sharedPrefsProvider).setBool(PrefKeys.isLoggedIn, true);
-    ref.read(sharedPrefsProvider).setString(PrefKeys.userId, user.id! );
+    ref.read(prefsProvider).setBool(PrefKeys.isLoggedIn, true);
+    ref.read(prefsProvider).setString(PrefKeys.userId, user.id! );
     ref
-        .read(sharedPrefsProvider)
+        .read(prefsProvider)
         .setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
-    ref.read(sharedPrefsProvider).setString(PrefKeys.userFullName, user.name ?? "");
-    ref.read(sharedPrefsProvider).setString(PrefKeys.email, user.email ?? "");
+    ref.read(prefsProvider).setString(PrefKeys.userFullName, user.name ?? "");
+    ref.read(prefsProvider).setString(PrefKeys.email, user.email ?? "");
   }
 
   @override
@@ -163,7 +163,7 @@ class OtpInput extends StatelessWidget {
         fontSize: 24.sp,
       ),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.greyColor),
+        border: Border.all(color: AppColors.thirdColor),
         borderRadius: BorderRadius.circular(12.r),
       ),
     );
@@ -208,7 +208,7 @@ class _Timer extends StatelessWidget {
         Text(
           '00:32',
           style: appTextTheme.bodySmall?.copyWith(
-            color: AppColors.greyColor,
+            color: AppColors.thirdColor,
             fontSize: 14.sp,
           ),
         ),

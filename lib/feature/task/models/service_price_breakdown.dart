@@ -2,18 +2,20 @@ import 'dart:convert';
 
 class BreakDownPrice {
   final List<Item>? items;
-  final int? subtotal;
-  final int? taxes;
+  final double? subtotal;
+  final double? total;
+  final double? taxes;
   final List<Discount>? discounts;
   final int? discountTotal;
-  final int? walletDeduction;
-  final int? toPay;
-  final int? totalMembershipDiscountAvailed;
-  final int? totalNonMembershipDiscountAvailed;
+  final double? walletDeduction;
+  final double? toPay;
+  final double? totalMembershipDiscountAvailed;
+  final double? totalNonMembershipDiscountAvailed;
 
   BreakDownPrice({
     this.items,
     this.subtotal,
+    this.total,
     this.taxes,
     this.discounts,
     this.discountTotal,
@@ -25,18 +27,20 @@ class BreakDownPrice {
 
   BreakDownPrice copyWith({
     List<Item>? items,
-    int? subtotal,
-    int? taxes,
+    double? subtotal,
+    double? total,
+    double? taxes,
     List<Discount>? discounts,
     int? discountTotal,
-    int? walletDeduction,
-    int? toPay,
-    int? totalMembershipDiscountAvailed,
-    int? totalNonMembershipDiscountAvailed,
+    double? walletDeduction,
+    double? toPay,
+    double? totalMembershipDiscountAvailed,
+    double? totalNonMembershipDiscountAvailed,
   }) =>
       BreakDownPrice(
         items: items ?? this.items,
         subtotal: subtotal ?? this.subtotal,
+        total: total ?? this.total,
         taxes: taxes ?? this.taxes,
         discounts: discounts ?? this.discounts,
         discountTotal: discountTotal ?? this.discountTotal,
@@ -52,32 +56,34 @@ class BreakDownPrice {
 
   factory BreakDownPrice.fromJson(Map<String, dynamic> json) => BreakDownPrice(
     items: json["items"] == null ? [] : List<Item>.from(json["items"]!.map((x) => Item.fromJson(x))),
-    subtotal: json["subtotal"],
-    taxes: json["taxes"],
+    subtotal: (json["subtotal"] as num?)?.toDouble(),
+    total: (json["total"] as num?)?.toDouble(),
+    taxes: (json["taxes"] as num?)?.toDouble(),
     discounts: json["discounts"] == null ? [] : List<Discount>.from(json["discounts"]!.map((x) => Discount.fromJson(x))),
-    discountTotal: json["discountTotal"],
-    walletDeduction: json["walletDeduction"],
-    toPay: json["toPay"],
-    totalMembershipDiscountAvailed: json["totalMembershipDiscountAvailed"],
-    totalNonMembershipDiscountAvailed: json["totalNonMembershipDiscountAvailed"],
+    discountTotal: (json["discount_total"] as num?)?.toInt(),
+    walletDeduction: (json["wallet_deduction"] as num?)?.toDouble(),
+    toPay: (json["to_pay"] as num?)?.toDouble(),
+    totalMembershipDiscountAvailed: (json["total_membership_discount_availed"] as num?)?.toDouble(),
+    totalNonMembershipDiscountAvailed: (json["total_non_membership_discount_availed"] as num?)?.toDouble(),
   );
 
   Map<String, dynamic> toJson() => {
     "items": items == null ? [] : List<dynamic>.from(items!.map((x) => x.toJson())),
     "subtotal": subtotal,
+    "total": total,
     "taxes": taxes,
     "discounts": discounts == null ? [] : List<dynamic>.from(discounts!.map((x) => x.toJson())),
-    "discountTotal": discountTotal,
-    "walletDeduction": walletDeduction,
-    "toPay": toPay,
-    "totalMembershipDiscountAvailed": totalMembershipDiscountAvailed,
-    "totalNonMembershipDiscountAvailed": totalNonMembershipDiscountAvailed,
+    "discount_total": discountTotal,
+    "wallet_deduction": walletDeduction,
+    "to_pay": toPay,
+    "total_membership_discount_availed": totalMembershipDiscountAvailed,
+    "total_non_membership_discount_availed": totalNonMembershipDiscountAvailed,
   };
 }
 
 class Discount {
   final String? name;
-  final int? amount;
+  final double? amount;
   final String? type;
   final bool? isMembershipDiscount;
   final String? planName;
@@ -92,7 +98,7 @@ class Discount {
 
   Discount copyWith({
     String? name,
-    int? amount,
+    double? amount,
     String? type,
     bool? isMembershipDiscount,
     String? planName,
@@ -111,7 +117,7 @@ class Discount {
 
   factory Discount.fromJson(Map<String, dynamic> json) => Discount(
     name: json["name"],
-    amount: json["amount"],
+    amount: (json["amount"] as num?)?.toDouble(),
     type: json["type"],
     isMembershipDiscount: json["is_membership_discount"],
     planName: json["plan_name"],
@@ -128,7 +134,7 @@ class Discount {
 
 class Item {
   final String? name;
-  final int? amount;
+  final double? amount;
   final String? type;
 
   Item({
@@ -139,7 +145,7 @@ class Item {
 
   Item copyWith({
     String? name,
-    int? amount,
+    double? amount,
     String? type,
   }) =>
       Item(
@@ -154,7 +160,7 @@ class Item {
 
   factory Item.fromJson(Map<String, dynamic> json) => Item(
     name: json["name"],
-    amount: json["amount"],
+    amount: (json["amount"] as num?)?.toDouble(),
     type: json["type"],
   );
 

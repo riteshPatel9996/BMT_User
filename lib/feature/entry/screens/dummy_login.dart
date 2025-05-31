@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/prefs_keys.dart';
 import '../../../core/provider/shared_prefs_provider.dart';
 import '../../../core/utility/design_utility.dart';
@@ -66,9 +67,19 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
         );
       }, (r) async {
         _isLoading.value = false;
-        final userId = await ref
-            .read(sharedPrefsProvider)
-            .setString(PrefKeys.userId, r.user!.id);
+        
+        // Store user ID only - Supabase handles session automatically
+        await ref.read(prefsProvider).setString(PrefKeys.userId, r.user!.id);
+        
+        // Debug: Print session info
+        if (kDebugMode) {
+          final session = r.session;
+          if (session != null) {
+            print('Login successful - Session expires at: ${DateTime.fromMillisecondsSinceEpoch((session.expiresAt ?? 0) * 1000)}');
+            print('Current time: ${DateTime.now()}');
+          }
+        }
+        
         context.router.replace(const HomeRoute());
       });
     }

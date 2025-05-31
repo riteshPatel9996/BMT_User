@@ -8,7 +8,8 @@ import '../../home/widgets/top_nav_bar_web.dart';
 
 @RoutePage()
 class ServiceWebPage extends StatelessWidget {
-  const ServiceWebPage({super.key});
+   ServiceWebPage({super.key,required this.categoryId});
+  int categoryId;
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +23,12 @@ class ServiceWebPage extends StatelessWidget {
               verticalSpaceMediumLarge,
               const ProfileSubHeaderCommon(),
               verticalSpaceMediumLarge,
-              Expanded(
+               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ServiceBody(),
+                      ServiceBody(categoryId:categoryId),
                       WebFooterSection()
                     ],
                   ),

@@ -26,4 +26,28 @@ class HomeRepositoryImpl implements HomeRepository {
       return Left(Failure(e.toString(), 0));
     }
   }
+
+  @override
+  Future<Either<Failure, List<CategoryModel>>> getSelectedCategories(List<int> categoryIds) async {
+    try {
+      if (categoryIds.isEmpty) {
+        return const Right([]);
+      }
+
+      final response = await supabaseDatabase
+          .from('categories')
+          .select()
+          .eq('soft_delete', false)
+          .inFilter('id', categoryIds);
+
+      final categories = response
+          .map((category) => CategoryModel.fromMap(category))
+          .toList();
+
+      return Right(categories);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
 }

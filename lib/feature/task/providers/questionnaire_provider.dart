@@ -2,6 +2,8 @@ import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/constants/prefs_keys.dart';
+import '../../../core/provider/shared_prefs_provider.dart';
 import '../repositories/task_repository.dart';
 
 final initialQuestionProvider = FutureProvider.autoDispose.family<QuestionModel, int>((ref, serviceId) async {
@@ -19,7 +21,8 @@ final initialQuestionProvider = FutureProvider.autoDispose.family<QuestionModel,
 
 final questionOptionsProvider = FutureProvider.autoDispose.family<List<OptionModel>, int>((ref, questionId) async {
   final repository = ref.watch(taskRepositoryProvider);
-  final result = await repository.getQuestionOptions(questionId);
+  final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
+  final result = await repository.getQuestionOptions(questionId,userId!);
   return result.fold(
         (failure) => throw Exception(failure.message),
         (options) => options,

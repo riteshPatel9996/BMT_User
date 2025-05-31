@@ -182,7 +182,7 @@ class _ScrollingServicesState extends ConsumerState<ScrollingServices> {
                             border: Border.all(
                               color: isThisItemHovered
                                   ? const Color(0xFF61007D) // Purple color for hovered item only
-                                  : AppColors.greyColor,
+                                  : AppColors.thirdColor,
                             ),
                           ),
                           child: Row(

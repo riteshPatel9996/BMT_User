@@ -5,6 +5,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class SearchBarHome extends ConsumerWidget {
   const SearchBarHome({super.key});
@@ -12,12 +13,13 @@ class SearchBarHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final bool isMobile = screenWidth < 600;
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final isMobileDevice = ref.watch(checkDeviceProvider);
     return TextField(
       style: appTextTheme.displayMedium?.copyWith(
         color: Colors.black,
-        fontSize: 24,
+        fontSize: isMobile ? 16: isTablet ? 20:  24,
       ),
       decoration: InputDecoration(
         hintText: 'Try searching for "car deep cleaning"',
@@ -54,7 +56,7 @@ class SearchBarHome extends ConsumerWidget {
               ),
         hintStyle: appTextTheme.displayMedium?.copyWith(
           color: const Color(0xff6A6A6A),
-          fontSize: 24,
+          fontSize: isMobile ? 16: isTablet ? 20:  24,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(50),

@@ -29,21 +29,21 @@ final commonTheme = ThemeData(
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(4),
         borderSide: const BorderSide(
-          color: AppColors.greyColor,
+          color: AppColors.thirdColor,
           width: 1.0,
         ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(4),
         borderSide: const BorderSide(
-          color: AppColors.greyColor,
+          color: AppColors.thirdColor,
           width: 1.0,
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(4),
         borderSide: const BorderSide(
-          color: AppColors.greyColor,
+          color: AppColors.thirdColor,
           width: 1.0,
         ),
       ),

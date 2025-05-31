@@ -40,7 +40,29 @@ class ClubCard extends StatelessWidget {
                 ?.copyWith(color: Colors.white, fontSize: 14),
           ),
           verticalSpaceRegular,
-          const OtpInput(),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: List.generate(8, (index) {
+            return Padding(
+              padding: const EdgeInsets.only(right: 10.0),
+              child: Container(
+                height: 80,
+                width: 80,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white),
+                  borderRadius: BorderRadius.circular(8),
+                  image: const DecorationImage(
+                    image: AssetImage(AppPaths.livingHome), // dynamic image list
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
           verticalSpaceRegular,
           Row(
             children: [

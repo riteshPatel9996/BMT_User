@@ -129,7 +129,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(
-          color: AppColors.greyColor,
+          color: AppColors.thirdColor,
           fontSize: 16,
         ),
         prefixIcon: _InputPrefix(prefixIcon: prefixIcon),
@@ -152,7 +152,7 @@ class _InputPrefix extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(prefixIcon, color: AppColors.greyColor),
+          Icon(prefixIcon, color: AppColors.thirdColor),
         ],
       ),
     );

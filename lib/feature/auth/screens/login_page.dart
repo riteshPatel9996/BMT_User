@@ -199,7 +199,7 @@ class _PhoneInputPrefix extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.phone_outlined, color: AppColors.greyColor),
+          const Icon(Icons.phone_outlined, color: AppColors.thirdColor),
           horizontalSpaceRegular,
           Text(
             '+91',
@@ -211,7 +211,7 @@ class _PhoneInputPrefix extends StatelessWidget {
           Container(
             height: 12,
             width: 2,
-            color: AppColors.greyColor,
+            color: AppColors.thirdColor,
           ),
         ],
       ),

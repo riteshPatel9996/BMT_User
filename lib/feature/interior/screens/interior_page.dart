@@ -3,6 +3,7 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
@@ -20,9 +21,9 @@ class InteriorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
-    final isTablet = screenWidth > 600 && screenWidth <= 900;
     return Scaffold(
       backgroundColor: Colors.white,
       body: LayoutBuilder(
@@ -31,20 +32,57 @@ class InteriorPage extends StatelessWidget {
           return Column(
             children: [
               const TopNavBarWeb(),
+              verticalSpaceSemiLarge,
+              const ProfileSubHeaderCommon(),
+              verticalSpaceMediumLarge,
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ProfileSubHeaderCommon(),
-                      SizedBox(
-                        width: double.infinity,
-                        child: Image.asset(
-                          AppPaths.interior,
-                          fit: BoxFit.cover,
-                        ),
+                      Stack(
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: Image.asset(
+                              AppPaths.interior,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.center,
+                            child: Column(
+                              children: [
+                                verticalSpaceSemiLarge,
+                                Text("Design with Purpose, Live with Passion",style: appTextTheme.titleLarge?.copyWith(fontSize: 32),),
+                                verticalSpaceLessThanRegular,
+                                Text("A one stop solution for your interior design",style: appTextTheme.titleMedium?.copyWith(
+                                    fontSize: 24,
+                                    color: AppColors.secondary
+                                ),),
+                                verticalSpaceMediumLarge,
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 12),
+                                  decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(8)
+                                  ),
+                                  child: Text("Schedule My Free Consultation",style: appTextTheme.titleMedium?.copyWith(
+                                      fontSize: 24,
+                                      color: Colors.white
+                                  ),),
+                                )
+                              ],
+                            ),
+                          ),
+
+                        ],
                       ),
-                      BenefitsIconsSection(maxWidth: maxWidth),
+                      verticalSpaceMediumLarge,
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 121.0),
+                        child: BenefitsIconsSection(),
+                      ),
+                      verticalSpaceLarge100,
                       HowItWorksSection(maxWidth: maxWidth),
                       verticalSpaceLarge100,
                       Center(

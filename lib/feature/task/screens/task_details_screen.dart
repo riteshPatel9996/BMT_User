@@ -438,21 +438,15 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
               ),
               onPressed: isLoading
                   ? null
-                  : () {
+                  : () async {
                 Navigator.pop(context);
                       _isLoadingNotifier.value = true;
-                      ref.read(bookingProvider.notifier).reset();
-                      showModalBottomSheet(
+                      await AddTaskModelSheet.showConditionally(
                         context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) {
-                          _isLoadingNotifier.value = false;
-                          return AddTaskModelSheet(
-                            service: widget.service,
-                          );
-                        },
+                        ref: ref,
+                        service: widget.service,
                       );
+                      _isLoadingNotifier.value = false;
                     },
               child: isLoading
                   ? const SizedBox(

@@ -25,14 +25,8 @@ class ProfileMenuItem extends StatelessWidget {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
-    // Get if we're in a horizontal layout (likely in a horizontal scrollview)
-    final bool isHorizontal =
-        !(MediaQuery.of(context).orientation == Orientation.portrait);
-
-    // Adjust the layout based on available width
-    final iconSize = isTablet || isMobile ? 20.0 : 24.0;
     final fontSize = isMobile
-        ? 12.0
+        ? 18.0
         : isTablet
             ? 14.0
             : 16.0;
@@ -45,12 +39,18 @@ class ProfileMenuItem extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             isMobile || isTablet
-                ? SvgPicture.asset(icon,
-                    width: isMobile ? 20 :22,
-                    height: isMobile ? 20 :22,
-                    color: isSelected == true
-                        ? isMobile || isTablet ? AppColors.primary : Colors.white
-                        : const Color(0xff6A6A6A))
+                ? Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                  color:const Color(0xfff2f2f2),
+                  borderRadius: BorderRadius.circular(50)),
+                  child: SvgPicture.asset(icon,
+                      width: isMobile ? 20 :22,
+                      height: isMobile ? 20 :22,
+                      color: isSelected == true
+                          ? isMobile || isTablet ? AppColors.primary : Colors.white
+                          : const Color(0xff6A6A6A)),
+                )
                 : Container(
                     decoration: BoxDecoration(
                         color: isSelected == true

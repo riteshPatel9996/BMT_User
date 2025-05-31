@@ -55,7 +55,7 @@ final appTextTheme = const TextTheme().copyWith(
     height: 1.2,
     letterSpacing: 0,
     fontSize: 16,
-    color: AppColors.greyColor,
+    color: AppColors.thirdColor,
   ),
   headlineSmall: const TextStyle(
     fontFamily: "Ubuntu",

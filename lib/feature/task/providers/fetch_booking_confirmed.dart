@@ -1,29 +1,54 @@
 import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 final bookingConfirmedProvider =
-FutureProvider.family<BookingModel, int>((ref, bookingId) async {
+    FutureProvider.family<BookingModel, int>((ref, bookingId) async {
   final result = await ref.watch(taskRepositoryProvider).fetchBookingById(
-    bookingId,
-  );
+        bookingId,
+      );
   return result.fold(
-        (f) {
+    (f) {
       throw Exception(f.message);
     },
-        (r) => r,
+    (r) => r,
   );
 });
 
-
-final fetchAllBookingProvider =
-FutureProvider<List<BookingModel>>((ref) async {
-  final result = await ref.watch(taskRepositoryProvider).fetchAllBookings();
+final fetchAllServiceBookingProvider =
+    FutureProvider<List<BookingModel>>((ref) async {
+  final result =
+      await ref.watch(taskRepositoryProvider).fetchAllServiceBookings();
   return result.fold(
-        (f) {
+    (f) {
       throw Exception(f.message);
     },
-        (r) => r,
+    (r) => r,
   );
+});
+
+final fetchAllPackageServiceBookingProvider =
+    FutureProvider.family<List<BookingModel>, int>((ref, packageId) async {
+  final result = await ref
+      .watch(taskRepositoryProvider)
+      .fetchAllPackageBookings(packageId);
+  return result.fold(
+    (f) {
+      throw Exception(f.message);
+    },
+    (r) => r,
+  );
+});
+
+final fetchAvailableServicesForPackageProvider = FutureProvider.family<
+    List<ServiceModel>, ({int packageId, int categoryId, int packageBookingId})>((ref, params) async {
+  final result =
+      await ref.read(taskRepositoryProvider).getAvailableServicesForPackage(
+            packageId: params.packageId,
+            categoryId: params.categoryId,
+            packageBookingId: params.packageBookingId,
+          );
+
+  return result.fold((f) => throw Exception(f.message), (s) => s);
 });

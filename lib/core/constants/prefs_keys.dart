@@ -5,7 +5,9 @@ class PrefKeys {
   static String userFullName = "userFullName";
   static String userAvatar = "userAvatar";
   static String userPhoneNumber = "userPhone";
-  static String firebaseToken = "firebaseToken";
+  static String accessToken = "access_token";
+  static String tokenExpiry = "token_expiry";
+  static String refreshToken = "refresh_token";
   static String city = 'city';
   static String longitude = 'longitude';
   static String latitude = 'latitude';

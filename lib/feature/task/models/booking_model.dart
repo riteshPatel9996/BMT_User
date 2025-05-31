@@ -15,6 +15,10 @@ class BookingModel {
   final String? note;
   final String? name;
   final String? phone;
+  final int? assignedTaskman;
+  final List<int>? addonIds;
+  final int? packageBookingId;
+  final int? packageId;
   ServiceModel? service;
   AddressModel? address;
 
@@ -31,6 +35,10 @@ class BookingModel {
     this.note,
     this.name,
     this.phone,
+    this.assignedTaskman,
+    this.addonIds,
+    this.packageBookingId,
+    this.packageId,
     this.service,
     this.address,
   });
@@ -59,6 +67,12 @@ class BookingModel {
       note: json['note'] as String?,
       name: json['name'] as String?,
       phone: json['phone'] as String?,
+      assignedTaskman: json['assigned_taskman'] as int?,
+      addonIds: json['addon_ids'] != null
+          ? List<int>.from(json['addon_ids'])
+          : null,
+      packageBookingId: json['package_booking_id'] as int?,
+      packageId: json['package_id'] as int?,
       service: json['service'] != null
           ? ServiceModel.fromJson(json['service'])
           : null,
@@ -107,6 +121,10 @@ class BookingModel {
       'note': note,
       'name': name,
       'phone': phone,
+      'assigned_taskman': assignedTaskman,
+      'addon_ids': addonIds,
+      'package_booking_id': packageBookingId,
+      'package_id': packageId,
       if (id != null) 'id': id,
       if (createdAt != null) 'created_at': createdAt?.toIso8601String(),
       if (updatedAt != null) 'updated_at': updatedAt?.toIso8601String(),

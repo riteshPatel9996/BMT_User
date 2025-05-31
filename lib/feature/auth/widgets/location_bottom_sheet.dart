@@ -71,7 +71,7 @@ class _LocationBottomSheetPageState
 
   @override
   Widget build(BuildContext context) {
-    final sharedPrefs = ref.watch(sharedPrefsProvider);
+    final sharedPrefs = ref.watch(prefsProvider);
     final isLoading = ref.watch(isLoadingProvider);
     return Scaffold(
       backgroundColor: Colors.transparent,

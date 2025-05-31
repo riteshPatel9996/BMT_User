@@ -75,7 +75,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             Padding(
                               padding:
                               EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 121),
-                              child: DiscountServicesWidget(),
+                              child: const DiscountServicesWidget(),
                             ),
                             const SizedBox(height: 69,),
                             Padding(

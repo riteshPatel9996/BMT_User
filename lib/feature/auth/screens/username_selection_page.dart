@@ -46,11 +46,11 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
   }
 
   Future<void> setDataInPrefs(UserModel user) async {
-    ref.read(sharedPrefsProvider).setBool(PrefKeys.isLoggedIn, true);
-    ref.read(sharedPrefsProvider).setString(PrefKeys.userId, user.id!);
-    ref.read(sharedPrefsProvider).setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
-    ref.read(sharedPrefsProvider).setString(PrefKeys.userFullName, user.name ?? "");
-    ref.read(sharedPrefsProvider).setString(PrefKeys.email, user.email ?? "");
+    ref.read(prefsProvider).setBool(PrefKeys.isLoggedIn, true);
+    ref.read(prefsProvider).setString(PrefKeys.userId, user.id!);
+    ref.read(prefsProvider).setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
+    ref.read(prefsProvider).setString(PrefKeys.userFullName, user.name ?? "");
+    ref.read(prefsProvider).setString(PrefKeys.email, user.email ?? "");
   }
 
   @override
@@ -162,7 +162,7 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          border: Border.all(color: AppColors.greyColor, width: 1.2),
+          border: Border.all(color: AppColors.thirdColor, width: 1.2),
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text(

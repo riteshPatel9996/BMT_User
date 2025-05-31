@@ -3,7 +3,6 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/gradients.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:bookmytask/feature/home/providers/selected_category_provider.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
@@ -15,10 +14,14 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:bookmytask/feature/task/providers/tags_provider.dart';
+
+import '../../../core/router/app_router.gr.dart';
 
 @RoutePage()
 class TaskCategoriesPage extends ConsumerStatefulWidget {
-  const TaskCategoriesPage({super.key});
+   TaskCategoriesPage({required this.categoryId,super.key});
+  int categoryId;
 
   @override
   ConsumerState<TaskCategoriesPage> createState() => _TaskCategoriesPageState();
@@ -27,6 +30,9 @@ class TaskCategoriesPage extends ConsumerStatefulWidget {
 class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
   @override
   Widget build(BuildContext context) {
+    final selectedTagId = ref.watch(selectedTagProvider);
+    final tagIdToPass = (selectedTagId == null || selectedTagId == allTagId) ? null : selectedTagId;
+    
     return Scaffold(
       backgroundColor: Colors.white,
       resizeToAvoidBottomInset: true,
@@ -56,7 +62,7 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
                               child
                               : BmTaskAssuranceCard()),
                           verticalSpaceRegular,
-                          const ServicesList(),
+                           ServicesList(categoryId: widget.categoryId,tagId: tagIdToPass),
                           AnotherServicesListings(
                               width: MediaQuery.of(context).size.width),
                           const DemandTaskWidget(),
@@ -72,12 +78,6 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    ref.read(selectedCategoryProvider.notifier).state = null;
   }
 }
 
@@ -217,9 +217,17 @@ class _TaskCategoryAppBar extends StatelessWidget {
                 color: AppColors.secondary,
               ),
               horizontalSpaceMedium,
-              const Icon(
-                Icons.person_outline,
-                color: AppColors.secondary,
+              InkWell(
+                onTap: (){
+                  final currentRoute = context.router.current.name;
+                  if (currentRoute != ProfileRoute.name) {
+                    context.router.replaceAll([const ProfileRoute()]);
+                  }
+                },
+                child: const Icon(
+                  Icons.person_outline,
+                  color: AppColors.secondary,
+                ),
               ),
             ],
           ),

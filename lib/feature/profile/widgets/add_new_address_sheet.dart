@@ -94,7 +94,7 @@ class _AddNewAddressSheetState extends ConsumerState<AddNewAddressSheet> {
       _isLoading.value = true;
     }
     try {
-      final userId = ref.read(sharedPrefsProvider).getString(PrefKeys.userId);
+      final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
 
       final address = AddressModel(
         id: isEditMode ? widget.addressToEdit!.id : null,
@@ -159,7 +159,7 @@ class _AddNewAddressSheetState extends ConsumerState<AddNewAddressSheet> {
 
     _isDeleteLoader.value = true;
     try {
-      final userId = ref.read(sharedPrefsProvider).getString(PrefKeys.userId);
+      final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
       await ref
           .read(profileRepositoryProvider)
           .deleteAddress(userId!, widget.addressToEdit!.id.toString());

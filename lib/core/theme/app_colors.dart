@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppColors {
   static const Color primary = Color(0xFF61007D);
   static const Color secondary = Color(0xFF6A6A6A);
-  static const Color greyColor = Color(0xFFCACACA);
+  static const Color thirdColor = Color(0xFFCACACA);
   static const Color greyColor2 = Color(0xFF6A6A6A);
   static const Color buttonTextColor = Colors.white;
   static const Color blackColor = Colors.black;

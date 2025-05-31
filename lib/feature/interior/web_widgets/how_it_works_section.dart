@@ -2,6 +2,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class HowItWorksSection extends StatelessWidget {
   final double maxWidth;
@@ -10,51 +11,33 @@ class HowItWorksSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
-    final isTablet = screenWidth > 600 && screenWidth <= 900;
-    
-    // Calculate padding based on screen width
-    double horizontalPadding;
-    if (screenWidth > 1200) {
-      horizontalPadding = screenWidth * 0.12;
-    } else if (screenWidth > 900) {
-      horizontalPadding = screenWidth * 0.08;
-    } else if (screenWidth > 600) {
-      horizontalPadding = screenWidth * 0.06;
-    } else {
-      horizontalPadding = screenWidth * 0.04;
-    }
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final screenSize = MediaQuery.of(context).size;
 
     return Container(
-      width: maxWidth,
+      padding: const EdgeInsets.symmetric(horizontal: 121),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-            child: Text(
-              'How it works?',
-              style: isMobile 
-                ? appTextTheme.titleMedium?.copyWith(
-                    color: const Color(0xFF6A1B9A),
-                    fontWeight: FontWeight.bold,
-                  )
-                : isTablet
-                    ? appTextTheme.titleLarge?.copyWith(
-                        color: const Color(0xFF6A1B9A),
-                        fontWeight: FontWeight.bold,
-                      )
-                    : appTextTheme.headlineMedium?.copyWith(
-                        color: const Color(0xFF6A1B9A),
-                        fontWeight: FontWeight.bold,
-                      ),
-            ),
-          ),
+          Text('How it works?',
+              style: isMobile
+                  ? appTextTheme.headlineMedium?.copyWith(
+                      color: const Color(0xFF6A1B9A),
+                      fontWeight: FontWeight.bold,
+                    )
+                  : isTablet
+                      ? appTextTheme.titleLarge?.copyWith(
+                          color: const Color(0xFF6A1B9A),
+                          fontWeight: FontWeight.bold,
+                        )
+                      : appTextTheme.titleMedium?.copyWith(
+                          color: const Color(0xFF6A1B9A),
+                          fontWeight: FontWeight.bold,
+                        )),
           verticalSpaceMedium,
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -94,8 +77,16 @@ class HowItWorksSection extends StatelessWidget {
     final isMobile = screenWidth <= 600;
     final isTablet = screenWidth > 600 && screenWidth <= 900;
 
-    final stepWidth = isMobile ? 220.0 : isTablet ? 250.0 : 280.0;
-    final imageHeight = isMobile ? 220.0 : isTablet ? 250.0 : 280.0;
+    final stepWidth = isMobile
+        ? 220.0
+        : isTablet
+            ? 250.0
+            : 280.0;
+    final imageHeight = isMobile
+        ? 220.0
+        : isTablet
+            ? 250.0
+            : 280.0;
 
     return SizedBox(
       width: stepWidth,

@@ -13,4 +13,5 @@ final homeRepositoryProvider = Provider<HomeRepository>((ref) {
 
 abstract class HomeRepository {
   Future<Either<Failure, List<CategoryModel>>> getCategories();
-}
+  Future<Either<Failure, List<CategoryModel>>> getSelectedCategories(List<int> categoryIds);
+  }

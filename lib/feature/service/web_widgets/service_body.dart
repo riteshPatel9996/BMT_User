@@ -1,11 +1,16 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/service/web_widgets/club_category_card.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/providers/service_provider.dart';
+import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 import 'package:bookmytask/feature/task/screens/web/web_task_details_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../../core/theme/app_colors.dart';
@@ -14,166 +19,22 @@ import '../../../../../core/utility/design_utility.dart';
 import '../../home/widgets/app_promotion.dart';
 import '../../task/widgets/task_category_filter.dart';
 
-class ServiceBody extends StatefulWidget {
-  ServiceBody({super.key});
-
+class ServiceBody extends ConsumerStatefulWidget {
+   ServiceBody({required this.categoryId,super.key});
+  int categoryId;
   @override
-  State<ServiceBody> createState() => _ServiceBodyState();
+  ConsumerState<ServiceBody> createState() => _ServiceBodyState();
 }
 
-class _ServiceBodyState extends State<ServiceBody> {
-  int selectedIndex = 0;
-
-  final List<Map<String, dynamic>> bestSellerCard = [
-    {
-      "cardTitle": "Inspection Visit",
-      "price": "₹150 / 30 minutes",
-      "image": AppPaths.tableImg,
-      "bulletPoints": [
-        "Inspection & estimation of time & Spares for electrical work.",
-        "Electrical works of any kind like repairs, installation or new work.",
-        "Billed on actual hours utilised and basic consumables included."
-      ],
-    },
-    {
-      "cardTitle": "Minor Repair",
-      "price": "₹200 / 45 minutes",
-      "image": AppPaths.tableImg,
-      "bulletPoints": [
-        "Repair of switches, sockets, and minor fixtures.",
-        "Quick troubleshooting and fixes.",
-        "Includes basic consumables.",
-      ],
-    },
-    {
-      "cardTitle": "Fan Installation",
-      "price": "₹250 / 1 hour",
-      "image": AppPaths.tableImg,
-      "bulletPoints": [
-        "Installation of ceiling or wall fans.",
-        "Wiring and mounting included.",
-        "Safety check post-installation.",
-      ],
-    },
-  ];
-  final List<Map<String, dynamic>> smallTasksCards = [
-    {
-      "cardTitle": "Inspection Visit",
-      "price": "₹150 / 30 minutes",
-      "image": AppPaths.card,
-      "bulletPoints": [
-        "Inspection and consultation for electrical work.",
-        "Basic diagnostic of the work to be performed.",
-        "Estimation of time and spares required for the work.",
-      ],
-    },
-    {
-      "cardTitle": "Minor Repair",
-      "price": "₹200 / 45 minutes",
-      "image": AppPaths.card3x,
-      "bulletPoints": [
-        "Repair of switches, sockets, and minor fixtures.",
-        "Quick troubleshooting and fixes.",
-        "Includes basic consumables.",
-      ],
-    },
-    {
-      "cardTitle": "Fan Installation",
-      "price": "₹250 / 1 hour",
-      "image": AppPaths.card4x,
-      "bulletPoints": [
-        "Installation of ceiling or wall fans.",
-        "Wiring and mounting included.",
-        "Safety check post-installation.",
-      ],
-    },
-  ];
-  final List<Map<String, dynamic>> bigTasksCards = [
-    {
-      "cardTitle": "Inspection Visit",
-      "price": "₹150 / 30 minutes",
-      "image": AppPaths.card,
-      "bulletPoints": [
-        "Inspection and consultation for electrical work.",
-        "Basic diagnostic of the work to be performed.",
-        "Estimation of time and spares required for the work.",
-      ],
-    },
-    {
-      "cardTitle": "Minor Repair",
-      "price": "₹200 / 45 minutes",
-      "image": AppPaths.card3x,
-      "bulletPoints": [
-        "Repair of switches, sockets, and minor fixtures.",
-        "Quick troubleshooting and fixes.",
-        "Includes basic consumables.",
-      ],
-    },
-    {
-      "cardTitle": "Fan Installation",
-      "price": "₹250 / 1 hour",
-      "image": AppPaths.card4x,
-      "bulletPoints": [
-        "Installation of ceiling or wall fans.",
-        "Wiring and mounting included.",
-        "Safety check post-installation.",
-      ],
-    },
-  ];
-  final List<Map<String, dynamic>> bestDealCards = [
-    {
-      "cardTitle": "Inspection Visit",
-      "price": "₹150 / 30 minutes",
-      "image": AppPaths.card,
-      "bulletPoints": [
-        "Inspection and consultation for electrical work.",
-        "Basic diagnostic of the work to be performed.",
-        "Estimation of time and spares required for the work.",
-      ],
-    },
-    {
-      "cardTitle": "Minor Repair",
-      "price": "₹200 / 45 minutes",
-      "image": AppPaths.card3x,
-      "bulletPoints": [
-        "Repair of switches, sockets, and minor fixtures.",
-        "Quick troubleshooting and fixes.",
-        "Includes basic consumables.",
-      ],
-    },
-    {
-      "cardTitle": "Fan Installation",
-      "price": "₹250 / 1 hour",
-      "image": AppPaths.card4x,
-      "bulletPoints": [
-        "Installation of ceiling or wall fans.",
-        "Wiring and mounting included.",
-        "Safety check post-installation.",
-      ],
-    },
-  ];
-  final List<Map<String, dynamic>> homeAuthenticCards = [
-    {
-      "cardTitle": "Inspection Visit",
-      "price": "Free Demo",
-      "image": AppPaths.card,
-      "bulletPoints": [
-        "Transform your Home with our Ultimate Home Automation Solution.",
-        "Experience smart living without any additional wiring or modification.",
-        "Free Application & 5 years Warranty - Life full of convenience & Comfort."
-      ],
-    },
-  ];
-
+class _ServiceBodyState extends ConsumerState<ServiceBody> {
   @override
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final screenWidth = MediaQuery.of(context).size.width;
 
     return isTablet
         ? _buildTabletLayout()
-        : _buildDesktopLayout(isMobile, isTablet);
+        : _buildDesktopLayout(isMobile, isTablet,widget.categoryId);
   }
 
   Widget _buildTabletLayout() {
@@ -181,12 +42,14 @@ class _ServiceBodyState extends State<ServiceBody> {
       children: [
         const TaskCategoryFilterWidget(),
         verticalSpaceRegular,
-        _buildServiceSection(),
+        _buildServiceSection(widget.categoryId),
       ],
     );
   }
 
-  Widget _buildDesktopLayout(bool isMobile, bool isTablet) {
+  Widget _buildDesktopLayout(bool isMobile, bool isTablet ,int categoryId) {
+    final tagsAsync = ref.watch(tagsProvider);
+
     return Column(
       children: [
         Padding(
@@ -201,23 +64,27 @@ class _ServiceBodyState extends State<ServiceBody> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Column(
-                  children: [
-                    _buildNavItem(Icons.star_border, "Best Seller", 0),
-                    verticalSpaceMedium,
-                    _buildNavItem(Icons.check_circle_outline, "Small Tasks", 1),
-                    verticalSpaceMedium,
-                    _buildNavItem(Icons.checklist, "Big Tasks", 2),
-                    verticalSpaceMedium,
-                    _buildNavItem(Icons.percent, "Best Deals", 3),
-                    verticalSpaceMedium,
-                    _buildNavItem(Icons.home_outlined, "Home\nAutomation", 4),
-                  ],
+                child: tagsAsync.when(
+                  loading: () => const CircularProgressIndicator(),
+                  error: (error, stackTrace) =>
+                      Text('Error: ${error.toString()}'),
+                  data: (tags) => Column(
+                    children: tags.map((tag) {
+                      final index = tags.indexOf(tag);
+                      return Column(
+                        children: [
+                          _buildNavItem(
+                              tag.icon ?? Icons.local_offer, tag.name, tag.id),
+                          if (index < tags.length - 1) verticalSpaceMedium,
+                        ],
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
               horizontalSpaceMedium,
               Expanded(
-                child: _buildServiceSection(),
+                child: _buildServiceSection(categoryId),
               ),
             ],
           ),
@@ -237,8 +104,8 @@ class _ServiceBodyState extends State<ServiceBody> {
               horizontal: isMobile
                   ? 16
                   : isTablet
-                  ? 0
-                  : 121),
+                      ? 0
+                      : 121),
           child: const DiscountServicesWidget(),
         ),
         verticalSpaceLarge120,
@@ -248,41 +115,25 @@ class _ServiceBodyState extends State<ServiceBody> {
     );
   }
 
-  Widget _buildServiceSection() {
-    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
-    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final screenWidth = MediaQuery.of(context).size.width;
+  Widget _buildServiceSection(int categoryId) {
+    final selectedTagId = ref.watch(selectedTagProvider);
+    
+    // Pass null for "All" tag, otherwise pass the actual tag ID
+    final tagIdToPass = (selectedTagId == null || selectedTagId == allTagId) ? null : selectedTagId;
+    
+    final servicesAsync = ref.watch(fetchServicesAndPackageProvider((categoryId: categoryId, tagId: tagIdToPass)));
+    final tagsAsync = ref.watch(tagsProvider);
 
-    // Get the appropriate list based on selected index
-    List<Map<String, dynamic>> selectedCards;
-    String navTitle = "";
-
-    switch (selectedIndex) {
-      case 0:
-        selectedCards = bestSellerCard;
-        navTitle = "Best Seller";
-        break;
-      case 1:
-        selectedCards = smallTasksCards;
-        navTitle = "Small Tasks";
-        break;
-      case 2:
-        selectedCards = bigTasksCards;
-        navTitle = "Big Tasks";
-        break;
-      case 3:
-        selectedCards = bestDealCards;
-        navTitle = "Best Deals";
-        break;
-      case 4:
-        selectedCards =
-            homeAuthenticCards; // Fallback to bestSeller for Home Automation
-        navTitle = "Home Automation";
-        break;
-      default:
-        selectedCards = bestSellerCard;
-        navTitle = "Best Seller";
-    }
+    String navTitle = "All";
+    IconData? navIcon;
+    tagsAsync.whenData((tags) {
+      final selectedTag = tags.firstWhere(
+        (tag) => tag.id == selectedTagId,
+        orElse: () => tags.first,
+      );
+      navTitle = selectedTag.name;
+      navIcon = selectedTag.icon;
+    });
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,11 +143,10 @@ class _ServiceBodyState extends State<ServiceBody> {
             children: [
               Row(
                 children: [
-                  SvgPicture.asset(
-                    SvgPaths.bookmarkIcon,
+                  Icon(
+                    navIcon ?? Icons.local_offer,
                     color: AppColors.primary,
-                    height: 16,
-                    width: 16,
+                    size: 16,
                   ),
                   horizontalSpaceTiny,
                   Text(
@@ -317,15 +167,33 @@ class _ServiceBodyState extends State<ServiceBody> {
                 ],
               ),
               verticalSpaceMedium,
-              // Build cards for the selected category
-              ...selectedCards
-                  .map((cardData) => Column(
-                        children: [
-                          _buildServiceCardWithTitle(cardData),
-                          verticalSpaceMedium,
-                        ],
-                      ))
-                  .toList(),
+              // Build cards for the services
+              servicesAsync.when(
+                data: (services) {
+                  if (services.isEmpty) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32.0),
+                        child: Text('No services found for this category'),
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: services.length,
+                    itemBuilder: (context, index) {
+                      final service = services[index];
+                      return _buildServiceCardWithTitle(service);
+                    },
+                    separatorBuilder: (context, index) => verticalSpaceMedium,
+                  );
+                },
+                error: (error, stackTrace) => Center(
+                  child: Text('Error: ${error.toString()}'),
+                ),
+                loading: () => const Center(child: CircularProgressIndicator()),
+              ),
             ],
           ),
         ),
@@ -353,10 +221,10 @@ class _ServiceBodyState extends State<ServiceBody> {
                   ),
                 ),
               ),
-              verticalSpaceMedium,
-              const BmTaskAssuranceCardWeb(),
-              verticalSpaceMedium,
-              const ClubCardCategory(),
+              // verticalSpaceMedium,
+              // const BmTaskAssuranceCardWeb(),
+              // verticalSpaceMedium,
+              // const ClubCardCategory(),
             ],
           ),
         ),
@@ -364,15 +232,15 @@ class _ServiceBodyState extends State<ServiceBody> {
     );
   }
 
-  Widget _buildNavItem(IconData icon, String text, int index) {
-    bool isSelected = selectedIndex == index;
+  Widget _buildNavItem(IconData icon, String text, int tagId) {
+    final selectedTagId = ref.watch(selectedTagProvider);
+    bool isSelected = selectedTagId == tagId;
+
     return Column(
       children: [
         InkWell(
           onTap: () {
-            setState(() {
-              selectedIndex = index;
-            });
+            ref.read(selectedTagProvider.notifier).state = tagId;
           },
           child: Container(
             decoration: BoxDecoration(
@@ -404,7 +272,7 @@ class _ServiceBodyState extends State<ServiceBody> {
     );
   }
 
-  Widget _buildServiceCardWithTitle(Map<String, dynamic> data) {
+  Widget _buildServiceCardWithTitle(ServiceModel service) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -422,7 +290,7 @@ class _ServiceBodyState extends State<ServiceBody> {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              data["cardTitle"] ?? '',
+              service.name ?? "",
               style: appTextTheme.bodyMedium
                   ?.copyWith(color: AppColors.primary, fontSize: 18),
             ),
@@ -435,30 +303,27 @@ class _ServiceBodyState extends State<ServiceBody> {
                 width: 112,
                 height: 112,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  image: DecorationImage(
-                    fit: BoxFit.cover,
-                    image: AssetImage(
-                      data["image"],
-                    ),
-                  ),
-                ),
+                    borderRadius: BorderRadius.circular(5),
+                    image: const DecorationImage(
+                      fit: BoxFit.cover,
+                      image: AssetImage(AppPaths.carPersonIcon),
+                    )),
               ),
               horizontalSpaceRegular,
               Expanded(
                   child: Column(
                 children: [
-                  _buildServicePoint(data["bulletPoints"]),
+                  _buildServicePoint(service.description),
                   verticalSpaceSmall,
                   Align(
                     alignment: Alignment.bottomRight,
                     child: InkWell(
                       onTap: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) =>
-                                    const WebTaskDetailsPage()));
+                        showDialog(
+                            context: context,
+                            builder: (context) {
+                              return const WebTaskDetailsPage();
+                            });
                       },
                       child: Text(
                         "View details",
@@ -478,55 +343,94 @@ class _ServiceBodyState extends State<ServiceBody> {
           ),
           verticalSpaceRegular,
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: Text(
-                  data["price"] ?? '',
-                  style: appTextTheme.bodyMedium?.copyWith(
-                    fontSize: 18,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              horizontalSpaceSmall,
-              InkWell(
-                onTap: () {
-                  context.router.push(WebServiceBookingRoute());
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                      border: Border.all(
+              Row(
+                children: [
+                  RichText(
+                    text: TextSpan(
+                      style: appTextTheme.bodyMedium?.copyWith(
+                        fontSize: 18,
                         color: AppColors.primary,
                       ),
-                      borderRadius: BorderRadius.circular(8)),
-                  child: Text(
-                    "Book now",
-                    style: appTextTheme.labelMedium?.copyWith(
-                      color: AppColors.primary,
+                      children: [
+                        if (service.discountValue != null &&
+                            service.discountValue != 0) ...[
+                          TextSpan(
+                            text: '₹${service.price ?? 0}',
+                            style: appTextTheme.bodyMedium?.copyWith(
+                              color: const Color(0xffCACACA),
+                              fontSize: 18,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                          const TextSpan(text: ' '),
+                          TextSpan(
+                            text: '₹${service.finalPrice?.toStringAsFixed(2)}',
+                          ),
+                        ] else ...[
+                          TextSpan(
+                            text: '₹${service.startingPrice ?? 0}',
+                          ),
+                        ],
+                        // Duration part
+                         TextSpan(
+                          text:service.unitType != null && service.unitQuantity != null?  " / ${service.unitQuantity} ${service.unitType?.toLowerCase()}" : "",
+                        ),
+                      ],
                     ),
-                  ),
-                ),
+                  )
+                ],
               ),
-              horizontalSpaceSmall,
-              InkWell(
-                onTap: () {
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(8)),
-                  child: Text(
-                    "Add task",
-                    style: appTextTheme.labelMedium?.copyWith(
-                      color: Colors.white,
+              // Flexible(
+              //   child: Text(
+              //     "₹${service.finalPrice.toString() ?? ''}",
+              //     style: appTextTheme.bodyMedium?.copyWith(
+              //       fontSize: 18,
+              //       color: AppColors.primary,
+              //     ),
+              //   ),
+              // ),
+              Row(
+                children: [
+                  InkWell(
+                    onTap: () {
+                      context.router.push(WebServiceBookingRoute());
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                          border: Border.all(
+                            color: AppColors.primary,
+                          ),
+                          borderRadius: BorderRadius.circular(8)),
+                      child: Text(
+                        "Book now",
+                        style: appTextTheme.labelMedium?.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  horizontalSpaceSmall,
+                  InkWell(
+                    onTap: () {},
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(8)),
+                      child: Text(
+                        "Add task",
+                        style: appTextTheme.labelMedium?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  )
+                ],
               )
             ],
           ),
@@ -535,7 +439,33 @@ class _ServiceBodyState extends State<ServiceBody> {
     );
   }
 
-  Widget _buildServicePoint(List<String> points) {
+  Widget _buildServicePoint(String? serviceDescription) {
+    if (serviceDescription == null || serviceDescription.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // Split by common delimiters like '-', '•', or newlines
+    List<String> points = [];
+    if (serviceDescription.contains('-')) {
+      points = serviceDescription
+          .split('-')
+          .where((point) => point.trim().isNotEmpty)
+          .toList();
+    } else if (serviceDescription.contains('•')) {
+      points = serviceDescription
+          .split('•')
+          .where((point) => point.trim().isNotEmpty)
+          .toList();
+    } else if (serviceDescription.contains('\n')) {
+      points = serviceDescription
+          .split('\n')
+          .where((point) => point.trim().isNotEmpty)
+          .toList();
+    } else {
+      // If no delimiters found, treat the whole description as a single point
+      points = [serviceDescription];
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: points.map((point) {
@@ -554,7 +484,7 @@ class _ServiceBodyState extends State<ServiceBody> {
             const SizedBox(width: 8),
             Expanded(
               child: SelectableText(
-                point,
+                point.trim(),
                 style: appTextTheme.headlineSmall?.copyWith(
                   fontSize: 14,
                   color: AppColors.secondary,

@@ -536,7 +536,7 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
                     hintText: 'Search location',
                     prefixIcon: Icon(
                       Icons.search,
-                      color: AppColors.greyColor,
+                      color: AppColors.thirdColor,
                     ),
                   ),
                   debounceTime: 800,

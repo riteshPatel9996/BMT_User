@@ -55,9 +55,17 @@ class _BookingConfirmedScreenState
                               style: appTextTheme.titleSmall,
                             ),
                             const Spacer(),
-                            const Icon(
-                              Icons.person_outline_outlined,
-                              color: AppColors.secondary,
+                            InkWell(
+                              onTap: (){
+                                final currentRoute = context.router.current.name;
+                                if (currentRoute != ProfileRoute.name) {
+                                  context.router.replaceAll([const ProfileRoute()]);
+                                }
+                              },
+                              child: const Icon(
+                                Icons.person_outline_outlined,
+                                color: AppColors.secondary,
+                              ),
                             )
                           ]),
                           verticalSpaceMedium,
@@ -173,7 +181,7 @@ class _BookingConfirmedScreenState
                                               ),
                                             ),
                                             Text(
-                                              '${details.service?.duration ?? 1} hour',
+                                              '${details.service?.finalPrice ?? 1} hour',
                                               style: appTextTheme.headlineSmall
                                                   ?.copyWith(
                                                 color: const Color(0xFF6A6A6A),
@@ -365,7 +373,7 @@ class _BookingConfirmedScreenState
                                         ),
                                         verticalSpaceSmall,
                                         Text(
-                                          "Amazon pay wallet | ₹${details.pricingBreakdown.toPay}",
+                                          "Amazon pay wallet | ₹${details.pricingBreakdown.total}",
                                           style: appTextTheme.headlineSmall
                                               ?.copyWith(
                                             color: const Color(0xff6A6A6A),
@@ -474,7 +482,7 @@ class _BookingConfirmedScreenState
                                       ),
                                       const Spacer(),
                                       Text(
-                                        "₹ ${details.pricingBreakdown.toPay}",
+                                        "₹ ${details.pricingBreakdown.total}",
                                         style: appTextTheme.titleSmall
                                             ?.copyWith(color: Colors.black),
                                       ),
@@ -520,21 +528,24 @@ class _BookingConfirmedScreenState
       children: [
         widget,
         horizontalSpaceSmall,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: appTextTheme.bodyMedium
-                  ?.copyWith(color: Colors.black, fontSize: 14),
-            ),
-            verticalSpaceSmall,
-            Text(
-              body,
-              style: appTextTheme.headlineSmall
-                  ?.copyWith(color: AppColors.secondary, fontSize: 16),
-            )
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: appTextTheme.bodyMedium
+                    ?.copyWith(color: Colors.black, fontSize: 14),
+              ),
+              verticalSpaceSmall,
+              Text(
+                body,
+                  maxLines: 3,
+                  style: appTextTheme.headlineSmall
+                    ?.copyWith(color: AppColors.secondary, fontSize: 16),
+              )
+            ],
+          ),
         )
       ],
     );

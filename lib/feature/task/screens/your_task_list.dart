@@ -53,7 +53,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
     final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
     try {
       final breakdown = await ref.read(breakdownPriceProvider(
-          (serviceId, addonIds.isEmpty ? [] : addonIds, "")).future);
+          (serviceId, addonIds.isEmpty ? [] : addonIds, "","SERVICE")).future);
 
       ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
     } catch (e) {
@@ -436,7 +436,7 @@ class TaskDetailsSection extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        '${service?.duration ?? 1} hour',
+                        '${service?.price ?? 1} hour',
                         style: appTextTheme.headlineSmall?.copyWith(
                           fontSize: isMobile ? 14 : 16,
                           color: const Color(0xFF6A6A6A),
@@ -446,15 +446,12 @@ class TaskDetailsSection extends ConsumerWidget {
                   ),
                   isMobile ? verticalSpaceTiny : verticalSpaceSmall,
                   InkWell(
-                    onTap: () {
-                      showModalBottomSheet(
+                    onTap: () async {
+                      await AddTaskModelSheet.showConditionally(
                         context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) => AddTaskModelSheet(
-                          isYourTaskList: true,
-                          service: service,
-                        ),
+                        ref: ref,
+                        service: service,
+                        isYourTaskList: true,
                       );
                     },
                     child: Row(

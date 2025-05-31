@@ -6,7 +6,7 @@ import '../../../core/provider/shared_prefs_provider.dart';
 
 
 final addressProvider = FutureProvider<List<AddressModel>>((ref) async {
-  final userId = ref.read(sharedPrefsProvider).getString(PrefKeys.userId);
+  final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
   final result = await ref.watch(profileRepositoryProvider).fetchAddress(userId ?? "");
   return result.fold(
         (failure) {

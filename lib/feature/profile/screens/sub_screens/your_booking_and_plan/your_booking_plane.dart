@@ -3,14 +3,15 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
+import 'package:bookmytask/feature/profile/screens/sub_screens/book_package_services.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../../../core/router/app_router.gr.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
+import '../../../../home/providers/categories_provider.dart';
 import '../../../widgets/booking_card.dart';
 import '../../../widgets/wallet_card.dart';
 import '../../../widgets/plan_card.dart';
@@ -150,7 +151,7 @@ class BookingsList extends ConsumerStatefulWidget {
 class _BookingsListState extends ConsumerState<BookingsList> {
   @override
   Widget build(BuildContext context) {
-    final bookings = ref.watch(fetchAllBookingProvider);
+    final bookings = ref.watch(fetchAllServiceBookingProvider);
     return bookings.when(
       data: (data) {
         return ListView.builder(
@@ -165,7 +166,7 @@ class _BookingsListState extends ConsumerState<BookingsList> {
                 bookingId: booking.id ?? 0,
                 scheduleSlot: AppUtils.formatDateTime(booking.scheduleSlot!),
                 status: 'Booked',
-                price: booking.pricingBreakdown.toPay.toString(),
+                price: booking.pricingBreakdown.total.toString(),
                 services: [
                   ServiceInfo(
                       icon: Icons.electrical_services,
@@ -186,44 +187,6 @@ class _BookingsListState extends ConsumerState<BookingsList> {
         );
       },
     );
-
-    //   ListView(
-    //   padding: EdgeInsets.zero,
-    //   children: [
-    //     BookingCard(
-    //       status: 'Booked',
-    //       price: '3234',
-    //       services: [
-    //         ServiceInfo(
-    //           icon: Icons.electrical_services,
-    //           title: 'Electrician',
-    //         ),
-    //         ServiceInfo(
-    //           icon: Icons.handyman,
-    //           title: 'Carpenty',
-    //         ),
-    //       ],
-    //       onBookingDetails: () {},
-    //       onBookAgain: () {},
-    //     ),
-    //     verticalSpaceRegular,
-    //     BookingCard(
-    //       status: 'Cancelled',
-    //       services: [
-    //         ServiceInfo(
-    //           icon: Icons.electrical_services_rounded,
-    //           title: 'Electrician',
-    //         ),
-    //         ServiceInfo(
-    //           icon: Icons.handyman_rounded,
-    //           title: 'Carpenty',
-    //         ),
-    //       ],
-    //       onBookingDetails: () {},
-    //       onBookAgain: () {},
-    //     ),
-    //   ],
-    // );
   }
 }
 
@@ -265,8 +228,6 @@ class PlansList extends ConsumerWidget {
             if (booking.createdAt != null) {
               formattedDate = DateFormat('dd MMM').format(booking.createdAt!);
             }
-            final services = package?.categoryNames?.join(' / ') ?? '';
-            final discountTotal = pricingBreakdown?.discountTotal ?? 0;
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 16),
@@ -274,21 +235,38 @@ class PlansList extends ConsumerWidget {
                 length: booking.primaryTotal ?? 0,
                 deliverLength: booking.primaryUsed ?? 0,
                 planType: package?.name ?? 'Package',
-                services: services,
+                services: package?.categoryNames?.join(' / ') ?? '',
                 id: booking.id ?? 0,
                 date: formattedDate,
                 price: packageAmount,
-                discountTotal: discountTotal,
+                discountTotal: pricingBreakdown?.discountTotal ?? 0,
+                secondaryLength: booking.secondaryTotal ?? 0,
+                secondaryDeliverLength: booking.secondaryUsed ?? 0,
+                primaryUnit: booking.primaryUnit ?? '',
+                secondaryUnit: booking.secondaryUnit,
                 onPlanDetails: () {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) =>  PlanDetailsPage(
-                            userPackage: booking,
-                          )));
+                          builder: (context) => PlanDetailsPage(
+                                userPackage: booking,
+                              )));
                   // context.router.push(const PlanDetailsRoute());
                 },
-                onAction: () {},
+                onAction: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) {
+                      return SelectCategorySheet(
+                        categoriesId: booking.package!.categoryIds!,
+                        packageBookingId: booking.id ?? 0,
+                        packageId: booking.package?.id ?? 0,
+                      );
+                    },
+                  );
+                },
                 isExpired: false,
               ),
             );
@@ -306,6 +284,10 @@ class CustomPlanCard extends PlanCard {
   final String date;
   final num price;
   final num discountTotal;
+  final int secondaryLength;
+  final int secondaryDeliverLength;
+  final String primaryUnit;
+  final String? secondaryUnit;
 
   const CustomPlanCard({
     super.key,
@@ -319,6 +301,10 @@ class CustomPlanCard extends PlanCard {
     required this.date,
     required this.price,
     required this.discountTotal,
+    required this.secondaryLength,
+    required this.secondaryDeliverLength,
+    required this.primaryUnit,
+    required this.secondaryUnit,
     super.isExpired = false,
   }) : super(isBookNow: false);
 
@@ -391,23 +377,51 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                       style: appTextTheme.bodyMedium
                           ?.copyWith(color: AppColors.primary),
                     )
-                  : Row(
-                      children: List.generate(
-                        widget.length,
-                        (index) => Flexible(
-                          child: Container(
-                            height: 4,
-                            margin: EdgeInsets.only(
-                                right: index == widget.length - 1 ? 0 : 4),
-                            decoration: BoxDecoration(
-                              color: index < widget.deliverLength
-                                  ? AppColors.primary
-                                  : const Color(0xFFDFC9E4),
-                              borderRadius: BorderRadius.circular(2),
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Primary progress indicator
+                        Row(
+                          children: List.generate(
+                            widget.length,
+                            (index) => Flexible(
+                              child: Container(
+                                height: 4,
+                                margin: EdgeInsets.only(
+                                    right: index == widget.length - 1 ? 0 : 4),
+                                decoration: BoxDecoration(
+                                  color: index < widget.deliverLength
+                                      ? AppColors.primary
+                                      : const Color(0xFFDFC9E4),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                        // Secondary progress indicator (only if data exists)
+                        if (widget.secondaryLength > 0 && widget.secondaryUnit != null) ...[
+                          verticalSpaceTiny,
+                          Row(
+                            children: List.generate(
+                              widget.secondaryLength,
+                              (index) => Flexible(
+                                child: Container(
+                                  height: 4,
+                                  margin: EdgeInsets.only(
+                                      right: index == widget.secondaryLength - 1 ? 0 : 4),
+                                  decoration: BoxDecoration(
+                                    color: index < widget.secondaryDeliverLength
+                                        ? AppColors.secondary
+                                        : const Color(0xFFDFC9E4),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
               verticalSpaceRegular,
               widget.isExpired
@@ -421,7 +435,9 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                       children: [
                         Flexible(
                           child: Text(
-                            "You've used ${widget.deliverLength} hours of service",
+                            widget.secondaryLength > 0 && widget.secondaryUnit != null 
+                                ? "You've used ${widget.deliverLength} ${widget.primaryUnit} and ${widget.secondaryDeliverLength} ${widget.secondaryUnit} of service"
+                                : "You've used ${widget.deliverLength} ${widget.primaryUnit} of service",
                             style: appTextTheme.displaySmall?.copyWith(
                               color: AppColors.primary,
                             ),
@@ -517,9 +533,7 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                     )
                   : Container(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.primary, AppColors.primary],
-                        ),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: ElevatedButton(
@@ -545,6 +559,199 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class SelectCategorySheet extends StatelessWidget {
+  const SelectCategorySheet({
+    required this.categoriesId,
+    required this.packageBookingId,
+    required this.packageId,
+    super.key,
+  });
+  final List<int> categoriesId;
+  final int packageBookingId;
+  final int packageId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: DraggableScrollableSheet(
+        initialChildSize: 0.5,
+        minChildSize: 0.5,
+        maxChildSize: 0.94,
+        snap: true,
+        snapSizes: const [0.5, 0.94],
+        builder: (context, scrollController) {
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -28,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 12),
+                    width: 48,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
+              ),
+              SelectCategoryDetails(
+                categoriesId: categoriesId,
+                scrollController: scrollController,
+                packageBookingId: packageBookingId,
+                packageId: packageId,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class SelectCategoryDetails extends ConsumerStatefulWidget {
+  const SelectCategoryDetails(
+      {required this.scrollController, required this.categoriesId, required this.packageBookingId, required this.packageId, super.key});
+  final List<int> categoriesId;
+  final ScrollController scrollController;
+  final int packageBookingId;
+  final int packageId;
+
+  @override
+  ConsumerState<SelectCategoryDetails> createState() => _SelectCategoryDetailsState();
+}
+
+class _SelectCategoryDetailsState extends ConsumerState<SelectCategoryDetails> {
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  
+  @override
+  Widget build(BuildContext context) {
+    final categories = ref.watch(getSelectedCategoriesProvider(widget.categoriesId));
+    
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Choose a Category",
+              style: appTextTheme.titleMedium,
+            ),
+            verticalSpaceMedium,
+            Expanded(
+              child: categories.when(
+                data: (categoryList) {
+                  if (categoryList.isEmpty) {
+                    return  Center(
+                      child: Text('No categories available',
+                        style: appTextTheme.labelMedium?.copyWith(color: AppColors.primary),
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    controller: widget.scrollController,
+                    itemCount: categoryList.length,
+                    itemBuilder: (context, index) {
+                      final category = categoryList[index];
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12.0),
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => BookPackageServices(
+                                  packageBookingId: widget.packageBookingId,
+                                  categoryId: category.id ?? 0,
+                                  packageId: widget.packageId,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: Colors.white,
+                              border: Border.all(
+                                width: 1,
+                                color: const Color(0xffCACACA),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 16.0,
+                                horizontal: 16,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Icon(category.icon,color: AppColors.secondary,size: 24,),
+                                  horizontalSpaceSmall,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          category.name ?? "Category",
+                                          style: appTextTheme.titleSmall,
+                                        ),
+                                        if (category.description != null) ...[
+                                          verticalSpaceSmall,
+                                          Text(
+                                            category.description!,
+                                            style: appTextTheme.bodySmall?.copyWith(
+                                              color: AppColors.secondary,
+                                            ),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  const Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Icon(
+                                      Icons.chevron_right,
+                                      color: AppColors.secondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+                error: (error, stackTrace) => Center(
+                  child: Text('Error: ${error.toString()}'),
+                ),
+                loading: () => const Center(
+                  child: CircularProgressIndicator(),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

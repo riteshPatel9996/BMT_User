@@ -8,6 +8,7 @@ import 'package:bookmytask/feature/home/providers/selected_category_provider.dar
 import 'package:bookmytask/feature/home/widgets/service_item_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class DiscountServicesWidget extends ConsumerStatefulWidget {
   const DiscountServicesWidget({super.key,});
@@ -21,7 +22,8 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(categoriesProvider);
     final ScrollController scrollController = ScrollController();
-    final bool isMobile = MediaQuery.of(context).size.width < 600;
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final isMobileDevice = ref.watch(checkDeviceProvider);
 
     return Column(
@@ -57,7 +59,7 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                     return GestureDetector(
                       onTap: () {
                         ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
-                        context.router.push(const TaskCategoriesRoute());
+                        context.router.push( TaskCategoriesRoute(categoryId: categories[index].id));
                       },
                       behavior: HitTestBehavior.opaque,
                       child: ServiceItemCard(
@@ -103,7 +105,7 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                                 cursor: SystemMouseCursors.click,
                                 child: HoverableServiceCard(
                                   onTap: () {
-                                    context.router.push(const ServiceWebRoute());
+                                    context.router.push( ServiceWebRoute(categoryId: categories[index].id));
                                   },
                                   category: categories[index],
                                 ),
