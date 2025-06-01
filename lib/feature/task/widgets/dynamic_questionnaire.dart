@@ -1,22 +1,30 @@
 import 'package:bookmytask/core/extensions/string.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
+import 'package:bookmytask/feature/task/widgets/add_task.dart';
+import 'package:bookmytask/feature/task/screens/package_booking_service_list_Page.dart';
+import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import '../../profile/provider/get_user_package_bookings_provider.dart';
 
 class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
-  const DynamicQuestionnaireWidget({
+   DynamicQuestionnaireWidget({
     required this.serviceId,
     required this.serviceName,
+    required this.categoryId,
     super.key,
   });
 
   final int serviceId;
   final String serviceName;
+  int categoryId;
+
 
   @override
   ConsumerState<DynamicQuestionnaireWidget> createState() =>
@@ -26,6 +34,7 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
 class _DynamicQuestionnaireWidgetState
     extends ConsumerState<DynamicQuestionnaireWidget> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
   @override
   void initState() {
@@ -38,6 +47,7 @@ class _DynamicQuestionnaireWidgetState
   @override
   void dispose() {
     _scrollController.dispose();
+    _isLoadingNotifier.dispose();
     super.dispose();
   }
 
@@ -68,19 +78,65 @@ class _DynamicQuestionnaireWidgetState
   }
 
   void _handleBooking() async {
+    _isLoadingNotifier.value = true;
     try {
-      final selectedOptions = ref.read(selectedOptionsProvider);
-      final totalPrice = ref.read(totalPriceProvider);
+      // Fetch the service details first
+      final serviceResult = await ref.read(taskRepositoryProvider).getServiceById(widget.serviceId);
 
-      // TODO: Implement booking logic here
-
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Booking successful!')),
-        );
-      }
+      await serviceResult.fold(
+        (failure) {
+          print("Service fetch failed: ${failure.message}");
+          _isLoadingNotifier.value = false;
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Error loading service: ${failure.message}')),
+            );
+          }
+        },
+        (service) async {
+          if (service.type == "PACKAGE") {
+            final result = await ref.read(taskRepositoryProvider).bookPackageApi(packageId: service.id!);
+            result.fold(
+              (f) {
+                print("Package booking failed: ${f.message}");
+                _isLoadingNotifier.value = false;
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Package booking failed: ${f.message}')),
+                  );
+                }
+              },
+              (bookingId) {
+                ref.invalidate(getUserPackageBookingsProvider);
+                print("Package booked successfully! Booking ID: $bookingId");
+                _isLoadingNotifier.value = false;
+                if (mounted) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => PackageServicesListPage(
+                        packageBookingId: bookingId,
+                        service: service,
+                      ),
+                    ),
+                  );
+                }
+              },
+            );
+          } else {
+            ref.read(bookingProvider.notifier).reset();
+            await AddTaskModelSheet.showConditionally(
+              context: context,
+              ref: ref,
+              service: service,
+            );
+            _isLoadingNotifier.value = false;
+          }
+        },
+      );
     } catch (e) {
+      _isLoadingNotifier.value = false;
+      print("Error in _handleBooking: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Booking failed: ${e.toString()}')),

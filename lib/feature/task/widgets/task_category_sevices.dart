@@ -86,7 +86,9 @@ class _ServicesListState extends ConsumerState<ServicesList> {
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
                         builder: (context) =>   CommonBottomSheet(
-                          child: DynamicQuestionnaireWidget(serviceName: service.name ?? '-', serviceId: service.id ?? -999),
+                          child: DynamicQuestionnaireWidget(
+                              categoryId: widget.categoryId,
+                              serviceName: service.name ?? '-', serviceId: service.id ?? -999),
                           //Express Cleaning
                         ),
                       );

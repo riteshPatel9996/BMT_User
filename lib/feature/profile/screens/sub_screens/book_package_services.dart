@@ -126,6 +126,7 @@ class _BookPackageServicesState extends ConsumerState<BookPackageServices> {
                                 backgroundColor: Colors.transparent,
                                 builder: (context) => CommonBottomSheet(
                                   child: DynamicQuestionnaireWidget(
+                                    categoryId: widget.categoryId,
                                       serviceName: service.name ?? '-',
                                       serviceId: service.id ?? -999),
                                 ),

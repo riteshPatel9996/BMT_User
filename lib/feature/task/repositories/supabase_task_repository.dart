@@ -115,8 +115,11 @@ class TaskRepositoryImpl implements TaskRepository {
     try {
       final response = await supabaseDatabase
           .rpc('get_options_with_pricing',
-          params: {'_user_id': userId, '_is_package': false})
-      // .eq('question_id', questionId)
+          params: {
+            '_user_id': userId, 
+            '_is_package': false,
+            '_question_id': questionId
+          })
           .eq('soft_deleted', false);
 
       log("RESPONSE OPTIONS::::::::::::::: $response");
