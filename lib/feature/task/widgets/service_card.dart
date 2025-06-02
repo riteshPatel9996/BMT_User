@@ -20,6 +20,54 @@ class CategoryServiceCard extends StatelessWidget {
   final VoidCallback onAddTaskTap;
   final ServiceModel service;
 
+  Widget buildDirectPrice(ServiceModel service){
+    return RichText(
+      text: TextSpan(
+        style: appTextTheme.headlineSmall,
+        children: [
+          if (service.discountValue != null &&
+              service.discountValue != 0) ...[
+            TextSpan(
+              text: '₹${service.price ?? 0}',
+              style: appTextTheme.headlineSmall
+                  ?.copyWith(
+                color: const Color(0xffCACACA),
+                decoration:
+                TextDecoration.lineThrough,
+              ),
+            ),
+            const TextSpan(text: ' '),
+
+          ],
+          TextSpan(
+            text:
+            '₹${service.finalPrice?.toStringAsFixed(2)}',
+          ),
+          // Duration part
+          TextSpan(
+            text:service.unitType != null && service.unitQuantity != null?  " / ${service.unitQuantity} ${service.unitType?.toLowerCase()}" : "",
+            // ' / ${service.duration ?? '-'} ${(service.duration ?? 0) > 1 ? service.durationUnit?.toTitleCase() ?? '-' : ''}',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildStartingPrice(ServiceModel service){
+    return RichText(
+      text: TextSpan(
+        style: appTextTheme.headlineSmall,
+        children: [
+            TextSpan(
+              text:
+              'Starting from ₹${service.startingPrice ?? 0}',
+            ),
+          // Duration part
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SymmetricPadding.horizontal(
@@ -108,40 +156,7 @@ class CategoryServiceCard extends StatelessWidget {
                                 : verticalSpaceLessThanRegular,
                             Row(
                               children: [
-                                RichText(
-                                  text: TextSpan(
-                                    style: appTextTheme.headlineSmall,
-                                    children: [
-                                      if (service.discountValue != null &&
-                                          service.discountValue != 0) ...[
-                                        TextSpan(
-                                          text: service.type == "PACKAGE" ? "${service.startingPrice}" :'₹${service.price ?? 0}',
-                                          style: appTextTheme.headlineSmall
-                                              ?.copyWith(
-                                            color: const Color(0xffCACACA),
-                                            decoration:
-                                                TextDecoration.lineThrough,
-                                          ),
-                                        ),
-                                        const TextSpan(text: ' '),
-                                        TextSpan(
-                                          text:
-                                              '₹${service.finalPrice?.toStringAsFixed(2)}',
-                                        ),
-                                      ] else ...[
-                                        TextSpan(
-                                          text:
-                                              '₹${service.startingPrice ?? 0}',
-                                        ),
-                                      ],
-                                      // Duration part
-                                       TextSpan(
-                                        text:service.unitType != null && service.unitQuantity != null?  " / ${service.unitQuantity} ${service.unitType?.toLowerCase()}" : "",
-                                        // ' / ${service.duration ?? '-'} ${(service.duration ?? 0) > 1 ? service.durationUnit?.toTitleCase() ?? '-' : ''}',
-                                      ),
-                                    ],
-                                  ),
-                                )
+                                service.pricingType == "DIRECT" ?buildDirectPrice(service): buildStartingPrice(service) ,
                               ],
                             ),
                             service.type == "PACKAGE"

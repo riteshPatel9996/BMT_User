@@ -1,6 +1,8 @@
 import 'package:bookmytask/core/extensions/string.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
+import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
+import 'package:bookmytask/feature/task/screens/your_task_list.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/screens/package_booking_service_list_Page.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
@@ -12,17 +14,20 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import '../../profile/provider/get_user_package_bookings_provider.dart';
+import '../models/service_model.dart';
 
 class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
    DynamicQuestionnaireWidget({
     required this.serviceId,
     required this.serviceName,
     required this.categoryId,
+    required this.service,
     super.key,
   });
 
   final int serviceId;
   final String serviceName;
+  final  ServiceModel service;
   int categoryId;
 
 
@@ -80,68 +85,82 @@ class _DynamicQuestionnaireWidgetState
   void _handleBooking() async {
     _isLoadingNotifier.value = true;
     try {
-      // Fetch the service details first
-      final serviceResult = await ref.read(taskRepositoryProvider).getServiceById(widget.serviceId);
-
-      await serviceResult.fold(
-        (failure) {
-          print("Service fetch failed: ${failure.message}");
-          _isLoadingNotifier.value = false;
+      final selectedOptions = ref.read(selectedOptionsProvider);
+      final history = ref.read(questionHistoryProvider);
+      final currentIndex = ref.read(currentQuestionIndexProvider);
+      
+      if (history.isNotEmpty && currentIndex < history.length) {
+        final currentQuestion = history[currentIndex];
+        final selectedOption = selectedOptions[currentQuestion.id];
+        
+        if (selectedOption != null) {
+          // Reset booking provider
+          ref.read(bookingProvider.notifier).reset();
+          
+          // Update price breakdown with the selected option and empty addons
+          await _updatePriceBreakdownDirectly(
+            ref, 
+            widget.service, 
+            [], // empty addons list
+            selectedOption.optionId.toString(),
+          );
+          
+          // Navigate to YourTaskList with optionId
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Error loading service: ${failure.message}')),
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => YourTaskList(
+                  optionId: selectedOption.optionId,
+                  service: widget.service,
+                ),
+              ),
             );
           }
-        },
-        (service) async {
-          if (service.type == "PACKAGE") {
-            final result = await ref.read(taskRepositoryProvider).bookPackageApi(packageId: service.id!);
-            result.fold(
-              (f) {
-                print("Package booking failed: ${f.message}");
-                _isLoadingNotifier.value = false;
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Package booking failed: ${f.message}')),
-                  );
-                }
-              },
-              (bookingId) {
-                ref.invalidate(getUserPackageBookingsProvider);
-                print("Package booked successfully! Booking ID: $bookingId");
-                _isLoadingNotifier.value = false;
-                if (mounted) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PackageServicesListPage(
-                        packageBookingId: bookingId,
-                        service: service,
-                      ),
-                    ),
-                  );
-                }
-              },
-            );
-          } else {
-            ref.read(bookingProvider.notifier).reset();
-            await AddTaskModelSheet.showConditionally(
-              context: context,
-              ref: ref,
-              service: service,
-            );
-            _isLoadingNotifier.value = false;
-          }
-        },
-      );
+        }
+      }
     } catch (e) {
-      _isLoadingNotifier.value = false;
       print("Error in _handleBooking: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Booking failed: ${e.toString()}')),
         );
       }
+    } finally {
+      _isLoadingNotifier.value = false;
+    }
+  }
+
+  static Future<void> _updatePriceBreakdownDirectly(
+    WidgetRef ref,
+    ServiceModel? service,
+    List<String> addonIds,
+    String? optionId,
+  ) async {
+    final serviceId = service?.id.toString() ?? '';
+    
+    print("=== _updatePriceBreakdownDirectly DEBUG ===");
+    print("Service ID: $serviceId");
+    print("Option ID: $optionId");
+    print("Received Addon IDs: $addonIds");
+    print("Addon IDs Type: ${addonIds.runtimeType}");
+    print("Addon IDs Length: ${addonIds.length}");
+    
+    for (int i = 0; i < addonIds.length; i++) {
+      print("  Addon ID [$i]: '${addonIds[i]}' (Type: ${addonIds[i].runtimeType})");
+    }
+    
+    try {
+      final breakdown = await ref.read(breakdownPriceProvider(
+        (serviceId, addonIds, optionId ?? "", "SERVICE")
+      ).future);
+      
+      print("Direct price breakdown success: Total=${breakdown.toPay}");
+      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+    } catch (e) {
+      print('Error updating price breakdown directly: $e');
+      print('Error type: ${e.runtimeType}');
+      print('Stack trace: ${StackTrace.current}');
     }
   }
 
@@ -192,7 +211,7 @@ class _DynamicQuestionnaireWidgetState
             loading: () => const SizedBox.shrink(),
             error: (_, __) => const SizedBox.shrink(),
             data: (isComplete) => isComplete
-                ? _buildSummaryFooter(totalPrice)
+                ? _buildSummaryFooter(totalPrice,history[currentIndex])
                 : const SizedBox.shrink(),
           ),
         ],
@@ -726,11 +745,11 @@ class _DynamicQuestionnaireWidgetState
     );
   }
 
-  Widget _buildSummaryFooter(num totalPrice) {
+  Widget _buildSummaryFooter(num totalPrice, QuestionModel question) {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: _handleBooking,
+        onPressed: () => _handleBooking(),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           padding: const EdgeInsets.symmetric(vertical: 10),

@@ -22,14 +22,16 @@ import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
+import '../providers/fetch_booking_confirmed.dart';
 import '../widgets/add_task.dart';
 import '../widgets/billing_section_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
 
 class YourTaskList extends ConsumerStatefulWidget {
-  const YourTaskList({this.service, super.key});
+  const YourTaskList({this.optionId,this.service, super.key});
   final ServiceModel? service;
+  final int? optionId;
 
   @override
   ConsumerState<YourTaskList> createState() => _YourTaskListState();
@@ -49,11 +51,12 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
 
   Future<void> _updatePriceBreakdown() async {
     final bookingData = ref.read(bookingProvider);
+    final optionId = widget.optionId?.toString();
     final serviceId = widget.service?.id.toString() ?? '';
     final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
     try {
       final breakdown = await ref.read(breakdownPriceProvider(
-          (serviceId, addonIds.isEmpty ? [] : addonIds, "","SERVICE")).future);
+          (serviceId, addonIds.isEmpty ? [] : addonIds, optionId,"SERVICE",)).future);
 
       ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
     } catch (e) {
@@ -322,6 +325,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                           .addBookingApi(booking: booking)
                                           .then((r) => r.fold(
                                                 (failure) {
+                                                  ref.invalidate(fetchAllServiceBookingProvider);
                                                   _isLoadingNotifier.value =
                                                       false;
                                                   Fluttertoast.showToast(

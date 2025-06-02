@@ -314,30 +314,84 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  "Payment details",
-                                  style: appTextTheme.bodyMedium
-                                      ?.copyWith(color: AppColors.primary),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      "Payment details",
+                                      style: appTextTheme.bodyMedium
+                                          ?.copyWith(color: AppColors.primary),
+                                    ),
+                                    // Conditional discount banner
+                                    Builder(
+                                      builder: (context) {
+                                        final isMembershipDiscount = data.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false;
+                                        final discountAmount = isMembershipDiscount 
+                                            ? data.pricingBreakdown.totalMembershipDiscountAvailed
+                                            : data.pricingBreakdown.totalNonMembershipDiscountAvailed;
+                                        
+                                        if (discountAmount != null && discountAmount > 0) {
+                                          if (isMembershipDiscount) {
+                                            // Use the existing SVG for membership discount
+                                            return Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 12, vertical: 6),
+                                              decoration: BoxDecoration(
+                                                gradient: const LinearGradient(
+                                                    begin: Alignment.topCenter,
+                                                    end: Alignment.bottomCenter,
+                                                    colors: [
+                                                      Color(0xff61007D),
+                                                      Color(0xffB000E3),
+                                                    ]),
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              child: Text(
+                                                "You saved ₹${discountAmount.toStringAsFixed(0)} with BMT club! ",
+                                                style: appTextTheme.titleSmall?.copyWith(
+                                                  fontSize: 12,
+                                                  decorationColor: const Color(0xFFF8AF3C),
+                                                  foreground: Paint()
+                                                    ..shader = const LinearGradient(
+                                                      colors: [
+                                                        Color(0xFFFFEA75),
+                                                        Color(0xFFFEE66C),
+                                                        Color(0xFFFDD84E),
+                                                        Color(0xFFF8AF3C),
+                                                        Color(0xFFBD7611),
+                                                      ],
+                                                      stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                                                    ).createShader(
+                                                      const Rect.fromLTWH(0.0, 0.0, 400.0, 300.0),
+                                                    ),
+                                                ),
+                                              ),
+                                            );
+                                          } else {
+                                            // Simple banner for non-membership discount
+                                            return Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 12, vertical: 6),
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey[300],
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              child: Text(
+                                                "You saved ₹${discountAmount.toStringAsFixed(0)}! ",
+                                                style: appTextTheme.titleSmall?.copyWith(
+                                                  fontSize: 12,
+                                                  color: Colors.black87,
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        }
+                                        return const SizedBox.shrink();
+                                      },
+                                    ),
+                                  ],
                                 ),
                                 verticalSpaceRegular,
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          Color(0xff61007D),
-                                          Color(0xffB000E3),
-                                        ]),
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  child: FittedBox(
-                                      child: SvgPicture.asset(
-                                          SvgPaths.youSaved300)),
-                                ),
-                                verticalSpaceSmall,
                                 Row(
                                   children: [
                                     SvgPicture.asset(SvgPaths.pay),
@@ -416,10 +470,13 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                         mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text('BMT Club discount',
-                                              style: appTextTheme.titleSmall),
                                           Text(
-                                              '- ₹ ${data.pricingBreakdown.discountTotal?.toStringAsFixed(1)}',
+                                            data.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false
+                                                ? 'BMT Club discount'
+                                                : 'General discount',
+                                            style: appTextTheme.titleSmall),
+                                          Text(
+                                              '- ₹ ${(data.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false ? data.pricingBreakdown.totalMembershipDiscountAvailed : data.pricingBreakdown.totalNonMembershipDiscountAvailed)?.toStringAsFixed(0) ?? '0'}',
                                               style: appTextTheme.titleSmall),
                                         ],
                                       ),
