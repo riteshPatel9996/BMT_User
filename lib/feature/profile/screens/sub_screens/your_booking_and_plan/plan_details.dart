@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,6 @@ import '../../../../task/models/user_package.dart';
 import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
 import '../../../provider/booking_otp_provider.dart';
-import '../../../provider/user_actions_booking_provider.dart';
 
 @RoutePage()
 class PlanDetailsPage extends ConsumerStatefulWidget {
