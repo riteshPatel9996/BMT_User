@@ -10,6 +10,7 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/app_utiles.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
+import '../../../../../core/widgets/loader.dart';
 import '../../../../service/web_widgets/bmt_assurance.dart';
 import '../../../../user/model/address_model.dart';
 import '../../../provider/booking_otp_provider.dart';
@@ -74,6 +75,17 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
       }
       print("=== END ALL USER ACTIONS DEBUG ===");
     });
+
+    // Check if any of the main providers are loading
+    final isAnyLoading = bookingConfirmDetails.isLoading || 
+                        startBooking.isLoading || 
+                        endBooking.isLoading;
+
+    if (isAnyLoading) {
+      return const Scaffold(
+        body: CommonLoader(),
+      );
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -681,9 +693,9 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                     ],
                   );
 
-                }, error: (er, st) => Text(er.toString()), loading: () => CircularProgressIndicator());
+                }, error: (er, st) => Text(er.toString()), loading: () => const SizedBox.shrink());
 
-              }, error: (er,st)=>Text(er.toString()), loading:()=> CircularProgressIndicator()),
+              }, error: (er,st)=>Text(er.toString()), loading:()=> const SizedBox.shrink()),
             ),
           ],
         ),

@@ -8,44 +8,48 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class CategoryServiceCard extends StatelessWidget {
+class CategoryServiceCard extends StatefulWidget {
   const CategoryServiceCard({
     super.key,
     required this.onViewDetailsTap,
     required this.onAddTaskTap,
     required this.service,
+    this.isLoading = false,
   });
 
   final VoidCallback onViewDetailsTap;
   final VoidCallback onAddTaskTap;
   final ServiceModel service;
+  final bool isLoading;
 
-  Widget buildDirectPrice(ServiceModel service){
+  @override
+  State<CategoryServiceCard> createState() => _CategoryServiceCardState();
+}
+
+class _CategoryServiceCardState extends State<CategoryServiceCard> {
+  Widget buildDirectPrice(ServiceModel service) {
     return RichText(
       text: TextSpan(
         style: appTextTheme.headlineSmall,
         children: [
-          if (service.discountValue != null &&
-              service.discountValue != 0) ...[
+          if (service.discountValue != null && service.discountValue != 0) ...[
             TextSpan(
               text: '₹${service.price ?? 0}',
-              style: appTextTheme.headlineSmall
-                  ?.copyWith(
+              style: appTextTheme.headlineSmall?.copyWith(
                 color: const Color(0xffCACACA),
-                decoration:
-                TextDecoration.lineThrough,
+                decoration: TextDecoration.lineThrough,
               ),
             ),
             const TextSpan(text: ' '),
-
           ],
           TextSpan(
-            text:
-            '₹${service.finalPrice?.toStringAsFixed(2)}',
+            text: '₹${service.finalPrice?.toStringAsFixed(2)}',
           ),
           // Duration part
           TextSpan(
-            text:service.unitType != null && service.unitQuantity != null?  " / ${service.unitQuantity} ${service.unitType?.toLowerCase()}" : "",
+            text: service.unitType != null && service.unitQuantity != null
+                ? " / ${service.unitQuantity} ${service.unitType?.toLowerCase()}"
+                : "",
             // ' / ${service.duration ?? '-'} ${(service.duration ?? 0) > 1 ? service.durationUnit?.toTitleCase() ?? '-' : ''}',
           ),
         ],
@@ -53,15 +57,14 @@ class CategoryServiceCard extends StatelessWidget {
     );
   }
 
-  Widget buildStartingPrice(ServiceModel service){
+  Widget buildStartingPrice(ServiceModel service) {
     return RichText(
       text: TextSpan(
         style: appTextTheme.headlineSmall,
         children: [
-            TextSpan(
-              text:
-              'Starting from ₹${service.startingPrice ?? 0}',
-            ),
+          TextSpan(
+            text: 'Starting from ₹${service.startingPrice ?? 0}',
+          ),
           // Duration part
         ],
       ),
@@ -74,21 +77,22 @@ class CategoryServiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (service.discountValue != null && service.discountValue != 0)
+          if (widget.service.discountValue != null &&
+              widget.service.discountValue != 0)
             Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: getBoxDecorationByMembership(),
                 child: Text(
-                  service.discountType == "FLAT"
-                      ? 'Flat ${service.discountValue ?? 0}% off'
-                      : '${service.discountValue ?? 0}% Savings',
-                  style: appTextTheme.titleSmall?.copyWith(fontSize: 15.sp,
-                  color: service.membershipName=="GENERAL" ?Colors.white :AppColors.primary
-                  ),
+                  widget.service.discountType == "FLAT"
+                      ? 'Flat ${widget.service.discountValue ?? 0}% off'
+                      : '${widget.service.discountValue ?? 0}% Savings',
+                  style: appTextTheme.titleSmall?.copyWith(
+                      fontSize: 15.sp,
+                      color: widget.service.membershipName == "GENERAL"
+                          ? Colors.white
+                          : AppColors.primary),
                 )),
-
-
           verticalSpaceSmall,
           Container(
             padding: const EdgeInsets.all(16),
@@ -132,15 +136,16 @@ class CategoryServiceCard extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    service.name?.toTitleCase() ?? '-',
+                                    widget.service.name?.toTitleCase() ?? '-',
                                     style: appTextTheme.titleSmall
                                         ?.copyWith(fontSize: 14),
                                   ),
-                                  if (service.categories != null &&
-                                      service.categories!.isNotEmpty) ...[
+                                  if (widget.service.categories != null &&
+                                      widget
+                                          .service.categories!.isNotEmpty) ...[
                                     verticalSpaceTiny,
                                     Text(
-                                      service.categories!.join(' / '),
+                                      widget.service.categories!.join(' / '),
                                       style:
                                           appTextTheme.displaySmall?.copyWith(
                                         fontSize: 10,
@@ -151,25 +156,27 @@ class CategoryServiceCard extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            service.type == "PACKAGE"
+                            widget.service.type == "PACKAGE"
                                 ? verticalSpaceSmall
                                 : verticalSpaceLessThanRegular,
                             Row(
                               children: [
-                                service.pricingType == "DIRECT" ?buildDirectPrice(service): buildStartingPrice(service) ,
+                                widget.service.pricingType == "DIRECT"
+                                    ? buildDirectPrice(widget.service)
+                                    : buildStartingPrice(widget.service),
                               ],
                             ),
-                            service.type == "PACKAGE"
+                            widget.service.type == "PACKAGE"
                                 ? verticalSpaceSmall
                                 : verticalSpaceLessThanRegular,
                             Row(
                               children: [
-                                service.type == "PACKAGE"
+                                widget.service.type == "PACKAGE"
                                     ? const SizedBox.shrink()
                                     : Expanded(
                                         child: InkWell(
                                         splashColor: AppColors.thirdColor,
-                                        onTap: onViewDetailsTap,
+                                        onTap: widget.onViewDetailsTap,
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 5),
@@ -181,11 +188,10 @@ class CategoryServiceCard extends StatelessWidget {
                                           child: Center(
                                             child: Text(
                                               'View details',
-                                              style: appTextTheme
-                                                  .headlineSmall
+                                              style: appTextTheme.headlineSmall
                                                   ?.copyWith(
-                                                      color: AppColors
-                                                          .greyColor2,
+                                                      color:
+                                                          AppColors.greyColor2,
                                                       fontSize: 16.sp),
                                             ),
                                           ),
@@ -195,25 +201,42 @@ class CategoryServiceCard extends StatelessWidget {
                                 Expanded(
                                     child: InkWell(
                                   splashColor: AppColors.thirdColor,
-                                  onTap: onAddTaskTap,
-                                  child: Container(
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 5),
-                                    decoration: BoxDecoration(
-                                        color: AppColors.primary,
-                                        borderRadius: BorderRadius.circular(4)),
-                                    child: Center(
-                                      child: Text(
-                                        service.type == "PACKAGE"
-                                            ? "Book Package"
-                                            : 'Add task',
-                                        style: appTextTheme.headlineSmall
-                                            ?.copyWith(
-                                                color: Colors.white,
-                                                fontSize: 16),
-                                      ),
-                                    ),
-                                  ),
+                                  onTap: widget.isLoading
+                                      ? null
+                                      : widget.onAddTaskTap,
+                                  child: widget.isLoading
+                                      ? const Center(
+                                          child: SizedBox(
+                                            height: 20,
+                                            width: 20,
+                                            child: CircularProgressIndicator(
+                                              color: AppColors.primary,
+                                              strokeWidth: 2,
+                                            ),
+                                          ),
+                                        )
+                                      : Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 5),
+                                          decoration: BoxDecoration(
+                                              color: widget.isLoading
+                                                  ? AppColors.primary
+                                                      .withOpacity(0.6)
+                                                  : AppColors.primary,
+                                              borderRadius:
+                                                  BorderRadius.circular(4)),
+                                          child: Center(
+                                            child: Text(
+                                              widget.service.type == "PACKAGE"
+                                                  ? "Book Package"
+                                                  : 'Add task',
+                                              style: appTextTheme.headlineSmall
+                                                  ?.copyWith(
+                                                      color: Colors.white,
+                                                      fontSize: 16),
+                                            ),
+                                          ),
+                                        ),
                                 )),
                               ],
                             ),
@@ -228,8 +251,9 @@ class CategoryServiceCard extends StatelessWidget {
                 verticalSpaceRegular,
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children:
-                      (service.description ?? '').split('-').map((feature) {
+                  children: (widget.service.description ?? '')
+                      .split('-')
+                      .map((feature) {
                     if (feature.trim().isEmpty) return const SizedBox();
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +289,7 @@ class CategoryServiceCard extends StatelessWidget {
   }
 
   getBoxDecorationByMembership() {
-    switch (service.membershipName) {
+    switch (widget.service.membershipName) {
       case "GENERAL":
         return BoxDecoration(
             gradient: const LinearGradient(
@@ -330,6 +354,3 @@ class CategoryServiceCard extends StatelessWidget {
                 ),
               ),
             ),*/
-
-
-

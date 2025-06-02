@@ -22,118 +22,110 @@ class ServicesList extends ConsumerStatefulWidget {
 }
 
 class _ServicesListState extends ConsumerState<ServicesList> {
-  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
-
-  @override
-  void dispose() {
-    _isLoadingNotifier.dispose();
-    super.dispose();
-  }
+  final Map<int, bool> _loadingStates = {};
 
   @override
   Widget build(BuildContext context) {
     final servicesAsync = ref.watch(fetchServicesAndPackageProvider((categoryId: widget.categoryId,tagId: widget.tagId)));
 
-    return Stack(
-      children: [
-        servicesAsync.when(
-          data: (services) {
-            if (services.isEmpty) {
-              return const Center(child: Text('No services found'));
-            }
-            return ListView.separated(
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: services.length,
-              shrinkWrap: true,
-              itemBuilder: (context, index) {
-                final service = services[index];
-                return CategoryServiceCard(
-                  onViewDetailsTap: () {
-                    ref.read(bookingProvider.notifier).reset();
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) =>  TaskDetailsScreen(service: service,),
-                    );
-                  },
-                  onAddTaskTap: () async {
-                    _isLoadingNotifier.value = true;
-                    try {
-                      if(service.type == "PACKAGE" ){
-                        final result = await ref.read(taskRepositoryProvider).bookPackageApi(packageId: service.id!);
-                        result.fold(
-                              (f) {
-                                print("Package booking failed: ${f.message}");
-                                _isLoadingNotifier.value = false;
-                              },
-                              (bookingId) {
-                                ref.invalidate(getUserPackageBookingsProvider);
-                                print("Package booked successfully! Booking ID: $bookingId");
-                                _isLoadingNotifier.value = false;
-                                Navigator.push(context, MaterialPageRoute(builder: (context)=>PackageServicesListPage(
-                                  packageBookingId: bookingId,
-                                  service: service,
-                                ) ));
-                              }
-                        );
-                      }
-                      else if(service.pricingType == "QUESTION_BASED") {
-                        ref.read(bookingProvider.notifier).reset();
-                        _isLoadingNotifier.value = false;
-                        showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) =>   CommonBottomSheet(
-                          child: DynamicQuestionnaireWidget(
-                            service: service,
-                              categoryId: widget.categoryId,
-                              serviceName: service.name ?? '-', serviceId: service.id ?? -999),
-                          //Express Cleaning
-                        ),
-                      );
-                      } else {
-                        await AddTaskModelSheet.showConditionally(
-                          context: context,
-                          ref: ref,
-                          service: service,
-                        );
-                        _isLoadingNotifier.value = false;
-                      }
-                    } catch (e) {
-                      _isLoadingNotifier.value = false;
-                      print("Error in onAddTaskTap: $e");
-                    }
-                  },
-                  service: service,
+    return servicesAsync.when(
+      data: (services) {
+        if (services.isEmpty) {
+          return const Center(child: Text('No services found'));
+        }
+        return ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: services.length,
+          shrinkWrap: true,
+          itemBuilder: (context, index) {
+            final service = services[index];
+            final isLoading = _loadingStates[service.id] ?? false;
+            return CategoryServiceCard(
+              isLoading: isLoading,
+              onViewDetailsTap: () {
+                ref.read(bookingProvider.notifier).reset();
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) =>  TaskDetailsScreen(service: service,),
                 );
               },
-              separatorBuilder: (BuildContext context, int index) {
-                return verticalSpaceRegular;
+              onAddTaskTap: () async {
+                setState(() {
+                  _loadingStates[service.id!] = true;
+                });
+                try {
+                  if(service.type == "PACKAGE" ){
+                    final result = await ref.read(taskRepositoryProvider).bookPackageApi(packageId: service.id!);
+                    result.fold(
+                          (f) {
+                            print("Package booking failed: ${f.message}");
+                            setState(() {
+                              _loadingStates[service.id!] = false;
+                            });
+                          },
+                          (bookingId) {
+                            ref.invalidate(getUserPackageBookingsProvider);
+                            print("Package booked successfully! Booking ID: $bookingId");
+                            setState(() {
+                              _loadingStates[service.id!] = false;
+                            });
+                            Navigator.push(context, MaterialPageRoute(builder: (context)=>PackageServicesListPage(
+                              packageBookingId: bookingId,
+                              service: service,
+                            ) ));
+                          }
+                    );
+                  }
+                  else if(service.pricingType == "QUESTION_BASED") {
+                    ref.read(bookingProvider.notifier).reset();
+                    setState(() {
+                      _loadingStates[service.id!] = false;
+                    });
+                    showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) =>   CommonBottomSheet(
+                      child: DynamicQuestionnaireWidget(
+                        service: service,
+                          categoryId: widget.categoryId,
+                          serviceName: service.name ?? '-', serviceId: service.id ?? -999),
+                      //Express Cleaning
+                    ),
+                  );
+                  } else {
+                    await AddTaskModelSheet.showConditionally(
+                      context: context,
+                      ref: ref,
+                      service: service,
+                    );
+                    setState(() {
+                      _loadingStates[service.id!] = false;
+                    });
+                  }
+                } catch (e) {
+                  setState(() {
+                    _loadingStates[service.id!] = false;
+                  });
+                  print("Error in onAddTaskTap: $e");
+                }
               },
+              service: service,
             );
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stackTrace) {
-            return Center(
-              child: Text('Error:::::: ${error.toString()}'),
-            );
+          separatorBuilder: (BuildContext context, int index) {
+            return verticalSpaceRegular;
           },
-        ),
-        ValueListenableBuilder<bool>(
-          valueListenable: _isLoadingNotifier,
-          builder: (context, isLoading, _) {
-            if (!isLoading) return const SizedBox.shrink();
-            return Container(
-              color: Colors.black.withOpacity(0.3),
-              child: const Center(
-                child: CircularProgressIndicator(),
-              ),
-            );
-          },
-        ),
-      ],
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stackTrace) {
+        return Center(
+          child: Text('Error:::::: ${error.toString()}'),
+        );
+      },
     );
   }
 }
