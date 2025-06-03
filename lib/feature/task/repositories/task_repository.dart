@@ -63,8 +63,6 @@ abstract class TaskRepository {
 
   Future<Either<Failure, List<BookingModel>>> fetchAllServiceBookings();
 
-  Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(String userId);
-
   Future<Either<Failure, List<ServiceModel>>> getServicesAndPackagesApi({
     required int categoryId,
     required int? tagId,

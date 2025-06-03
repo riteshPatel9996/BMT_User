@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,4 +65,25 @@ class SupabaseProfileRepository implements ProfileRepository {
       throw Failure(e.toString(), 0);
     }
   }
+
+  @override
+  Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(
+      String userId) async {
+    try {
+      final response = await supabase.rpc('get_user_package_bookings',
+        params: {'_user_id': userId},
+      );
+      final userPackages = (response as List)
+          .map((json) => UserPackage.fromJson(json))
+          .toList();
+      userPackages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+      for (var package in userPackages) {
+        print("Package::::::: ${package.toJson()}");
+      }
+      return Right(userPackages);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
 }

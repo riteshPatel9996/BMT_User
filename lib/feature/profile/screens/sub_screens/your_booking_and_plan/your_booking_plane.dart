@@ -254,18 +254,35 @@ class PlansList extends ConsumerWidget {
                   // context.router.push(const PlanDetailsRoute());
                 },
                 onAction: () {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) {
-                      return SelectCategorySheet(
-                        categoriesId: booking.package!.categoryIds!,
-                        packageBookingId: booking.id ?? 0,
-                        packageId: booking.package?.id ?? 0,
-                      );
-                    },
-                  );
+                  final packageType = booking.package?.packageType;
+                  
+                  if (packageType == 'LINKED_TO_SERVICE' || packageType == 'DIRECT') {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) {
+                        return PackageInfoSheet(
+                          packageName: booking.package?.name ?? 'Package',
+                          packageType: packageType!,
+                        );
+                      },
+                    );
+                  } else {
+                    // MULTI_CATEGORY or default behavior
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) {
+                        return SelectCategorySheet(
+                          categoriesId: booking.package!.categoryIds!,
+                          packageBookingId: booking.id ?? 0,
+                          packageId: booking.package?.id ?? 0,
+                        );
+                      },
+                    );
+                  }
                 },
                 isExpired: false,
               ),
@@ -747,6 +764,165 @@ class _SelectCategoryDetailsState extends ConsumerState<SelectCategoryDetails> {
                 ),
                 loading: () => const Center(
                   child: CircularProgressIndicator(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class PackageInfoSheet extends StatelessWidget {
+  const PackageInfoSheet({
+    required this.packageName,
+    required this.packageType,
+    super.key,
+  });
+  
+  final String packageName;
+  final String packageType;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: DraggableScrollableSheet(
+        initialChildSize: 0.4,
+        minChildSize: 0.4,
+        maxChildSize: 0.6,
+        snap: true,
+        snapSizes: const [0.4, 0.6],
+        builder: (context, scrollController) {
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -28,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 12),
+                    width: 48,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
+              ),
+              PackageInfoDetails(
+                packageName: packageName,
+                packageType: packageType,
+                scrollController: scrollController,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class PackageInfoDetails extends StatelessWidget {
+  const PackageInfoDetails({
+    required this.packageName,
+    required this.packageType,
+    required this.scrollController,
+    super.key,
+  });
+  
+  final String packageName;
+  final String packageType;
+  final ScrollController scrollController;
+
+  @override
+  Widget build(BuildContext context) {
+    String displayMessage;
+    if (packageType == 'LINKED_TO_SERVICE') {
+      displayMessage = 'Linked to Service Type Package';
+    } else if (packageType == 'DIRECT') {
+      displayMessage = 'Direct Type Package';
+    } else {
+      displayMessage = 'Package Information';
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              packageName,
+              style: appTextTheme.titleMedium,
+            ),
+            verticalSpaceMedium,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F5F5),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: const Color(0xFFE0E0E0),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    packageType == 'LINKED_TO_SERVICE' 
+                        ? Icons.link_rounded 
+                        : Icons.inventory_2_outlined,
+                    size: 48,
+                    color: AppColors.primary,
+                  ),
+                  verticalSpaceMedium,
+                  Text(
+                    displayMessage,
+                    style: appTextTheme.titleSmall?.copyWith(
+                      color: AppColors.primary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  verticalSpaceSmall,
+                  Text(
+                    packageType == 'LINKED_TO_SERVICE' 
+                        ? 'This package is directly linked to a specific service and can be booked automatically.'
+                        : 'This is a direct booking package with predefined configurations.',
+                    style: appTextTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF6A6A6A),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+            const Spacer(),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                child: Text(
+                  'Got it',
+                  style: appTextTheme.titleSmall?.copyWith(
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),

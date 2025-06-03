@@ -498,25 +498,7 @@ class TaskRepositoryImpl implements TaskRepository {
     }
   }
 
-  @override
-  Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(
-      String userId) async {
-    try {
-      final response = await supabaseDatabase.rpc('get_user_package_bookings',
-        params: {'_user_id': userId},
-      );
-      final userPackages = (response as List)
-          .map((json) => UserPackage.fromJson(json))
-          .toList();
-      userPackages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
-      for (var package in userPackages) {
-        print(package); // Ensure UserPackage has a proper toString() method
-      }
-      return Right(userPackages);
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
+
 
   @override
   Future<Either<Failure, List<BookingModel>>> fetchAllPackageBookings(

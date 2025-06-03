@@ -1,5 +1,5 @@
 import 'package:auto_route/annotations.dart';
-import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +11,6 @@ import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../../task/models/user_package.dart';
 import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
-import '../../../provider/booking_otp_provider.dart';
 
 @RoutePage()
 class PlanDetailsPage extends ConsumerStatefulWidget {
@@ -31,13 +30,6 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
     final userPackage = widget.userPackage;
     final bookingservice = ref
         .watch(fetchAllPackageServiceBookingProvider(widget.userPackage.id!));
-    
-    // Get pending addon actions
-    final pendingAddonActions = ref.watch(pendingAddonActionsProvider(widget.userPackage.id!));
-    // Get booking start OTP
-    final bookingStartOtp = ref.watch(bookingStartOtpProvider(widget.userPackage.id!));
-    // Get booking end OTP
-    final bookingEndOtp = ref.watch(bookingEndOtpProvider(widget.userPackage.id!));
 
     return Scaffold(
       body: SafeArea(
@@ -248,122 +240,9 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                 ),
               ),
             ),
-            // OTP Section - Show start OTP or end OTP based on availability
-            bookingStartOtp.when(
-              data: (startOtp) => bookingEndOtp.when(
-                data: (endOtp) => Container(
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(30),
-                        topRight: Radius.circular(30)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 8.0,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                    color: Colors.white,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        startOtp != null
-                            ? "OTP to start the service"
-                            : endOtp != null
-                                ? "OTP to end the service"
-                                : "OTP to start the service",
-                        style: appTextTheme.bodyMedium
-                            ?.copyWith(color: AppColors.primary),
-                      ),
-                      startOtp != null
-                          ? Text(
-                              startOtp.otp,
-                              style: appTextTheme.labelMedium
-                                  ?.copyWith(color: AppColors.primary),
-                            )
-                          : endOtp != null
-                              ? Text(
-                                  endOtp.otp,
-                                  style: appTextTheme.labelMedium
-                                      ?.copyWith(color: AppColors.primary),
-                                )
-                              : const Icon(
-                                  Icons.lock_outline,
-                                  color: AppColors.primary,
-                                ),
-                    ],
-                  ),
-                ),
-                loading: () => const CircularProgressIndicator(),
-                error: (error, stack) => Text(error.toString()),
-              ),
-              loading: () => Container(
-                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(30),
-                      topRight: Radius.circular(30)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 8.0,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                  color: Colors.white,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "OTP to start the service",
-                      style: appTextTheme.bodyMedium
-                          ?.copyWith(color: AppColors.primary),
-                    ),
-                    const CircularProgressIndicator(),
-                  ],
-                ),
-              ),
-              error: (error, stack) => Container(
-                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(30),
-                      topRight: Radius.circular(30)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 8.0,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                  color: Colors.white,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "OTP to start the service",
-                      style: appTextTheme.bodyMedium
-                          ?.copyWith(color: AppColors.primary),
-                    ),
-                    const Icon(
-                      Icons.lock_outline,
-                      color: AppColors.primary,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // AppUtils.ContainerActionButton(
-            //     context: context,text: "Renew now to continue saving",
-            // onPressed: (){}),
+            AppUtils.ContainerActionButton(
+                context: context,text: "Renew now to continue saving",
+            onPressed: (){}),
           ],
         ),
       ),

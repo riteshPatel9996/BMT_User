@@ -218,31 +218,10 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                 ),
                 child: Row(
                   children: [
-                    SvgPicture.asset(SvgPaths.visaColor),
-                    horizontalSpaceSmall,
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Pay ₹${bookingData.priceBreakdown?.toPay} using",
-                          style: appTextTheme.headlineSmall
-                              ?.copyWith(fontSize: 16, color: Colors.black),
-                        ),
-                        Row(
-                          children: [
-                            Text("DBS Debit",
-                                style: appTextTheme.displaySmall?.copyWith(
-                                    fontSize: 14, color: AppColors.secondary)),
-                            const Icon(
-                              Icons.keyboard_arrow_up,
-                            )
-                          ],
-                        ),
-                        Text("**** 3448",
-                            style: appTextTheme.displaySmall?.copyWith(
-                                fontSize: 14, color: AppColors.secondary))
-                      ],
-                    ),
+                   _pay(
+                     price: "${bookingData.priceBreakdown?.toPay}",
+                     onTap: (){}
+                   ),
                     const Spacer(),
                     ValueListenableBuilder<bool>(
                         valueListenable: _isLoadingNotifier,
@@ -382,6 +361,41 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                 ))
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _pay({required String price,required Function()? onTap }){
+    return InkWell(
+       onTap: onTap,
+      child: Row(
+        children: [
+          SvgPicture.asset(SvgPaths.visaColor),
+          horizontalSpaceSmall,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Pay ₹$price using",
+                style: appTextTheme.headlineSmall
+                    ?.copyWith(fontSize: 16, color: Colors.black),
+              ),
+              Row(
+                children: [
+                  Text("DBS Debit",
+                      style: appTextTheme.displaySmall?.copyWith(
+                          fontSize: 14, color: AppColors.secondary)),
+                  const Icon(
+                    Icons.keyboard_arrow_up,
+                  )
+                ],
+              ),
+              Text("**** 3448",
+                  style: appTextTheme.displaySmall?.copyWith(
+                      fontSize: 14, color: AppColors.secondary))
+            ],
+          ),
+        ],
       ),
     );
   }
