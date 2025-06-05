@@ -15,6 +15,7 @@ class BookingModel {
   final String? note;
   final String? name;
   final String? phone;
+  final String? status;
   final int? assignedTaskman;
   final List<int>? addonIds;
   final int? packageBookingId;
@@ -35,6 +36,7 @@ class BookingModel {
     this.note,
     this.name,
     this.phone,
+    this.status,
     this.assignedTaskman,
     this.addonIds,
     this.packageBookingId,
@@ -67,6 +69,7 @@ class BookingModel {
       note: json['note'] as String?,
       name: json['name'] as String?,
       phone: json['phone'] as String?,
+      status: json['status'] as String?,
       assignedTaskman: json['assigned_taskman'] as int?,
       addonIds: json['addon_ids'] != null
           ? List<int>.from(json['addon_ids'])
@@ -121,6 +124,7 @@ class BookingModel {
       'note': note,
       'name': name,
       'phone': phone,
+      'status': status,
       'assigned_taskman': assignedTaskman,
       'addon_ids': addonIds,
       'package_booking_id': packageBookingId,

@@ -279,49 +279,33 @@ class TaskRepositoryImpl implements TaskRepository {
         "type": type,
       };
 
-      print("Request payload: ${jsonEncode(requestPayload)}");
+      debugPrint("Request payload: $requestPayload");
 
-      final url = Uri.parse(
-          'https://jpjifftizbzffttvvdlo.supabase.co/functions/v1/get_pricing_breakdown');
-      final jwt = Supabase.instance.client.auth.currentSession?.accessToken;
-
-      print("Request URL: $url");
-      print("JWT present: ${jwt != null}");
-
-      final response = await http.post(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $jwt',
-        },
-        body: jsonEncode(requestPayload),
+      final response = await httpService.post(
+        url:'/get_pricing_breakdown',
+        data: requestPayload,
       );
 
-      print("Response status code: ${response.statusCode}");
-      print("Response body: ${response.body}");
-
-      if (response.statusCode == 200) {
-        final jsonData = jsonDecode(response.body);
-        print("Parsed JSON data: $jsonData");
-
-        if (jsonData['breakdown'] != null) {
-          print("Breakdown data: ${jsonData['breakdown']}");
-          final breakdown = BreakDownPrice.fromJson(jsonData['breakdown']);
-          print("Successfully parsed breakdown. Total: ${breakdown.toPay}");
-          return Right(breakdown);
-        } else {
-          print("ERROR: No breakdown data in response");
-          return const Left(Failure('No breakdown data in response', 500));
-        }
-      } else {
-        print("ERROR: HTTP ${response.statusCode}");
-        print("Error response body: ${response.body}");
-        return Left(Failure('Error: ${response.statusCode} - ${response.body}',
-            response.statusCode));
-      }
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null && success.data['breakdown'] != null) {
+            debugPrint("Breakdown data: ${success.data['breakdown']}");
+            final breakdown = BreakDownPrice.fromJson(success.data['breakdown']);
+            debugPrint("Successfully parsed breakdown. Total: ${breakdown.toPay}");
+            return Right(breakdown);
+          } else {
+            debugPrint("ERROR: No breakdown data in response");
+            return const Left(Failure('No breakdown data in response', 500));
+          }
+        },
+      );
     } catch (e) {
-      print("EXCEPTION in getBreakdownPrice: $e");
-      print("Stack trace: ${StackTrace.current}");
+      debugPrint("EXCEPTION in getBreakdownPrice: $e");
       return Left(Failure('Exception occurred: $e', 500));
     }
   }
@@ -334,10 +318,6 @@ class TaskRepositoryImpl implements TaskRepository {
     BookingModel? booking,
   }) async {
     try {
-      final url = Uri.parse(
-          'https://jpjifftizbzffttvvdlo.supabase.co/functions/v1/book_service');
-      final jwt = Supabase.instance.client.auth.currentSession?.accessToken;
-
       final requestBody = {
         'service_id': booking?.serviceId,
         'note': booking?.note,
@@ -348,30 +328,35 @@ class TaskRepositoryImpl implements TaskRepository {
         'breakdown': booking?.pricingBreakdown.toJson(),
         'question_option_id': booking?.questionOptionId,
         'assigned_taskman': booking?.assignedTaskman ?? 1,
-        // fallback to 1 if null
         'addon_ids': booking?.addonIds ?? [],
         'package_booking_id': booking?.packageBookingId,
       };
+      debugPrint("Request Body: $requestBody");
 
-      final response = await http.post(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $jwt',
-        },
-        body: jsonEncode(requestBody),
+      final response = await httpService.post(
+        url: '/book_service',
+        data: requestBody,
       );
-      print("requestBody ::::: $requestBody");
-      print("response ::::: $response");
-      if (response.statusCode == 200) {
-        final jsonData = jsonDecode(response.body);
-        return Right(BookingModel.fromJson(jsonData['booking'] ?? jsonData));
-      } else {
-        return Left(Failure('Error: ${response.statusCode} - ${response.body}',
-            response.statusCode));
-      }
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            final bookingData = success.data['booking'] ?? success.data;
+            final booking = BookingModel.fromJson(bookingData);
+            return Right(booking);
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
     } catch (e) {
-      return Left(Failure('Exception occurred during booking: $e', 500));
+      return Left(Failure(
+          'Exception occurred during booking: $e', 500));
     }
   }
 

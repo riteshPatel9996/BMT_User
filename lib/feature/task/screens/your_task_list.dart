@@ -2,6 +2,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/gradient_text_widget.dart';
+import 'package:bookmytask/feature/payment/screen/paymentScreen.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -43,7 +44,6 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
   @override
   void initState() {
     super.initState();
-    // Update price breakdown when screen is shown
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _updatePriceBreakdown();
     });
@@ -220,7 +220,9 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                   children: [
                    _pay(
                      price: "${bookingData.priceBreakdown?.toPay}",
-                     onTap: (){}
+                     onTap: (){
+                       Navigator.push(context, MaterialPageRoute(builder: (context)=>PaymentScreen() ));
+                     }
                    ),
                     const Spacer(),
                     ValueListenableBuilder<bool>(
