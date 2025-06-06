@@ -8,12 +8,12 @@ import '../../../core/utility/design_utility.dart';
 import '../providers/fetch_addons_provider.dart';
 import '../providers/booking_notifier.dart';
 import '../models/addons_model.dart';
-import '../providers/fetch_price_breakdown.dart';
 
 class AddTaskModelSheet extends StatelessWidget {
-  AddTaskModelSheet({this.service, this.isYourTaskList = false, super.key});
-  bool isYourTaskList;
+  const AddTaskModelSheet({this.service, this.isYourTaskList = false, this.currentAddons, super.key});
+  final bool isYourTaskList;
   final ServiceModel? service;
+  final List<AddOnModel>? currentAddons;
 
   static Future<void> showConditionally({
     required BuildContext context,
@@ -42,19 +42,21 @@ class AddTaskModelSheet extends StatelessWidget {
     final shouldSkip = await _shouldSkipModal(ref, service);
     
     if (shouldSkip) {
-      ref.read(bookingProvider.notifier).reset();
-      await _updatePriceBreakdownDirectly(ref, service, []);
+      // Navigate directly to YourTaskList with empty addons and no addon editing capability
       if (context.mounted) {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => YourTaskList(service: service),
+            builder: (context) => YourTaskList(
+              service: service,
+              selectedAddons: [], // Empty addons for free services
+              canEditAddons: false, // No addons available for editing
+            ),
           ),
         );
       }
     } else {
       if (context.mounted) {
-        ref.read(bookingProvider.notifier).reset();
         showModalBottomSheet(
           context: context,
           isScrollControlled: true,
@@ -85,36 +87,6 @@ class AddTaskModelSheet extends StatelessWidget {
     } catch (e) {
       print('Error checking modal conditions: $e');
       return true;
-    }
-  }
-  static Future<void> _updatePriceBreakdownDirectly(
-    WidgetRef ref,
-    ServiceModel? service,
-    List<String> addonIds,
-  ) async {
-    final serviceId = service?.id.toString() ?? '';
-    
-    print("=== _updatePriceBreakdownDirectly DEBUG ===");
-    print("Service ID: $serviceId");
-    print("Received Addon IDs: $addonIds");
-    print("Addon IDs Type: ${addonIds.runtimeType}");
-    print("Addon IDs Length: ${addonIds.length}");
-    
-    for (int i = 0; i < addonIds.length; i++) {
-      print("  Addon ID [$i]: '${addonIds[i]}' (Type: ${addonIds[i].runtimeType})");
-    }
-    
-    try {
-      final breakdown = await ref.read(breakdownPriceProvider(
-        (serviceId, addonIds, "", "SERVICE")
-      ).future);
-      
-      print("Direct price breakdown success: Total=${breakdown.toPay}");
-      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
-    } catch (e) {
-      print('Error updating price breakdown directly: $e');
-      print('Error type: ${e.runtimeType}');
-      print('Stack trace: ${StackTrace.current}');
     }
   }
 
@@ -152,6 +124,7 @@ class AddTaskModelSheet extends StatelessWidget {
                 isYourTaskList: isYourTaskList,
                 service: service,
                 scrollController: scrollController,
+                currentAddons: currentAddons,
               ),
             ],
           );
@@ -162,13 +135,15 @@ class AddTaskModelSheet extends StatelessWidget {
 }
 
 class AddTaskDetails extends ConsumerStatefulWidget {
-  AddTaskDetails({this.service,
+  const AddTaskDetails({this.service,
     required this.scrollController,
-    this.isYourTaskList = false, super.key});
-  bool isYourTaskList;
+    this.isYourTaskList = false, 
+    this.currentAddons, 
+    super.key});
+  final bool isYourTaskList;
   final ServiceModel? service;
   final ScrollController scrollController;
-
+  final List<AddOnModel>? currentAddons;
 
   @override
   ConsumerState<AddTaskDetails> createState() => _AddTaskDetailsState();
@@ -183,9 +158,10 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   void initState() {
     super.initState();
     
-    // Immediately load current selections from bookingProvider
-    final bookingData = ref.read(bookingProvider);
-    tempSelectedAddons = List.from(bookingData.addons);
+    // Load current addons if editing existing task
+    if (widget.isYourTaskList && widget.currentAddons != null) {
+      tempSelectedAddons = List.from(widget.currentAddons!);
+    }
     
     // Handle free addons after the widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -217,7 +193,6 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   @override
   Widget build(BuildContext context) {
     final addOnsAsync = ref.watch(addOnsProvider(widget.service?.id ?? 0));
-    final bookingData = ref.watch(bookingProvider);
 
     return Container(
       decoration: BoxDecoration(
@@ -426,25 +401,23 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                                 _isLoadingNotifier.value = true;
                                 
                                 try {
-                                  // Commit all selected addons when Confirm is clicked
-                                  await _commitAddons();
+                                  // For YourTaskList, return the selected addons for processing
                                   _isLoadingNotifier.value = false;
-                                  Navigator.pop(context);
+                                  Navigator.pop(context, tempSelectedAddons); // Return selected addons
                                 } catch (e) {
                                   print('Error confirming addons: $e');
                                   _isLoadingNotifier.value = false;
-                                  Navigator.pop(context);
+                                  Navigator.pop(context, tempSelectedAddons); // Return selected addons even on error
                                 }
                               }
                             : () async {
                                 _isLoadingNotifier.value = true;
                                 
                                 try {
-                                  // Commit all selected addons when Add task is clicked
-                                  await _commitAddons();
                                   // Close the modal sheet first
                                   Navigator.pop(context);
 
+                                  // Navigate to YourTaskList with selected addons
                                   Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -452,6 +425,8 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                                             _isLoadingNotifier.value = false;
                                             return YourTaskList(
                                               service: widget.service,
+                                              selectedAddons: tempSelectedAddons,
+                                              canEditAddons: true, // Addons are available for editing
                                             );
                                           }));
                                 } catch (e) {
@@ -487,44 +462,6 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
         ],
       ),
     );
-  }
-
-  Future<void> _commitAddons() async {
-    ref.read(bookingProvider.notifier).reset();
-    for (final addon in tempSelectedAddons) {
-      ref.read(bookingProvider.notifier).toggleAddon(addon);
-    }
-    await _updateFinalPriceBreakdown();
-  }
-  Future<void> _updateFinalPriceBreakdown() async {
-    final serviceId = widget.service?.id.toString() ?? '';
-    final addonIds = tempSelectedAddons.map((a) => a.id.toString()).toList();
-    
-    print("=== _updateFinalPriceBreakdown DEBUG ===");
-    print("Service ID: $serviceId");
-    print("Temp Selected Addons Count: ${tempSelectedAddons.length}");
-    
-    for (int i = 0; i < tempSelectedAddons.length; i++) {
-      final addon = tempSelectedAddons[i];
-      print("Addon [$i]: ID=${addon.id}, Name='${addon.name}', Price=${addon.price}, FinalPrice=${addon.finalPrice}");
-    }
-    
-    print("Constructed Addon IDs: $addonIds");
-    print("Addon IDs Type: ${addonIds.runtimeType}");
-    print("Is addonIds empty: ${addonIds.isEmpty}");
-    
-    try {
-      final breakdown = await ref.read(breakdownPriceProvider(
-        (serviceId, addonIds.isEmpty ? [] : addonIds, "","SERVICE")
-      ).future);
-      
-      print("Price breakdown success: Total=${breakdown.toPay}");
-      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
-    } catch (e) {
-      print('Error updating price breakdown: $e');
-      print('Error type: ${e.runtimeType}');
-      print('Stack trace: ${StackTrace.current}');
-    }
   }
 }
 

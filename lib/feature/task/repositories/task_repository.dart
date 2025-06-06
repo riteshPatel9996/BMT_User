@@ -70,7 +70,10 @@ abstract class TaskRepository {
 
   Future<Either<Failure, int>> bookPackageApi({
     required int packageId,
+    int? selectedServiceOptionId,
+    required BreakDownPrice pricingBreakdown,
   });
+
   Future<Either<Failure, List<BookingModel>>> fetchAllPackageBookings(int packageId);
 
   Future<Either<Failure, List<ServiceModel>>> getAvailableServicesForPackage({

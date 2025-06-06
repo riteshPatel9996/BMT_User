@@ -453,12 +453,16 @@ class TaskRepositoryImpl implements TaskRepository {
   @override
   Future<Either<Failure, int>> bookPackageApi({
     required int packageId,
+    int? selectedServiceOptionId,
+    required BreakDownPrice pricingBreakdown,
   }) async {
     try {
       final response = await httpService.post(
         url: '/book_package',
         data: {
           'package_id': packageId,
+          'selected_service_option_id': selectedServiceOptionId,
+          'pricing_breakdown': pricingBreakdown.toJson(),
         },
       );
       return response.fold(
@@ -482,6 +486,39 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Exception occurred while booking package: $e', 500));
     }
   }
+  //
+  // @override
+  // Future<Either<Failure, int>> bookPackageApi({
+  //   required int packageId,
+  // }) async {
+  //   try {
+  //     final response = await httpService.post(
+  //       url: '/book_package',
+  //       data: {
+  //         'package_id': packageId,
+  //       },
+  //     );
+  //     return response.fold(
+  //           (failure) {
+  //         debugPrint('API Error: ${failure.message}');
+  //         return Left(failure);
+  //       },
+  //           (success) {
+  //         debugPrint('API Response Data: ${success.data}');
+  //         if (success.data != null && success.data['booking'] != null) {
+  //           final int bookingId = success.data['booking']['id'];
+  //           debugPrint('Booking ID: $bookingId');
+  //           return Right(bookingId);
+  //         } else {
+  //           return const Left(
+  //               Failure('No booking data received from API', 500));
+  //         }
+  //       },
+  //     );
+  //   } catch (e) {
+  //     return Left(Failure('Exception occurred while booking package: $e', 500));
+  //   }
+  // }
 
 
 

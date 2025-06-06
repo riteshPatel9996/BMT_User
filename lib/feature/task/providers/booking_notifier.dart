@@ -27,10 +27,6 @@ class BookingNotifier extends Notifier<BookingData> {
     state = state.copyWith(addons: updatedAddons);
   }
 
-  bool isAddonSelected(int addonId) {
-    return state.addons.any((addon) => addon.id == addonId);
-  }
-
   void updateNotes(String notes) {
     state = state.copyWith(notes: notes);
   }

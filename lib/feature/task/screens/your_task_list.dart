@@ -4,6 +4,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/gradient_text_widget.dart';
 import 'package:bookmytask/feature/payment/screen/paymentScreen.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
+import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
@@ -30,9 +31,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
 
 class YourTaskList extends ConsumerStatefulWidget {
-  const YourTaskList({this.optionId,this.service, super.key});
+  const YourTaskList({this.optionId,this.service, this.selectedAddons, this.canEditAddons = true, super.key});
   final ServiceModel? service;
   final int? optionId;
+  final List<AddOnModel>? selectedAddons;
+  final bool canEditAddons;
 
   @override
   ConsumerState<YourTaskList> createState() => _YourTaskListState();
@@ -45,15 +48,27 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updatePriceBreakdown();
+      _initializeBookingData();
     });
   }
 
-  Future<void> _updatePriceBreakdown() async {
+  Future<void> _initializeBookingData() async {
+    ref.read(bookingProvider.notifier).reset();
+    
+    if (widget.selectedAddons != null) {
+      for (final addon in widget.selectedAddons!) {
+        ref.read(bookingProvider.notifier).toggleAddon(addon);
+      }
+    }
+    await updatePriceBreakdown();
+  }
+
+  Future<void> updatePriceBreakdown() async {
     final bookingData = ref.read(bookingProvider);
     final optionId = widget.optionId?.toString();
     final serviceId = widget.service?.id.toString() ?? '';
     final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
+    
     try {
       final breakdown = await ref.read(breakdownPriceProvider(
           (serviceId, addonIds.isEmpty ? [] : addonIds, optionId,"SERVICE",)).future);
@@ -108,7 +123,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                         ],
                       ),
                       verticalSpaceRegular,
-                      TaskDetailsSection(service: widget.service),
+                      TaskDetailsSection(service: widget.service, canEditAddons: widget.canEditAddons),
                       verticalSpaceRegular,
                       const ClubCardTask(),
                       verticalSpaceRegular,
@@ -404,8 +419,9 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
 }
 
 class TaskDetailsSection extends ConsumerWidget {
-  const TaskDetailsSection({required this.service, super.key});
+  const TaskDetailsSection({required this.service, this.canEditAddons = true, super.key});
   final ServiceModel? service;
+  final bool canEditAddons;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -465,14 +481,29 @@ class TaskDetailsSection extends ConsumerWidget {
                     ],
                   ),
                   isMobile ? verticalSpaceTiny : verticalSpaceSmall,
-                  InkWell(
+                  canEditAddons ? InkWell(
                     onTap: () async {
-                      await AddTaskModelSheet.showConditionally(
+                      final bookingData = ref.read(bookingProvider);
+                      final result = await showModalBottomSheet<List<AddOnModel>>(
                         context: context,
-                        ref: ref,
-                        service: service,
-                        isYourTaskList: true,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => AddTaskModelSheet(
+                          service: service,
+                          isYourTaskList: true,
+                          currentAddons: bookingData.addons,
+                        ),
                       );
+                      
+                      if (result != null) {
+                        ref.read(bookingProvider.notifier).reset();
+                        for (final addon in result) {
+                          ref.read(bookingProvider.notifier).toggleAddon(addon);
+                        }
+                        
+                        final parentState = context.findAncestorStateOfType<_YourTaskListState>();
+                        await parentState?.updatePriceBreakdown();
+                      }
                     },
                     child: Row(
                       children: [
@@ -491,7 +522,7 @@ class TaskDetailsSection extends ConsumerWidget {
                         ),
                       ],
                     ),
-                  ),
+                  ) : const SizedBox.shrink(),
                 ],
               ),
               const Spacer(),
