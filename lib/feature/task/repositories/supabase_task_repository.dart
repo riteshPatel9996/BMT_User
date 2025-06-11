@@ -1,12 +1,10 @@
-import 'dart:convert';
 import 'dart:developer';
 import 'package:bookmytask/feature/profile/model/post_booking_addons_pricing_model.dart';
-import 'package:bookmytask/feature/task/models/offering_model.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:http/http.dart' as http;
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
@@ -21,7 +19,6 @@ import 'package:dartz/dartz.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/http/http_service.dart';
-import '../models/user_package.dart';
 import '../../profile/model/booking_otp.dart';
 import '../../profile/model/user_action_booking.dart';
 import '../../profile/model/booking_addon.dart';
@@ -88,6 +85,25 @@ class TaskRepositoryImpl implements TaskRepository {
   //     return Left(Failure(e.toString(), 0));
   //   }
   // }
+
+  //Package Questioning =====================================================
+
+
+  @override
+  Future<Either<Failure, int>> getServiceIdByPackageId(int packageId) async {
+    try {
+      final response = await supabaseDatabase
+          .from('packages')
+          .select('service_id')
+          .eq('id', packageId)
+          .single();
+
+      return Right(response['service_id'] as int);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+  //Service Questioning =====================================================
 
   @override
   Future<Either<Failure, QuestionModel>> getInitialQuestion(
@@ -270,7 +286,7 @@ class TaskRepositoryImpl implements TaskRepository {
 
   @override
   Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(String serviceId,
-      List<String>? addonIds, String? optionId, String? type) async {
+      List<String>? addonIds, String? optionId, String? type, {String? packageId}) async {
     try {
       final requestPayload = {
         "service_id": serviceId,
@@ -278,6 +294,11 @@ class TaskRepositoryImpl implements TaskRepository {
         "addon_ids": addonIds,
         "type": type,
       };
+
+      // Add package_id to payload if provided
+      if (packageId != null) {
+        requestPayload["package_id"] = packageId;
+      }
 
       debugPrint("Request payload: $requestPayload");
 
@@ -370,6 +391,24 @@ class TaskRepositoryImpl implements TaskRepository {
           .single();
 
       final booking = BookingModel.fromJson(res);
+      return Right(booking);
+    } catch (e) {
+      if (e.toString().contains('Row not found')) {
+        return const Left(Failure("Booking not found", 404));
+      }
+      return Left(Failure("Error fetching booking: $e", 500));
+    }
+  }
+  @override
+  Future<Either<Failure, UserPackage>> fetchPacakgeBookingById(int bookingId) async {
+    try {
+      final res = await supabaseDatabase
+          .from('user_package_bookings')
+          .select('*, service:service_id(*), address:address_id(*)')
+          .eq('id', bookingId)
+          .single();
+
+      final booking = UserPackage.fromJson(res);
       return Right(booking);
     } catch (e) {
       if (e.toString().contains('Row not found')) {

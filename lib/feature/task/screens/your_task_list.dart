@@ -31,11 +31,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
 
 class YourTaskList extends ConsumerStatefulWidget {
-  const YourTaskList({this.optionId,this.service, this.selectedAddons, this.canEditAddons = true, super.key});
+  const YourTaskList(
+      {this.optionId,
+      this.service,
+      this.selectedAddons,
+      this.canEditAddons = true,
+      this.packageId,
+      this.isFromPackage = false,
+      super.key});
   final ServiceModel? service;
   final int? optionId;
   final List<AddOnModel>? selectedAddons;
   final bool canEditAddons;
+  final int? packageId;
+  final bool isFromPackage;
 
   @override
   ConsumerState<YourTaskList> createState() => _YourTaskListState();
@@ -54,7 +63,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
 
   Future<void> _initializeBookingData() async {
     ref.read(bookingProvider.notifier).reset();
-    
+
     if (widget.selectedAddons != null) {
       for (final addon in widget.selectedAddons!) {
         ref.read(bookingProvider.notifier).toggleAddon(addon);
@@ -68,10 +77,39 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
     final optionId = widget.optionId?.toString();
     final serviceId = widget.service?.id.toString() ?? '';
     final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
-    
+
+    // Debug prints to verify package detection
+    print("=== YourTaskList PACKAGE DEBUG ===");
+    print("Service type: ${widget.service?.type}");
+    print("Package ID: ${widget.packageId}");
+    print("Is from package: ${widget.isFromPackage}");
+    print("Service ID: $serviceId");
+    print("Option ID: $optionId");
+    print("================================");
+
     try {
-      final breakdown = await ref.read(breakdownPriceProvider(
-          (serviceId, addonIds.isEmpty ? [] : addonIds, optionId,"SERVICE",)).future);
+      BreakDownPrice breakdown;
+
+      if (widget.isFromPackage && widget.packageId != null) {
+        // For packages, we need to call the API with package_id and type "PACKAGE"
+        // For LINKED_TO_SERVICE packages, we also need service_id and option_id
+        breakdown = await ref.read(breakdownPriceProvider((
+          serviceId,
+          addonIds.isEmpty ? [] : addonIds,
+          optionId,
+          "PACKAGE",
+          widget.packageId.toString()
+        )).future);
+      } else {
+        // For regular services, use the existing logic
+        breakdown = await ref.read(breakdownPriceProvider((
+          serviceId,
+          addonIds.isEmpty ? [] : addonIds,
+          optionId,
+          "SERVICE",
+          null
+        )).future);
+      }
 
       ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
     } catch (e) {
@@ -93,6 +131,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Expanded(
@@ -123,7 +162,9 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                         ],
                       ),
                       verticalSpaceRegular,
-                      TaskDetailsSection(service: widget.service, canEditAddons: widget.canEditAddons),
+                      TaskDetailsSection(
+                          service: widget.service,
+                          canEditAddons: widget.canEditAddons),
                       verticalSpaceRegular,
                       const ClubCardTask(),
                       verticalSpaceRegular,
@@ -233,12 +274,14 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                 ),
                 child: Row(
                   children: [
-                   _pay(
-                     price: "${bookingData.priceBreakdown?.toPay}",
-                     onTap: (){
-                       Navigator.push(context, MaterialPageRoute(builder: (context)=>PaymentScreen() ));
-                     }
-                   ),
+                    _pay(
+                        price: "${bookingData.priceBreakdown?.toPay}",
+                        onTap: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => PaymentScreen()));
+                        }),
                     const Spacer(),
                     ValueListenableBuilder<bool>(
                         valueListenable: _isLoadingNotifier,
@@ -316,45 +359,103 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                             bookingData.priceBreakdown!,
                                       );
 
-                                      ref
-                                          .read(taskRepositoryProvider)
-                                          .addBookingApi(booking: booking)
-                                          .then((r) => r.fold(
-                                                (failure) {
-                                                  ref.invalidate(fetchAllServiceBookingProvider);
-                                                  _isLoadingNotifier.value =
-                                                      false;
-                                                  Fluttertoast.showToast(
-                                                      msg:
-                                                          'Booking failed: ${failure.message}',
-                                                      toastLength:
-                                                          Toast.LENGTH_SHORT,
-                                                      gravity:
-                                                          ToastGravity.BOTTOM,
-                                                      timeInSecForIosWeb: 1,
-                                                      backgroundColor:
-                                                          Colors.red,
-                                                      textColor: Colors.white,
-                                                      fontSize: 16.0);
-                                                },
-                                                (booking) {
-                                                  _isLoadingNotifier.value =
-                                                      false;
-                                                  ref
-                                                      .read(bookingProvider
-                                                          .notifier)
-                                                      .reset();
+                                      // Check if this is a package booking
+                                      if (widget.isFromPackage &&
+                                          widget.packageId != null) {
+                                        // For packages, call bookPackageApi
+                                        print(
+                                            "🎯 Booking PACKAGE with packageId: ${widget.packageId}");
+                                        ref
+                                            .read(taskRepositoryProvider)
+                                            .bookPackageApi(
+                                              packageId: widget.packageId!,
+                                              selectedServiceOptionId:
+                                                  widget.optionId,
+                                              pricingBreakdown:
+                                                  bookingData.priceBreakdown!,
+                                            )
+                                            .then((r) => r.fold(
+                                                  (failure) {
+                                                    ref.invalidate(
+                                                        fetchAllServiceBookingProvider);
+                                                    _isLoadingNotifier.value =
+                                                        false;
+                                                    Fluttertoast.showToast(
+                                                        msg:
+                                                            'Package booking failed: ${failure.message}',
+                                                        toastLength:
+                                                            Toast.LENGTH_SHORT,
+                                                        gravity:
+                                                            ToastGravity.BOTTOM,
+                                                        timeInSecForIosWeb: 1,
+                                                        backgroundColor:
+                                                            Colors.red,
+                                                        textColor: Colors.white,
+                                                        fontSize: 16.0);
+                                                  },
+                                                  (bookingId) {
+                                                    _isLoadingNotifier.value =
+                                                        false;
+                                                    ref
+                                                        .read(bookingProvider
+                                                            .notifier)
+                                                        .reset();
 
-                                                  Navigator.push(
-                                                      context,
-                                                      MaterialPageRoute(
-                                                          builder: (context) =>
-                                                              BookingConfirmedScreen(
-                                                                bookingId:
-                                                                    booking.id,
-                                                              )));
-                                                },
-                                              ));
+                                                    Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                            builder: (context) =>
+                                                                BookingConfirmedScreen(
+                                                                  bookingId:
+                                                                      bookingId,
+                                                                )));
+                                                  },
+                                                ));
+                                      } else {
+                                        // For regular services, call addBookingApi
+                                        print("🎯 Booking SERVICE");
+                                        ref
+                                            .read(taskRepositoryProvider)
+                                            .addBookingApi(booking: booking)
+                                            .then((r) => r.fold(
+                                                  (failure) {
+                                                    ref.invalidate(
+                                                        fetchAllServiceBookingProvider);
+                                                    _isLoadingNotifier.value =
+                                                        false;
+                                                    Fluttertoast.showToast(
+                                                        msg:
+                                                            'Booking failed: ${failure.message}',
+                                                        toastLength:
+                                                            Toast.LENGTH_SHORT,
+                                                        gravity:
+                                                            ToastGravity.BOTTOM,
+                                                        timeInSecForIosWeb: 1,
+                                                        backgroundColor:
+                                                            Colors.red,
+                                                        textColor: Colors.white,
+                                                        fontSize: 16.0);
+                                                  },
+                                                  (booking) {
+                                                    _isLoadingNotifier.value =
+                                                        false;
+                                                    ref
+                                                        .read(bookingProvider
+                                                            .notifier)
+                                                        .reset();
+
+                                                    Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                            builder: (context) =>
+                                                                BookingConfirmedScreen(
+                                                                  bookingId:
+                                                                      booking
+                                                                          .id,
+                                                                )));
+                                                  },
+                                                ));
+                                      }
                                     },
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
@@ -382,9 +483,9 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
     );
   }
 
-  Widget _pay({required String price,required Function()? onTap }){
+  Widget _pay({required String price, required Function()? onTap}) {
     return InkWell(
-       onTap: onTap,
+      onTap: onTap,
       child: Row(
         children: [
           SvgPicture.asset(SvgPaths.visaColor),
@@ -400,16 +501,16 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
               Row(
                 children: [
                   Text("DBS Debit",
-                      style: appTextTheme.displaySmall?.copyWith(
-                          fontSize: 14, color: AppColors.secondary)),
+                      style: appTextTheme.displaySmall
+                          ?.copyWith(fontSize: 14, color: AppColors.secondary)),
                   const Icon(
                     Icons.keyboard_arrow_up,
                   )
                 ],
               ),
               Text("**** 3448",
-                  style: appTextTheme.displaySmall?.copyWith(
-                      fontSize: 14, color: AppColors.secondary))
+                  style: appTextTheme.displaySmall
+                      ?.copyWith(fontSize: 14, color: AppColors.secondary))
             ],
           ),
         ],
@@ -419,7 +520,8 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
 }
 
 class TaskDetailsSection extends ConsumerWidget {
-  const TaskDetailsSection({required this.service, this.canEditAddons = true, super.key});
+  const TaskDetailsSection(
+      {required this.service, this.canEditAddons = true, super.key});
   final ServiceModel? service;
   final bool canEditAddons;
 
@@ -481,48 +583,57 @@ class TaskDetailsSection extends ConsumerWidget {
                     ],
                   ),
                   isMobile ? verticalSpaceTiny : verticalSpaceSmall,
-                  canEditAddons ? InkWell(
-                    onTap: () async {
-                      final bookingData = ref.read(bookingProvider);
-                      final result = await showModalBottomSheet<List<AddOnModel>>(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) => AddTaskModelSheet(
-                          service: service,
-                          isYourTaskList: true,
-                          currentAddons: bookingData.addons,
-                        ),
-                      );
-                      
-                      if (result != null) {
-                        ref.read(bookingProvider.notifier).reset();
-                        for (final addon in result) {
-                          ref.read(bookingProvider.notifier).toggleAddon(addon);
-                        }
-                        
-                        final parentState = context.findAncestorStateOfType<_YourTaskListState>();
-                        await parentState?.updatePriceBreakdown();
-                      }
-                    },
-                    child: Row(
-                      children: [
-                        Text(
-                          'Edit Add-ons',
-                          style: appTextTheme.titleSmall?.copyWith(
-                            fontSize: isTablet ? 16 : 14,
-                            color: AppColors.primary,
+                  canEditAddons
+                      ? InkWell(
+                          onTap: () async {
+                            final bookingData = ref.read(bookingProvider);
+                            final result =
+                                await showModalBottomSheet<List<AddOnModel>>(
+                              context: context,
+                              isScrollControlled: true,
+                              backgroundColor: Colors.transparent,
+                              builder: (context) => AddTaskModelSheet(
+                                service: service,
+                                isYourTaskList: true,
+                                currentAddons: bookingData.addons,
+                              ),
+                            );
+
+                            if (result != null) {
+                              ref.read(bookingProvider.notifier).reset();
+                              for (final addon in result) {
+                                ref
+                                    .read(bookingProvider.notifier)
+                                    .toggleAddon(addon);
+                              }
+
+                              final parentState =
+                                  context.findAncestorStateOfType<
+                                      _YourTaskListState>();
+                              await parentState?.updatePriceBreakdown();
+                            }
+                          },
+                          child: Row(
+                            children: [
+                              Text(
+                                'Edit Add-ons',
+                                style: appTextTheme.titleSmall?.copyWith(
+                                  fontSize: isTablet ? 16 : 14,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              isMobile
+                                  ? horizontalSpaceTiny
+                                  : horizontalSpaceSmall,
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                size: isMobile ? 16 : 12,
+                                color: AppColors.primary,
+                              ),
+                            ],
                           ),
-                        ),
-                        isMobile ? horizontalSpaceTiny : horizontalSpaceSmall,
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          size: isMobile ? 16 : 12,
-                          color: AppColors.primary,
-                        ),
-                      ],
-                    ),
-                  ) : const SizedBox.shrink(),
+                        )
+                      : const SizedBox.shrink(),
                 ],
               ),
               const Spacer(),
@@ -622,70 +733,71 @@ class ClubCardTask extends StatelessWidget {
               SvgPicture.asset(
                 SvgPaths.bookMyTaskClubGroupIcon,
               ),
-              isMobile?
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Saved ₹ 120 with",
-                    style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                    softWrap: true,
-                    overflow: TextOverflow.visible,
-                  ),
-                  verticalSpaceTiny,
-                  GradientText(
-                    text: "Club Membership",
-                    style: appTextTheme.bodyMedium!.copyWith(
-                      decoration: TextDecoration.underline,
-                      decorationColor: const Color(0xFFF8AF3C),
-                    ),
-                    gradientColors: const [
-                      Color(0xFFFFEA75),
-                      Color(0xFFFEE66C),
-                      Color(0xFFFDD84E),
-                      Color(0xFFF8AF3C),
-                      Color(0xFFBD7611),
-                    ],
-                  )
-                ],
-              ) :
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+              isMobile
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Flexible(
-                          child: Text(
-                            "Saved ₹ 120 with",
-                            style:
-                            appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                          ),
+                        Text(
+                          "Saved ₹ 120 with",
+                          style: appTextTheme.bodyMedium
+                              ?.copyWith(color: Colors.white),
+                          softWrap: true,
+                          overflow: TextOverflow.visible,
                         ),
-                        horizontalSpaceTiny,
-                        Flexible(
-                          child: GradientText(
-                            text: "Club Membership",
-                            style: appTextTheme.bodyMedium!.copyWith(
-                              decoration: TextDecoration.underline,
-                              decorationColor: const Color(0xFFF8AF3C),
-                            ),
-                            gradientColors: const [
-                              Color(0xFFFFEA75),
-                              Color(0xFFFEE66C),
-                              Color(0xFFFDD84E), // #FDD84E
-                              Color(0xFFF8AF3C), // #F8AF3C
-                              Color(0xFFBD7611), // #BD7611
-                            ],
+                        verticalSpaceTiny,
+                        GradientText(
+                          text: "Club Membership",
+                          style: appTextTheme.bodyMedium!.copyWith(
+                            decoration: TextDecoration.underline,
+                            decorationColor: const Color(0xFFF8AF3C),
                           ),
+                          gradientColors: const [
+                            Color(0xFFFFEA75),
+                            Color(0xFFFEE66C),
+                            Color(0xFFFDD84E),
+                            Color(0xFFF8AF3C),
+                            Color(0xFFBD7611),
+                          ],
                         )
                       ],
-                    ),
-                  )
+                    )
+                  : Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              "Saved ₹ 120 with",
+                              style: appTextTheme.bodyMedium
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                          ),
+                          horizontalSpaceTiny,
+                          Flexible(
+                            child: GradientText(
+                              text: "Club Membership",
+                              style: appTextTheme.bodyMedium!.copyWith(
+                                decoration: TextDecoration.underline,
+                                decorationColor: const Color(0xFFF8AF3C),
+                              ),
+                              gradientColors: const [
+                                Color(0xFFFFEA75),
+                                Color(0xFFFEE66C),
+                                Color(0xFFFDD84E), // #FDD84E
+                                Color(0xFFF8AF3C), // #F8AF3C
+                                Color(0xFFBD7611), // #BD7611
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
+                    )
             ],
           ),
           verticalSpaceRegular,
-           Divider(
+          Divider(
             height: 0,
-            thickness: isMobile ? 2 :1,
+            thickness: isMobile ? 2 : 1,
             color: Colors.white,
           ),
           verticalSpaceRegular,
@@ -694,8 +806,8 @@ class ClubCardTask extends StatelessWidget {
             children: [
               Text(
                 "Added for ₹50 for 3 months",
-                style: appTextTheme.bodyMedium
-                    ?.copyWith(color: Colors.white, fontSize: isMobile? 14: 18),
+                style: appTextTheme.bodyMedium?.copyWith(
+                    color: Colors.white, fontSize: isMobile ? 14 : 18),
               ),
               Container(
                 decoration: BoxDecoration(
@@ -703,8 +815,8 @@ class ClubCardTask extends StatelessWidget {
                     border: Border.all(color: Colors.white),
                     borderRadius: BorderRadius.circular(10)),
                 child: Padding(
-                  padding:
-                       EdgeInsets.symmetric(horizontal:isMobile ? 10 :16, vertical: 16),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 10 : 16, vertical: 16),
                   child: Text(
                     "Remove",
                     style: appTextTheme.headlineSmall
@@ -995,8 +1107,8 @@ class ServiceAgreementList extends StatelessWidget {
           children: [
             SvgPicture.asset(
               SvgPaths.checkTaskAlt,
-              height: isMobile ? 24:20,
-              width: isMobile ? 24:20,
+              height: isMobile ? 24 : 20,
+              width: isMobile ? 24 : 20,
               color: AppColors.primary,
             ),
             horizontalSpaceSmall,
@@ -1012,8 +1124,8 @@ class ServiceAgreementList extends StatelessWidget {
           children: [
             SvgPicture.asset(
               SvgPaths.checkTaskAlt,
-              height: isMobile ? 24:20,
-              width: isMobile ? 24:20,
+              height: isMobile ? 24 : 20,
+              width: isMobile ? 24 : 20,
               color: AppColors.primary,
             ),
             horizontalSpaceSmall,

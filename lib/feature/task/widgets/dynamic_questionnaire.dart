@@ -94,18 +94,10 @@ class _DynamicQuestionnaireWidgetState
         final selectedOption = selectedOptions[currentQuestion.id];
         
         if (selectedOption != null) {
-          // Reset booking provider
-          ref.read(bookingProvider.notifier).reset();
+          // Check if this is a package type
+          final isPackage = widget.service.type == "PACKAGE";
           
-          // Update price breakdown with the selected option and empty addons
-          await _updatePriceBreakdownDirectly(
-            ref, 
-            widget.service, 
-            [], // empty addons list
-            selectedOption.optionId.toString(),
-          );
-          
-          // Navigate to YourTaskList with optionId
+          // Navigate to YourTaskList with optionId and appropriate package parameters
           if (mounted) {
             Navigator.push(
               context,
@@ -113,6 +105,10 @@ class _DynamicQuestionnaireWidgetState
                 builder: (context) => YourTaskList(
                   optionId: selectedOption.optionId,
                   service: widget.service,
+                  selectedAddons: [], // Empty addons for question-based services
+                  canEditAddons: true, // Question-based services can have addons too
+                  packageId: isPackage ? widget.service.id : null,
+                  isFromPackage: isPackage,
                 ),
               ),
             );
@@ -128,39 +124,6 @@ class _DynamicQuestionnaireWidgetState
       }
     } finally {
       _isLoadingNotifier.value = false;
-    }
-  }
-
-  static Future<void> _updatePriceBreakdownDirectly(
-    WidgetRef ref,
-    ServiceModel? service,
-    List<String> addonIds,
-    String? optionId,
-  ) async {
-    final serviceId = service?.id.toString() ?? '';
-    
-    print("=== _updatePriceBreakdownDirectly DEBUG ===");
-    print("Service ID: $serviceId");
-    print("Option ID: $optionId");
-    print("Received Addon IDs: $addonIds");
-    print("Addon IDs Type: ${addonIds.runtimeType}");
-    print("Addon IDs Length: ${addonIds.length}");
-    
-    for (int i = 0; i < addonIds.length; i++) {
-      print("  Addon ID [$i]: '${addonIds[i]}' (Type: ${addonIds[i].runtimeType})");
-    }
-    
-    try {
-      final breakdown = await ref.read(breakdownPriceProvider(
-        (serviceId, addonIds, optionId ?? "", "SERVICE")
-      ).future);
-      
-      print("Direct price breakdown success: Total=${breakdown.toPay}");
-      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
-    } catch (e) {
-      print('Error updating price breakdown directly: $e');
-      print('Error type: ${e.runtimeType}');
-      print('Stack trace: ${StackTrace.current}');
     }
   }
 

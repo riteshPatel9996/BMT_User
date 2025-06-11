@@ -1,15 +1,13 @@
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
-import 'package:bookmytask/feature/task/repositories/task_repository.dart';
-import 'package:bookmytask/feature/task/screens/package_booking_service_list_Page.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../profile/provider/get_user_package_bookings_provider.dart';
 import 'add_task.dart';
 
 class ServicesList extends ConsumerStatefulWidget {
@@ -55,61 +53,53 @@ class _ServicesListState extends ConsumerState<ServicesList> {
                 setState(() {
                   _loadingStates[service.id!] = true;
                 });
-                try {
-                  if(service.type == "PACKAGE" ){
-                    final result = await ref.read(taskRepositoryProvider).bookPackageApi(packageId: service.id!);
-                    result.fold(
-                          (f) {
-                            print("Package booking failed: ${f.message}");
-                            setState(() {
-                              _loadingStates[service.id!] = false;
-                            });
-                          },
-                          (bookingId) {
-                            ref.invalidate(getUserPackageBookingsProvider);
-                            print("Package booked successfully! Booking ID: $bookingId");
-                            setState(() {
-                              _loadingStates[service.id!] = false;
-                            });
-                            Navigator.push(context, MaterialPageRoute(builder: (context)=>PackageServicesListPage(
-                              packageBookingId: bookingId,
-                              service: service,
-                            ) ));
-                          }
-                    );
-                  }
-                  else if(service.pricingType == "QUESTION_BASED") {
-                    ref.read(bookingProvider.notifier).reset();
+
+                if(service.pricingType == "QUESTION_BASED" || (service.type=="PACKAGE"&&service.packageSubtype=="LINKED_TO_SERVICE")) {
+                  ref.read(bookingProvider.notifier).reset();
+                  
+                  try {
+                    int serviceIdToUse = service.id!;
+                    String serviceNameToUse = service.name ?? '-';
+                    // If it's a package, fetch the actual service ID from the package
+                    if (service.type == "PACKAGE" && service.packageSubtype == "LINKED_TO_SERVICE") {
+                      serviceIdToUse = await ref.read(fetchServiceIdForPackageProvider(service.id!).future);
+                    }
+                    
                     setState(() {
                       _loadingStates[service.id!] = false;
                     });
+                    
                     showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) =>   CommonBottomSheet(
-                      child: DynamicQuestionnaireWidget(
-                        service: service,
-                          categoryId: widget.categoryId,
-                          serviceName: service.name ?? '-', serviceId: service.id ?? -999),
-                      //Express Cleaning
-                    ),
-                  );
-                  } else {
-                    await AddTaskModelSheet.showConditionally(
                       context: context,
-                      ref: ref,
-                      service: service,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => CommonBottomSheet(
+                        child: DynamicQuestionnaireWidget(
+                          service: service,
+                          categoryId: widget.categoryId,
+                          serviceName: serviceNameToUse,
+                          serviceId: serviceIdToUse,
+                        ),
+                      ),
                     );
+                  } catch (e) {
                     setState(() {
                       _loadingStates[service.id!] = false;
                     });
+                    // Handle error - show a snackbar
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error loading package details: $e')),
+                    );
                   }
-                } catch (e) {
+                } else {
+                  await AddTaskModelSheet.showConditionally(
+                    context: context,
+                    ref: ref,
+                    service: service,
+                  );
                   setState(() {
                     _loadingStates[service.id!] = false;
                   });
-                  print("Error in onAddTaskTap: $e");
                 }
               },
               service: service,
@@ -129,3 +119,27 @@ class _ServicesListState extends ConsumerState<ServicesList> {
     );
   }
 }
+
+//           if(service.type == "PACKAGE" ){
+//                     final result = await ref.read(taskRepositoryProvider).bookPackageApi(packageId: service.id!);
+//                     result.fold(
+//                           (f) {
+//                             print("Package booking failed: ${f.message}");
+//                             setState(() {
+//                               _loadingStates[service.id!] = false;
+//                             });
+//                           },
+//                           (bookingId) {
+//                             ref.invalidate(getUserPackageBookingsProvider);
+//                             print("Package booked successfully! Booking ID: $bookingId");
+//                             setState(() {
+//                               _loadingStates[service.id!] = false;
+//                             });
+//                             Navigator.push(context, MaterialPageRoute(builder: (context)=>PackageServicesListPage(
+//                               packageBookingId: bookingId,
+//                               service: service,
+//                             ) ));
+//                           }
+//                     );
+//                   }
+

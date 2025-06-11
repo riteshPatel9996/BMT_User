@@ -89,35 +89,37 @@ class _BookPackageServicesState extends ConsumerState<BookPackageServices> {
                             );
                           },
                           onAddTaskTap: () async {
-                            if (service.type == "PACKAGE") {
-                              final result = await ref
-                                  .read(taskRepositoryProvider)
-                                  .bookPackageApi(packageId: service.id!);
-                              result.fold(
-                                  (f) => print(
-                                      "Package booking failed: ${f.message}"),
-                                  (bookingId) {
-                                ref.invalidate(getUserPackageBookingsProvider);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content:
-                                        Text("Package booked Successfully"),
-                                    backgroundColor: Colors.red,
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                                print(
-                                    "Package booked successfully! Booking ID: $bookingId");
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) =>
-                                            PackageServicesListPage(
-                                              packageBookingId: bookingId,
-                                              service: service,
-                                            )));
-                              });
-                            } else if (service.pricingType ==
+                            //   if (service.type == "PACKAGE") {
+                            //                               final result = await ref
+                            //                                   .read(taskRepositoryProvider)
+                            //                                   .bookPackageApi(packageId: service.id!);
+                            //                               result.fold(
+                            //                                   (f) => print(
+                            //                                       "Package booking failed: ${f.message}"),
+                            //                                   (bookingId) {
+                            //                                 ref.invalidate(getUserPackageBookingsProvider);
+                            //                                 ScaffoldMessenger.of(context).showSnackBar(
+                            //                                   const SnackBar(
+                            //                                     content:
+                            //                                         Text("Package booked Successfully"),
+                            //                                     backgroundColor: Colors.red,
+                            //                                     behavior: SnackBarBehavior.floating,
+                            //                                   ),
+                            //                                 );
+                            //                                 print(
+                            //                                     "Package booked successfully! Booking ID: $bookingId");
+                            //                                 Navigator.push(
+                            //                                     context,
+                            //                                     MaterialPageRoute(
+                            //                                         builder: (context) =>
+                            //                                             PackageServicesListPage(
+                            //                                               packageBookingId: bookingId,
+                            //                                               service: service,
+                            //                                             )));
+                            //                               });
+                            //                             }
+
+                            if (service.pricingType ==
                                 "QUESTION_BASED") {
                               ref.read(bookingProvider.notifier).reset();
                               showModalBottomSheet(

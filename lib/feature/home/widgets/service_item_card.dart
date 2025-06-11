@@ -31,6 +31,7 @@ class ServiceItemCard extends ConsumerWidget {
         child: Column(
           children: [
             Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 10),
               height: isMobileDevice ? 112 : 144,
               width: isMobileDevice ? 112 : 144,
               decoration: BoxDecoration(
@@ -49,26 +50,20 @@ class ServiceItemCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 16, top: 16),
-                    child: Icon(
-                      category.icon,
-                      color: AppColors.orangeColor,
-                      size: isMobileDevice ? 30 : 40,
-                    ),
+                  Icon(
+                    category.icon,
+                    color: AppColors.orangeColor,
+                    size: isMobileDevice ? 30 : 40,
                   ),
                   const Spacer(),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 16, bottom: 10),
-                    child: Text(
-                      category.name,
-                      maxLines: 3,
-                      style: appTextTheme.titleSmall?.copyWith(
-                          color: AppColors.greyColor2,
-                          fontWeight: isMobileDevice ? FontWeight.normal : FontWeight.w500,
-                          fontSize: 16,
-                          overflow: TextOverflow.ellipsis),
-                    ),
+                  Text(
+                    category.name,
+                    maxLines: 3,
+                    style: appTextTheme.titleSmall?.copyWith(
+                        color: AppColors.greyColor2,
+                        fontWeight: isMobileDevice ? FontWeight.normal : FontWeight.w500,
+                        fontSize: 16,
+                        overflow: TextOverflow.ellipsis),
                   )
                 ],
               ),
@@ -80,61 +75,61 @@ class ServiceItemCard extends ConsumerWidget {
   }
 }
 
-class ServiceCard extends StatelessWidget {
-  final String title;
-  final String iconPath;
-  final VoidCallback? onTap;
-
-  const ServiceCard({
-    super.key,
-    required this.title,
-    required this.iconPath,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.blue.shade100),
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
-              offset: const Offset(2, 2),
-              blurRadius: 2,
-              spreadRadius: 0,
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SvgPicture.asset(
-              iconPath,
-              width: 40,
-              height: 40,
-              colorFilter: ColorFilter.mode(
-                Colors.orange.shade400,
-                BlendMode.srcIn,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+// class ServiceCard extends StatelessWidget {
+//   final String title;
+//   final String iconPath;
+//   final VoidCallback? onTap;
+//
+//   const ServiceCard({
+//     super.key,
+//     required this.title,
+//     required this.iconPath,
+//     this.onTap,
+//   });
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return InkWell(
+//       onTap: onTap,
+//       child: Container(
+//         decoration: BoxDecoration(
+//           border: Border.all(color: Colors.blue.shade100),
+//           borderRadius: BorderRadius.circular(8),
+//           boxShadow: [
+//             BoxShadow(
+//               color: Colors.grey.withOpacity(0.1),
+//               offset: const Offset(2, 2),
+//               blurRadius: 2,
+//               spreadRadius: 0,
+//             ),
+//           ],
+//         ),
+//         padding: const EdgeInsets.all(16),
+//         child: Column(
+//           mainAxisAlignment: MainAxisAlignment.center,
+//           children: [
+//             SvgPicture.asset(
+//               iconPath,
+//               width: 40,
+//               height: 40,
+//               colorFilter: ColorFilter.mode(
+//                 Colors.orange.shade400,
+//                 BlendMode.srcIn,
+//               ),
+//             ),
+//             const SizedBox(height: 12),
+//             Text(
+//               title,
+//               textAlign: TextAlign.center,
+//               style: const TextStyle(
+//                 fontSize: 16,
+//                 fontWeight: FontWeight.w500,
+//                 color: Colors.black87,
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }

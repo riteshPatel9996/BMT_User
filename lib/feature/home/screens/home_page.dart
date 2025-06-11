@@ -45,6 +45,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   late ChewieController _expertiseChewieController;
   bool isTestimonialMuted = true;
   bool isExpertiseMuted = true;
+  bool _videosInitialized = false;
 
   @override
   Widget build(BuildContext context) {
@@ -80,15 +81,26 @@ class _HomePageState extends ConsumerState<HomePage> {
                             const SizedBox(height: 69,),
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: isMobile ? 20  : isTablet ? 24 :122),
-                              child: TerminologyAndExerciseWidget(
-                                width: constraints.maxWidth,
-                                testimonialChewieController:
-                                    _testimonialChewieController,
-                                expertiseChewieController:
-                                    _expertiseChewieController,
-                                isTestimonialMuted: isTestimonialMuted,
-                                isExpertiseMuted: isExpertiseMuted,
-                              ),
+                              child: _videosInitialized
+                                  ? TerminologyAndExerciseWidget(
+                                      width: constraints.maxWidth,
+                                      testimonialChewieController:
+                                          _testimonialChewieController,
+                                      expertiseChewieController:
+                                          _expertiseChewieController,
+                                      isTestimonialMuted: isTestimonialMuted,
+                                      isExpertiseMuted: isExpertiseMuted,
+                                    )
+                                  : Container(
+                                      height: 240,
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey[200],
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    ),
                             ),
                             verticalSpaceLarge120,
                             Padding(
@@ -134,33 +146,53 @@ class _HomePageState extends ConsumerState<HomePage> {
           )
         : Scaffold(
             body: SafeArea(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    verticalSpaceRegular,
-                    _homeAppBar(),
-                    verticalSpaceRegular,
-                    SingleChildScrollView(
+              bottom: false,
+              child: Column(
+                children: [
+                  verticalSpaceMedium,
+                  _homeAppBar(),
+                  verticalSpaceMedium,
+                  Expanded(
+                    child: SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Padding(
-                            padding :EdgeInsets.symmetric( horizontal: isMobile ? 20 : 267,),
+                            padding :EdgeInsets.symmetric( horizontal: isMobile ? 16 : 267,),
                             child: const SearchBarHome(),
                           ),
+                          verticalSpaceSemiLarge,
                           Padding(
                             padding:
-                            EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 121),
+                            EdgeInsets.symmetric(horizontal: isMobile ? 0 : 121),
                             child: const DiscountServicesWidget(),
                           ),
-                          verticalSpaceMedium,
+                          verticalSpaceLarge,
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: RunningVideoCard(
-                                screenWidth: MediaQuery.of(context).size.width,
-                                chewieController: _expertiseChewieController,
-                                isMuted: isExpertiseMuted,
-                                isMobile: isMobile),
+                            child: _videosInitialized
+                                ? RunningVideoCard(
+                                    screenWidth: MediaQuery.of(context).size.width,
+                                    chewieController: _expertiseChewieController,
+                                    isMuted: isExpertiseMuted,
+                                    isMobile: isMobile)
+                                : Container(
+                                    width: double.infinity,
+                                    height: 240,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [Color(0xff61007D), Color(0xffB000E3)],
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Center(
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
                           ),
                           verticalSpaceLarge,
                           FeaturedTaskCard(
@@ -169,29 +201,35 @@ class _HomePageState extends ConsumerState<HomePage> {
                           verticalSpaceLarge,
                           SizedBox(
                             height: 309,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemBuilder: (context, index) {
-                                return Padding(
-                                  padding: EdgeInsets.only(
-                                      left: index == 0 ? 16 : 0,
-                                      right: index == 9 ? 16 : 0),
-                                  child: RunningVideoCardWithRating(
-                                    screenWidth:
-                                        MediaQuery.of(context).size.width,
-                                    chewieController:
-                                        _testimonialChewieController,
-                                    isMuted: isTestimonialMuted,
-                                    isMobile: isMobile,
+                            child: _videosInitialized
+                                ? ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    itemBuilder: (context, index) {
+                                      return Padding(
+                                        padding: EdgeInsets.only(
+                                            left: index == 0 ? 16 : 0,
+                                            right: index == 9 ? 16 : 0),
+                                        child: RunningVideoCardWithRating(
+                                          screenWidth:
+                                              MediaQuery.of(context).size.width,
+                                          chewieController:
+                                              _testimonialChewieController,
+                                          isMuted: isTestimonialMuted,
+                                          isMobile: isMobile,
+                                        ),
+                                      );
+                                    },
+                                    itemCount: 10,
+                                    separatorBuilder:
+                                        (BuildContext context, int index) {
+                                      return horizontalSpaceSmall;
+                                    },
+                                  )
+                                : const Center(
+                                    child: CircularProgressIndicator(
+                                      color: Colors.grey,
+                                    ),
                                   ),
-                                );
-                              },
-                              itemCount: 10,
-                              separatorBuilder:
-                                  (BuildContext context, int index) {
-                                return horizontalSpaceSmall;
-                              },
-                            ),
                           ),
                           verticalSpaceMedium,
                           const TodayDiscountedServices(),
@@ -222,8 +260,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           );
@@ -267,28 +305,27 @@ class _HomePageState extends ConsumerState<HomePage> {
     super.dispose();
   }
 
-  void _initializeVideoPlayers() {
+  void _initializeVideoPlayers() async {
     _testimonialVideoController = VideoPlayerController.network(
       'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-    )..initialize().then((_) {
-        _testimonialVideoController.play();
-        _testimonialVideoController.setLooping(true);
-        _testimonialVideoController.setVolume(0);
-      });
-
+    );
+    
     _expertiseVideoController = VideoPlayerController.network(
       'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-    )..initialize().then((_) {
-        _expertiseVideoController.play();
-        _expertiseVideoController.setLooping(true);
-        _expertiseVideoController.setVolume(0);
-      });
+    );
 
+    // Initialize both controllers
+    await Future.wait([
+      _testimonialVideoController.initialize(),
+      _expertiseVideoController.initialize(),
+    ]);
+
+    // Create Chewie controllers first
     _testimonialChewieController = ChewieController(
       videoPlayerController: _testimonialVideoController,
       autoPlay: true,
       looping: true,
-      showControls: false, aspectRatio: 16/9
+      showControls: false,
     );
 
     _expertiseChewieController = ChewieController(
@@ -296,15 +333,29 @@ class _HomePageState extends ConsumerState<HomePage> {
       autoPlay: true,
       looping: true,
       showControls: false,
-      aspectRatio: 16/9
     );
+
+    // Configure video controllers after Chewie controllers are created
+    _testimonialVideoController.setLooping(true);
+    _testimonialVideoController.setVolume(0);
+    _testimonialVideoController.play();
+
+    _expertiseVideoController.setLooping(true);
+    _expertiseVideoController.setVolume(0);
+    _expertiseVideoController.play();
+
+    // Trigger rebuild now that everything is ready
+    if (mounted) {
+      setState(() {
+        _videosInitialized = true;
+      });
+    }
   }
 
   Widget _homeAppBar(){
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 16,
-        vertical: 8,
       ),
       child: Row(
         children: [
@@ -313,7 +364,8 @@ class _HomePageState extends ConsumerState<HomePage> {
               Text(
                 'Home',
                 style: appTextTheme.titleSmall?.copyWith(
-                  color: AppColors.greyColor2,
+                  fontSize: 16,
+                  color: AppColors.secondary,
                 ),
               ),
               horizontalSpaceSmall,
@@ -321,7 +373,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 SvgPaths.arrowDownIcon,
                 height: 8,
                 width: 8,
-                color: AppColors.greyColor2,
+                color: AppColors.secondary,
               ),
             ],
           ),
@@ -329,19 +381,19 @@ class _HomePageState extends ConsumerState<HomePage> {
           Row(
             children: [
               SvgPicture.asset(
-                SvgPaths.checklist,
-                height: 20,
-                width: 20,
-                color: AppColors.greyColor2,
+                SvgPaths.checklists,
+                height: 24,
+                width: 24,
+                color: AppColors.secondary,
               ),
-              horizontalSpaceRegular,
+              horizontalSpaceMedium,
               InkWell(
                 onTap: (){
                   context.router.push( const ProfileRoute());
                 },
                 child: const Icon(
                   Icons.person_outline,
-                  color: AppColors.greyColor2,
+                  color: AppColors.secondary,
                 ),
               ),
             ],

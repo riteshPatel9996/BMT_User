@@ -8,9 +8,10 @@ final breakdownPriceProvider = FutureProvider.family<
     String serviceId,
     List<String>? addonIds,
     String? optionId,
-    String? type
+    String? type,
+    String? packageId
     )>((ref, params) async {
-  final (serviceId, addonIds, optionId, type) = params;
+  final (serviceId, addonIds, optionId, type, packageId) = params;
 
   // Debug print all parameters
   print("=== PRICE BREAKDOWN DEBUG ===");
@@ -20,6 +21,7 @@ final breakdownPriceProvider = FutureProvider.family<
   print("Addon IDs Length: ${addonIds?.length}");
   print("Option ID: $optionId");
   print("Type: $type");
+  print("Package ID: $packageId");
   
   if (addonIds != null && addonIds.isNotEmpty) {
     print("Individual Addon IDs:");
@@ -31,7 +33,7 @@ final breakdownPriceProvider = FutureProvider.family<
   try {
     final result = await ref
         .read(taskRepositoryProvider)
-        .getBreakdownPrice(serviceId, addonIds, optionId, type);
+        .getBreakdownPrice(serviceId, addonIds, optionId, type, packageId: packageId);
 
     return result.fold<BreakDownPrice>(
       (f) {

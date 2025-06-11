@@ -16,9 +16,7 @@ import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/supabase_task_repository.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../profile/model/post_booking_addons_pricing_model.dart';
-import '../models/offering_model.dart';
 import '../../profile/model/booking_otp.dart';
 import '../../profile/model/user_action_booking.dart';
 import '../../profile/model/booking_addon.dart';
@@ -35,6 +33,7 @@ abstract class TaskRepository {
   // Future<Either<Failure, List<ServiceModel>>> getServices(int categoryId);
   // Future<Either<Failure, List<ServiceModel>>> getServicesByTag(
   //     int categoryId, int tagId);
+  Future<Either<Failure, int>> getServiceIdByPackageId(int packageId);
   Future<Either<Failure, QuestionModel>> getInitialQuestion(int serviceId);
   Future<Either<Failure, List<OptionModel>>> getQuestionOptions(int questionId,String userId);
   Future<Either<Failure, List<QuestionModel>>> getNextQuestions(
@@ -55,7 +54,7 @@ abstract class TaskRepository {
   Future<Either<Failure, List<FaqModel>>> fetchFAQById(int serviceId);
 
   Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(
-      String serviceId, List<String>? addonIds, String? optionId,String? type);
+      String serviceId, List<String>? addonIds, String? optionId, String? type, {String? packageId});
 
   Future<Either<Failure, BookingModel>> addBookingApi({
     BookingModel? booking,

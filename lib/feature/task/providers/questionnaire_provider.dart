@@ -1,6 +1,7 @@
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/prefs_keys.dart';
 import '../../../core/provider/shared_prefs_provider.dart';
@@ -128,5 +129,17 @@ final linkedServiceProvider = FutureProvider.autoDispose.family<ServiceModel, in
   return result.fold(
         (failure) => throw Exception(failure.message),
         (service) => service,
+  );
+});
+
+
+final fetchServiceIdForPackageProvider =
+FutureProvider.family<int, int>((ref, packageId) async {
+  final result = await ref
+      .watch(taskRepositoryProvider)
+      .getServiceIdByPackageId(packageId);
+  return result.fold(
+        (f) => throw Exception(f.message),
+        (r) => r,
   );
 });

@@ -72,6 +72,7 @@ class BmtClubPage extends StatelessWidget {
                 ),
               ),
               child: SafeArea(
+                bottom: false,
                 child: Column(
                   children: [
                     Expanded(

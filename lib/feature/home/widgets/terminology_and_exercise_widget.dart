@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:video_player/video_player.dart';
 
 // Define consistent card dimensions for different screen sizes
 const double kCardHeightMobile = 240;
@@ -191,9 +192,24 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Chewie(
-                controller: widget.chewieController,
-              ),
+              child: widget.isMobile
+                  ? Container(
+                      width: width,
+                      height: height,
+                      child: FittedBox(
+                        fit: BoxFit.fill,
+                        child: SizedBox(
+                          width: 16,
+                          height: 9,
+                          child: Chewie(
+                            controller: widget.chewieController,
+                          ),
+                        ),
+                      ),
+                    )
+                  : Chewie(
+                      controller: widget.chewieController,
+                    ),
             ),
           ),
           Positioned(
@@ -330,9 +346,24 @@ class _RunningVideoCardWithRatingState
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Chewie(
-                controller: widget.chewieController,
-              ),
+              child: widget.isMobile
+                  ? Container(
+                      width: width,
+                      height: height,
+                      child: FittedBox(
+                        fit: BoxFit.fill,
+                        child: SizedBox(
+                          width: 16,
+                          height: 9,
+                          child: Chewie(
+                            controller: widget.chewieController,
+                          ),
+                        ),
+                      ),
+                    )
+                  : Chewie(
+                      controller: widget.chewieController,
+                    ),
             ),
           ),
           Positioned(
@@ -419,6 +450,273 @@ class _RunningVideoCardWithRatingState
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+// New self-contained video widget
+class SelfContainedVideoCard extends StatefulWidget {
+  const SelfContainedVideoCard({
+    super.key,
+    required this.videoUrl,
+    required this.isMobile,
+    this.cardWidth,
+    this.cardHeight,
+    this.showRating = false,
+  });
+
+  final String videoUrl;
+  final bool isMobile;
+  final double? cardWidth;
+  final double? cardHeight;
+  final bool showRating;
+
+  @override
+  State<SelfContainedVideoCard> createState() => _SelfContainedVideoCardState();
+}
+
+class _SelfContainedVideoCardState extends State<SelfContainedVideoCard> {
+  late VideoPlayerController _videoController;
+  late ChewieController _chewieController;
+  bool _isInitialized = false;
+  bool _isMuted = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeVideo();
+  }
+
+  Future<void> _initializeVideo() async {
+    _videoController = VideoPlayerController.network(widget.videoUrl);
+    await _videoController.initialize();
+    
+    _chewieController = ChewieController(
+      videoPlayerController: _videoController,
+      autoPlay: true,
+      looping: true,
+      showControls: false,
+    );
+
+    _videoController.setLooping(true);
+    _videoController.setVolume(0);
+    _videoController.play();
+
+    if (mounted) {
+      setState(() {
+        _isInitialized = true;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _videoController.dispose();
+    _chewieController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = widget.cardWidth ??
+        (widget.isMobile ? kCardWidthMobile : MediaQuery.of(context).size.width * .26);
+    final height = widget.cardHeight ??
+        (widget.isMobile ? kCardHeightMobile : MediaQuery.of(context).size.height * .7);
+
+    if (!_isInitialized) {
+      return Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xff61007D), Color(0xffB000E3)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Center(
+          child: CircularProgressIndicator(color: Colors.white),
+        ),
+      );
+    }
+
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xff61007D), Color(0xffB000E3)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0.0, 1.0],
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: widget.isMobile
+                  ? Container(
+                      width: width,
+                      height: height,
+                      child: FittedBox(
+                        fit: BoxFit.fill,
+                        child: SizedBox(
+                          width: 16,
+                          height: 9,
+                          child: Chewie(controller: _chewieController),
+                        ),
+                      ),
+                    )
+                  : Chewie(controller: _chewieController),
+            ),
+          ),
+          // Rating stars (if enabled)
+          if (widget.showRating)
+            Positioned(
+              top: 12,
+              left: 12,
+              child: Row(
+                children: List.generate(
+                  5,
+                  (index) => Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: SvgPicture.asset(
+                      SvgPaths.starIcon,
+                      height: widget.isMobile ? 14 : 18,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          // Volume control
+          Positioned(
+            top: 8,
+            right: 8,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.3),
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                padding: EdgeInsets.all(widget.isMobile ? 8 : 12),
+                constraints: const BoxConstraints(),
+                icon: Icon(
+                  _isMuted ? Icons.volume_off : Icons.volume_up,
+                  color: Colors.white,
+                  size: widget.isMobile ? 16 : 20,
+                ),
+                onPressed: () {
+                  setState(() {
+                    _isMuted = !_isMuted;
+                    _chewieController.setVolume(_isMuted ? 0 : 1);
+                  });
+                },
+              ),
+            ),
+          ),
+          // Text overlay for main video
+          if (!widget.showRating)
+            Positioned(
+              top: widget.isMobile ? 8 : 16,
+              right: 10,
+              left: 10,
+              child: RichText(
+                text: TextSpan(
+                  text: 'Our experts complete',
+                  style: appTextTheme.titleLarge?.copyWith(
+                    color: AppColors.orangeColor,
+                    fontSize: widget.isMobile ? 20 : 32,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  children: <TextSpan>[
+                    TextSpan(
+                      text: widget.isMobile ? ' 200+ hours' : '\n200+ hours',
+                      style: appTextTheme.titleLarge?.copyWith(
+                        color: Colors.white,
+                        fontSize: widget.isMobile ? 20 : 32,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    TextSpan(
+                      text: widget.isMobile ? ' of training' : ' of training',
+                      style: appTextTheme.titleLarge?.copyWith(
+                        color: Colors.white,
+                        fontSize: widget.isMobile ? 20 : 32,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    TextSpan(
+                      text: widget.isMobile ? ' to master every task' : '\nto master every task',
+                      style: appTextTheme.titleLarge?.copyWith(
+                        color: AppColors.orangeColor,
+                        fontSize: widget.isMobile ? 20 : 32,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    TextSpan(
+                      text: ' for you',
+                      style: appTextTheme.titleLarge?.copyWith(
+                        color: AppColors.orangeColor,
+                        fontSize: widget.isMobile ? 20 : 32,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          // Bottom info for rating videos
+          if (widget.showRating)
+            Positioned(
+              bottom: 0,
+              right: 0,
+              left: 0,
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  vertical: widget.isMobile ? 12 : 16,
+                  horizontal: 10,
+                ),
+                decoration: const BoxDecoration(
+                  color: Color(0XFFEBEBEB),
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(8),
+                    bottomRight: Radius.circular(8),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Mr Yash Malhotra",
+                      style: appTextTheme.displayMedium?.copyWith(
+                        color: AppColors.primary,
+                        fontSize: widget.isMobile ? 16 : 24,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      "Booked chef at home",
+                      style: widget.isMobile
+                          ? appTextTheme.headlineSmall?.copyWith(
+                              color: AppColors.greyColor2,
+                              fontSize: 12,
+                            )
+                          : appTextTheme.titleSmall?.copyWith(
+                              color: const Color(0xff6A6A6A),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

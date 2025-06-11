@@ -6,7 +6,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../providers/fetch_addons_provider.dart';
-import '../providers/booking_notifier.dart';
 import '../models/addons_model.dart';
 
 class AddTaskModelSheet extends StatelessWidget {
@@ -44,6 +43,8 @@ class AddTaskModelSheet extends StatelessWidget {
     if (shouldSkip) {
       // Navigate directly to YourTaskList with empty addons and no addon editing capability
       if (context.mounted) {
+        // Check if this is a package type
+        final isPackage = service?.type == "PACKAGE";
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -51,6 +52,8 @@ class AddTaskModelSheet extends StatelessWidget {
               service: service,
               selectedAddons: [], // Empty addons for free services
               canEditAddons: false, // No addons available for editing
+              packageId: isPackage ? service?.id : null,
+              isFromPackage: isPackage,
             ),
           ),
         );
@@ -423,10 +426,14 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                                       MaterialPageRoute(
                                           builder: (context) {
                                             _isLoadingNotifier.value = false;
+                                            // Check if this is a package type
+                                            final isPackage = widget.service?.type == "PACKAGE";
                                             return YourTaskList(
                                               service: widget.service,
                                               selectedAddons: tempSelectedAddons,
                                               canEditAddons: true, // Addons are available for editing
+                                              packageId: isPackage ? widget.service?.id : null,
+                                              isFromPackage: isPackage,
                                             );
                                           }));
                                 } catch (e) {

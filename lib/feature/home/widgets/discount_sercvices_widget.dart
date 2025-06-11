@@ -28,7 +28,7 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
 
     return Column(
       children: [
-        verticalSpaceRegular,
+        isMobile ? const SizedBox.shrink(): verticalSpaceRegular,
         categoriesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) {
