@@ -1,0 +1,727 @@
+import 'package:bookmytask/core/extensions/string.dart';
+import 'package:bookmytask/feature/task/models/option.dart';
+import 'package:bookmytask/feature/task/models/question.dart';
+import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
+import 'package:bookmytask/feature/task/screens/your_task_list.dart';
+import 'package:bookmytask/feature/task/widgets/add_task.dart';
+import 'package:bookmytask/feature/task/screens/package_booking_service_list_Page.dart';
+import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import '../../profile/provider/get_user_package_bookings_provider.dart';
+import '../models/service_model.dart';
+
+class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
+   DynamicQuestionnaireWidget({
+    required this.serviceId,
+    required this.serviceName,
+    required this.categoryId,
+    required this.service,
+    super.key,
+  });
+
+  final int serviceId;
+  final String serviceName;
+  final  ServiceModel service;
+  int categoryId;
+
+
+  @override
+  ConsumerState<DynamicQuestionnaireWidget> createState() =>
+      _DynamicQuestionnaireWidgetState();
+}
+
+class _DynamicQuestionnaireWidgetState
+    extends ConsumerState<DynamicQuestionnaireWidget> {
+  final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeQuestionnaire();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _isLoadingNotifier.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initializeQuestionnaire() async {
+    try {
+      await ref.read(initialQuestionProvider(widget.serviceId).future);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${e.toString()}')),
+        );
+      }
+    }
+  }
+
+  void _handleBack() {
+    final currentIndex = ref.read(currentQuestionIndexProvider);
+    if (currentIndex > 0) {
+      ref.read(currentQuestionIndexProvider.notifier).state = currentIndex - 1;
+
+      // Scroll to top when going back
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  void _handleBooking() async {
+    _isLoadingNotifier.value = true;
+    try {
+      final selectedOptions = ref.read(selectedOptionsProvider);
+      final history = ref.read(questionHistoryProvider);
+      final currentIndex = ref.read(currentQuestionIndexProvider);
+      
+      if (history.isNotEmpty && currentIndex < history.length) {
+        final currentQuestion = history[currentIndex];
+        final selectedOption = selectedOptions[currentQuestion.id];
+        
+        if (selectedOption != null) {
+          // Check if this is a package type
+          final isPackage = widget.service.type == "PACKAGE";
+          
+          // Navigate to YourTaskList with optionId and appropriate package parameters
+          if (mounted) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => YourTaskList(
+                  optionId: selectedOption.optionId,
+                  service: widget.service,
+                  selectedAddons: [], // Empty addons for question-based services
+                  canEditAddons: true, // Question-based services can have addons too
+                  packageId: isPackage ? widget.service.id : null,
+                  isFromPackage: isPackage,
+                ),
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      print("Error in _handleBooking: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Booking failed: ${e.toString()}')),
+        );
+      }
+    } finally {
+      _isLoadingNotifier.value = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final history = ref.watch(questionHistoryProvider);
+    final currentIndex = ref.watch(currentQuestionIndexProvider);
+    final isCompleteAsync = ref.watch(isQuestionnaireCompleteProvider);
+    final totalPrice = ref.watch(totalPriceProvider);
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: Column(
+        children: [
+          SingleChildScrollView(
+            controller: _scrollController,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                verticalSpaceSmall,
+                Text(
+                  widget.serviceName.toTitleCase(),
+                  style: appTextTheme.titleMedium
+                      ?.copyWith(color: AppColors.secondary, fontSize: 22),
+                ),
+                verticalSpaceMoreThanRegular,
+                if (history.isNotEmpty) ...[
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: const Color(0xffF2F2F2),
+                    ),
+                    child: _buildQuestionContent(history[currentIndex]),
+                  ),
+                  verticalSpaceMoreThanRegular,
+                  Center(child: _buildProgressIndicator(history.length, currentIndex)),
+                ] else
+                  const Center(child: CircularProgressIndicator()),
+              ],
+            ),
+          ),
+          verticalSpaceRegular,
+          isCompleteAsync.when(
+            loading: () => const SizedBox.shrink(),
+            error: (_, __) => const SizedBox.shrink(),
+            data: (isComplete) => isComplete
+                ? _buildSummaryFooter(totalPrice,history[currentIndex])
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuestionContent(QuestionModel question) {
+    final optionsAsync = ref.watch(questionOptionsProvider(question.id ?? -999));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(question.title ?? '-', style: appTextTheme.titleMedium?.copyWith(fontSize: 22)),
+        if ((question.description ?? '').isNotEmpty) ...[
+          verticalSpaceSmall,
+          Text(
+            question.description ?? '-',
+            style: appTextTheme.bodyMedium?.copyWith(color: AppColors.secondary),
+          ),
+        ],
+        if ((question.notes ?? '').isNotEmpty) ...[
+          verticalSpaceSmall,
+          Text(
+            question.notes ?? '-',
+            style: appTextTheme.bodySmall?.copyWith(color: AppColors.greyColor2),
+          ),
+        ],
+        verticalSpaceRegular,
+        optionsAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => Center(
+            child: Column(
+              children: [
+                Text(
+                  'Error loading options: ${error.toString()}',
+                  style: const TextStyle(color: Colors.red),
+                ),
+                ElevatedButton(
+                  onPressed: () => ref.refresh(questionOptionsProvider(question.id ?? -999)),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+          data: (options) => Column(
+            children: options
+                .map((option) => _buildOptionWidget(option, question.id ?? -999))
+                .toList(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSelectionOption(OptionModel option, int questionId, bool isSelected) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _handleOptionSelection(option, questionId),
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: isSelected ? AppColors.secondary : Colors.white,
+              border: Border.all(color: const Color(0xffCACACA)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        option.title ?? '-',
+                        style: appTextTheme.titleSmall?.copyWith(
+                          color: isSelected ? Colors.white : AppColors.primary,
+                          fontSize: 14
+                        ),
+                      ),
+                      if ((option.description ?? '').isNotEmpty) ...[
+                        verticalSpaceSmall,
+                        Text(
+                          option.description ?? '-',
+                          style: appTextTheme.bodySmall?.copyWith(
+                            color: isSelected
+                                ? Colors.white.withOpacity(.6)
+                                : AppColors.secondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (option.price != null) ...[
+                  RichText(
+                    text: TextSpan(
+                      style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                      children: [
+                        if (option.discountType != null) ...[
+                          TextSpan(
+                            text: '₹${option.price}',
+                            style: TextStyle(
+                              decoration: TextDecoration.lineThrough,
+                              color: isSelected ? Colors.white.withOpacity(0.6) : AppColors.greyColor2,
+                              fontSize: 12
+                            ),
+                          ),
+                          const TextSpan(text: '  '),
+                          TextSpan(
+                            text: '₹${option.finalPrice?.toStringAsFixed(2)}',
+                            style: TextStyle(color: isSelected ? Colors.white : AppColors.primary, fontSize: 12)
+                          ),
+                        ] else
+                          TextSpan(text: '₹${option.price}', style: TextStyle(color: isSelected ? Colors.white : AppColors.primary, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOptionWidget(OptionModel option, int questionId) {
+    final selectedOptions = ref.watch(selectedOptionsProvider);
+    final isSelected = selectedOptions[questionId]?.optionId == option.id;
+
+    switch (option.optionType) {
+      case OptionType.COUNTER:
+        return _buildCounterOption(option, questionId, isSelected);
+      case OptionType.REDIRECT:
+        return _buildRedirectOption(option, questionId, isSelected);
+      case OptionType.ZERO_PRICED:
+        return _buildZeroPricedOption(option, questionId, isSelected);
+      case OptionType.SELECTION:
+      default:
+        return _buildSelectionOption(option, questionId, isSelected);
+    }
+  }
+
+  Widget _buildCounterOption(OptionModel option, int questionId, bool isSelected) {
+    final selectedOptions = ref.watch(selectedOptionsProvider);
+    final currentCount = selectedOptions[questionId]?.quantity ?? option.minUnit ?? 0;
+
+    return InkWell(
+      onTap: () => _handleOptionSelection(option, questionId),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.white,
+          border: Border.all(color: isSelected ? AppColors.primary : const Color(0xffCACACA)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  option.title ?? '-',
+                  style: appTextTheme.titleSmall?.copyWith(
+                    fontSize: 14,
+                    color: AppColors.primary,
+                  ),
+                ),
+                if (option.perUnitPrice != null)
+                  Text(
+                    '₹${option.perUnitPrice! * currentCount}',
+                    style: appTextTheme.titleSmall?.copyWith(
+                      color: AppColors.primary,
+                      fontSize: 12
+                    ),
+                  ),
+              ],
+            ),
+            if ((option.description ?? '').isNotEmpty) ...[
+              verticalSpaceSmall,
+              Text(
+                option.description ?? '-',
+                style: appTextTheme.bodySmall?.copyWith(
+                  color: AppColors.secondary,
+                ),
+              ),
+            ],
+            verticalSpaceSmall,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                InkWell(
+                  onTap: currentCount > (option.minUnit ?? 0)
+                      ? () => _updateCounter(option, questionId, currentCount - 1)
+                      : null,
+                  child: Icon(Icons.remove, color: currentCount > (option.minUnit ?? 0) ? AppColors.secondary : Colors.grey[400]),
+                ),
+                horizontalSpaceSmall,
+                Text(
+                  currentCount.toString(),
+                  style: appTextTheme.titleSmall?.copyWith(fontSize: 14),
+                ),
+                horizontalSpaceSmall,
+                InkWell(
+                  onTap: () => _updateCounter(option, questionId, currentCount + 1),
+                  child: const Icon(Icons.add, color: AppColors.secondary),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+/*  Widget _buildRedirectOption(OptionModel option, int questionId, bool isSelected) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: Colors.grey[600],
+        border: Border.all(color: const Color(0xffCACACA)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  option.title ?? '-',
+                  style: appTextTheme.titleSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if ((option.description ?? '').isNotEmpty) ...[
+                  verticalSpaceSmall,
+                  Text(
+                    option.description ?? '-',
+                    style: appTextTheme.bodySmall?.copyWith(
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: () => _handleRedirect(option),
+            icon: const Icon(Icons.arrow_forward_ios, color: Colors.white),
+          ),
+        ],
+      ),
+    );
+  }*/
+
+  Widget _buildRedirectOption(OptionModel option, int questionId, bool isSelected) {
+    if (option.linkedServiceId == null) {
+      return const SizedBox.shrink();
+    }
+
+    final linkedServiceAsync = ref.watch(linkedServiceProvider(option.linkedServiceId!));
+
+    return linkedServiceAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stackTrace) => Center(
+        child: Text('Error: ${error.toString()}'),
+      ),
+      data: (linkedService) => InkWell(
+        onTap: () => _handleOptionSelection(option, questionId),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: isSelected ? Colors.grey[600] : Colors.white,
+            border: Border.all(color: const Color(0xffCACACA)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                option.title ?? '-',
+                style: appTextTheme.titleSmall?.copyWith(
+                  fontSize: 14,
+                  color: isSelected ? Colors.white : AppColors.primary,
+                ),
+              ),
+              if(isSelected)...[
+                verticalSpaceSmall,
+                Text(
+                  option.note ?? '-',
+                  style: appTextTheme.headlineSmall?.copyWith(
+                    fontSize: 12,
+                    color: AppColors.greyColor3,
+                  ),
+                ),
+                if (linkedService.price != null) ...[
+                  verticalSpaceSmall,
+                  RichText(
+                    text: TextSpan(
+                      style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                      children: [
+                        if (linkedService.discountValue != null &&
+                            linkedService.discountValue! > 0) ...[
+                          TextSpan(
+                            text: '₹${linkedService.price}',
+                            style: TextStyle(
+                              decoration: TextDecoration.lineThrough,
+                              color: Colors.white.withOpacity(0.6),
+                            ),
+                          ),
+                          const TextSpan(text: ' '),
+                          TextSpan(
+                            text: '₹${linkedService.finalPrice?.toStringAsFixed(2)}',
+                          ),
+                        ] else
+                          TextSpan(text: '₹${linkedService.price}'),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildZeroPricedOption(OptionModel option, int questionId, bool isSelected) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: Colors.white,
+        border: Border.all(color: const Color(0xffCACACA)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  option.title ?? '-',
+                  style: appTextTheme.titleSmall?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                verticalSpaceSmall,
+                Text(
+                  'Our representative will contact you on booking',
+                  style: appTextTheme.bodySmall?.copyWith(
+                    color: AppColors.secondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '₹150',
+            style: appTextTheme.titleSmall?.copyWith(
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _handleOptionSelection(OptionModel option, int questionId) async {
+    try {
+      final selectedOptions = ref.read(selectedOptionsProvider);
+
+      final selectionData = OptionSelectionData(
+        optionId: option.id ?? -999,
+        price: option.price,
+        type: option.optionType ?? OptionType.SELECTION,
+      );
+
+      ref.read(selectedOptionsProvider.notifier).state = {
+        ...selectedOptions,
+        questionId: selectionData,
+      };
+
+      // For REDIRECT type, handle navigation
+      if (option.optionType == OptionType.REDIRECT && option.linkedServiceId != null) {
+        // Navigator.pop(context);
+        // TODO: Navigate to linked service
+        return;
+      }
+
+      // For other types, check for next questions
+      final nextQuestionsResult = await ref.read(
+        nextQuestionsProvider((
+        serviceId: widget.serviceId,
+        parentQuestionId: questionId,
+        parentOptionId: option.id ?? -999,
+        optionType: option.optionType,
+        )).future,
+      );
+
+      if (nextQuestionsResult.isNotEmpty) {
+        final history = ref.read(questionHistoryProvider);
+        final currentIndex = ref.read(currentQuestionIndexProvider);
+
+        final newHistory = history.sublist(0, currentIndex + 1);
+        newHistory.add(nextQuestionsResult.first);
+
+        ref.read(questionHistoryProvider.notifier).state = newHistory;
+        ref.read(currentQuestionIndexProvider.notifier).state = currentIndex + 1;
+
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${e.toString()}')),
+        );
+      }
+    }
+  }
+
+  void _updateCounter(OptionModel option, int questionId, int newCount) async {
+    final selectedOptions = ref.read(selectedOptionsProvider);
+    final totalPrice = (option.perUnitPrice ?? 0) * newCount;
+
+    final selectionData = OptionSelectionData(
+      optionId: option.id ?? -999,
+      price: totalPrice,
+      quantity: newCount,
+      type: OptionType.COUNTER,
+    );
+
+    ref.read(selectedOptionsProvider.notifier).state = {
+      ...selectedOptions,
+      questionId: selectionData,
+    };
+
+    // Check for next questions only on first selection
+    if (!selectedOptions.containsKey(questionId)) {
+      final nextQuestionsResult = await ref.read(
+        nextQuestionsProvider((
+        serviceId: widget.serviceId,
+        parentQuestionId: questionId,
+        parentOptionId: option.id ?? -999,
+        optionType: OptionType.COUNTER,
+        )).future,
+      );
+
+      if (nextQuestionsResult.isNotEmpty) {
+        final history = ref.read(questionHistoryProvider);
+        final currentIndex = ref.read(currentQuestionIndexProvider);
+
+        final newHistory = history.sublist(0, currentIndex + 1);
+        newHistory.add(nextQuestionsResult.first);
+
+        ref.read(questionHistoryProvider.notifier).state = newHistory;
+        ref.read(currentQuestionIndexProvider.notifier).state = currentIndex + 1;
+
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    }
+  }
+
+  Widget _buildProgressIndicator(int totalSteps, int currentStep) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (currentStep > 0)
+          InkWell(
+            onTap: _handleBack,
+            child: const Icon(Icons.keyboard_arrow_left,
+               color: Colors.black54),
+          ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(totalSteps, (index) {
+              bool isActive = index <= currentStep;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.radio_button_checked,
+                    size: 16,
+                    color: isActive ? Colors.orange : const Color(0xffEBEBEB),
+                  ),
+                  if (index != totalSteps - 1)
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: 40,
+                      height: 2,
+                      color: const Color(0xffD9D9D9),
+                    ),
+                ],
+              );
+            }),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSummaryFooter(num totalPrice, QuestionModel question) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: () => _handleBooking(),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+        ),
+        child: Text(
+          'Add Task',
+          style: appTextTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: 16),
+        ),
+      ),
+    );
+  }
+}

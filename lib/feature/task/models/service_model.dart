@@ -1,0 +1,91 @@
+class ServiceModel {
+  int? id;
+  String? type;
+  String? packageSubtype;
+  String? name;
+  String? description;
+  num? price;
+  num? startingPrice;
+  String? discountType;
+  num? discountValue;
+  num? finalPrice;
+  String? membershipName;
+  String? pricingType;
+  DateTime? createdAt;
+  DateTime? updatedAt;
+  List<dynamic>? categories;
+  String? unitType;
+  num? unitQuantity;
+  bool? enabled;
+
+  ServiceModel({
+    this.id,
+    this.type,
+    this.packageSubtype,
+    this.name,
+    this.description,
+    this.price,
+    this.startingPrice,
+    this.discountType,
+    this.discountValue,
+    this.finalPrice,
+    this.membershipName,
+    this.pricingType,
+    this.createdAt,
+    this.updatedAt,
+    this.categories,
+    this.unitType,
+    this.unitQuantity,
+    this.enabled,
+  });
+
+  factory ServiceModel.fromJson(Map<String, dynamic> json) {
+    return ServiceModel(
+      id: json['id'],
+      type: json['type'],
+      packageSubtype: json['sub_type'],
+      name: json['name'],
+      description: json['description'],
+      price: json['price'],
+      startingPrice: json['starting_price'],
+      discountType: json['discount_type'],
+      discountValue: json['discount_value'],
+      finalPrice: json['final_price'],
+      membershipName: json['membership_name'],
+      pricingType: json['pricing_type'],
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'])
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.tryParse(json['updated_at'])
+          : null,
+      categories: json['categories'] ?? [],
+      unitType: json['unit_type'],
+      unitQuantity: json['unit_quantity'],
+      enabled: json['enabled'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'type': type,
+      'sub_type': packageSubtype,
+      'name': name,
+      'description': description,
+      'price': price,
+      'starting_price': startingPrice,
+      'discount_type': discountType,
+      'discount_value': discountValue,
+      'final_price': finalPrice,
+      'membership_name': membershipName,
+      'pricing_type': pricingType,
+      'created_at': createdAt?.toIso8601String(),
+      'updated_at': updatedAt?.toIso8601String(),
+      'categories': categories,
+      'unit_type': unitType,
+      'unit_quantity': unitQuantity,
+      'enabled': enabled,
+    };
+  }
+}

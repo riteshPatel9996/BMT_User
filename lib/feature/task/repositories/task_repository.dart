@@ -1,0 +1,105 @@
+import 'package:bookmytask/core/exceptions/failure.dart';
+import 'package:bookmytask/core/provider/supabase_database_provider.dart';
+import 'package:bookmytask/core/services/http/http_service_provider.dart';
+import 'package:bookmytask/feature/task/models/addons_model.dart';
+import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/models/faq_model.dart';
+import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
+import 'package:bookmytask/feature/task/models/option.dart';
+import 'package:bookmytask/feature/task/models/question.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/models/service_note_model.dart';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart';
+import 'package:bookmytask/feature/task/models/tag.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
+import 'package:bookmytask/feature/task/repositories/supabase_task_repository.dart';
+import 'package:dartz/dartz.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../profile/model/post_booking_addons_pricing_model.dart';
+import '../../profile/model/booking_otp.dart';
+import '../../profile/model/user_action_booking.dart';
+import '../../profile/model/booking_addon.dart';
+
+final taskRepositoryProvider = Provider<TaskRepository>((ref) {
+  return TaskRepositoryImpl(
+    supabaseDatabase: ref.watch(supabaseDatabaseProvider),
+    httpService: ref.watch(httpServiceProvider)
+  );
+});
+
+abstract class TaskRepository {
+  Future<Either<Failure, List<TagModel>>> getTags();
+  // Future<Either<Failure, List<ServiceModel>>> getServices(int categoryId);
+  // Future<Either<Failure, List<ServiceModel>>> getServicesByTag(
+  //     int categoryId, int tagId);
+  Future<Either<Failure, int>> getServiceIdByPackageId(int packageId);
+  Future<Either<Failure, QuestionModel>> getInitialQuestion(int serviceId);
+  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(int questionId,String userId);
+  Future<Either<Failure, List<QuestionModel>>> getNextQuestions(
+      int serviceId,
+      int parentQuestionId,
+      int parentOptionId,
+      );
+  Future<Either<Failure, ServiceModel>> getServiceById(int serviceId);
+  Future<Either<Failure, List<InclusionExclusionModel>>>
+      fetchInclusionExclusionList(int serviceId);
+  Future<Either<Failure, List<ServiceNoteModel>>> fetchServiceNotes(
+      int serviceId);
+  Future<Either<Failure, List<ServiceProcedureStepModel>>> fetchProcedureSteps(
+      int serviceId);
+
+  Future<Either<Failure, List<AddOnModel>>> fetchAddons(int serviceId,String userId);
+  Future<Either<Failure, BookingModel>> fetchBookingById(int bookingId);
+  Future<Either<Failure, List<FaqModel>>> fetchFAQById(int serviceId);
+
+  Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(
+      String serviceId, List<String>? addonIds, String? optionId, String? type, {String? packageId});
+
+  Future<Either<Failure, BookingModel>> addBookingApi({
+    BookingModel? booking,
+  });
+
+  Future<Either<Failure, List<BookingModel>>> fetchAllServiceBookings();
+
+  Future<Either<Failure, List<ServiceModel>>> getServicesAndPackagesApi({
+    required int categoryId,
+    required int? tagId,
+  });
+
+  Future<Either<Failure, int>> bookPackageApi({
+    required int packageId,
+    int? selectedServiceOptionId,
+    required BreakDownPrice pricingBreakdown,
+  });
+
+  Future<Either<Failure, List<BookingModel>>> fetchAllPackageBookings(int packageId);
+
+  Future<Either<Failure, List<ServiceModel>>> getAvailableServicesForPackage({
+    required int packageBookingId,
+    required int packageId,
+    required int categoryId,
+  });
+
+  // Stream-based methods for real-time updates
+  Stream<BookingOtp?> streamBookingOtp({
+    required int bookingId,
+    required String action,
+  });
+
+  Stream<List<UserBookingAction>> streamUserActionsBooking({
+    required int bookingId,
+  });
+
+  Stream<List<BookingAddon>> streamBookingAddons({
+    required int bookingId,
+  });
+
+  Future<Either<Failure, PostBookingAddonsPricingModel>> getAddonsPricingApi({
+    required int bookingId,
+  });
+
+  Future<Either<Failure, String>> updateBooking({
+    required int bookingId,
+  });
+}

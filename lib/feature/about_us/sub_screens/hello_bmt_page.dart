@@ -1,0 +1,75 @@
+import 'package:auto_route/annotations.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/feature/about_us/widgets/hello_bmt_body_widget.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
+import '../../../../../../core/constants/paths.dart';
+import '../../../../../../core/theme/text_theme.dart';
+import '../../../../../../core/utility/design_utility.dart';
+import '../../../../../../core/widgets/symmetric_padding.dart';
+
+@RoutePage()
+class HelloBMTPage extends StatefulWidget {
+  const HelloBMTPage({super.key});
+
+  @override
+  State<HelloBMTPage> createState() => _HelloBMTPageState();
+}
+
+class _HelloBMTPageState extends State<HelloBMTPage> {
+  @override
+  Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+
+    return kIsWeb
+        ? MobileHelloBMTBody(isTablet: isTablet,isMobile :isMobile)
+        : Scaffold(
+            body: SafeArea(
+              child: SymmetricPadding(
+                vertical: 24,
+                horizontal: 16,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHeader(),
+                    verticalSpaceSmall,
+                    MobileHelloBMTBody(isTablet: isTablet,isMobile: isMobile,)
+                  ],
+                ),
+              ),
+            ),
+          );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        InkWell(
+          onTap: () => Navigator.pop(context),
+          child: const Icon(
+            size: 20,
+            Icons.arrow_back_ios_new_rounded,
+            color: Color(0xff6A6A6A),
+          ),
+        ),
+        Text(
+          'Hello BMT!',
+          style: appTextTheme.titleSmall,
+        ),
+        const Spacer(),
+        SvgPicture.asset(
+          SvgPaths.checklists,
+          color: Colors.black,
+        ),
+        horizontalSpaceSmall,
+        const Icon(
+          Icons.person_outline,
+          color: AppColors.secondary,
+        ),
+      ],
+    );
+  }
+}
