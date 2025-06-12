@@ -149,7 +149,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               bottom: false,
               child: Column(
                 children: [
-                  verticalSpaceMedium,
+                  verticalSpaceTop,
                   _homeAppBar(),
                   verticalSpaceMedium,
                   Expanded(

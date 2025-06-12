@@ -106,7 +106,7 @@ class _DynamicQuestionnaireWidgetState
                   optionId: selectedOption.optionId,
                   service: widget.service,
                   selectedAddons: [], // Empty addons for question-based services
-                  canEditAddons: true, // Question-based services can have addons too
+                  canEditAddons: false, // Question-based services don't have editable addons
                   packageId: isPackage ? widget.service.id : null,
                   isFromPackage: isPackage,
                 ),

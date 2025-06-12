@@ -1,5 +1,6 @@
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,4 +52,18 @@ final fetchAvailableServicesForPackageProvider = FutureProvider.family<
           );
 
   return result.fold((f) => throw Exception(f.message), (s) => s);
+});
+
+
+final packageBookingConfirmedProvider =
+FutureProvider.family<UserPackage, int>((ref, bookingId) async {
+  final result = await ref.watch(taskRepositoryProvider).fetchPackageBookingById(
+    bookingId,
+  );
+  return result.fold(
+        (f) {
+      throw Exception(f.message);
+    },
+        (r) => r,
+  );
 });

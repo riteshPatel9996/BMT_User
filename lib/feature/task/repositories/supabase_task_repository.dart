@@ -400,11 +400,11 @@ class TaskRepositoryImpl implements TaskRepository {
     }
   }
   @override
-  Future<Either<Failure, UserPackage>> fetchPacakgeBookingById(int bookingId) async {
+  Future<Either<Failure, UserPackage>> fetchPackageBookingById(int bookingId) async {
     try {
       final res = await supabaseDatabase
           .from('user_package_bookings')
-          .select('*, service:service_id(*), address:address_id(*)')
+          .select('*, package:package_id(*)')
           .eq('id', bookingId)
           .single();
 
@@ -412,13 +412,11 @@ class TaskRepositoryImpl implements TaskRepository {
       return Right(booking);
     } catch (e) {
       if (e.toString().contains('Row not found')) {
-        return const Left(Failure("Booking not found", 404));
+        return const Left(Failure("Package booking not found", 404));
       }
-      return Left(Failure("Error fetching booking: $e", 500));
+      return Left(Failure("Error fetching booking: ${e.toString()}", 500));
     }
   }
-
-
   @override
   Future<Either<Failure, List<BookingModel>>> fetchAllServiceBookings() async {
     try {

@@ -59,7 +59,9 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                     return GestureDetector(
                       onTap: () {
                         ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
-                        context.router.push( TaskCategoriesRoute(categoryId: categories[index].id));
+                        context.router.push( TaskCategoriesRoute(
+                            categoryName: categories[index].name,
+                            categoryId: categories[index].id));
                       },
                       behavior: HitTestBehavior.opaque,
                       child: ServiceItemCard(
@@ -105,7 +107,9 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                                 cursor: SystemMouseCursors.click,
                                 child: HoverableServiceCard(
                                   onTap: () {
-                                    context.router.push( ServiceWebRoute(categoryId: categories[index].id));
+                                    context.router.push( ServiceWebRoute(
+                                        categoryName: categories[index].name,
+                                        categoryId: categories[index].id));
                                   },
                                   category: categories[index],
                                 ),

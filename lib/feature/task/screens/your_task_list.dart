@@ -1,3 +1,5 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -78,21 +80,10 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
     final serviceId = widget.service?.id.toString() ?? '';
     final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
 
-    // Debug prints to verify package detection
-    print("=== YourTaskList PACKAGE DEBUG ===");
-    print("Service type: ${widget.service?.type}");
-    print("Package ID: ${widget.packageId}");
-    print("Is from package: ${widget.isFromPackage}");
-    print("Service ID: $serviceId");
-    print("Option ID: $optionId");
-    print("================================");
-
     try {
       BreakDownPrice breakdown;
 
       if (widget.isFromPackage && widget.packageId != null) {
-        // For packages, we need to call the API with package_id and type "PACKAGE"
-        // For LINKED_TO_SERVICE packages, we also need service_id and option_id
         breakdown = await ref.read(breakdownPriceProvider((
           serviceId,
           addonIds.isEmpty ? [] : addonIds,
@@ -101,7 +92,6 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
           widget.packageId.toString()
         )).future);
       } else {
-        // For regular services, use the existing logic
         breakdown = await ref.read(breakdownPriceProvider((
           serviceId,
           addonIds.isEmpty ? [] : addonIds,
@@ -110,7 +100,6 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
           null
         )).future);
       }
-
       ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
     } catch (e) {
       print('Error updating price breakdown in YourTaskList: $e');
@@ -135,122 +124,144 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
         child: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: SymmetricPadding(
-                  vertical: 22,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          InkWell(
+              child: ScrollConfiguration(
+                behavior:
+                    ScrollConfiguration.of(context).copyWith(overscroll: false),
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: SymmetricPadding(
+                    vertical: 22,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            InkWell(
+                                onTap: () {
+                                  Navigator.pop(context);
+                                },
+                                child: const Icon(
+                                  Icons.keyboard_arrow_left,
+                                  color: AppColors.secondary,
+                                )),
+                            horizontalSpaceTiny,
+                            Text(
+                              "Your task list",
+                              style: appTextTheme.titleSmall,
+                            ),
+                            const Spacer(),
+                            InkWell(
                               onTap: () {
-                                Navigator.pop(context);
+                                final currentRoute =
+                                    context.router.current.name;
+                                if (currentRoute != ProfileRoute.name) {
+                                  context.router
+                                      .replaceAll([const ProfileRoute()]);
+                                }
                               },
                               child: const Icon(
-                                Icons.arrow_back_ios,
-                                size: 20,
-                              )),
-                          horizontalSpaceTiny,
-                          Text(
-                            "Your task list",
-                            style: appTextTheme.titleSmall,
-                          ),
-                          const Spacer(),
-                          const Icon(Icons.person_outline_outlined)
-                        ],
-                      ),
-                      verticalSpaceRegular,
-                      TaskDetailsSection(
-                          service: widget.service,
-                          canEditAddons: widget.canEditAddons),
-                      verticalSpaceRegular,
-                      const ClubCardTask(),
-                      verticalSpaceRegular,
-                      InkWell(
-                        onTap: () {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (context) =>
-                                AddNoteModelSheet(isUpdate: hasNote),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xffF2F2F2),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 6),
-                                decoration: const BoxDecoration(
-                                  color: Color(0xffD9D9D9),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.edit_outlined,
-                                  color: AppColors.secondary,
+                                Icons.person_outline_outlined,
+                                color: AppColors.secondary,
+                              ),
+                            )
+                          ],
+                        ),
+                        verticalSpaceRegular,
+                        TaskDetailsSection(
+                            service: widget.service,
+                            canEditAddons: widget.canEditAddons),
+                        verticalSpaceRegular,
+                        const ClubCardTask(),
+                        verticalSpaceRegular,
+                        widget.isFromPackage
+                            ? const SizedBox.shrink()
+                            : InkWell(
+                                onTap: () {
+                                  showModalBottomSheet(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    backgroundColor: Colors.transparent,
+                                    builder: (context) =>
+                                        AddNoteModelSheet(isUpdate: hasNote),
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xffF2F2F2),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12, vertical: 6),
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xffD9D9D9),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.edit_outlined,
+                                          color: AppColors.secondary,
+                                        ),
+                                      ),
+                                      horizontalSpaceSmall,
+                                      Text(
+                                        hasNote
+                                            ? "Update note for the Service Executive"
+                                            : "Add a note for the Service Executive",
+                                        style: appTextTheme.titleSmall
+                                            ?.copyWith(
+                                                color: AppColors.secondary),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              horizontalSpaceSmall,
-                              Text(
-                                hasNote
-                                    ? "Update note for the Service Executive"
-                                    : "Add a note for the Service Executive",
-                                style: appTextTheme.titleSmall
-                                    ?.copyWith(color: AppColors.secondary),
-                              ),
-                            ],
+                        verticalSpaceRegular,
+                        Text(
+                          "Tasks often booked together",
+                          style: appTextTheme.bodyMedium?.copyWith(
+                              fontSize: 20, color: AppColors.primary),
+                        ),
+                        verticalSpaceRegular,
+                        SizedBox(
+                          height: 230,
+                          child: ListView.builder(
+                            physics: const BouncingScrollPhysics(),
+                            scrollDirection: Axis.horizontal,
+                            itemCount: 10,
+                            itemBuilder: (context, index) {
+                              return const Padding(
+                                padding: EdgeInsets.only(right: 16.0),
+                                child: SizedBox(
+                                  width: 160,
+                                  child: TaskCard(
+                                    isDiscounted: false,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
-                      ),
-                      verticalSpaceRegular,
-                      Text(
-                        "Tasks often booked together",
-                        style: appTextTheme.bodyMedium
-                            ?.copyWith(fontSize: 20, color: AppColors.primary),
-                      ),
-                      verticalSpaceRegular,
-                      SizedBox(
-                        height: 230,
-                        child: ListView.builder(
-                          physics: const BouncingScrollPhysics(),
-                          scrollDirection: Axis.horizontal,
-                          itemCount: 10,
-                          itemBuilder: (context, index) {
-                            return const Padding(
-                              padding: EdgeInsets.only(right: 16.0),
-                              child: SizedBox(
-                                width: 160,
-                                child: TaskCard(
-                                  isDiscounted: false,
-                                ),
-                              ),
-                            );
-                          },
+                        verticalSpaceRegular,
+                        widget.isFromPackage
+                            ? const SizedBox.shrink()
+                            : const BookingConfirmationSection(),
+                        verticalSpaceRegular,
+                        const Divider(
+                          color: AppColors.secondary,
                         ),
-                      ),
-                      verticalSpaceRegular,
-                      const BookingConfirmationSection(),
-                      verticalSpaceRegular,
-                      const Divider(
-                        color: AppColors.secondary,
-                      ),
-                      verticalSpaceRegular,
-                      const CancellationPolicyWidget(),
-                      verticalSpaceRegular,
-                      BillingSection(
-                        breakDownPrice: breakdownPrice ?? BreakDownPrice(),
-                      ),
-                      verticalSpaceLarge
-                    ],
+                        verticalSpaceRegular,
+                        const CancellationPolicyWidget(),
+                        verticalSpaceRegular,
+                        BillingSection(
+                          breakDownPrice: breakdownPrice ?? BreakDownPrice(),
+                        ),
+                        verticalSpaceLarge
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -280,7 +291,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                           Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (context) => PaymentScreen()));
+                                  builder: (context) => const PaymentScreen()));
                         }),
                     const Spacer(),
                     ValueListenableBuilder<bool>(
@@ -300,8 +311,9 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                       final addresses =
                                           ref.read(addressProvider).value;
 
-                                      // Validate schedule date is selected
-                                      if (bookingData.taskSchedule == null) {
+                                      // Validate schedule date is selected (only for regular services, not packages)
+                                      if (!widget.isFromPackage &&
+                                          bookingData.taskSchedule == null) {
                                         _isLoadingNotifier.value = false;
                                         Fluttertoast.showToast(
                                             msg:
@@ -408,6 +420,8 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                                                 BookingConfirmedScreen(
                                                                   bookingId:
                                                                       bookingId,
+                                                                  isPackage:
+                                                                      true,
                                                                 )));
                                                   },
                                                 ));
@@ -452,6 +466,8 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                                                   bookingId:
                                                                       booking
                                                                           .id,
+                                                                  isPackage:
+                                                                      false,
                                                                 )));
                                                   },
                                                 ));
@@ -548,95 +564,98 @@ class TaskDetailsSection extends ConsumerWidget {
                 color: Color(0xffD9D9D9),
               ),
               horizontalSpaceSmall,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    service?.name ?? 'Electrical Service',
-                    style: appTextTheme.titleSmall
-                        ?.copyWith(color: AppColors.primary, fontSize: 18),
-                  ),
-                  isMobile ? verticalSpaceTiny : verticalSpaceSmall,
-                  Row(
-                    children: [
-                      Text(
-                        service?.type ?? 'Inspection visit',
-                        style: appTextTheme.headlineSmall?.copyWith(
-                          fontSize: isMobile ? 14 : 16,
-                          color: const Color(0xFF6A6A6A),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      maxLines: 3,
+                      overflow: TextOverflow.visible,
+                      service?.name ?? 'Electrical Service',
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(color: AppColors.primary, fontSize: 18),
+                    ),
+                    isMobile ? verticalSpaceTiny : verticalSpaceSmall,
+                    Row(
+                      children: [
+                        Text(
+                          service?.type ?? 'Inspection visit',
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            fontSize: isMobile ? 14 : 16,
+                            color: const Color(0xFF6A6A6A),
+                          ),
                         ),
-                      ),
-                      Text(
-                        ' | ',
-                        style: appTextTheme.headlineSmall?.copyWith(
-                          fontSize: isMobile ? 14 : 16,
-                          color: const Color(0xFF6A6A6A),
+                        Text(
+                          ' | ',
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            fontSize: isMobile ? 14 : 16,
+                            color: const Color(0xFF6A6A6A),
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${service?.price ?? 1} hour',
-                        style: appTextTheme.headlineSmall?.copyWith(
-                          fontSize: isMobile ? 14 : 16,
-                          color: const Color(0xFF6A6A6A),
+                        Text(
+                          '${service?.price ?? 1} hour',
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            fontSize: isMobile ? 14 : 16,
+                            color: const Color(0xFF6A6A6A),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  isMobile ? verticalSpaceTiny : verticalSpaceSmall,
-                  canEditAddons
-                      ? InkWell(
-                          onTap: () async {
-                            final bookingData = ref.read(bookingProvider);
-                            final result =
-                                await showModalBottomSheet<List<AddOnModel>>(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (context) => AddTaskModelSheet(
-                                service: service,
-                                isYourTaskList: true,
-                                currentAddons: bookingData.addons,
-                              ),
-                            );
+                      ],
+                    ),
+                    isMobile ? verticalSpaceTiny : verticalSpaceSmall,
+                    canEditAddons
+                        ? InkWell(
+                            onTap: () async {
+                              final bookingData = ref.read(bookingProvider);
+                              final result =
+                                  await showModalBottomSheet<List<AddOnModel>>(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (context) => AddTaskModelSheet(
+                                  service: service,
+                                  isYourTaskList: true,
+                                  currentAddons: bookingData.addons,
+                                ),
+                              );
 
-                            if (result != null) {
-                              ref.read(bookingProvider.notifier).reset();
-                              for (final addon in result) {
-                                ref
-                                    .read(bookingProvider.notifier)
-                                    .toggleAddon(addon);
+                              if (result != null) {
+                                ref.read(bookingProvider.notifier).reset();
+                                for (final addon in result) {
+                                  ref
+                                      .read(bookingProvider.notifier)
+                                      .toggleAddon(addon);
+                                }
+
+                                final parentState =
+                                    context.findAncestorStateOfType<
+                                        _YourTaskListState>();
+                                await parentState?.updatePriceBreakdown();
                               }
-
-                              final parentState =
-                                  context.findAncestorStateOfType<
-                                      _YourTaskListState>();
-                              await parentState?.updatePriceBreakdown();
-                            }
-                          },
-                          child: Row(
-                            children: [
-                              Text(
-                                'Edit Add-ons',
-                                style: appTextTheme.titleSmall?.copyWith(
-                                  fontSize: isTablet ? 16 : 14,
+                            },
+                            child: Row(
+                              children: [
+                                Text(
+                                  'Edit Add-ons',
+                                  style: appTextTheme.titleSmall?.copyWith(
+                                    fontSize: isTablet ? 16 : 14,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                                isMobile
+                                    ? horizontalSpaceTiny
+                                    : horizontalSpaceSmall,
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: isMobile ? 16 : 12,
                                   color: AppColors.primary,
                                 ),
-                              ),
-                              isMobile
-                                  ? horizontalSpaceTiny
-                                  : horizontalSpaceSmall,
-                              Icon(
-                                Icons.arrow_forward_ios,
-                                size: isMobile ? 16 : 12,
-                                color: AppColors.primary,
-                              ),
-                            ],
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ],
+                              ],
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ],
+                ),
               ),
-              const Spacer(),
               Text(
                 '₹${service?.price?.toInt() ?? 250}',
                 style: appTextTheme.headlineSmall
@@ -880,45 +899,46 @@ class BookingConfirmationSection extends ConsumerWidget {
 
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xffF2F2F2),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: const BoxDecoration(
-                  color: Color(0xffE5E5E5),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.percent,
-                  size: 20,
-                  color: AppColors.secondary,
-                ),
-              ),
-              horizontalSpaceSmall,
-              Text(
-                "Apply coupons & offers",
-                style: appTextTheme.titleSmall
-                    ?.copyWith(color: AppColors.secondary),
-              ),
-              const Spacer(),
-              Text(
-                "1 offer",
-                style: appTextTheme.titleSmall,
-              ),
-              const Icon(
-                Icons.keyboard_arrow_right,
-                color: AppColors.primary,
-              ),
-            ],
-          ),
-        ),
+        //COUPONS  code commented for now
+        // Container(
+        //   padding: const EdgeInsets.all(16),
+        //   decoration: BoxDecoration(
+        //     color: const Color(0xffF2F2F2),
+        //     borderRadius: BorderRadius.circular(10),
+        //   ),
+        //   child: Row(
+        //     mainAxisAlignment: MainAxisAlignment.start,
+        //     children: [
+        //       Container(
+        //         padding: const EdgeInsets.all(10),
+        //         decoration: const BoxDecoration(
+        //           color: Color(0xffE5E5E5),
+        //           shape: BoxShape.circle,
+        //         ),
+        //         child: const Icon(
+        //           Icons.percent,
+        //           size: 20,
+        //           color: AppColors.secondary,
+        //         ),
+        //       ),
+        //       horizontalSpaceSmall,
+        //       Text(
+        //         "Apply coupons & offers",
+        //         style: appTextTheme.titleSmall
+        //             ?.copyWith(color: AppColors.secondary),
+        //       ),
+        //       const Spacer(),
+        //       Text(
+        //         "1 offer",
+        //         style: appTextTheme.titleSmall,
+        //       ),
+        //       const Icon(
+        //         Icons.keyboard_arrow_right,
+        //         color: AppColors.primary,
+        //       ),
+        //     ],
+        //   ),
+        // ),
         verticalSpaceMedium,
         Container(
           padding: const EdgeInsets.all(16),
