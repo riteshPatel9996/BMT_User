@@ -1,5 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/hello_bmt_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -195,29 +196,7 @@ class MobileBMTGoalBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           isMobile
-              ? Row(
-                  children: [
-                    InkWell(
-                      onTap: () => Navigator.pop(context),
-                      child: const Icon(
-                        size: 20,
-                        Icons.arrow_back_ios_new_rounded,
-                        color: Color(0xff6A6A6A),
-                      ),
-                    ),
-                    Text(
-                      'BMT Goals',
-                      style: appTextTheme.titleSmall,
-                    ),
-                    const Spacer(),
-                    SvgPicture.asset(
-                      SvgPaths.checklists,
-                      color: Colors.black,
-                    ),
-                    horizontalSpaceSmall,
-                    const Icon(Icons.person_outline),
-                  ],
-                )
+              ? CommonAppBar(title: 'BMT Goals')
               : const SizedBox.shrink(),
           verticalSpaceMedium,
           Text(

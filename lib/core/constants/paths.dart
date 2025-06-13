@@ -1,5 +1,9 @@
 class SvgPaths {
 
+  static const String searchGreyIcon = 'assets/svg/search.svg';
+  static const String appLogo = 'assets/svg/applogo.svg';
+  static const String homeIcon = 'assets/svg/home.svg';
+  static const String profileIcon = 'assets/svg/profile.svg';
   static const String editIcon = 'assets/svg/edit.svg';
   static const String threeDotIcon = 'assets/svg/atr.svg';
   static const String calenderClock = 'assets/svg/calendar_clock.svg';

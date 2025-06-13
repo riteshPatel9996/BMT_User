@@ -1,6 +1,7 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/hello_bmt_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -34,34 +35,14 @@ class InvestorRelationsPage extends StatelessWidget {
               child: SymmetricPadding(
                 vertical: 24,
                 horizontal: 16,
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        InkWell(
-                          onTap: () => Navigator.pop(context),
-                          child: const Icon(
-                            size: 20,
-                            Icons.arrow_back_ios_new_rounded,
-                            color: Color(0xff6A6A6A),
-                          ),
-                        ),
-                        Text(
-                          'Investor Relations',
-                          style: appTextTheme.titleSmall,
-                        ),
-                        const Spacer(),
-                        SvgPicture.asset(
-                          SvgPaths.checklists,
-                          color: Colors.black,
-                        ),
-                        horizontalSpaceSmall,
-                        const Icon(Icons.person_outline),
-                      ],
-                    ),
-                    verticalSpaceSmall,
-                    const MobileInvestorRelationsBody()
-                  ],
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                    CommonAppBar(title: 'Investor Relations'),
+                      verticalSpaceSmall,
+                      const MobileInvestorRelationsBody()
+                    ],
+                  ),
                 ),
               ),
             ),

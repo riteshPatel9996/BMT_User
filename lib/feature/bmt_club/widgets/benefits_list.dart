@@ -65,8 +65,16 @@ class BenefitsList extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  SvgPicture.asset(
-                    benefit['icon']!,
+                  Container(
+                    width: 40.w,
+                    height: 40.h,
+                    alignment: Alignment.center,
+                    child: SvgPicture.asset(
+                      benefit['icon']!,
+                      height: 32.h,
+                      width: 32.w,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -92,9 +100,7 @@ class BenefitsList extends StatelessWidget {
                           ),
                         ),
                         verticalSpaceSmall,
-                        Text(benefit['description']!,
-                            style: appTextTheme.displaySmall
-                                ?.copyWith(color: Colors.white)),
+                        Text(benefit['description']!,style: appTextTheme.displaySmall?.copyWith(color: Colors.white)),
                       ],
                     ),
                   ),
@@ -109,11 +115,13 @@ class BenefitsList extends StatelessWidget {
 }
 
 class AdditionalBenefit extends StatelessWidget {
-  const AdditionalBenefit(
-      {required this.title,
-      required this.description,
-      required this.iconPath,
-      super.key});
+  const AdditionalBenefit({
+    required this.title,
+    required this.description,
+    required this.iconPath,
+    super.key,
+  });
+  
   final String title;
   final String description;
   final String iconPath;
@@ -121,9 +129,11 @@ class AdditionalBenefit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: MediaQuery.of(context).size.width*0.44.sp,
-      height: 198.h,
-      padding: const EdgeInsets.symmetric(vertical: 21, horizontal: 14),
+      width: double.infinity,
+      constraints: const BoxConstraints(
+        minHeight: 180, // Ensures all boxes have same minimum height
+      ),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.yellow[700]!),
@@ -139,7 +149,7 @@ class AdditionalBenefit extends StatelessWidget {
               color: Colors.yellow[700],
             ),
           ),
-          verticalSpaceMediumLarge,
+          verticalSpaceSemiLarge,
           Text(
             title,
             style: appTextTheme.titleSmall?.copyWith(
@@ -158,10 +168,19 @@ class AdditionalBenefit extends StatelessWidget {
                 ),
             ),
           ),
-          verticalSpaceRegular,
-          Text(
-            description,
-            style: appTextTheme.displaySmall?.copyWith(color: Colors.white),
+          
+          const SizedBox(height: 12),
+          
+          Expanded(
+            child: Text(
+              description,
+              style: appTextTheme.displaySmall?.copyWith(
+                color: Colors.white,
+                height: 1.3,
+              ),
+              maxLines: null,
+              overflow: TextOverflow.visible,
+            ),
           ),
         ],
       ),

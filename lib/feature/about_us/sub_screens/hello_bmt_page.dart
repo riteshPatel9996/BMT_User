@@ -31,20 +31,33 @@ class _HelloBMTPageState extends State<HelloBMTPage> {
               child: SymmetricPadding(
                 vertical: 24,
                 horizontal: 16,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildHeader(),
-                    verticalSpaceSmall,
-                    MobileHelloBMTBody(isTablet: isTablet,isMobile: isMobile,)
-                  ],
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CommonAppBar(title: 'Hello BMT!'),
+                      verticalSpaceSmall,
+                      MobileHelloBMTBody(isTablet: isTablet,isMobile: isMobile,)
+                    ],
+                  ),
                 ),
               ),
             ),
           );
   }
 
-  Widget _buildHeader() {
+
+
+}
+
+
+
+class CommonAppBar extends StatelessWidget {
+  const CommonAppBar({super.key, required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
         InkWell(
@@ -55,14 +68,15 @@ class _HelloBMTPageState extends State<HelloBMTPage> {
             color: Color(0xff6A6A6A),
           ),
         ),
+        horizontalSpaceTiny,
         Text(
-          'Hello BMT!',
+          title,
           style: appTextTheme.titleSmall,
         ),
         const Spacer(),
         SvgPicture.asset(
           SvgPaths.checklists,
-          color: Colors.black,
+          color: AppColors.greyColor2,
         ),
         horizontalSpaceSmall,
         const Icon(
@@ -72,4 +86,4 @@ class _HelloBMTPageState extends State<HelloBMTPage> {
       ],
     );
   }
-}
+  }

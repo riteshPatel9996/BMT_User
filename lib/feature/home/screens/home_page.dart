@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/home/screens/bottom_nav_bar.dart';
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
@@ -10,6 +11,7 @@ import 'package:bookmytask/feature/home/widgets/enterprise_solution_card.dart';
 import 'package:bookmytask/feature/home/widgets/featured_task_card.dart';
 import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
 import 'package:bookmytask/feature/home/widgets/membership_card.dart';
+import 'package:bookmytask/feature/home/widgets/scrollable_services_widget.dart';
 import 'package:bookmytask/feature/home/widgets/scrolling_services.dart';
 import 'package:bookmytask/feature/home/widgets/search_bar_home_web.dart';
 import 'package:bookmytask/feature/home/widgets/terminology_and_exercise_widget.dart';
@@ -46,6 +48,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   bool isTestimonialMuted = true;
   bool isExpertiseMuted = true;
   bool _videosInitialized = false;
+  int _currentIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -265,6 +268,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
           );
   }
+
 
   Column _buildMiddleText(bool isMobileDevice, {bool isTablet =false}) {
     return Column(

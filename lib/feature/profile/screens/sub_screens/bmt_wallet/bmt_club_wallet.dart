@@ -78,13 +78,13 @@ class _ReferAndEarnState extends State<BmtClubWallet> {
                 decoration: InputDecoration(
                   prefixIcon: const Icon(
                     Icons.currency_rupee,
-                    color: Colors.grey,
+                    color: Color(0XFFCACACA),
                   ),
                   hintText: '1000',
                   hintStyle: appTextTheme.titleSmall
                       ?.copyWith(color: const Color(0xff6A6A6A)),
                   suffixIcon: Container(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 13),
                     margin: const EdgeInsets.symmetric(
                         horizontal: 16.0, vertical: 8),
                     decoration: BoxDecoration(
@@ -286,9 +286,9 @@ class _ReferAndEarnState extends State<BmtClubWallet> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 15),
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFE0E0E0)),
+        border: Border.all(color: isSelected ?  AppColors.greyColor2 : AppColors.thirdColor),
         borderRadius: BorderRadius.circular(8),
-        color: isSelected ? const Color(0xFFCACACA) : const Color(0xFFF2F2F2),
+        color: isSelected ? const Color(0xFFF2F2F2) : Colors.white,
       ),
       child: Text(
         amount,

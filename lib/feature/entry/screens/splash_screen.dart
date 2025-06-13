@@ -5,6 +5,7 @@ import 'package:bookmytask/core/constants/prefs_keys.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/provider/supbase_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +24,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     Timer(const Duration(seconds: 3), () {
       final supabaseAuth = ref.read(supabaseAuthProvider);
       if (supabaseAuth.currentSession != null) {
-        context.router.replaceAll([const HomeRoute()]);
+        context.router.replaceAll(kIsWeb ? [HomeRoute()] : [BottomNavBarRoute()]);
       } else {
         context.router.replaceAll([const EmailLoginRoute()]);
       }

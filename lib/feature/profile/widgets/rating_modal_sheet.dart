@@ -162,7 +162,7 @@ class CouponCodeSheet extends StatelessWidget {
             TextField(
               decoration: InputDecoration(
                 hintText: 'Enter coupon code',
-                hintStyle: appTextTheme.titleSmall?.copyWith(color: const Color(0xff6A6A6A)),
+                hintStyle: appTextTheme.titleSmall?.copyWith(color: AppColors.thirdColor),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
