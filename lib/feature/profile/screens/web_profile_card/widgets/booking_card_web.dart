@@ -353,10 +353,10 @@ class _BookingCardState extends State<BookingCardWeb> {
                   children: [
                     InkWell(
                       onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => const RatingDialog(),
-                        );
+                        // showDialog(
+                        //   context: context,
+                        //   builder: (context) => const RatingDialog(),
+                        // );
                       },
                       child: Row(
                         children: [
@@ -439,10 +439,10 @@ class _BookingCardState extends State<BookingCardWeb> {
                   children: [
                     InkWell(
                       onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => const RatingDialog(),
-                        );
+                        // showDialog(
+                        //   context: context,
+                        //   builder: (context) => const RatingDialog(),
+                        // );
                       },
                       child: Row(
                         children: [

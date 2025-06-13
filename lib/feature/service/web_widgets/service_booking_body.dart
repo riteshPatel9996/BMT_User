@@ -195,9 +195,10 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
                   itemBuilder: (context, index) {
                     return Padding(
                       padding: EdgeInsets.only(right: isMobile ? 16.0 : 8),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 160,
                         child: TaskCard(
+                          isMobile: isMobile ? true : false,
                           addIcon: true,
                           isDiscounted: false,
                         ),
@@ -258,39 +259,49 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
   Widget serviceUserInfo(bool isMobile) {
     return Column(
       children: [
-        _taskInfoCard(context: context, icon: Icons.person_outline_outlined,
-          title: "Booking for",
-          subTitle: "Abhishek Chaturvedi | +91 93819 73928",
-          onTap: (){}
-        ),
+        _taskInfoCard(
+            context: context,
+            icon: Icons.person_outline_outlined,
+            title: "Booking for",
+            subTitle: "Abhishek Chaturvedi | +91 93819 73928",
+            onTap: () {}),
         verticalSpaceRegular,
-        _taskInfoCard(context: context, icon: Icons.location_on_outlined,
-          title: "Address",
-          subTitle: "Home",
-          description: "Shop No B101, Samartha Aishwarya, Andheri West, Mumbai 400 053.",
-            onTap: (){}
-        ),
+        _taskInfoCard(
+            context: context,
+            icon: Icons.location_on_outlined,
+            title: "Address",
+            subTitle: "Home",
+            description:
+                "Shop No B101, Samartha Aishwarya, Andheri West, Mumbai 400 053.",
+            onTap: () {}),
         verticalSpaceRegular,
-        _taskInfoCard(context: context, icon: Icons.calendar_today_outlined,
-          title: "Task scheduled for",
-          subTitle: "2:00 PM  |  Wed, July 24",
-            onTap: (){}
-        ),
+        _taskInfoCard(
+            context: context,
+            icon: Icons.calendar_today_outlined,
+            title: "Task scheduled for",
+            subTitle: "2:00 PM  |  Wed, July 24",
+            onTap: () {}),
         verticalSpaceRegular,
-        _taskInfoCard(context: context, icon: Icons.account_balance_wallet_rounded,
-        isPay: true,
-        widget: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            gradient: const LinearGradient(colors: [Color(0xff61007D),Color(0xffB000E3)],
-            begin: Alignment.topCenter,
-             end:  Alignment.bottomCenter,
-            )
+        _taskInfoCard(
+          context: context,
+          icon: Icons.account_balance_wallet_rounded,
+          isPay: true,
+          widget: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                gradient: const LinearGradient(
+                  colors: [Color(0xff61007D), Color(0xffB000E3)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                )),
+            child: Center(
+                child: Text(
+              "Pay ₹384",
+              style: appTextTheme.labelMedium?.copyWith(color: Colors.white),
+            )),
           ),
-          child: Center(child: Text("Pay ₹384",style: appTextTheme.labelMedium?.copyWith(color: Colors.white),)),
-        ),
         ),
         verticalSpaceMediumLarge,
         const ServiceAgreementList(),
@@ -311,10 +322,11 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
     bool isPay = false,
   }) {
     return Container(
-        padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-    color: const Color(0XFFF2F2F2),
-    borderRadius: BorderRadius.circular(8),),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0XFFF2F2F2),
+        borderRadius: BorderRadius.circular(8),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -324,7 +336,11 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
               color: Color(0xffE5E5E5),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 32,color: AppColors.secondary,),
+            child: Icon(
+              icon,
+              size: 32,
+              color: AppColors.secondary,
+            ),
           ),
           horizontalSpaceSmall,
           Expanded(
@@ -337,7 +353,7 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (title != null) 
+                            if (title != null)
                               Text(
                                 title,
                                 style: appTextTheme.titleSmall,
@@ -347,24 +363,32 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
                               verticalSpaceSmall,
                               Text(
                                 subTitle,
-                                style: appTextTheme.bodyMedium?.copyWith(color: Colors.black),
+                                style: appTextTheme.bodyMedium
+                                    ?.copyWith(color: Colors.black),
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 2,
                               ),
                             ],
-                            if (description != null) 
+                            if (description != null)
                               Text(
                                 description,
-                                style: appTextTheme.headlineSmall?.copyWith(color: AppColors.secondary),
+                                style: appTextTheme.headlineSmall
+                                    ?.copyWith(color: AppColors.secondary),
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 3,
                               ),
                           ],
                         ),
                       ),
-                isPay ? const SizedBox.shrink() : InkWell(onTap: onTap, child: SvgPicture.asset(SvgPaths.editIcon,
-                height:18 ,
-                width: 18,))
+                isPay
+                    ? const SizedBox.shrink()
+                    : InkWell(
+                        onTap: onTap,
+                        child: SvgPicture.asset(
+                          SvgPaths.editIcon,
+                          height: 18,
+                          width: 18,
+                        ))
               ],
             ),
           ),

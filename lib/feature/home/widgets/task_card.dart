@@ -4,6 +4,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter/material.dart';
 
 class TaskCard extends StatelessWidget {
+  final bool isMobile;
   final bool isDiscounted;
   final double width;
   final Color color;
@@ -11,6 +12,7 @@ class TaskCard extends StatelessWidget {
 
   const TaskCard(
       {super.key,
+      required this.isMobile,
       required this.isDiscounted,
       this.color = const Color(0xffF2F2F2),
       this.width = 226,
@@ -19,7 +21,7 @@ class TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: width,
+      width: isMobile ? 144 : width,
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(8),
@@ -35,7 +37,7 @@ class TaskCard extends StatelessWidget {
                   Radius.circular(8),
                 ),
                 child: Container(
-                  height: 159,
+                  height: isMobile ? 144 : 159,
                   // height: width * 0.75,
                   width: double.infinity,
                   color: Colors.grey.shade200,
@@ -50,8 +52,8 @@ class TaskCard extends StatelessWidget {
                   top: 0,
                   left: 0,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                    padding: EdgeInsets.symmetric(
+                        horizontal: isMobile ? 8 : 18, vertical: 8),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         begin: Alignment.topCenter,
@@ -64,8 +66,8 @@ class TaskCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text('Flat 30% off',
-                        style: appTextTheme.titleSmall
-                            ?.copyWith(color: Colors.white)),
+                        style: appTextTheme.titleSmall?.copyWith(
+                            fontSize: isMobile ? 14 : 16, color: Colors.white)),
                   ),
                 ),
               if (addIcon == true)
@@ -79,7 +81,7 @@ class TaskCard extends StatelessWidget {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child:  const Icon(
+                      child: const Icon(
                         Icons.add_circle_outline_rounded,
                         size: 16,
                         color: AppColors.primary,
@@ -96,10 +98,17 @@ class TaskCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     'IKEA Assembly',
-                    style: appTextTheme.labelMedium
-                        ?.copyWith(
-                      fontWeight:  addIcon==true ? FontWeight.w500 : FontWeight.w400,
-                        fontSize: addIcon==true ? 16: 18,
+                    style: appTextTheme.labelMedium?.copyWith(
+                        fontWeight: isMobile
+                            ? FontWeight.w400
+                            : addIcon == true
+                                ? FontWeight.w500
+                                : FontWeight.w400,
+                        fontSize: isMobile
+                            ? 15
+                            : addIcon == true
+                                ? 16
+                                : 18,
                         color: AppColors.primary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -109,10 +118,17 @@ class TaskCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     'Starting at ₹32 an hour',
-                    style: appTextTheme.titleSmall
-                        ?.copyWith(
-                      fontWeight:  addIcon==true ? FontWeight.w400 : FontWeight.w500,
-                        fontSize:  addIcon==true ? 12: 16,
+                    style: appTextTheme.titleSmall?.copyWith(
+                        fontWeight: isMobile
+                            ? FontWeight.w400
+                            : addIcon == true
+                                ? FontWeight.w400
+                                : FontWeight.w500,
+                        fontSize: isMobile
+                            ? 13
+                            : addIcon == true
+                                ? 12
+                                : 16,
                         color: const Color(0xff6A6A6A)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

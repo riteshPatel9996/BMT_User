@@ -60,7 +60,7 @@ class BreakDownPrice {
     total: (json["total"] as num?)?.toDouble(),
     taxes: (json["taxes"] as num?)?.toDouble(),
     discounts: json["discounts"] == null ? [] : List<Discount>.from(json["discounts"]!.map((x) => Discount.fromJson(x))),
-    discountTotal: (json["discount_total"] as num?)?.toInt(),
+    discountTotal: (json["discount_total"] as num?)?.toInt() ?? (json["total_discount"] as num?)?.toInt(),
     walletDeduction: (json["wallet_deduction"] as num?)?.toDouble(),
     toPay: (json["to_pay"] as num?)?.toDouble(),
     totalMembershipDiscountAvailed: (json["total_membership_discount_availed"] as num?)?.toDouble(),

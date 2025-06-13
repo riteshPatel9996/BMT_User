@@ -239,40 +239,40 @@ class _BookingConfirmedScreenState
                               ),
                             ],
                           ),
-                          verticalSpaceTiny,
-                          isPackage
-                              ? const SizedBox.shrink()
-                              : InkWell(
-                                  onTap: () {
-                                    // showModalBottomSheet(
-                                    //   context: context,
-                                    //   isScrollControlled: true,
-                                    //   backgroundColor:
-                                    //       Colors.transparent,
-                                    //   builder: (context) =>
-                                    //       AddTaskModelSheet(
-                                    //     isYourTaskList: true,
-                                    //     service: service,
-                                    //   ),
-                                    // );
-                                  },
-                                  child: Row(
-                                    children: [
-                                      Text(
-                                        'Edit Add-ons',
-                                        style: appTextTheme.titleSmall?.copyWith(
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                      horizontalSpaceTiny,
-                                      const Icon(
-                                        Icons.arrow_forward_ios,
-                                        size: 16,
-                                        color: AppColors.primary,
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                          // verticalSpaceTiny,
+                          // isPackage
+                          //     ? const SizedBox.shrink()
+                          //     : InkWell(
+                          //         onTap: () {
+                          //           // showModalBottomSheet(
+                          //           //   context: context,
+                          //           //   isScrollControlled: true,
+                          //           //   backgroundColor:
+                          //           //       Colors.transparent,
+                          //           //   builder: (context) =>
+                          //           //       AddTaskModelSheet(
+                          //           //     isYourTaskList: true,
+                          //           //     service: service,
+                          //           //   ),
+                          //           // );
+                          //         },
+                          //         child: Row(
+                          //           children: [
+                          //             Text(
+                          //               'Edit Add-ons',
+                          //               style: appTextTheme.titleSmall?.copyWith(
+                          //                 color: AppColors.primary,
+                          //               ),
+                          //             ),
+                          //             horizontalSpaceTiny,
+                          //             const Icon(
+                          //               Icons.arrow_forward_ios,
+                          //               size: 16,
+                          //               color: AppColors.primary,
+                          //             ),
+                          //           ],
+                          //         ),
+                          //       ),
                         ],
                       ),
                     ),

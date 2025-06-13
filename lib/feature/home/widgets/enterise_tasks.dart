@@ -65,6 +65,7 @@ class EnterpriseTasks extends ConsumerWidget {
                       return const Padding(
                           padding: EdgeInsets.only(right: 12),
                           child: TaskCard(
+                            isMobile: true,
                             isDiscounted: false,
                           ));
                     })))
@@ -96,7 +97,9 @@ class EnterpriseTasks extends ConsumerWidget {
                         (index) => const Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: 16.0, bottom: 16.0),
-                        child: TaskCard(isDiscounted: false,                        color: Colors.white,
+                        child: TaskCard(
+                          isMobile: false,
+                          isDiscounted: false,                        color: Colors.white,
                         ),
                       ),
                     ),
@@ -109,7 +112,9 @@ class EnterpriseTasks extends ConsumerWidget {
                         (index) => const Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: 16.0),
-                        child: TaskCard(isDiscounted: false,
+                        child: TaskCard(
+                          isMobile: false,
+                          isDiscounted: false,
                         color: Colors.white,
                         ),
                       ),

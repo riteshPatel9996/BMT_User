@@ -67,7 +67,7 @@ class FeaturedTaskCard extends ConsumerWidget {
                             Container(
                               width: double.infinity,
                               padding: EdgeInsets.symmetric(
-                                horizontal: isMobile ? 10 : 24,
+                                horizontal: isMobile ? 8 : 24,
                                 vertical: isMobile ? 8 : 12,
                               ),
                               color: AppColors.orangeColor,
@@ -78,7 +78,7 @@ class FeaturedTaskCard extends ConsumerWidget {
                             Container(
                               width: double.infinity,
                               padding: EdgeInsets.symmetric(
-                                horizontal: isMobile ? 10 : 24,
+                                horizontal: isMobile ? 8 : 24,
                                 vertical: isMobile ? 8 : 12,
                               ),
                               color: const Color(0XFF61007D),
@@ -87,60 +87,48 @@ class FeaturedTaskCard extends ConsumerWidget {
                                       ?.copyWith(fontSize: 15)),
                             ),
                             verticalSpaceSemiLarge,
-                            Container(
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Color(0xffB000E3),
-                                    Color(0xff61007D),
-                                  ],
-                                ),
-                              ),
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 10),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                        Padding(
+                          padding:
+                          const EdgeInsets.symmetric(horizontal: 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Car cleaning',
+                                  style: appTextTheme.bodyMedium
+                                      ?.copyWith(fontSize: 19)),
+                              verticalSpaceSmall,
+                              RichText(
+                                text: TextSpan(
                                   children: [
-                                    Text('Car cleaning',
-                                        style: appTextTheme.bodyMedium
-                                            ?.copyWith(fontSize: 19)),
-                                    verticalSpaceSmall,
-                                    RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                              text: 'Starting at ',
-                                              style: appTextTheme.headlineSmall
-                                                  ?.copyWith(
-                                                      fontSize: 15,
-                                                      color:
-                                                          AppColors.orangeColor)),
-                                          TextSpan(
-                                            text: '₹64 ',
-                                            style: appTextTheme.headlineSmall
-                                                ?.copyWith(
-                                                    color: AppColors.orangeColor,
-                                                    fontSize: 15,
-                                                    decoration: TextDecoration
-                                                        .lineThrough),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    verticalSpaceSuperTiny,
-                                    Text('₹32 an hour',
+                                    TextSpan(
+                                        text: 'Starting at ',
                                         style: appTextTheme.headlineSmall
                                             ?.copyWith(
-                                                fontSize: 15,
-                                                color: Colors.white)),
-                                    verticalSpaceRegular
+                                            fontSize: 15,
+                                            color:
+                                            AppColors.orangeColor)),
+                                    TextSpan(
+                                      text: '₹64 ',
+                                      style: appTextTheme.headlineSmall
+                                          ?.copyWith(
+                                          color: AppColors.orangeColor,
+                                          fontSize: 15,
+                                          decoration: TextDecoration
+                                              .lineThrough),
+                                    ),
                                   ],
                                 ),
                               ),
-                            ),
+                              verticalSpaceSuperTiny,
+                              Text('₹32 an hour',
+                                  style: appTextTheme.headlineSmall
+                                      ?.copyWith(
+                                      fontSize: 15,
+                                      color: Colors.white)),
+                              verticalSpaceRegular
+                            ],
+                          ),
+                        ),
                           ],
                         ),
                       ),

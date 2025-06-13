@@ -169,6 +169,7 @@ abstract class $AppRouter extends _i25.RootStackRouter {
         routeData: routeData,
         child: _i17.ServiceWebPage(
           key: args.key,
+          categoryName: args.categoryName,
           categoryId: args.categoryId,
         ),
       );
@@ -194,6 +195,7 @@ abstract class $AppRouter extends _i25.RootStackRouter {
       return _i25.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i20.TaskCategoriesPage(
+          categoryName: args.categoryName,
           categoryId: args.categoryId,
           key: args.key,
         ),
@@ -532,12 +534,14 @@ class ProfileRoute extends _i25.PageRouteInfo<void> {
 class ServiceWebRoute extends _i25.PageRouteInfo<ServiceWebRouteArgs> {
   ServiceWebRoute({
     _i26.Key? key,
+    required String categoryName,
     required int categoryId,
     List<_i25.PageRouteInfo>? children,
   }) : super(
           ServiceWebRoute.name,
           args: ServiceWebRouteArgs(
             key: key,
+            categoryName: categoryName,
             categoryId: categoryId,
           ),
           initialChildren: children,
@@ -552,16 +556,19 @@ class ServiceWebRoute extends _i25.PageRouteInfo<ServiceWebRouteArgs> {
 class ServiceWebRouteArgs {
   const ServiceWebRouteArgs({
     this.key,
+    required this.categoryName,
     required this.categoryId,
   });
 
   final _i26.Key? key;
 
+  final String categoryName;
+
   final int categoryId;
 
   @override
   String toString() {
-    return 'ServiceWebRouteArgs{key: $key, categoryId: $categoryId}';
+    return 'ServiceWebRouteArgs{key: $key, categoryName: $categoryName, categoryId: $categoryId}';
   }
 }
 
@@ -621,12 +628,14 @@ class SplashScreen extends _i25.PageRouteInfo<void> {
 /// [_i20.TaskCategoriesPage]
 class TaskCategoriesRoute extends _i25.PageRouteInfo<TaskCategoriesRouteArgs> {
   TaskCategoriesRoute({
+    required String categoryName,
     required int categoryId,
     _i26.Key? key,
     List<_i25.PageRouteInfo>? children,
   }) : super(
           TaskCategoriesRoute.name,
           args: TaskCategoriesRouteArgs(
+            categoryName: categoryName,
             categoryId: categoryId,
             key: key,
           ),
@@ -641,9 +650,12 @@ class TaskCategoriesRoute extends _i25.PageRouteInfo<TaskCategoriesRouteArgs> {
 
 class TaskCategoriesRouteArgs {
   const TaskCategoriesRouteArgs({
+    required this.categoryName,
     required this.categoryId,
     this.key,
   });
+
+  final String categoryName;
 
   final int categoryId;
 
@@ -651,7 +663,7 @@ class TaskCategoriesRouteArgs {
 
   @override
   String toString() {
-    return 'TaskCategoriesRouteArgs{categoryId: $categoryId, key: $key}';
+    return 'TaskCategoriesRouteArgs{categoryName: $categoryName, categoryId: $categoryId, key: $key}';
   }
 }
 

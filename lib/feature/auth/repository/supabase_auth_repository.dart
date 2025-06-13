@@ -32,7 +32,7 @@ class SupabaseAuthRepoistory implements AuthRepository {
   @override
   Future<Either<AuthFailure, void>> signOut() async {
     try {
-      final user = await supabaseAuth.signOut();
+      await supabaseAuth.signOut();
       return Right('');
     } catch (e) {
       return Left(AuthFailure(e.toString(), e.toString()));

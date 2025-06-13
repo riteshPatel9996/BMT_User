@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_pr
 import 'package:bookmytask/feature/profile/screens/sub_screens/book_package_services.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
+import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -151,7 +152,7 @@ class BookingsList extends ConsumerStatefulWidget {
 class _BookingsListState extends ConsumerState<BookingsList> {
   @override
   Widget build(BuildContext context) {
-    final bookings = ref.watch(fetchAllServiceBookingProvider);
+    final bookings = ref.watch(fetchAllServiceBookingProfileProvider(null));
     return bookings.when(
       data: (data) {
         return ListView.builder(
@@ -165,13 +166,18 @@ class _BookingsListState extends ConsumerState<BookingsList> {
               child: BookingCard(
                 bookingId: booking.id ?? 0,
                 scheduleSlot: AppUtils.formatDateTime(booking.scheduleSlot!),
-                status: 'Booked',
+                status: booking.status ?? "",
                 price: booking.pricingBreakdown.total.toString(),
+                rating:  booking.ratings?.rating?.toDouble(),
                 services: [
                   ServiceInfo(
-                      icon: Icons.electrical_services,
-                      title: 'Electrician',
-                      serviceName: booking.service?.name ?? ""),
+                    icon: Icons.electrical_services,
+                    title: booking.category?.name ?? "",
+                    serviceName:
+                        booking.service?.name ?? "",
+                    time: "${booking.service?.avgDurationBookingDetails.toString()} hours"
+
+                  )
                 ],
                 onBookingDetails: () {},
                 onBookAgain: () {},
@@ -255,8 +261,8 @@ class PlansList extends ConsumerWidget {
                 },
                 onAction: () {
                   final packageType = booking.package?.packageType;
-                  
-                  if (packageType == 'LINKED_TO_SERVICE' || packageType == 'DIRECT') {
+                  if (packageType == 'LINKED_TO_SERVICE') {
+                  } else if (packageType == 'DIRECT') {
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
@@ -269,7 +275,6 @@ class PlansList extends ConsumerWidget {
                       },
                     );
                   } else {
-                    // MULTI_CATEGORY or default behavior
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
@@ -417,7 +422,8 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                           ),
                         ),
                         // Secondary progress indicator (only if data exists)
-                        if (widget.secondaryLength > 0 && widget.secondaryUnit != null) ...[
+                        if (widget.secondaryLength > 0 &&
+                            widget.secondaryUnit != null) ...[
                           verticalSpaceTiny,
                           Row(
                             children: List.generate(
@@ -426,7 +432,9 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                                 child: Container(
                                   height: 4,
                                   margin: EdgeInsets.only(
-                                      right: index == widget.secondaryLength - 1 ? 0 : 4),
+                                      right: index == widget.secondaryLength - 1
+                                          ? 0
+                                          : 4),
                                   decoration: BoxDecoration(
                                     color: index < widget.secondaryDeliverLength
                                         ? AppColors.secondary
@@ -452,7 +460,8 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                       children: [
                         Flexible(
                           child: Text(
-                            widget.secondaryLength > 0 && widget.secondaryUnit != null 
+                            widget.secondaryLength > 0 &&
+                                    widget.secondaryUnit != null
                                 ? "You've used ${widget.deliverLength} ${widget.primaryUnit} and ${widget.secondaryDeliverLength} ${widget.secondaryUnit} of service"
                                 : "You've used ${widget.deliverLength} ${widget.primaryUnit} of service",
                             style: appTextTheme.displaySmall?.copyWith(
@@ -477,7 +486,15 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
           verticalSpaceRegular,
           InkWell(
             onTap: () {
-              RatingModalSheet.show(context);
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) => RatingDialog(
+                  bookingId: widget.id,
+                  bookingDate: widget.date,
+                ),
+              );
             },
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -638,23 +655,29 @@ class SelectCategorySheet extends StatelessWidget {
 
 class SelectCategoryDetails extends ConsumerStatefulWidget {
   const SelectCategoryDetails(
-      {required this.scrollController, required this.categoriesId, required this.packageBookingId, required this.packageId, super.key});
+      {required this.scrollController,
+      required this.categoriesId,
+      required this.packageBookingId,
+      required this.packageId,
+      super.key});
   final List<int> categoriesId;
   final ScrollController scrollController;
   final int packageBookingId;
   final int packageId;
 
   @override
-  ConsumerState<SelectCategoryDetails> createState() => _SelectCategoryDetailsState();
+  ConsumerState<SelectCategoryDetails> createState() =>
+      _SelectCategoryDetailsState();
 }
 
 class _SelectCategoryDetailsState extends ConsumerState<SelectCategoryDetails> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
-  
+
   @override
   Widget build(BuildContext context) {
-    final categories = ref.watch(getSelectedCategoriesProvider(widget.categoriesId));
-    
+    final categories =
+        ref.watch(getSelectedCategoriesProvider(widget.categoriesId));
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
@@ -674,9 +697,11 @@ class _SelectCategoryDetailsState extends ConsumerState<SelectCategoryDetails> {
               child: categories.when(
                 data: (categoryList) {
                   if (categoryList.isEmpty) {
-                    return  Center(
-                      child: Text('No categories available',
-                        style: appTextTheme.labelMedium?.copyWith(color: AppColors.primary),
+                    return Center(
+                      child: Text(
+                        'No categories available',
+                        style: appTextTheme.labelMedium
+                            ?.copyWith(color: AppColors.primary),
                       ),
                     );
                   }
@@ -719,11 +744,16 @@ class _SelectCategoryDetailsState extends ConsumerState<SelectCategoryDetails> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  Icon(category.icon,color: AppColors.secondary,size: 24,),
+                                  Icon(
+                                    category.icon,
+                                    color: AppColors.secondary,
+                                    size: 24,
+                                  ),
                                   horizontalSpaceSmall,
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           category.name ?? "Category",
@@ -733,7 +763,8 @@ class _SelectCategoryDetailsState extends ConsumerState<SelectCategoryDetails> {
                                           verticalSpaceSmall,
                                           Text(
                                             category.description!,
-                                            style: appTextTheme.bodySmall?.copyWith(
+                                            style: appTextTheme.bodySmall
+                                                ?.copyWith(
                                               color: AppColors.secondary,
                                             ),
                                             maxLines: 2,
@@ -780,7 +811,7 @@ class PackageInfoSheet extends StatelessWidget {
     required this.packageType,
     super.key,
   });
-  
+
   final String packageName;
   final String packageType;
 
@@ -834,7 +865,7 @@ class PackageInfoDetails extends StatelessWidget {
     required this.scrollController,
     super.key,
   });
-  
+
   final String packageName;
   final String packageType;
   final ScrollController scrollController;
@@ -879,8 +910,8 @@ class PackageInfoDetails extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Icon(
-                    packageType == 'LINKED_TO_SERVICE' 
-                        ? Icons.link_rounded 
+                    packageType == 'LINKED_TO_SERVICE'
+                        ? Icons.link_rounded
                         : Icons.inventory_2_outlined,
                     size: 48,
                     color: AppColors.primary,
@@ -895,7 +926,7 @@ class PackageInfoDetails extends StatelessWidget {
                   ),
                   verticalSpaceSmall,
                   Text(
-                    packageType == 'LINKED_TO_SERVICE' 
+                    packageType == 'LINKED_TO_SERVICE'
                         ? 'This package is directly linked to a specific service and can be booked automatically.'
                         : 'This is a direct booking package with predefined configurations.',
                     style: appTextTheme.bodySmall?.copyWith(

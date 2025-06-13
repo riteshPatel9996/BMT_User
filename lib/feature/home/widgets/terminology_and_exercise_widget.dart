@@ -12,10 +12,9 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:video_player/video_player.dart';
 
 // Define consistent card dimensions for different screen sizes
-const double kCardHeightMobile = 240;
+const double kCardHeightMobile = 222;
 // const double kCardHeightDesktop = 460;
-// Use fixed widths instead of percentages for consistent sizing
-const double kCardWidthMobile = 260;
+const double kCardWidthMobile = 245;
 
 class TerminologyAndExerciseWidget extends StatefulWidget {
   TerminologyAndExerciseWidget({
@@ -431,7 +430,7 @@ class _RunningVideoCardWithRatingState
                     "Mr Yash Malhotra",
                     style: appTextTheme.displayMedium?.copyWith(
                       color: AppColors.primary,
-                      fontSize: widget.isMobile ? 16 : 24,
+                      fontSize: widget.isMobile ? 18 : 24,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -440,7 +439,7 @@ class _RunningVideoCardWithRatingState
                     style: widget.isMobile
                         ? appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.greyColor2,
-                            fontSize: 12,
+                            fontSize: 14,
                           )
                         : appTextTheme.titleSmall?.copyWith(
                             color: const Color(0xff6A6A6A),

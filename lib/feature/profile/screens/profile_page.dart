@@ -383,7 +383,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                         child: TextButton(
                                           onPressed: () async {
                                             Navigator.of(context).pop();
-
                                             final value = await ref
                                                 .read(authRepositoryProvider)
                                                 .signOut();
@@ -398,6 +397,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                                 ),
                                               );
                                             }, (r) {
+                                              ref.invalidate(fetchCurrentUserProvider);
                                               context.router
                                                   .replace(const EmailLoginRoute());
                                             });

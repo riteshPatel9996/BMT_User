@@ -16,6 +16,7 @@ class ServiceModel {
   List<dynamic>? categories;
   String? unitType;
   num? unitQuantity;
+  num? avgDurationBookingDetails;
   bool? enabled;
 
   ServiceModel({
@@ -36,6 +37,7 @@ class ServiceModel {
     this.categories,
     this.unitType,
     this.unitQuantity,
+    this.avgDurationBookingDetails,
     this.enabled,
   });
 
@@ -62,6 +64,7 @@ class ServiceModel {
       categories: json['categories'] ?? [],
       unitType: json['unit_type'],
       unitQuantity: json['unit_quantity'],
+      avgDurationBookingDetails: json['avg_duration'],
       enabled: json['enabled'],
     );
   }
@@ -85,6 +88,7 @@ class ServiceModel {
       'categories': categories,
       'unit_type': unitType,
       'unit_quantity': unitQuantity,
+      'avg_duration': avgDurationBookingDetails,
       'enabled': enabled,
     };
   }

@@ -6,6 +6,10 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../task/models/booking_model.dart';
+import '../model/service_booking_model.dart';
+import '../model/rating_model.dart';
+
 class SupabaseProfileRepository implements ProfileRepository {
   final Ref ref;
 
@@ -83,6 +87,32 @@ class SupabaseProfileRepository implements ProfileRepository {
       return Right(userPackages);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
+    }
+  }
+
+
+  @override
+  Future<Either<Failure, List<ServiceBookingModel>>> fetchServicesBookings(int? packageId,
+      String userId) async {
+    try {
+      final response = await supabase
+          .rpc('get_user_service_bookings', params: {'_user_id': userId, '_package_id': packageId})
+          .select();
+      
+      final bookings = response.map<ServiceBookingModel>((e) => ServiceBookingModel.fromJson(e)).toList();
+      
+      return Right(bookings);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<void> addRating(RatingModel rating) async {
+    try {
+      await supabase.from('booking_ratings').insert(rating.toJson());
+    } catch (e) {
+      throw Failure(e.toString(), 0);
     }
   }
 

@@ -238,6 +238,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                 child: SizedBox(
                                   width: 160,
                                   child: TaskCard(
+                                    isMobile: true,
                                     isDiscounted: false,
                                   ),
                                 ),
