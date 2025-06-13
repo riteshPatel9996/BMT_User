@@ -230,7 +230,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           icon: SvgPaths.locationOnn,
                           title: "Addresses",
                           onTap: () {
-                            Navigator.push(context,MaterialPageRoute(builder: (context) => AddressPage()));
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => AddressPage()));
                           },
                         ),
                         verticalSpaceRegular,
@@ -379,7 +382,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                       Expanded(
                                         child: TextButton(
                                           onPressed: () async {
-                                            final value = await ref.read(authRepositoryProvider).signOut();
+                                            Navigator.of(context).pop();
+                                            final value = await ref
+                                                .read(authRepositoryProvider)
+                                                .signOut();
                                             value.fold((l) {
                                               ScaffoldMessenger.of(context)
                                                   .showSnackBar(
@@ -391,7 +397,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                                 ),
                                               );
                                             }, (r) {
-                                              context.router.replace(const EmailLoginRoute());
+                                              ref.invalidate(fetchCurrentUserProvider);
+                                              context.router
+                                                  .replace(const EmailLoginRoute());
                                             });
                                           },
                                           style: TextButton.styleFrom(

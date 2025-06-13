@@ -13,10 +13,16 @@ class TodayDiscountedServices extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
-    final isMobileDevice = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final isMobileDevice =
+        ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isMobileDevice ? 20  : isTablet ? 24 :122),
+      padding: EdgeInsets.symmetric(
+          horizontal: isMobileDevice
+              ? 16
+              : isTablet
+                  ? 24
+                  : 122),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -30,33 +36,50 @@ class TodayDiscountedServices extends ConsumerWidget {
                   child: Text(
                     "Today's discounted tasks",
                     style: appTextTheme.titleLarge?.copyWith(
-                      fontSize: isMobileDevice ? 20  : isTablet ? 24 : 32,
+                      fontSize: isMobileDevice
+                          ? 18
+                          : isTablet
+                              ? 24
+                              : 32,
                     ),
                   ),
                 ),
               ),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                onPressed: () {},
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: isMobileDevice ? 8 : 10,
-                  ),
+              Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                      border: Border.all(color: AppColors.thirdColor),
+                      borderRadius: BorderRadius.circular(8)),
                   child: Text(
                     'View all',
                     style: appTextTheme.labelMedium?.copyWith(
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-              ),
+                        fontFamily: "Ubuntu",
+                        color: AppColors.primary,
+                        fontSize: isMobileDevice ? 12 : 18),
+                  ))
+              // OutlinedButton(
+              //   style: OutlinedButton.styleFrom(
+              //     shape: RoundedRectangleBorder(
+              //       borderRadius: BorderRadius.circular(8),
+              //     ),
+              //   ),
+              //   onPressed: () {},
+              //   child: Padding(
+              //     padding: EdgeInsets.symmetric(
+              //       vertical: isMobileDevice ? 8 : 10,
+              //     ),
+              //     child: Text(
+              //       'View all',
+              //       style: appTextTheme.labelMedium?.copyWith(
+              //         color: AppColors.primary,
+              //         fontSize: isMobileDevice ? 12:18
+              //       ),
+              //     ),
+              //   ),
+              // ),
             ],
           ),
-          verticalSpaceSemiLarge,
+         isMobileDevice? verticalSpaceMedium:  verticalSpaceSemiLarge,
           if (isMobileDevice || isTablet)
             SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -65,6 +88,7 @@ class TodayDiscountedServices extends ConsumerWidget {
                   return const Padding(
                       padding: EdgeInsets.only(right: 12),
                       child: TaskCard(
+                        isMobile: true,
                         isDiscounted: true,
                       ));
                 })))
@@ -96,7 +120,9 @@ class TodayDiscountedServices extends ConsumerWidget {
                     (index) => const Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: 16.0, bottom: 16.0),
-                        child: TaskCard(isDiscounted: true),
+                        child: TaskCard(
+                            isMobile: false,
+                            isDiscounted: true),
                       ),
                     ),
                   ),
@@ -108,7 +134,9 @@ class TodayDiscountedServices extends ConsumerWidget {
                     (index) => const Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: 16.0),
-                        child: TaskCard(isDiscounted: true),
+                        child: TaskCard(
+                            isMobile: false,
+                            isDiscounted: true),
                       ),
                     ),
                   ),

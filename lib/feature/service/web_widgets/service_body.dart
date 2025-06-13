@@ -20,8 +20,9 @@ import '../../home/widgets/app_promotion.dart';
 import '../../task/widgets/task_category_filter.dart';
 
 class ServiceBody extends ConsumerStatefulWidget {
-   ServiceBody({required this.categoryId,super.key});
+   ServiceBody({required this.categoryName, required this.categoryId,super.key});
   int categoryId;
+  String categoryName;
   @override
   ConsumerState<ServiceBody> createState() => _ServiceBodyState();
 }
@@ -34,7 +35,7 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
 
     return isTablet
         ? _buildTabletLayout()
-        : _buildDesktopLayout(isMobile, isTablet,widget.categoryId);
+        : _buildDesktopLayout(isMobile, isTablet,widget.categoryId,widget.categoryName);
   }
 
   Widget _buildTabletLayout() {
@@ -42,12 +43,12 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
       children: [
         const TaskCategoryFilterWidget(),
         verticalSpaceRegular,
-        _buildServiceSection(widget.categoryId),
+        _buildServiceSection(widget.categoryId,widget.categoryName),
       ],
     );
   }
 
-  Widget _buildDesktopLayout(bool isMobile, bool isTablet ,int categoryId) {
+  Widget _buildDesktopLayout(bool isMobile, bool isTablet ,int categoryId,String categoryName) {
     final tagsAsync = ref.watch(tagsProvider);
 
     return Column(
@@ -84,7 +85,7 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
               ),
               horizontalSpaceMedium,
               Expanded(
-                child: _buildServiceSection(categoryId),
+                child: _buildServiceSection(categoryId,categoryName),
               ),
             ],
           ),
@@ -115,7 +116,7 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
     );
   }
 
-  Widget _buildServiceSection(int categoryId) {
+  Widget _buildServiceSection(int categoryId , String categoryName) {
     final selectedTagId = ref.watch(selectedTagProvider);
     
     // Pass null for "All" tag, otherwise pass the actual tag ID
@@ -167,7 +168,6 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                 ],
               ),
               verticalSpaceMedium,
-              // Build cards for the services
               servicesAsync.when(
                 data: (services) {
                   if (services.isEmpty) {
@@ -204,7 +204,7 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Electrician in Mumbai",
+                "$categoryName in Mumbai",
                 style: appTextTheme.titleMedium?.copyWith(
                   fontSize: 24,
                   color: AppColors.primary,

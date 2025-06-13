@@ -51,23 +51,21 @@ class InteriorDesignServices extends ConsumerWidget {
     return Column(
       children: [
         ClipRRect(
-          borderRadius: const BorderRadius.only(topLeft:Radius.circular(10),topRight:Radius.circular(10)),
+          borderRadius: const BorderRadius.only(topLeft:Radius.circular(8),topRight:Radius.circular(8)),
           child: Image.asset(
             AppPaths.livingHome,
             fit: BoxFit.cover,
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(30),
+          padding: const EdgeInsets.symmetric(horizontal: 16 ,vertical: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+                padding: const EdgeInsets.all(
+                  16),
                 decoration: BoxDecoration(
                   color: AppColors.orangeColor,
                   borderRadius: BorderRadius.circular(8),
@@ -79,22 +77,25 @@ class InteriorDesignServices extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+             verticalSpaceMedium,
               Text('Interior Design Services',
                   style: appTextTheme.titleLarge
-                      ?.copyWith(fontSize: isMobileDevice ? 24 : null)),
-              const SizedBox(height: 8),
+                      ?.copyWith(fontSize: 24 )),
+              verticalSpaceRegular,
               Text(
                 'Starting at just ₹1000 / sq. ft',
-                style: appTextTheme.displayMedium
-                    ?.copyWith(fontSize: isMobileDevice ? 16 : null),
+                style: appTextTheme.bodySmall
+                    ?.copyWith(
+                    color :const Color(0xff6A6A6A) , fontSize: 16),
               ),
-              const SizedBox(height: 16),
+              verticalSpaceMedium,
               Text(
                   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus eget',
                   style: appTextTheme.headlineSmall
-                      ?.copyWith(fontSize: isMobileDevice ? 14 : null)),
-              const SizedBox(height: 24),
+                      ?.copyWith(
+                      color:AppColors.secondary,
+                      fontSize: 14)),
+              verticalSpaceMedium,
               ListView.separated(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
@@ -106,20 +107,20 @@ class InteriorDesignServices extends ConsumerWidget {
                 separatorBuilder: (BuildContext context, int index) {
                   return const Divider(
                     height: 0,
-                    color: AppColors.greyColor2,
+                    color: AppColors.thirdColor,
                     thickness: 1,
                   );
                 },
               ),
-              const SizedBox(height: 24),
+              verticalSpaceMedium,
               ElevatedButton(
                 onPressed: () {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobileDevice ? 13 : 16,
-                    vertical: isMobileDevice ? 13 : 20,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -128,7 +129,9 @@ class InteriorDesignServices extends ConsumerWidget {
                 child: Text(
                   'Explore our offerings',
                   style: appTextTheme.bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.w400),
+                      ?.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w400),
                 ),
               ),
             ],
@@ -236,7 +239,7 @@ class InteriorDesignServices extends ConsumerWidget {
 
   Widget _buildDesignerItem(String text, bool isMobileDevice) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Container(
@@ -247,12 +250,11 @@ class InteriorDesignServices extends ConsumerWidget {
               color: Color(0XFFD9D9D9),
             ),
           ),
-          const SizedBox(width: 12),
+          horizontalSpaceSmall,
           Expanded(
             child: Text(text,
-                style: appTextTheme.bodySmall?.copyWith(
-                    color: AppColors.greyColor2,
-                    fontSize: isMobileDevice ? 14 : 16)),
+                style: appTextTheme.headlineSmall?.copyWith(
+                    color: AppColors.secondary)),
           ),
         ],
       ),

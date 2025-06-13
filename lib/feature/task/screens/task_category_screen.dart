@@ -20,8 +20,9 @@ import '../../../core/router/app_router.gr.dart';
 
 @RoutePage()
 class TaskCategoriesPage extends ConsumerStatefulWidget {
-   TaskCategoriesPage({required this.categoryId,super.key});
+   TaskCategoriesPage({required this.categoryName,required this.categoryId,super.key});
   int categoryId;
+  String categoryName;
 
   @override
   ConsumerState<TaskCategoriesPage> createState() => _TaskCategoriesPageState();
@@ -42,7 +43,7 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _TaskCategoryAppBar(),
+                 _TaskCategoryAppBar(widget.categoryName),
                 // Category Filter Bar
                 const TaskCategoryFilterWidget(),
                 Expanded(
@@ -182,14 +183,17 @@ class TaskCategoryBanner extends StatelessWidget {
 }
 
 class _TaskCategoryAppBar extends StatelessWidget {
-  const _TaskCategoryAppBar();
+  const _TaskCategoryAppBar(this.categoryName);
+  final String categoryName;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 8,
+      padding: const EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 22,
+        bottom: 8,
       ),
       child: Row(
         children: [
@@ -206,7 +210,7 @@ class _TaskCategoryAppBar extends StatelessWidget {
                 ),
               ),
               horizontalSpaceSmall,
-              Text('Electrician in Mumbai', style: appTextTheme.titleSmall),
+              Text('$categoryName in Mumbai', style: appTextTheme.titleSmall),
             ],
           ),
           const Spacer(),

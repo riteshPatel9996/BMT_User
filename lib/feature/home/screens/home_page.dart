@@ -152,7 +152,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               bottom: false,
               child: Column(
                 children: [
-                  verticalSpaceMedium,
+                  verticalSpaceTop,
                   _homeAppBar(),
                   verticalSpaceMedium,
                   Expanded(
@@ -234,15 +234,14 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     ),
                                   ),
                           ),
-                          verticalSpaceMedium,
+                          verticalSpaceLarge,
                           const TodayDiscountedServices(),
-                          verticalSpaceMedium,
+                          verticalSpaceLarge,
                           _buildMiddleText(isMobile),
-                          verticalSpaceSmall,
-                          verticalSpaceMedium,
+                          verticalSpaceLarge,
                           ScrollingServices(
                               width: MediaQuery.of(context).size.width),
-                          verticalSpaceMedium,
+                          verticalSpaceLarge,
                           InteriorDesignServices(
                               width: MediaQuery.of(context).size.width),
                           verticalSpaceMedium,

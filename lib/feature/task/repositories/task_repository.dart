@@ -51,6 +51,7 @@ abstract class TaskRepository {
 
   Future<Either<Failure, List<AddOnModel>>> fetchAddons(int serviceId,String userId);
   Future<Either<Failure, BookingModel>> fetchBookingById(int bookingId);
+  Future<Either<Failure, UserPackage>> fetchPackageBookingById(int bookingId);
   Future<Either<Failure, List<FaqModel>>> fetchFAQById(int serviceId);
 
   Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(

@@ -32,20 +32,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 //   );
 // });
 
-
-
-final fetchServicesAndPackageProvider = FutureProvider.family<List<ServiceModel>, ({int categoryId, int? tagId})>((ref, params) async {
+final fetchServicesAndPackageProvider = FutureProvider.family
+    .autoDispose<List<ServiceModel>, ({int categoryId, int? tagId})>(
+        (ref, params) async {
   final repository = ref.watch(taskRepositoryProvider);
   final result = await repository.getServicesAndPackagesApi(
     categoryId: params.categoryId,
     tagId: params.tagId,
   );
   return result.fold(
-        (failure) => throw Exception(failure.message),
-        (services) {
+    (failure) => throw Exception(failure.message),
+    (services) {
       print('Total services and packages fetched: ${services.length}');
       for (var service in services) {
-        print('Service/Package: ${service.name}, Type: ${service.type}, ID: ${service.id}');
+        print(
+            'Service/Package: ${service.name}, Type: ${service.type}, ID: ${service.id}');
       }
       return services;
     },

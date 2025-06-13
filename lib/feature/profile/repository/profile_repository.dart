@@ -1,10 +1,12 @@
 import 'package:bookmytask/core/provider/supabase_database_provider.dart';
+import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/repository/supabase_profile_repository.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/exceptions/failure.dart';
 import '../../task/models/user_package.dart';
 import '../../user/model/address_model.dart';
+import '../model/service_booking_model.dart';
 
 final profileRepositoryProvider = Provider(
   (ref) => SupabaseProfileRepository(ref, ref.watch(supabaseDatabaseProvider)),
@@ -22,5 +24,10 @@ abstract class ProfileRepository {
 
   Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(
       String userId);
+
+  Future<Either<Failure, List<ServiceBookingModel>>> fetchServicesBookings(int? packageId,
+      String userId);
+
+  Future<void> addRating(RatingModel rating);
 
 }

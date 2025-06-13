@@ -1,7 +1,13 @@
+import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/constants/prefs_keys.dart';
+import '../../../core/provider/shared_prefs_provider.dart';
+import '../../profile/model/service_booking_model.dart';
 
 final bookingConfirmedProvider =
     FutureProvider.family<BookingModel, int>((ref, bookingId) async {
@@ -51,4 +57,32 @@ final fetchAvailableServicesForPackageProvider = FutureProvider.family<
           );
 
   return result.fold((f) => throw Exception(f.message), (s) => s);
+});
+
+
+final packageBookingConfirmedProvider =
+FutureProvider.family<UserPackage, int>((ref, bookingId) async {
+  final result = await ref.watch(taskRepositoryProvider).fetchPackageBookingById(
+    bookingId,
+  );
+  return result.fold(
+        (f) {
+      throw Exception(f.message);
+    },
+        (r) => r,
+  );
+});
+
+
+final fetchAllServiceBookingProfileProvider =
+FutureProvider.family<List<ServiceBookingModel> ,int? >((ref,packageId) async {
+  final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
+  final result =
+  await ref.watch(profileRepositoryProvider).fetchServicesBookings(packageId,userId!);
+  return result.fold(
+        (f) {
+      throw Exception(f.message);
+    },
+        (r) => r,
+  );
 });

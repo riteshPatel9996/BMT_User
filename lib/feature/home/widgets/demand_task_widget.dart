@@ -1,4 +1,3 @@
-import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/task_card.dart';
@@ -68,6 +67,7 @@ class DemandTaskWidget extends StatelessWidget {
                       width: 160, // Adjust this width as needed
 
                       child: TaskCard(
+                        isMobile: true,
                         isDiscounted: true,
                       ),
                     ),
@@ -88,6 +88,7 @@ class DemandTaskWidget extends StatelessWidget {
               itemCount: 10,
               itemBuilder: (context, index) {
                 return const TaskCard(
+                  isMobile: false,
                   isDiscounted: true,
                 );
               },

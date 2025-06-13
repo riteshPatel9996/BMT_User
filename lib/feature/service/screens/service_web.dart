@@ -8,9 +8,9 @@ import '../../home/widgets/top_nav_bar_web.dart';
 
 @RoutePage()
 class ServiceWebPage extends StatelessWidget {
-   ServiceWebPage({super.key,required this.categoryId});
-  int categoryId;
-
+   ServiceWebPage({super.key,required this.categoryName, required this.categoryId});
+   int categoryId;
+   String categoryName;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -28,7 +28,9 @@ class ServiceWebPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ServiceBody(categoryId:categoryId),
+                      ServiceBody(
+                          categoryName: categoryName,
+                          categoryId:categoryId),
                       WebFooterSection()
                     ],
                   ),

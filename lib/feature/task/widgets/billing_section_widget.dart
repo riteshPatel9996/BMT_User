@@ -1,15 +1,9 @@
-import 'package:bookmytask/core/constants/paths.dart';
-import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
-import '../models/addons_model.dart';
-import '../providers/booking_notifier.dart';
 
 class BillingSection extends ConsumerStatefulWidget {
   const BillingSection({required this.breakDownPrice, super.key});
@@ -23,11 +17,13 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
   bool _isExpanded = false;
 
   Widget _savingsBannerWidget() {
-    final isMembershipDiscount = widget.breakDownPrice.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false;
-    final discountAmount = isMembershipDiscount 
+    final isMembershipDiscount = widget.breakDownPrice.discounts
+            ?.any((discount) => discount.isMembershipDiscount == true) ??
+        false;
+    final discountAmount = isMembershipDiscount
         ? widget.breakDownPrice.totalMembershipDiscountAvailed
         : widget.breakDownPrice.totalNonMembershipDiscountAvailed;
-    
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -39,36 +35,40 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
           Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                gradient: isMembershipDiscount ? const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xff61007D),
-                      Color(0xffB000E3),
-                    ]) : null,
+                gradient: isMembershipDiscount
+                    ? const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                            Color(0xff61007D),
+                            Color(0xffB000E3),
+                          ])
+                    : null,
                 color: isMembershipDiscount ? null : Colors.grey[300],
                 borderRadius: BorderRadius.circular(5),
               ),
               child: Text(
-                isMembershipDiscount 
+                isMembershipDiscount
                     ? "You saved ₹${discountAmount.toStringAsFixed(0)} with BMT club! "
                     : "You saved ₹${discountAmount.toStringAsFixed(0)}! ",
                 style: appTextTheme.titleSmall?.copyWith(
                   fontSize: 15,
                   decorationColor: const Color(0xFFF8AF3C),
-                  foreground: isMembershipDiscount ? (Paint()
-                    ..shader = const LinearGradient(
-                      colors: [
-                        Color(0xFFFFEA75),
-                        Color(0xFFFEE66C),
-                        Color(0xFFFDD84E), // #FDD84E
-                        Color(0xFFF8AF3C), // #F8AF3C
-                        Color(0xFFBD7611), // #BD7611
-                      ],
-                      stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                    ).createShader(
-                      const Rect.fromLTWH(0.0, 0.0, 400.0, 300.0),
-                    )) : null,
+                  foreground: isMembershipDiscount
+                      ? (Paint()
+                        ..shader = const LinearGradient(
+                          colors: [
+                            Color(0xFFFFEA75),
+                            Color(0xFFFEE66C),
+                            Color(0xFFFDD84E), // #FDD84E
+                            Color(0xFFF8AF3C), // #F8AF3C
+                            Color(0xFFBD7611), // #BD7611
+                          ],
+                          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                        ).createShader(
+                          const Rect.fromLTWH(0.0, 0.0, 400.0, 300.0),
+                        ))
+                      : null,
                   color: isMembershipDiscount ? null : Colors.black87,
                 ),
               ))
@@ -146,10 +146,23 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                                 widget.breakDownPrice.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false
                                     ? 'BMT Club discount'
                                     : 'General discount',
-                                style: appTextTheme.titleSmall),
-                              Text(
-                                  '- ₹ ${(widget.breakDownPrice.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false ? widget.breakDownPrice.totalMembershipDiscountAvailed : widget.breakDownPrice.totalNonMembershipDiscountAvailed)?.toStringAsFixed(0) ?? '0'}',
-                                  style: appTextTheme.titleSmall),
+                                style: appTextTheme.titleSmall,
+                              ),
+                              Builder(
+                                builder: (context) {
+                                  final isMembership = widget.breakDownPrice.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false;
+                                  final discountAmount = isMembership
+                                      ? widget.breakDownPrice.totalMembershipDiscountAvailed
+                                      : widget.breakDownPrice.totalNonMembershipDiscountAvailed;
+
+                                  return Text(
+                                    (discountAmount != null && discountAmount > 0)
+                                        ? '- ₹ ${discountAmount.toStringAsFixed(0)}'
+                                        : '₹ 0',
+                                    style: appTextTheme.titleSmall,
+                                  );
+                                },
+                              ),
                             ],
                           ),
                           verticalSpaceSmall,
@@ -159,7 +172,11 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                               Text('BMT Wallet Balance',
                                   style: appTextTheme.titleSmall),
                               Text(
-                                  widget.breakDownPrice.walletDeduction != null && widget.breakDownPrice.walletDeduction! > 0 
+                                  widget.breakDownPrice.walletDeduction !=
+                                              null &&
+                                          widget.breakDownPrice
+                                                  .walletDeduction! >
+                                              0
                                       ? '- ₹ ${widget.breakDownPrice.walletDeduction!.toStringAsFixed(0)}'
                                       : '₹ ${widget.breakDownPrice.walletDeduction?.toStringAsFixed(0) ?? '0'}',
                                   style: appTextTheme.titleSmall),

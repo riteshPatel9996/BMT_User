@@ -85,34 +85,6 @@ class BookingModel {
     );
   }
 
-  // return BookingModel(
-  //     id: json['id'],
-  //     serviceId: json['service_id'],
-  //     questionOptionId: json['question_option_id'],
-  //     addressId: json['address_id'],
-  //     pricingBreakdown: BreakDownPrice.fromJson(json['pricing_breakdown']),
-  //     softDelete: json['soft_delete'],
-  //     scheduleSlot: json['schedule_slot'] != null
-  //         ? DateTime.parse(json['schedule_slot'])
-  //         : null,
-  //     createdAt: json['created_at'] != null
-  //         ? DateTime.parse(json['created_at'])
-  //         : null,
-  //     updatedAt: json['updated_at'] != null
-  //         ? DateTime.parse(json['updated_at'])
-  //         : null,
-  //     note: json['note'],
-  //     name: json['name'],
-  //     phone: json['phone'],
-  //     service: json['service'] != null
-  //         ? ServiceModel.fromJson(json['service'])
-  //         : null,
-  //     address: json['address'] != null
-  //         ? AddressModel.fromMap(json['address'])
-  //         : null,
-  //   );
-  // }
-
   Map<String, dynamic> toJson() {
     return {
       'service_id': serviceId,

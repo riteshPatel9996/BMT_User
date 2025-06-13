@@ -119,7 +119,7 @@ class _ReferAndEarnState extends State<BmtClubWallet> {
                   ),
                   InkWell(
                     onTap: (){
-                      RatingModalSheet.couponCode(context);
+                      // RatingModalSheet.couponCode(context);
                     },
                     child: Text(
                       "Cash in your coupon now!",

@@ -2,11 +2,10 @@ import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/task_card.dart';
-import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class ServiceCategoryBar extends ConsumerStatefulWidget {
   const ServiceCategoryBar({super.key});
@@ -74,8 +73,8 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
+    final isMobile =
+    ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final cardHeight = _getCardHeight(context);
 
     if (isMobile) {
@@ -83,9 +82,9 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildMobileCategoryChips(),
-          verticalSpaceRegular,
+          verticalSpaceMedium,
           SizedBox(
-            height: MediaQuery.of(context).size.height * 0.27,
+            height: MediaQuery.of(context).size.height * 0.24,
             child: TabBarView(
               controller: _tabController,
               physics: const BouncingScrollPhysics(),
@@ -156,7 +155,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
   Widget _buildMobileCategoryChips() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: List.generate(categories.length, (index) {
           final isSelected = index == selectedIndex;
@@ -176,9 +175,9 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
               child: Text(
                 categories[index],
                 style: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFF61007D),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+                  color: isSelected ? Colors.white : AppColors.primary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ),
@@ -197,7 +196,9 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
       clipBehavior: Clip.none,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 70),
+          padding: EdgeInsets.symmetric(
+            horizontal:isMobile ? 16 : 70
+          ),
           child: isWeb && !isMobile
               ? Listener(
                   onPointerDown: (_) {
@@ -275,17 +276,35 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
   }
 
   Widget _buildScrollableList(ScrollController scrollController, bool isMobile, double cardWidth) {
+    if (isMobile) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: List.generate(10, (index) {
+            return const Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: TaskCard(
+                isMobile: true,
+                isDiscounted: false,
+              ),
+            );
+          }),
+        ),
+      );
+    }
+    
     return ListView.separated(
       controller: scrollController,
       scrollDirection: Axis.horizontal,
       itemCount: 10,
       padding: EdgeInsets.zero,
       itemBuilder: (context, index) => SizedBox(
-        width: isMobile
-            ? MediaQuery.of(context).size.width * 0.40
-            : cardWidth,
-        child: const TaskCard(isDiscounted: false,
-        color: Colors.white,),
+        width: cardWidth,
+        child: const TaskCard(
+          isMobile: false,
+          isDiscounted: false,
+          color: Colors.white,
+        ),
       ),
       separatorBuilder: (BuildContext context, int index) {
         return SizedBox(
