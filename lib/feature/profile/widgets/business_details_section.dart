@@ -71,10 +71,12 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                 },
                 child: Row(
                   children: [
-                    Text(
-                      "Add business details to receive a GST invoice",
-                      style: appTextTheme.titleSmall?.copyWith(
-                        color: const Color(0xff6A6A6A),
+                    Expanded(
+                      child: Text(
+                        "Add business details to receive a GST invoice",
+                        style: appTextTheme.titleSmall?.copyWith(
+                          color: const Color(0xff6A6A6A),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -137,7 +139,7 @@ class _BusinessDetailsSectionState extends State<BusinessDetailsSection> {
                             ),
                           )
                         : const SizedBox.shrink(),
-                    const Spacer(),
+
                     Icon(
                       _isExpanded
                           ? Icons.remove_circle_outline_rounded

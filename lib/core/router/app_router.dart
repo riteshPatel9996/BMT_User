@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/feature/home/screens/bottom_nav_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final routerProvider = Provider<AppRouter>((ref) {
@@ -25,6 +26,7 @@ class AppRouter extends $AppRouter {
     AutoRoute(page: InteriorRoute.page),
     AutoRoute(page: TaskCategoriesRoute.page),
     AutoRoute(page: ServiceWebRoute.page),
+    AutoRoute(page: ServicesRoute.page),
     AutoRoute(page: ProfileRoute.page),
     AutoRoute(page: EditProfileRoute.page),
     AutoRoute(page: BmtClubRoute.page),
@@ -36,5 +38,6 @@ class AppRouter extends $AppRouter {
     AutoRoute(page: BMTGoalsRoute.page),
     AutoRoute(page: InvestorRelationsRoute.page),
     AutoRoute(page: WebServiceBookingRoute.page),
+    AutoRoute(page: BottomNavBarRoute.page),
   ];
 }

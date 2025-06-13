@@ -25,11 +25,9 @@ class ProfileMenuItem extends StatelessWidget {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
-    final fontSize = isMobile
+    final fontSize = isMobile || isTablet
         ? 18.0
-        : isTablet
-            ? 14.0
-            : 16.0;
+        : 16.0;
 
     return InkWell(
       onTap: onTap,

@@ -105,7 +105,10 @@ class BmtClubPage extends StatelessWidget {
                             verticalSpaceRegular,
                             Center(child: Image.asset(AppPaths.maskGroup)),
                             verticalSpaceRegular,
-                            const SymmetricPadding(child: ClubHeader()),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 32),
+                              child: ClubHeader(),
+                            ),
                             verticalSpaceRegular,
                             const SymmetricPadding(child: BenefitsList()),
                             verticalSpaceLarge,
@@ -142,54 +145,89 @@ class BmtClubPage extends StatelessWidget {
                               ),
                             ),
                             verticalSpaceLargest,
-                            const SymmetricPadding(
-                              child: Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  AdditionalBenefit(
-                                    title: 'Personal RM',
-                                    description:
-                                        'A dedicated manager to support you with bookings and task updates. Feel the VIP love!',
-                                    iconPath: SvgPaths.gradientConcierge,
-                                  ),
-                                  AdditionalBenefit(
-                                    title: 'Special Offers',
-                                    description:
-                                        'Get exclusive deals and promotions designed just for our awesome BMT Club members.',
-                                    iconPath: SvgPaths.gradientShopping,
-                                  ),
-                                  AdditionalBenefit(
-                                    title: 'Priority Service',
-                                    description:
-                                        'Skip the wait! Enjoy priority access during high-demand times and for newly launched services.',
-                                    iconPath: SvgPaths.gradientBookmark,
-                                  ),
-                                  AdditionalBenefit(
-                                    title: 'Exclusive Services',
-                                    description:
-                                        'Experience a little extra convenience with member only services. Because you deserve the best!',
-                                    iconPath: SvgPaths.gradientHome,
-                                  ),
-                                  AdditionalBenefit(
-                                    title: 'Superstar Club',
-                                    description:
-                                        'Our most exclusive invite-only club: unmatched rewards, cashbacks, and benefits!',
-                                    iconPath: SvgPaths.gradientStars,
-                                  ),
-                                  AdditionalBenefit(
-                                    title: 'Exclusive Coupons',
-                                    description:
-                                        'Unlock discount codes and special coupons, just for BMT Club members! Why pay full price?',
-                                    iconPath: SvgPaths.gradientToken,
-                                  ),
-                                ],
-                              ),
-                            ),
+                          Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 16),
+  child: Column(
+    children: [
+      // Row 1
+      IntrinsicHeight(
+        child: Row(
+          children: [
+            Expanded(
+              child: AdditionalBenefit(
+                title: 'Personal RM',
+                description: 'A dedicated manager to support you with bookings and task updates. Feel the VIP love!',
+                iconPath: SvgPaths.gradientConcierge,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AdditionalBenefit(
+                title: 'Special Offers',
+                description: 'Get exclusive deals and promotions designed just for our awesome BMT Club members.',
+                iconPath: SvgPaths.gradientShopping,
+              ),
+            ),
+          ],
+        ),
+      ),
+      
+      const SizedBox(height: 12),
+      
+      // Row 2
+      IntrinsicHeight(
+        child: Row(
+          children: [
+            Expanded(
+              child: AdditionalBenefit(
+                title: 'Priority Service',
+                description: 'Skip the wait! Enjoy priority access during high-demand times and for newly launched services.',
+                iconPath: SvgPaths.gradientBookmark,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AdditionalBenefit(
+                title: 'Exclusive Services',
+                description: 'Experience a little extra convenience with member only services. Because you deserve the best!',
+                iconPath: SvgPaths.gradientHome,
+              ),
+            ),
+          ],
+        ),
+      ),
+      
+      const SizedBox(height: 12),
+      
+      // Row 3
+      IntrinsicHeight(
+        child: Row(
+          children: [
+            Expanded(
+              child: AdditionalBenefit(
+                title: 'Superstar Club',
+                description: 'Our most exclusive invite-only club: unmatched rewards, cashbacks, and benefits!',
+                iconPath: SvgPaths.gradientStars,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AdditionalBenefit(
+                title: 'Exclusive Coupons',
+                description: 'Unlock discount codes and special coupons, just for BMT Club members! Why pay full price?',
+                iconPath: SvgPaths.gradientToken,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
+),
                             verticalSpaceLargest,
                             // Testimonial Section
-                            SizedBox(
-                              height: 200,
+                              SizedBox(
+                              height: 231,
                               child: PageView.builder(
                                 itemCount: 7,
                                 itemBuilder: (context, index) {
@@ -216,6 +254,7 @@ class BmtClubPage extends StatelessWidget {
                                         verticalSpaceRegular,
                                         Text(
                                           "Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con read more",
+                                 
                                           style: appTextTheme.headlineSmall
                                               ?.copyWith(
                                             color: Colors.white,
@@ -292,8 +331,7 @@ class BmtClubPage extends StatelessWidget {
                                                 color: Colors.transparent,
                                                 border: Border.all(
                                                     width: 2,
-                                                    color: const Color(
-                                                        0xff6A6A6A)),
+                                                    color: Colors.purple.shade800),
                                               ),
                                               child: Padding(
                                                 padding:
@@ -304,7 +342,7 @@ class BmtClubPage extends StatelessWidget {
                                                   decoration: BoxDecoration(
                                                     shape: BoxShape.circle,
                                                     color: i == index
-                                                        ? Colors.white
+                                                        ? Colors.purple.shade800
                                                         : Colors.transparent,
                                                   ),
                                                 ),
@@ -365,30 +403,44 @@ class BmtClubPage extends StatelessWidget {
                                       horizontal: 31),
                                   child: Column(
                                     children: [
-                                      Text(
-                                        "Sign up for just ₹999 ₹49  for 3 Months! ",
-                                        style:
-                                            appTextTheme.bodyMedium?.copyWith(
-                                          foreground: Paint()
-                                            ..shader = const LinearGradient(
-                                              colors: [
-                                                Color(0xffFFEA75),
-                                                Color(0xffFEE66C),
-                                                Color(0xffFDD84E),
-                                                Color(0xffF8AF3C),
-                                                Color(0xffBD7611),
-                                              ],
-                                              stops: [
-                                                0.0,
-                                                0.25,
-                                                0.5,
-                                                0.75,
-                                                1.0
-                                              ],
-                                            ).createShader(
-                                              const Rect.fromLTWH(
-                                                  0.0, 0.0, 200.0, 70.0),
+                                      FittedBox(
+                                        child: RichText(
+                                          maxLines: 1,
+                                          text: TextSpan(
+                                            style: appTextTheme.bodyMedium?.copyWith(
+                                              foreground: Paint()
+                                                ..shader = const LinearGradient(
+                                                  colors: [
+                                                    Color(0xffFFEA75),
+                                                    Color(0xffFEE66C),
+                                                    Color(0xffFDD84E),
+                                                    Color(0xffF8AF3C),
+                                                    Color(0xffBD7611),
+                                                  ],
+                                                  stops: [
+                                                    0.0,
+                                                    0.25,
+                                                    0.5,
+                                                    0.75,
+                                                    1.0
+                                                  ],
+                                                ).createShader(
+                                                  const Rect.fromLTWH(
+                                                      0.0, 0.0, 200.0, 70.0),
+                                                ),
                                             ),
+                                            children: const [
+                                              TextSpan(text: "Sign up for just "),
+                                              TextSpan(
+                                                text: "₹999 ",
+                                                style: TextStyle(
+                                                  decoration: TextDecoration.lineThrough,
+                                                  color: Color(0XFFFFEA75),
+                                                ),
+                                              ),
+                                              TextSpan(text: "₹49  for 3 Months! "),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                       Text(
