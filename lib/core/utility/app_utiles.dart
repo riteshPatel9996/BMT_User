@@ -147,6 +147,12 @@ class AppUtils {
 
 
 
+String formatDate(DateTime dateTime) {
+  return DateFormat('d MMMM').format(dateTime); // Example: 23 June
+}
+
+
+
   static Widget ContainerActionButton({
     required String text,
     required BuildContext context,

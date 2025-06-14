@@ -137,7 +137,7 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
           ), () {
         final currentRoute = context.router.current.name;
         if (currentRoute != ProfileRoute.name) {
-          context.router.replaceAll([const ProfileRoute()]);
+          context.router.replaceAll([ProfileRoute()]);
         }
       }),
     ];

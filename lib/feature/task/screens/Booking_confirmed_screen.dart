@@ -94,7 +94,7 @@ class _BookingConfirmedScreenState
           Row(children: [
             InkWell(
                 onTap: () {
-                  context.router.push(const HomeRoute());
+                  context.router.replaceAll([BottomNavBarRoute(currentIndex: 0)]);
                 },
                 child: const Icon(Icons.keyboard_arrow_left)),
             Text(
@@ -104,10 +104,11 @@ class _BookingConfirmedScreenState
             const Spacer(),
             InkWell(
               onTap: () {
-                final currentRoute = context.router.current.name;
-                if (currentRoute != ProfileRoute.name) {
-                  context.router.replaceAll([const ProfileRoute()]);
-                }
+                // final currentRoute = context.router.current.name;
+                // if (currentRoute != ProfileRoute.name) {
+                //   context.router.replaceAll([const ProfileRoute()]);
+                // }
+                context.router.push(BottomNavBarRoute(currentIndex: 2));
               },
               child: const Icon(
                 Icons.person_outline_outlined,

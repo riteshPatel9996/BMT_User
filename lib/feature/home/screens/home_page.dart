@@ -253,10 +253,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                             child: const Column(
                               children: [
                                 EnterpriseSolutionCard(),
-                                TodayDiscountedServices(),
                               ],
                             ),
                           ),
+                          verticalSpaceMedium,
+                          const TodayDiscountedServices(),
+                          verticalSpaceMedium,  
                           const DemandTaskWidget(),
                           verticalSpaceMedium
                         ],
@@ -392,7 +394,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               horizontalSpaceMedium,
               InkWell(
                 onTap: (){
-                  context.router.push( const ProfileRoute());
+                  context.router.push( BottomNavBarRoute(currentIndex: 2));
                 },
                 child: const Icon(
                   Icons.person_outline,

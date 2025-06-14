@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
+import 'package:bookmytask/feature/profile/widgets/booking_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -120,40 +121,38 @@ class _RatingSuccessDialogDetailsState extends ConsumerState<RatingSuccessDialog
                 style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
               ),
               horizontalSpaceSmall,
-              Row(
-                children: List.generate(
-                  5,
-                      (index) => const Icon(
-                    Icons.star ,
-                    size: 24,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
+              FractionalRatingStars(rating: widget.rating.rating!.toDouble(), starColor: AppColors.primary, starSize: 24,),
               Spacer(),
-              Text(widget.rating.createdAt.toString(),style: appTextTheme.labelMedium?.copyWith(color: const Color(0xff6A6A6A)),)
+              Text(AppUtils().formatDate(widget.rating.createdAt!),style: appTextTheme.labelMedium?.copyWith(color: const Color(0xff6A6A6A)),)
             ],
           ),
           verticalSpaceMedium,
+          if(widget.rating.description != null && widget.rating.description!.isNotEmpty)...[
+              Text(
+                'Description',
+                style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
+              ),
+              verticalSpaceTiny,
           Text(
-            'Forem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicit udin lacus, ut interdum tellus elit sed risus. Maecenas eget condimentum velit, sit amet feugiat lectus. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per',
+            widget.rating.description!,
             style: appTextTheme.headlineSmall?.copyWith(
               color: const Color(0xFF6A6A6A),
             ),
           ),
+          ],
           verticalSpaceMedium,
           Text(
-            "Thank you for your sweet words!♥️",
+           widget.rating.rating! >2 ? "Thank you for your sweet words!♥️" : "We will Provide better service next time!♥️",
             style: appTextTheme.bodyMedium?.copyWith(
               color: AppColors.primary,
             ),
           ),
-          verticalSpaceMedium,
+          Spacer(),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
-              child:  Text("You're welcome!",style: appTextTheme.bodyMedium,),
+              child:  Text(widget.rating.rating! >2 ? "You're welcome!" : "ok!",style: appTextTheme.bodyMedium,),
             ),
           ),
         ],

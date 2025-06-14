@@ -444,9 +444,35 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                             ),
                           ),
                         ),
+                          verticalSpaceRegular,
+
+                         Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Text(
+                          "You've used ${widget.deliverLength} ${widget.primaryUnit}  of service",
+                            style: appTextTheme.displaySmall?.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        if(widget.secondaryLength == 0 && widget.secondaryUnit== null)
+                        Flexible(
+                          child: Text(
+                            "Valid until 04 Jan 2024",
+                            style: appTextTheme.displaySmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                        ),
+                        
+                      ],
+                    ),
+                          verticalSpaceRegular,
+
                         // Secondary progress indicator (only if data exists)
-                        if (widget.secondaryLength > 0 &&
-                            widget.secondaryUnit != null) ...[
+                        if (widget.secondaryLength > 0 && widget.secondaryUnit != null) ...[
                           verticalSpaceTiny,
                           Row(
                             children: List.generate(
@@ -468,6 +494,8 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                               ),
                             ),
                           ),
+                        
+                          
                         ],
                       ],
                     ),
@@ -481,12 +509,10 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                   : Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        if(widget.secondaryLength > 0 && widget.secondaryUnit != null)...[
                         Flexible(
                           child: Text(
-                            widget.secondaryLength > 0 &&
-                                    widget.secondaryUnit != null
-                                ? "You've used ${widget.deliverLength} ${widget.primaryUnit} and ${widget.secondaryDeliverLength} ${widget.secondaryUnit} of service"
-                                : "You've used ${widget.deliverLength} ${widget.primaryUnit} of service",
+                          "You've used ${widget.secondaryDeliverLength} ${widget.secondaryUnit}  of service",
                             style: appTextTheme.displaySmall?.copyWith(
                               color: AppColors.primary,
                             ),
@@ -500,6 +526,7 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                             ),
                           ),
                         ),
+                        ],
                       ],
                     ),
             ],
