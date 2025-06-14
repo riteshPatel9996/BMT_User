@@ -48,10 +48,11 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
           // Duration part
           TextSpan(
             text: service.unitType != null && service.unitQuantity != null
-                ? " / ${service.unitQuantity} ${service.unitType?.toLowerCase()}"
+                ? " / ${service.unitQuantity} ${service.unitQuantity == 1
+                ? service.unitType!.toLowerCase().replaceAll(RegExp(r's$'), '')
+                : service.unitType!.toLowerCase()}"
                 : "",
-            // ' / ${service.duration ?? '-'} ${(service.duration ?? 0) > 1 ? service.durationUnit?.toTitleCase() ?? '-' : ''}',
-          ),
+          )
         ],
       ),
     );

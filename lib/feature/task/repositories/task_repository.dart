@@ -88,6 +88,7 @@ abstract class TaskRepository {
   Stream<BookingOtp?> streamBookingOtp({
     required int bookingId,
     required String action,
+     String status,
   });
 
   Stream<List<UserBookingAction>> streamUserActionsBooking({

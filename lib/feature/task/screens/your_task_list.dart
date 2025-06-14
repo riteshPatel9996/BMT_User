@@ -376,14 +376,10 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                         pricingBreakdown:
                                             bookingData.priceBreakdown!,
                                       );
-                                      print("Schedule timess:===== ${booking.toJson()}");
-
-                                      // Check if this is a package booking
                                       if (widget.isFromPackage &&
                                           widget.packageId != null) {
                                         // For packages, call bookPackageApi
-                                        print(
-                                            "🎯 Booking PACKAGE with packageId: ${widget.packageId}");
+
                                         ref
                                             .read(taskRepositoryProvider)
                                             .bookPackageApi(

@@ -383,7 +383,7 @@ class _CancelBottomSheetState extends ConsumerState<CancelBottomSheet> {
     super.dispose();
   }
 
-  Future<bool> _cancelBooking() async {
+  Future<void> _cancelBooking() async {
     _isLoadingNotifier.value = true;
     
     try {
@@ -391,10 +391,9 @@ class _CancelBottomSheetState extends ConsumerState<CancelBottomSheet> {
         bookingId: widget.bookingId,
       );
       
-      return result.fold(
+      result.fold(
         (failure) {
           _showErrorMessage('Failed to cancel booking: ${failure.message}');
-          return false;
         },
         (success) {
           if (success.success == true) {
@@ -402,21 +401,18 @@ class _CancelBottomSheetState extends ConsumerState<CancelBottomSheet> {
             // Invalidate the provider to refresh booking data
             ref.invalidate(bookingConfirmedProvider(widget.bookingId));
             // Close the modal
-            Navigator.pop(widget.context);
-            // Call the callback if provided
-            if (widget.onBookingCanceled != null) {
-              widget.onBookingCanceled!();
-            }
-            return true;
+            Navigator.of(context).pop();
+            // Call the callback if provided after a small delay
+            Future.delayed(const Duration(milliseconds: 100), () {
+              widget.onBookingCanceled?.call();
+            });
           } else {
             _showErrorMessage(success.message ?? 'Failed to cancel booking');
-            return false;
           }
         },
       );
     } catch (e) {
       _showErrorMessage('An error occurred: ${e.toString()}');
-      return false;
     } finally {
       _isLoadingNotifier.value = false;
     }

@@ -634,22 +634,27 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   //OTP verification and addons after booking=============================================================
+
   @override
   Stream<BookingOtp?> streamBookingOtp({
     required int bookingId,
     required String action,
+     String? status,
   }) {
     return supabaseDatabase
         .from('booking_otp')
         .stream(primaryKey: ['id'])
         .map((rows) {
       final filtered = rows.where((row) =>
-      row['booking_id'] == bookingId && row['action'] == action).toList();
+      row['booking_id'] == bookingId &&
+          row['action'] == action  &&
+           (  status == null || row['status'] == status)
+
+      ).toList();
       if (filtered.isEmpty) return null;
       return BookingOtp.fromJson(filtered.first);
     });
   }
-
   @override
   Stream<List<UserBookingAction>> streamUserActionsBooking({
     required int bookingId,

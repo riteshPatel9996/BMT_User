@@ -28,7 +28,7 @@ class RatingModel {
       userId: json['user_id'] as String?,
       bookingId: json['booking_id'] as int?,
       createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'])
+          ? DateTime.tryParse(json['created_at'])?.toLocal()
           : null,
       taskmanId: json['taskman_id'] as int?,
       description: json['description'] as String?,

@@ -24,7 +24,7 @@ class BookingOtp {
       batchId: json['batch_id'],
       otp: json['otp'],
       action: json['action'],
-      createdAt: DateTime.parse(json['created_at']),
+      createdAt: DateTime.parse(json['created_at']).toLocal(),
       status: json['status'],
     );
   }
@@ -36,7 +36,7 @@ class BookingOtp {
       'batch_id': batchId,
       'otp': otp,
       'action': action,
-      'created_at': createdAt.toIso8601String(),
+      'created_at': createdAt.toUtc().toIso8601String(),
       'status': status,
     };
   }

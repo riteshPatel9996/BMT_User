@@ -125,7 +125,7 @@ class SupabaseProfileRepository implements ProfileRepository {
           .from('bookings')
           .update({
         'note': note,
-        'updated_at': DateTime.now().toIso8601String(),
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
       })
           .eq('id', bookingId)
           .eq('user_id', userId);
