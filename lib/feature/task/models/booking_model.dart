@@ -95,7 +95,7 @@ class BookingModel {
       'address_id': addressId,
       'pricing_breakdown': pricingBreakdown.toJson(),
       'soft_delete': softDelete,
-      'schedule_slot': scheduleSlot?.toIso8601String(),
+      'schedule_slot': scheduleSlot?.toUtc().toIso8601String(),
       'note': note,
       'name': name,
       'phone': phone,

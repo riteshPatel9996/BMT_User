@@ -8,6 +8,10 @@ import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../auth/screens/otp_verification_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import '../../task/repositories/task_repository.dart';
+import '../../task/providers/fetch_booking_confirmed.dart';
 
 class ClubCard extends StatelessWidget {
   const ClubCard({super.key});
@@ -184,9 +188,13 @@ class BmtAssuranceWidget extends StatelessWidget {
 
 class CancellationBottomSheet {
   final BuildContext context;
+  final VoidCallback? onReschedule;
+  final int? bookingId;
 
   CancellationBottomSheet({
     required this.context,
+    this.onReschedule,
+    this.bookingId,
   });
 
   void show() {
@@ -252,7 +260,12 @@ class CancellationBottomSheet {
                     child: OutlinedButton(
                       onPressed: () {
                         Navigator.pop(context);
-                        CancelBottomSheet(context: context).show();
+                        if (bookingId != null) {
+                          CancelBottomSheet(
+                            context: context,
+                            bookingId: bookingId!,
+                          ).show();
+                        }
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.red,
@@ -274,8 +287,9 @@ class CancellationBottomSheet {
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.pop(context);
-                        RescheduleBottomSheet(context: context)
-                            .rescheduleBottom();
+                        if (onReschedule != null) {
+                          onReschedule!();
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6A1B9A),
@@ -332,202 +346,22 @@ class RescheduleBottomSheet {
     );
   }
 
-  void rescheduleBottom() {
-    int selectedDateIndex = 0;
-    int selectedTimeIndex = -1;
-    final now = DateTime.now();
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return SymmetricPadding(
-              vertical: 24,
-              horizontal: 16,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Select your preferred date',
-                    style: appTextTheme.titleMedium?.copyWith(
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  verticalSpaceMedium,
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: List.generate(
-                        5,
-                        (index) {
-                          final date = now.add(Duration(days: index));
-                          final isSelected = index == selectedDateIndex;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: InkWell(
-                              onTap: () {
-                                setState(() {
-                                  selectedDateIndex = index;
-                                });
-                              },
-                              child: Container(
-                                width: 64,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? AppColors.primary
-                                      : const Color(0xFFF2F2F2),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      '${date.day}',
-                                      style: appTextTheme.titleSmall?.copyWith(
-                                        color: isSelected
-                                            ? Colors.white
-                                            : Colors.black54,
-                                      ),
-                                    ),
-                                    Text(
-                                      _getDayName(date.weekday),
-                                      style:
-                                          appTextTheme.headlineSmall?.copyWith(
-                                        color: isSelected
-                                            ? Colors.white
-                                            : Colors.black54,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  verticalSpaceMedium,
-                  Text(
-                    'Select task start time',
-                    style: appTextTheme.titleMedium?.copyWith(
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  verticalSpaceMedium,
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                      childAspectRatio: 2,
-                    ),
-                    itemCount: 16, // 4 rows of time slots
-                    itemBuilder: (context, index) {
-                      final isSelected = index == selectedTimeIndex;
-                      return InkWell(
-                        onTap: () {
-                          setState(() {
-                            selectedTimeIndex = index;
-                          });
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : const Color(0xFFE0E0E0),
-                            ),
-                            color: isSelected
-                                ? AppColors.primary.withOpacity(0.1)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Center(
-                            child: Text(
-                              '01:30 PM',
-                              style: appTextTheme.headlineSmall?.copyWith(
-                                color: isSelected
-                                    ? AppColors.primary
-                                    : Colors.black54,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  verticalSpaceMedium,
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      child: Text(
-                        'Proceed',
-                        style: appTextTheme.displaySmall?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  String _getDayName(int weekday) {
-    switch (weekday) {
-      case DateTime.monday:
-        return 'Mon';
-      case DateTime.tuesday:
-        return 'Tue';
-      case DateTime.wednesday:
-        return 'Wed';
-      case DateTime.thursday:
-        return 'Thu';
-      case DateTime.friday:
-        return 'Fri';
-      case DateTime.saturday:
-        return 'Sat';
-      case DateTime.sunday:
-        return 'Sun';
-      default:
-        return '';
-    }
-  }
 }
 
-class CancelBottomSheet {
+class CancelBottomSheet extends ConsumerStatefulWidget {
   final BuildContext context;
+  final int bookingId;
+  final VoidCallback? onBookingCanceled;
 
-  CancelBottomSheet({
+  const CancelBottomSheet({
     required this.context,
+    required this.bookingId,
+    this.onBookingCanceled,
+    super.key,
   });
+
+  @override
+  ConsumerState<CancelBottomSheet> createState() => _CancelBottomSheetState();
 
   void show() {
     showModalBottomSheet(
@@ -535,47 +369,124 @@ class CancelBottomSheet {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) {
-        return SymmetricPadding(
-          vertical: 24,
-          horizontal: 16,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Why?🥺',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                ),
-              ),
-              verticalSpaceRegular,
-              Text(
-                'Our cancellation policy:',
-                style: appTextTheme.titleSmall?.copyWith(
-                  color: const Color(0xFF6A6A6A),
-                ),
-              ),
-              Text(
-                "You can cancel or reschedule for free if you do it more than 3 hours before the service or if a task man hasn't been assigned yet. If not, a fee will apply.",
-                style: appTextTheme.headlineSmall?.copyWith(
-                  color: const Color(0xFF6A6A6A),
-                ),
-              ),
-              verticalSpaceRegular,
-              Text(
-                'Learn more',
-                style: appTextTheme.headlineSmall?.copyWith(
-                  color: const Color(0xFF6A6A6A),
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-              verticalSpaceRegular,
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    VerifyModalSheet.show(context);
+      builder: (context) => this,
+    );
+  }
+}
+
+class _CancelBottomSheetState extends ConsumerState<CancelBottomSheet> {
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _isLoadingNotifier.dispose();
+    super.dispose();
+  }
+
+  Future<bool> _cancelBooking() async {
+    _isLoadingNotifier.value = true;
+    
+    try {
+      final result = await ref.read(taskRepositoryProvider).cancelBookingApi(
+        bookingId: widget.bookingId,
+      );
+      
+      return result.fold(
+        (failure) {
+          _showErrorMessage('Failed to cancel booking: ${failure.message}');
+          return false;
+        },
+        (success) {
+          if (success.success == true) {
+            _showSuccessMessage('Booking canceled successfully!');
+            // Invalidate the provider to refresh booking data
+            ref.invalidate(bookingConfirmedProvider(widget.bookingId));
+            // Close the modal
+            Navigator.pop(widget.context);
+            // Call the callback if provided
+            if (widget.onBookingCanceled != null) {
+              widget.onBookingCanceled!();
+            }
+            return true;
+          } else {
+            _showErrorMessage(success.message ?? 'Failed to cancel booking');
+            return false;
+          }
+        },
+      );
+    } catch (e) {
+      _showErrorMessage('An error occurred: ${e.toString()}');
+      return false;
+    } finally {
+      _isLoadingNotifier.value = false;
+    }
+  }
+
+  void _showErrorMessage(String message) {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_LONG,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: Colors.red,
+      textColor: Colors.white,
+    );
+  }
+  
+  void _showSuccessMessage(String message) {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: Colors.green,
+      textColor: Colors.white,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SymmetricPadding(
+      vertical: 24,
+      horizontal: 16,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Why?🥺',
+            style: appTextTheme.titleMedium?.copyWith(
+              color: AppColors.primary,
+            ),
+          ),
+          verticalSpaceRegular,
+          Text(
+            'Our cancellation policy:',
+            style: appTextTheme.titleSmall?.copyWith(
+              color: const Color(0xFF6A6A6A),
+            ),
+          ),
+          Text(
+            "You can cancel or reschedule for free if you do it more than 3 hours before the service or if a task man hasn't been assigned yet. If not, a fee will apply.",
+            style: appTextTheme.headlineSmall?.copyWith(
+              color: const Color(0xFF6A6A6A),
+            ),
+          ),
+          verticalSpaceRegular,
+          Text(
+            'Learn more',
+            style: appTextTheme.headlineSmall?.copyWith(
+              color: const Color(0xFF6A6A6A),
+              decoration: TextDecoration.underline,
+            ),
+          ),
+          verticalSpaceRegular,
+          SizedBox(
+            width: double.infinity,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _isLoadingNotifier,
+              builder: (context, isLoading, _) {
+                return ElevatedButton(
+                  onPressed: isLoading ? null : () async {
+                    await _cancelBooking();
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
@@ -585,19 +496,28 @@ class CancelBottomSheet {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: Text(
-                    'Cancel booking',
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: Colors.red,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.red,
+                            strokeWidth: 2.0,
+                          ),
+                        )
+                      : Text(
+                          'Cancel booking',
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            color: Colors.red,
+                            fontSize: 16,
+                          ),
+                        ),
+                );
+              }
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
@@ -727,7 +647,7 @@ class PlanDetailsSection extends StatelessWidget {
           ),
           verticalSpaceSmall,
           Text(
-            "You’ve used 2 hours of service",
+            "You've used 2 hours of service",
             style: appTextTheme.labelMedium?.copyWith(color: AppColors.primary),
           ),
         ],

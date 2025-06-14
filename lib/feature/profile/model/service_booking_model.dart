@@ -104,7 +104,7 @@ class ServiceBookingModel {
           : null,
       softDelete: json['soft_delete'] as bool?,
       scheduleSlot: json['schedule_slot'] != null
-          ? DateTime.tryParse(json['schedule_slot'])
+          ? DateTime.tryParse(json['schedule_slot'])?.toLocal()
           : null,
       assignedTaskman: json['assigned_taskman'] as int?,
       pricingBreakdown: json['pricing_breakdown'] != null

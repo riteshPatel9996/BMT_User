@@ -21,6 +21,10 @@ import '../../../provider/booking_otp_provider.dart';
 import '../../../widgets/contact_details_widget.dart';
 import '../../../model/user_action_booking.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
+import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 
 @RoutePage()
 class BookingDetailsPage extends ConsumerStatefulWidget {
@@ -33,6 +37,18 @@ class BookingDetailsPage extends ConsumerStatefulWidget {
 
 class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
   bool _isExpanded = false;
+
+  String _formatStatus(String status) {
+    if (status == "pending_payment" || status == "payment_completed") {
+      return "Booked";
+    }
+    if (status.isEmpty) return "Booked";
+    return status[0].toUpperCase() + status.substring(1).toLowerCase();
+  }
+
+  bool _isBookingCancelled(String? status) {
+    return status?.toLowerCase() == 'cancelled';
+  }
 
   Widget bmtAssuranceInfoRow({
     required IconData leadingIcon,
@@ -107,7 +123,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                               ),
                               const Spacer(),
                               Text(
-                                "Booked",
+                                _formatStatus(data.status ?? "Booked"),
                                 style: appTextTheme.titleSmall?.copyWith(
                                   color: const Color(0xFF6A6A6A),
                                 ),
@@ -246,15 +262,19 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     AppUtils.formatScheduleDateTime(
                                         data.scheduleSlot?.toUtc().toLocal() ??
                                             DateTime.now()),
-                                    editOntap: true,
-                                    addNote: false),
+                                    editOntap: !_isBookingCancelled(data.status),
+                                    addNote: false,
+                                  onTap: _isBookingCancelled(data.status) ? null : () async {
+                                    await _handleRescheduleTask(context, data, ref);
+                                  }
+                                ),
                                 verticalSpaceSmall,
                                 const Divider(),
                                 verticalSpaceSmall,
                                 bookingInfoCard(context, Icons.edit_outlined,
                                     "Note for the task man", data.note ?? "N/A",
-                                    editOntap: true, addNote: true ,
-                                onTap:  (){
+                                    editOntap: !_isBookingCancelled(data.status), addNote: true ,
+                                onTap: _isBookingCancelled(data.status) ? null : (){
                                   final hasNote = data.note != null && data.note!.isNotEmpty;
                                   showModalBottomSheet(
                                     context: context,
@@ -540,8 +560,15 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                               ),
                               verticalSpaceMedium,
                               OutlinedButton(
-                                onPressed: () {
-                                  CancellationBottomSheet(context: context).show();
+                                onPressed: _isBookingCancelled(data.status) ? null : () {
+                                  CancellationBottomSheet(
+                                    context: context,
+                                    bookingId: widget.bookingId,
+                           
+                                    onReschedule: () async {
+                                      await _handleRescheduleTask(context, data, ref);
+                                    },
+                                  ).show();
                                 },
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.red,
@@ -551,7 +578,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                   ),
                                 ),
                                 child: Text(
-                                  'Cancel booking',
+                                  _isBookingCancelled(data.status) ? 'Cancelled' : 'Cancel booking',
                                   style: appTextTheme.displaySmall?.copyWith(
                                     color: const Color(0xffD70015),
                                   ),
@@ -588,67 +615,79 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
               ),
             ),
 
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(30),
-                    topRight: Radius.circular(30)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 8.0,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-                color: Colors.white,
-              ),
-              child: startBooking.when(data: (startOtp) {
-                return endBooking.when(data: (endOtp) {
-
-                  String title = "OTP to start the service";
-                  String otpValue = "Waiting...";
-                  Color otpColor = AppColors.primary;
-
-                  if (startOtp != null) {
-                    if (startOtp.status != 'used') {
-                      title = "OTP to start the service";
-                      otpValue = startOtp.otp;
-                    } else {
-                      if (endOtp != null) {
-                        if (endOtp.status != 'used') {
-                          title = "OTP to end the service";
-                          otpValue = endOtp.otp;
-                        } else {
-                          title = "Service completed";
-                          otpValue = "✓ Done";
-                          otpColor = Colors.green;
-                        }
-                      } else {
-                        title = "Waiting for end OTP";
-                        otpValue = "Pending...";
-                      }
-                    }
-                  }
-
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(title,
-                        style: appTextTheme.bodyMedium
-                            ?.copyWith(color: AppColors.primary),
-                      ),
-                      Text(otpValue,
-                        style: appTextTheme.bodyMedium
-                            ?.copyWith(color: otpColor),
+            // OTP container - show based on booking status
+            bookingConfirmDetails.when(
+              data: (data) {
+                // Only show OTP container if booking is not cancelled
+                if (_isBookingCancelled(data.status)) {
+                  return const SizedBox.shrink();
+                }
+                
+                return Container(
+                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(30),
+                        topRight: Radius.circular(30)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 8.0,
+                        offset: const Offset(0, 4),
                       ),
                     ],
-                  );
+                    color: Colors.white,
+                  ),
+                  child: startBooking.when(data: (startOtp) {
+                    return endBooking.when(data: (endOtp) {
 
-                }, error: (er, st) => Text(er.toString()), loading: () => const SizedBox.shrink());
+                      String title = "OTP to start the service";
+                      String otpValue = "Waiting...";
+                      Color otpColor = AppColors.primary;
 
-              }, error: (er,st)=>Text(er.toString()), loading:()=> const SizedBox.shrink()),
+                      if (startOtp != null) {
+                        if (startOtp.status != 'used') {
+                          title = "OTP to start the service";
+                          otpValue = startOtp.otp;
+                        } else {
+                          if (endOtp != null) {
+                            if (endOtp.status != 'used') {
+                              title = "OTP to end the service";
+                              otpValue = endOtp.otp;
+                            } else {
+                              title = "Service completed";
+                              otpValue = "✓ Done";
+                              otpColor = Colors.green;
+                            }
+                          } else {
+                            title = "Waiting for end OTP";
+                            otpValue = "Pending...";
+                          }
+                        }
+                      }
+
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(title,
+                            style: appTextTheme.bodyMedium
+                                ?.copyWith(color: AppColors.primary),
+                          ),
+                          Text(otpValue,
+                            style: appTextTheme.bodyMedium
+                                ?.copyWith(color: otpColor),
+                          ),
+                        ],
+                      );
+
+                    }, error: (er, st) => Text(er.toString()), loading: () => const SizedBox.shrink());
+
+                  }, error: (er,st)=>Text(er.toString()), loading:()=> const SizedBox.shrink()),
+                );
+              },
+              loading: () => const SizedBox.shrink(),
+              error: (error, stackTrace) => const SizedBox.shrink(),
             ),
           ],
         ),
@@ -717,8 +756,24 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
       ],
     );
   }
-}
 
+  Future<void> _handleRescheduleTask(BuildContext context, BookingModel data, WidgetRef ref) async {
+    final currentScheduleTime = data.scheduleSlot?.toLocal();
+    ref.read(bookingProvider.notifier).updateTaskSchedule(currentScheduleTime!);
+
+    await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => TaskScheduleModelSheet(
+        isRescheduling: true,
+        bookingId: widget.bookingId,
+        currentScheduleTime: currentScheduleTime,
+      ),
+    );
+    ref.read(bookingProvider.notifier).reset();
+  }
+}
 
 class AdditionalAddonsVerification extends ConsumerWidget {
   const AdditionalAddonsVerification({
@@ -732,18 +787,15 @@ class AdditionalAddonsVerification extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Check if payment is pending or completed
-    final isPaymentPending = actions.any((action) => 
+    final isPaymentPending = actions.any((action) =>
       action.actionType == 'payment_required' && action.status == 'pending'
     );
     
     final hasOtpPending = actions.any((action) => 
       action.actionType == 'otp_verification_pending' && action.status == 'pending'
     );
-    
-    // Watch addon verification OTP
+
     final addonOtp = ref.watch(addonVerificationOtpProvider(bookingId));
-    
     return Container(
       padding: const EdgeInsets.symmetric(
           horizontal: 16, vertical: 16),
@@ -762,11 +814,10 @@ class AdditionalAddonsVerification extends ConsumerWidget {
           // Payment section
           InkWell(
             onTap: isPaymentPending ? () {
-              // Show addon payment page only if payment is pending
               Navigator.push(context, MaterialPageRoute(builder: (context) => PostAddonPaymentPage(
                 bookingId: bookingId,
               )));
-            } : null, // Disable onTap when payment is completed
+            } : null,
             child: Container(
               padding: const EdgeInsets.symmetric(
                   horizontal: 16, vertical: 16),

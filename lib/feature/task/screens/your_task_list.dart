@@ -364,6 +364,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                                   ? addresses[0].id
                                                   : null);
 
+                                      print("Schedule time:===== ${bookingData.taskSchedule}");
                                       final booking = BookingModel(
                                         categoryId: widget.categoryId,
                                         serviceId: widget.service?.id,
@@ -375,6 +376,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                         pricingBreakdown:
                                             bookingData.priceBreakdown!,
                                       );
+                                      print("Schedule timess:===== ${booking.toJson()}");
 
                                       // Check if this is a package booking
                                       if (widget.isFromPackage &&

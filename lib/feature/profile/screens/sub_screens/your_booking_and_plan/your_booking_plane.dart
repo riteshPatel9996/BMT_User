@@ -188,7 +188,7 @@ class _BookingsListState extends ConsumerState<BookingsList> {
                 padding: const EdgeInsets.only(bottom: 16),
                 child: BookingCard(
                   bookingId: booking.id ?? 0,
-                  scheduleSlot: AppUtils.formatDateTime(booking.createdAt!),
+                  scheduleSlot: AppUtils.formatDateTime(booking.scheduleSlot!),
                   status: _formatStatus(booking.status ?? ""),
                   price: booking.pricingBreakdown.total.toString(),
                   rating:  booking.ratings,

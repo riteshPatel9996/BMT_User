@@ -10,7 +10,7 @@ import '../../../core/provider/shared_prefs_provider.dart';
 import '../../profile/model/service_booking_model.dart';
 
 final bookingConfirmedProvider =
-    FutureProvider.family<BookingModel, int>((ref, bookingId) async {
+    FutureProvider.family.autoDispose<BookingModel, int>((ref, bookingId) async {
   final result = await ref.watch(taskRepositoryProvider).fetchBookingById(
         bookingId,
       );
