@@ -88,7 +88,9 @@ class _ScrollableServicesWidgetState extends ConsumerState<ScrollableServicesWid
                       return GestureDetector(
                         onTap: () {
                           ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
-                          context.router.push(TaskCategoriesRoute(categoryId: categories[index].id));
+                          context.router.push(TaskCategoriesRoute(
+                              categoryName: categories[index].name,
+                              categoryId: categories[index].id));
                         },
                         behavior: HitTestBehavior.opaque,
                         child: ServiceItemCard(

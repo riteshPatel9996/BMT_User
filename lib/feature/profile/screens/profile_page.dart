@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -382,7 +383,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                       Expanded(
                                         child: TextButton(
                                           onPressed: () async {
-                                            Navigator.of(context).pop();
                                             final value = await ref
                                                 .read(authRepositoryProvider)
                                                 .signOut();
@@ -398,6 +398,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                               );
                                             }, (r) {
                                               ref.invalidate(fetchCurrentUserProvider);
+                                              ref.invalidate(authRepositoryProvider);
+                                              ref.invalidate(prefsProvider);
                                               context.router
                                                   .replace(const EmailLoginRoute());
                                             });

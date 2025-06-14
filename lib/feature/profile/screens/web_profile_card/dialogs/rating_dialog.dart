@@ -5,57 +5,89 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/constants/prefs_keys.dart';
 import '../../../../../core/provider/shared_prefs_provider.dart';
+import '../../../../task/providers/fetch_booking_confirmed.dart';
 import '../../../repository/profile_repository.dart';
 import '../../../model/rating_model.dart';
 
-class RatingDialog extends StatelessWidget {
+class RatingDialog extends StatefulWidget {
   final int bookingId;
-  final String bookingDate;
-  
+
   const RatingDialog({
     super.key,
     required this.bookingId,
-    required this.bookingDate,
   });
 
   @override
+  State<RatingDialog> createState() => _RatingDialogState();
+}
+
+class _RatingDialogState extends State<RatingDialog> {
+  late DraggableScrollableController _dragController;
+
+  @override
+  void initState() {
+    super.initState();
+    _dragController = DraggableScrollableController();
+  }
+
+  @override
+  void dispose() {
+    _dragController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+
+    double initialSize = keyboardHeight > 0 ? 0.75 : 0.5;
+    double maxSize = keyboardHeight > 0 ? 0.85 : 0.94;
+    double minSize = keyboardHeight > 0 ? 0.6 : 0.4;
+
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: DraggableScrollableSheet(
-        initialChildSize: 0.8,
-        minChildSize: 0.5,
-        maxChildSize: 0.94,
-        snap: true,
-        snapSizes: const [0.5, 0.8, 0.94],
-        builder: (context, scrollController) {
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                top: -28,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 12),
-                    width: 48,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(24),
+      resizeToAvoidBottomInset: true,
+      body: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
+        child: DraggableScrollableSheet(
+          controller: _dragController,
+          initialChildSize: initialSize,
+          minChildSize: minSize,
+          maxChildSize: maxSize,
+          snap: true,
+          snapSizes: keyboardHeight > 0
+              ? [minSize, initialSize, maxSize]
+              : [0.4, 0.5, 0.94],
+          builder: (context, scrollController) {
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  top: -28,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(vertical: 12),
+                      width: 48,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: const Color(0xffEBEBEB),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              RatingDialogDetails(
-                scrollController: scrollController,
-                bookingId: bookingId,
-                bookingDate: bookingDate,
-              ),
-            ],
-          );
-        },
+                RatingDialogDetails(
+                  scrollController: scrollController,
+                  dragController: _dragController,
+                  bookingId: widget.bookingId,
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -64,26 +96,28 @@ class RatingDialog extends StatelessWidget {
 class RatingDialogDetails extends ConsumerStatefulWidget {
   const RatingDialogDetails({
     required this.scrollController,
+    required this.dragController,
     required this.bookingId,
-    required this.bookingDate,
     super.key,
   });
-  
+
   final ScrollController scrollController;
+  final DraggableScrollableController dragController;
   final int bookingId;
-  final String bookingDate;
 
   @override
-  ConsumerState<RatingDialogDetails> createState() => _RatingDialogDetailsState();
+  ConsumerState<RatingDialogDetails> createState() =>
+      _RatingDialogDetailsState();
 }
 
 class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
   final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
   final TextEditingController _feedbackController = TextEditingController();
-  
+  final FocusNode _feedbackFocusNode = FocusNode();
+
   int _rating = 0;
   final List<String> _selectedTags = [];
-  
+
   final List<String> positiveRatingTags = [
     'Spotless Job',
     'Above Expectations',
@@ -103,38 +137,89 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
   ];
 
   List<String> get _currentTags {
-    return _rating >= 3 ? positiveRatingTags : negativeRatingTags;
+    return (_rating >= 3 || _rating == 0) ? positiveRatingTags : negativeRatingTags;
   }
 
   String get _tagSectionTitle {
-    return _rating >= 3 ? 'What did you like the most?' : 'How can we improve?';
+    return (_rating >= 3 || _rating == 0) ? 'What did you like the most?' : 'How can we improve?';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _feedbackFocusNode.addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    if (_feedbackFocusNode.hasFocus) {
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted) {
+          widget.dragController.animateTo(
+            0.78,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        }
+      });
+    } else {
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted) {
+          widget.dragController.animateTo(
+            0.4,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        }
+      });
+    }
   }
 
   @override
   void dispose() {
     _feedbackController.dispose();
+    _feedbackFocusNode.dispose();
     super.dispose();
+  }
+
+  void _toggleTag(String tag) {
+    setState(() {
+      if (_selectedTags.contains(tag)) {
+        _selectedTags.remove(tag);
+      } else {
+        _selectedTags.add(tag);
+      }
+    });
+  }
+
+  void _setRating(int rating) {
+    setState(() {
+      _rating = rating;
+      _selectedTags.clear();
+    });
   }
 
   Future<void> _submitRating() async {
     if (_rating == 0) return;
 
     _isLoading.value = true;
-    
+
     try {
       final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
       final rating = RatingModel(
         rating: _rating,
         userId: userId,
         bookingId: widget.bookingId,
-        taskmanId: 1, // As specified in requirements
+        taskmanId: 1,
         quickOptions: _selectedTags,
-        description: _feedbackController.text.isNotEmpty ? _feedbackController.text : null,
+        description: _feedbackController.text.isNotEmpty
+            ? _feedbackController.text
+            : null,
       );
 
       await ref.read(profileRepositoryProvider).addRating(rating);
-      
+
       if (mounted) {
+        ref.invalidate(fetchAllServiceBookingProfileProvider);
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -157,164 +242,134 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.only(topLeft:Radius.circular(16), topRight: Radius.circular(16)),
         color: Colors.white,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
+            Text(
+                'Booking #${widget.bookingId}',
+                style: appTextTheme.titleMedium?.copyWith(color: AppColors.primary)
+            ),
+            verticalSpaceRegular,
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Booking #${widget.bookingId}',
-                  style: appTextTheme.titleMedium?.copyWith(
-                    color: AppColors.primary,
-                  ),
+                Flexible(
+                  child: Text('Rate your experience',
+                      style: appTextTheme.bodyMedium
+                          ?.copyWith(color: AppColors.secondary)),
                 ),
-                Text(
-                  widget.bookingDate,
-                  style: appTextTheme.labelMedium?.copyWith(
-                    color: const Color(0xFF6A6A6A),
-                  ),
-                ),
+                horizontalSpaceSmall,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: List.generate(5, (index) {
+                    return GestureDetector(
+                      onTap: () => _setRating(index + 1),
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 4.0),
+                        child: Icon(
+                          index < _rating
+                              ? Icons.star
+                              : Icons.star_border_outlined,
+                          size: 32,
+                          color: index < _rating
+                              ? const Color(0xffFF9800)
+                              : AppColors.thirdColor,
+                        ),
+                      ),
+                    );
+                  }),
+                )
               ],
             ),
-            verticalSpaceMedium,
-            
-            // Rating Section
-            Text(
-              'Rate your experience',
-              style: appTextTheme.bodyMedium?.copyWith(
-                color: const Color(0xFF6A6A6A),
-              ),
-            ),
-            verticalSpaceSmall,
-            Row(
-              children: List.generate(
-                5,
-                (index) => GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _rating = index + 1;
-                      _selectedTags.clear(); // Clear tags when rating changes
-                    });
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: Icon(
-                      index < _rating ? Icons.star : Icons.star_border,
-                      size: 32,
-                      color: _rating > 0
-                          ? AppColors.primary
-                          : const Color(0xFFD9D9D9),
+            Expanded(
+              child: SingleChildScrollView(
+                controller: widget.scrollController,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    verticalSpaceMedium,
+                    Text(_tagSectionTitle,
+                        style: appTextTheme.bodyMedium
+                            ?.copyWith(color: AppColors.secondary)),
+                    verticalSpaceRegular,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _currentTags.map((tag) {
+                        final isSelected = _selectedTags.contains(tag);
+                        return InkWell(
+                          onTap: () => _toggleTag(tag),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : const Color(0xFFEBEBEB),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              tag,
+                              style: appTextTheme.headlineSmall?.copyWith(
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColors.secondary,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ),
-                  ),
-                ),
-              ),
-            ),
-            
-            // Tags Section (only show if rating is given)
-            if (_rating > 0) ...[
-              verticalSpaceMedium,
-              Text(
-                _tagSectionTitle,
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFF6A6A6A),
-                ),
-              ),
-              verticalSpaceSmall,
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _currentTags.map((tag) {
-                  final isSelected = _selectedTags.contains(tag);
-                  return InkWell(
-                    onTap: () {
-                      setState(() {
-                        if (isSelected) {
-                          _selectedTags.remove(tag);
-                        } else {
-                          _selectedTags.add(tag);
-                        }
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.primary
-                            : const Color(0xFFEBEBEB),
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      child: Text(
-                        tag,
-                        style: appTextTheme.headlineSmall?.copyWith(
-                          color: isSelected
-                              ? Colors.white
-                              : const Color(0xFF6A6A6A),
+                    verticalSpaceMedium,
+                    CustomHintTextField(
+                      controller: _feedbackController,
+                      focusNode: _feedbackFocusNode,
+                      maxLines: 4,
+                      richHint: RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Tell us more about your experience...\n',
+                              style: appTextTheme.headlineSmall?.copyWith(
+                                color: AppColors.secondary,
+                              ),
+                            ),
+                            TextSpan(
+                              text:
+                              '(optional but you would make our day if you told us)',
+                              style: appTextTheme.headlineSmall?.copyWith(
+                                color: AppColors.thirdColor,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  );
-                }).toList(),
-              ),
-            ],
-            
-            // Feedback Section
-            if (_rating > 0) ...[
-              verticalSpaceMedium,
-              TextField(
-                controller: _feedbackController,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  hintText: 'Tell us more about your experience...\n(optional but you would make our day if you told us)',
-                  hintStyle: appTextTheme.labelMedium?.copyWith(
-                    color: const Color(0xFF6A6A6A),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: AppColors.primary),
-                  ),
-                ),
-              ),
-            ],
-            
-            const Spacer(),
-            
-            // Submit Button
-            if (_rating > 0)
-              ValueListenableBuilder<bool>(
-                valueListenable: _isLoading,
-                builder: (context, isLoading, _) {
-                  return SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: isLoading ? null : _submitRating,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: isLoading
-                          ? const SizedBox(
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _isLoading,
+                      builder: (context, isLoading, child) {
+                        return Container(
+                          margin: const EdgeInsets.only(top: 24),
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: (_rating > 0 && _selectedTags.isNotEmpty && !isLoading) ? _submitRating : null,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF6B2C91),
+                              disabledBackgroundColor: Colors.grey[300],
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: isLoading
+                                ? const SizedBox(
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
@@ -322,16 +377,18 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
                                 valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
-                          : Text(
-                              'Submit',
-                              style: appTextTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
-                              ),
+                                :  Text(
+                                'Submit',
+                                style:appTextTheme.bodyMedium?.copyWith(color: Colors.white)
                             ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
+                  ],
+                ),
               ),
+            ),
           ],
         ),
       ),
@@ -339,280 +396,79 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
   }
 }
 
+class CustomHintTextField extends StatefulWidget {
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final int maxLines;
+  final Widget richHint;
+  final EdgeInsetsGeometry contentPadding;
+  final BoxDecoration? decoration;
 
+  const CustomHintTextField({
+    super.key,
+    required this.controller,
+    required this.richHint,
+    this.focusNode,
+    this.maxLines = 1,
+    this.contentPadding = const EdgeInsets.all(16),
+    this.decoration,
+  });
 
-//
-// class RatingDialog extends StatefulWidget {
-//   const RatingDialog({
-//     Key? key,
-//   }) : super(key: key);
-//
-//   @override
-//   State<RatingDialog> createState() => _RatingDialogState();
-// }
-//
-// class _RatingDialogState extends State<RatingDialog> {
-//   int _rating = 0;
-//   final List<String> _selectedTags = [];
-//   final TextEditingController _feedbackController = TextEditingController();
-//
-//   final List<String> positiveRatingTags = [
-//     'Spotless Job',
-//     'Above Expectations',
-//     'Professional',
-//     'Fast',
-//     'Efficient',
-//     'Hygienic',
-//   ];
-//
-//   final List<String> negativeRatingTags = [
-//     'Late arrival',
-//     'Unprepared',
-//     'Unsatisfactory work',
-//     'Slow',
-//     'Took to long',
-//     'Got expensive',
-//   ];
-//
-//   void _showSuccessDialog() {
-//     showDialog(
-//         context: context,
-//         builder: (context) {
-//           return CommonWebModalSheet(
-//             child: Column(
-//               mainAxisSize: MainAxisSize.min,
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 Row(
-//                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                   children: [
-//                     Text(
-//                       'Booking #21938',
-//                       style: appTextTheme.titleMedium?.copyWith(
-//                         color: AppColors.primary,
-//                       ),
-//                     ),
-//                     Text(
-//                       "23 Jun",
-//                       style: appTextTheme.labelMedium?.copyWith(
-//                         color: const Color(0xFF6A6A6A),
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//                 const SizedBox(height: 24),
-//                 Row(
-//                   children: [
-//                     Text(
-//                       'You rated',
-//                       style: appTextTheme.bodyMedium?.copyWith(
-//                         color: AppColors.primary,
-//                       ),
-//                     ),
-//                     const SizedBox(width: 16),
-//                     Row(
-//                       children: List.generate(
-//                         5,
-//                             (index) => const Padding(
-//                           padding: EdgeInsets.only(right: 8.0),
-//                           child: Icon(
-//                             Icons.star,
-//                             size: 32,
-//                             color: Color(0xFF61007D),
-//                           ),
-//                         ),
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//                 const SizedBox(height: 24),
-//                 Text(
-//                   _feedbackController.text.isNotEmpty
-//                       ? _feedbackController.text
-//                       : 'Forem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicit udin lacus, ut interdum tellus elit sed risus. Maecenas eget condimentum velit, sit amet feugiat lectus. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per',
-//                   style: appTextTheme.labelMedium?.copyWith(
-//                     color: const Color(0xFF6A6A6A),
-//                   ),
-//                 ),
-//                 const SizedBox(height: 24),
-//                 Row(
-//                   mainAxisAlignment: MainAxisAlignment.start,
-//                   children: [
-//                     Text(
-//                       'Thank you for your sweet words!',
-//                       style: appTextTheme.bodyMedium?.copyWith(
-//                         color: AppColors.primary,
-//                       ),
-//                     ),
-//                     Text(
-//                       '♥️',
-//                       style: appTextTheme.bodyMedium?.copyWith(
-//                         color: Colors.red,
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ],
-//             ),
-//           );
-//         });
-//   }
-//
-//   @override
-//   void dispose() {
-//     _feedbackController.dispose();
-//     super.dispose();
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final screenWidth = MediaQuery.of(context).size.width;
-//     return CommonWebModalSheet(
-//       child: Column(
-//         mainAxisSize: MainAxisSize.min,
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Row(
-//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//             children: [
-//               Text(
-//                 'Booking #21938',
-//                 style: appTextTheme.titleMedium?.copyWith(
-//                   color: AppColors.primary,
-//                 ),
-//               ),
-//               Text(
-//                 "23 Jun",
-//                 style: appTextTheme.labelMedium?.copyWith(
-//                   color: const Color(0xFF6A6A6A),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 24),
-//           Row(
-//             mainAxisAlignment: MainAxisAlignment.start,
-//             children: [
-//               Text(
-//                 'Rate your experience',
-//                 style: appTextTheme.bodyMedium?.copyWith(
-//                   color: const Color(0xFF6A6A6A),
-//                 ),
-//               ),
-//               const SizedBox(
-//                 width: 8,
-//               ),
-//               Row(
-//                 children: List.generate(
-//                   5,
-//                       (index) => Padding(
-//                     padding: const EdgeInsets.only(right: 8.0),
-//                     child: Icon(
-//                       index < _rating ? Icons.star : Icons.star_outline,
-//                       size: 32,
-//                       color: _rating > 0
-//                           ? AppColors.primary
-//                           : const Color(0xFFD9D9D9),
-//                     ),
-//                   ),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 24),
-//           Text(
-//             'What did you like the most?',
-//             style: appTextTheme.bodyMedium?.copyWith(
-//               color: const Color(0xFF6A6A6A),
-//             ),
-//           ),
-//           const SizedBox(height: 16),
-//           Wrap(
-//             spacing: 8,
-//             runSpacing: 8,
-//             children: positiveRatingTags.map((tag) {
-//               final isSelected = _selectedTags.contains(tag);
-//               return InkWell(
-//                 onTap: () {
-//                   setState(() {
-//                     if (isSelected) {
-//                       _selectedTags.remove(tag);
-//                     } else {
-//                       _selectedTags.add(tag);
-//                     }
-//                   });
-//                 },
-//                 child: Container(
-//                   padding: const EdgeInsets.symmetric(
-//                     horizontal: 8,
-//                     vertical: 8,
-//                   ),
-//                   decoration: BoxDecoration(
-//                     color: isSelected
-//                         ? AppColors.primary.withOpacity(0.1)
-//                         : const Color(0xFFEBEBEB),
-//                     borderRadius: BorderRadius.circular(5),
-//                   ),
-//                   child: Text(
-//                     tag,
-//                     style: appTextTheme.headlineSmall?.copyWith(
-//                       color: isSelected
-//                           ? AppColors.primary
-//                           : const Color(0xFF6A6A6A),
-//                     ),
-//                   ),
-//                 ),
-//               );
-//             }).toList(),
-//           ),
-//           const SizedBox(height: 24),
-//           TextField(
-//             controller: _feedbackController,
-//             maxLines: 4,
-//             decoration: InputDecoration(
-//               hintText: 'Tell us more about your experience...',
-//               hintStyle: appTextTheme.labelMedium?.copyWith(
-//                 color: const Color(0xFF6A6A6A),
-//               ),
-//               border: OutlineInputBorder(
-//                 borderRadius: BorderRadius.circular(8),
-//                 borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-//               ),
-//               enabledBorder: OutlineInputBorder(
-//                 borderRadius: BorderRadius.circular(8),
-//                 borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-//               ),
-//               focusedBorder: OutlineInputBorder(
-//                 borderRadius: BorderRadius.circular(8),
-//                 borderSide: BorderSide(color: AppColors.primary),
-//               ),
-//             ),
-//           ),
-//           const SizedBox(height: 24),
-//           SizedBox(
-//             width: double.infinity,
-//             height: 48,
-//             child: ElevatedButton(
-//               onPressed: () {
-//                 Navigator.of(context).pop();
-//                 _showSuccessDialog();
-//               },
-//               style: ElevatedButton.styleFrom(
-//                 backgroundColor: const Color(0xFF61007D),
-//                 shape: RoundedRectangleBorder(
-//                   borderRadius: BorderRadius.circular(8),
-//                 ),
-//               ),
-//               child: Text(
-//                 'Submit',
-//                 style: appTextTheme.displayMedium?.copyWith(
-//                   color: Colors.white,
-//                 ),
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
+  @override
+  State<CustomHintTextField> createState() => _CustomHintTextFieldState();
+}
+
+class _CustomHintTextFieldState extends State<CustomHintTextField> {
+  bool _showHint = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_handleTextChange);
+  }
+
+  void _handleTextChange() {
+    setState(() {
+      _showHint = widget.controller.text.isEmpty;
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_handleTextChange);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: widget.decoration ??
+          BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.grey[300]!),
+          ),
+      child: Stack(
+        alignment: Alignment.topLeft,
+        children: [
+          if (_showHint)
+            Padding(
+              padding: widget.contentPadding,
+              child: widget.richHint,
+            ),
+          TextField(
+            controller: widget.controller,
+            focusNode: widget.focusNode,
+            maxLines: widget.maxLines,
+            style: appTextTheme.headlineSmall?.copyWith(
+              color: AppColors.secondary,
+            ),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              contentPadding: widget.contentPadding,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
