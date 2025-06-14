@@ -250,14 +250,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                           Container(
                             padding: const EdgeInsets.symmetric(vertical: 24),
                             color: const Color(0xffF2F2F2),
-                            child: const Column(
+                            child:  Column(
                               children: [
                                 EnterpriseSolutionCard(),
+                                       verticalSpaceMedium,
+                          const TodayDiscountedServices(),
                               ],
                             ),
                           ),
-                          verticalSpaceMedium,
-                          const TodayDiscountedServices(),
+                   
                           verticalSpaceMedium,  
                           const DemandTaskWidget(),
                           verticalSpaceMedium

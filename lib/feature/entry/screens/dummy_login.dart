@@ -80,7 +80,8 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
           }
         }
         
-        context.router.replace(const HomeRoute());
+        // context.router.replace(const HomeRoute());
+        context.router.push(BottomNavBarRoute(currentIndex: 0));
       });
     }
   }

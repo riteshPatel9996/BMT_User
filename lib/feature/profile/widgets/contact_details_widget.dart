@@ -795,83 +795,7 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
                   verticalSpaceRegular,
 
                   // Policy Table
-                  Stack(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          border:
-                              Border.all(color: AppColors.thirdColor, width: 1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          children: [
-                            // Header row
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 20),
-                              decoration: const BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                      color: AppColors.thirdColor, width: 1),
-                                ),
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(12),
-                                  topRight: Radius.circular(12),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      'Cancel or Reschedule Task',
-                                      style: appTextTheme.displaySmall
-                                          ?.copyWith(
-                                              fontWeight: FontWeight.w500,
-                                              color: AppColors.secondary),
-                                    ),
-                                  ),
-                                  Text(
-                                    'Charges',
-                                    style: appTextTheme.displaySmall?.copyWith(
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.secondary),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Policy rows
-                            _buildPolicyRow(
-                              '3 Hours prior to the scheduled time',
-                              'Free',
-                              showBorder: true,
-                            ),
-                            _buildPolicyRow(
-                              'Taskman not assigned',
-                              'Free',
-                              showBorder: true,
-                            ),
-                            _buildPolicyRow(
-                              'Within 3 Hours to the scheduled time',
-                              'Upto INR 150',
-                              showBorder: false,
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Single continuous vertical line between columns
-                      Positioned(
-                        top: 1,
-                        bottom: 1,
-                        right: MediaQuery.of(context).size.width *
-                            0.25, // Adjust this value to position between columns
-                        child: Container(
-                          width: 1,
-                          color: AppColors.thirdColor,
-                        ),
-                      ),
-                    ],
-                  ),
+                policyTable(),
                   verticalSpaceRegular,
                   // Refunds Section
                   Text(
@@ -913,9 +837,74 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
                 style: appTextTheme.bodyMedium,
               ),
             ),
-          )
+          ),
+          verticalSpaceRegular,
         ],
       ),
+    );
+  }
+    Widget policyTable() {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color(0xffCACACA)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          _buildTableRow('Cancel or Reschedule Task', 'Charges',
+              isHeader: true),
+          _buildTableRow('3 Hours prior to the scheduled time', 'Free'),
+          _buildTableRow('Taskman not assigned', 'Free'),
+          _buildTableRow(
+              'Within 3 Hours to the scheduled time', 'Upto INR 150'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTableRow(String left, String right, {bool isHeader = false}) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 7,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Color(0xffCACACA)),
+                right: BorderSide(color: Color(0xffCACACA)),
+              ),
+            ),
+            child: Text(
+              left,
+              style: TextStyle(
+                fontSize: isHeader ? 16 : 14,
+                fontWeight: isHeader ? FontWeight.w500 : FontWeight.normal,
+                color: const Color(0xff666666),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          flex: 3,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Color(0xffE0E0E0)),
+              ),
+            ),
+            child: Text(
+              right,
+              style: TextStyle(
+                fontSize: isHeader ? 16 : 14,
+                fontWeight: isHeader ? FontWeight.w500 : FontWeight.normal,
+                color: const Color(0xff666666),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
