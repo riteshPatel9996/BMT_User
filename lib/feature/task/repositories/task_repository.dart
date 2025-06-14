@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/core/provider/supabase_database_provider.dart';
 import 'package:bookmytask/core/services/http/http_service_provider.dart';
+import 'package:bookmytask/feature/profile/model/cancel_boking_model.dart';
 import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/faq_model.dart';
@@ -18,6 +19,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../profile/model/post_booking_addons_pricing_model.dart';
 import '../../profile/model/booking_otp.dart';
+import '../../profile/model/reschedule_booking_model.dart';
 import '../../profile/model/user_action_booking.dart';
 import '../../profile/model/booking_addon.dart';
 
@@ -103,4 +105,14 @@ abstract class TaskRepository {
   Future<Either<Failure, String>> updateBooking({
     required int bookingId,
   });
+
+  Future<Either<Failure, BookingCancellationResponse>> cancelBookingApi({
+    required int bookingId,
+  });
+
+  Future<Either<Failure, BookingRescheduleResponse>> rescheduleBookingApi({
+    required int bookingId,
+    required DateTime newScheduleSlot,
+  });
+
 }

@@ -84,6 +84,7 @@ class _BookPackageServicesState extends ConsumerState<BookPackageServices> {
                               isScrollControlled: true,
                               backgroundColor: Colors.transparent,
                               builder: (context) => TaskDetailsScreen(
+                                categoryId: widget.categoryId,
                                 service: service,
                               ),
                             );
@@ -136,6 +137,7 @@ class _BookPackageServicesState extends ConsumerState<BookPackageServices> {
                               );
                             } else {
                               await AddTaskModelSheet.showConditionally(
+                                categoryId: widget.categoryId,
                                 context: context,
                                 ref: ref,
                                 service: service,

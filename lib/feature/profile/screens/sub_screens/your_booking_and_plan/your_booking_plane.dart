@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -198,10 +199,11 @@ class _BookingsListState extends ConsumerState<BookingsList> {
                       serviceName:
                           booking.service?.name ?? "",
                       time: "${booking.service?.avgDurationBookingDetails.toString()} hours"
-
                     )
                   ],
-                  onBookingDetails: () {},
+                  onBookingDetails: () {
+                    context.router.push(BookingDetailsRoute(bookingId:booking.id! ));
+                  },
                   onBookAgain: () {},
                 ),
               );
