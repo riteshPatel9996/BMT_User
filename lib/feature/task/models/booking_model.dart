@@ -20,6 +20,7 @@ class BookingModel {
   final List<int>? addonIds;
   final int? packageBookingId;
   final int? packageId;
+  final int? categoryId;
   ServiceModel? service;
   AddressModel? address;
 
@@ -41,6 +42,7 @@ class BookingModel {
     this.addonIds,
     this.packageBookingId,
     this.packageId,
+    this.categoryId,
     this.service,
     this.address,
   });
@@ -58,13 +60,13 @@ class BookingModel {
           : BreakDownPrice.fromJson({}),
       softDelete: json['soft_delete'] as bool?,
       scheduleSlot: json['schedule_slot'] != null
-          ? DateTime.tryParse(json['schedule_slot'])
+          ? DateTime.tryParse(json['schedule_slot'])?.toLocal()
           : null,
       createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'])
+          ? DateTime.tryParse(json['created_at'])?.toLocal()
           : null,
       updatedAt: json['updated_at'] != null
-          ? DateTime.tryParse(json['updated_at'])
+          ? DateTime.tryParse(json['updated_at'])?.toLocal()
           : null,
       note: json['note'] as String?,
       name: json['name'] as String?,
@@ -76,6 +78,7 @@ class BookingModel {
           : null,
       packageBookingId: json['package_booking_id'] as int?,
       packageId: json['package_id'] as int?,
+      categoryId: json['category_id'] as int?,
       service: json['service'] != null
           ? ServiceModel.fromJson(json['service'])
           : null,
@@ -92,7 +95,7 @@ class BookingModel {
       'address_id': addressId,
       'pricing_breakdown': pricingBreakdown.toJson(),
       'soft_delete': softDelete,
-      'schedule_slot': scheduleSlot?.toIso8601String(),
+      'schedule_slot': scheduleSlot?.toUtc().toIso8601String(),
       'note': note,
       'name': name,
       'phone': phone,
@@ -101,9 +104,10 @@ class BookingModel {
       'addon_ids': addonIds,
       'package_booking_id': packageBookingId,
       'package_id': packageId,
+      'category_id': categoryId,
       if (id != null) 'id': id,
-      if (createdAt != null) 'created_at': createdAt?.toIso8601String(),
-      if (updatedAt != null) 'updated_at': updatedAt?.toIso8601String(),
+      if (createdAt != null) 'created_at': createdAt?.toUtc().toIso8601String(),
+      if (updatedAt != null) 'updated_at': updatedAt?.toUtc().toIso8601String(),
     };
   }
 }

@@ -47,7 +47,9 @@ class _ServicesListState extends ConsumerState<ServicesList> {
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (context) =>  TaskDetailsScreen(service: service,),
+                  builder: (context) =>  TaskDetailsScreen(
+                    categoryId: widget.categoryId,
+                    service: service,),
                 );
               },
               onAddTaskTap: () async {
@@ -97,6 +99,7 @@ class _ServicesListState extends ConsumerState<ServicesList> {
                     context: context,
                     ref: ref,
                     service: service,
+                    categoryId: widget.categoryId,
                   );
                   setState(() {
                     _loadingStates[service.id!] = false;

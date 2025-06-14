@@ -56,10 +56,10 @@ class ServiceModel {
       membershipName: json['membership_name'],
       pricingType: json['pricing_type'],
       createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'])
+          ? DateTime.tryParse(json['created_at'])?.toLocal()
           : null,
       updatedAt: json['updated_at'] != null
-          ? DateTime.tryParse(json['updated_at'])
+          ? DateTime.tryParse(json['updated_at'])?.toLocal()
           : null,
       categories: json['categories'] ?? [],
       unitType: json['unit_type'],
@@ -83,8 +83,8 @@ class ServiceModel {
       'final_price': finalPrice,
       'membership_name': membershipName,
       'pricing_type': pricingType,
-      'created_at': createdAt?.toIso8601String(),
-      'updated_at': updatedAt?.toIso8601String(),
+      'created_at': createdAt?.toUtc().toIso8601String(),
+      'updated_at': updatedAt?.toUtc().toIso8601String(),
       'categories': categories,
       'unit_type': unitType,
       'unit_quantity': unitQuantity,

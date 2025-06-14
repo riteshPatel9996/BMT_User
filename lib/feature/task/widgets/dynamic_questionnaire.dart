@@ -109,6 +109,7 @@ class _DynamicQuestionnaireWidgetState
                   canEditAddons: false, // Question-based services don't have editable addons
                   packageId: isPackage ? widget.service.id : null,
                   isFromPackage: isPackage,
+                  categoryId: widget.categoryId,
                 ),
               ),
             );

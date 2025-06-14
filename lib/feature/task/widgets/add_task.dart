@@ -9,15 +9,17 @@ import '../providers/fetch_addons_provider.dart';
 import '../models/addons_model.dart';
 
 class AddTaskModelSheet extends StatelessWidget {
-  const AddTaskModelSheet({this.service, this.isYourTaskList = false, this.currentAddons, super.key});
+  const AddTaskModelSheet({this.service, this.isYourTaskList = false, this.currentAddons, required this.categoryId, super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
   final List<AddOnModel>? currentAddons;
+  final int categoryId;
 
   static Future<void> showConditionally({
     required BuildContext context,
     required WidgetRef ref,
     required ServiceModel? service,
+    required int categoryId,
     bool isYourTaskList = false,
   }) async {
     if (isYourTaskList) {
@@ -30,6 +32,7 @@ class AddTaskModelSheet extends StatelessWidget {
             return AddTaskModelSheet(
               service: service,
               isYourTaskList: isYourTaskList,
+              categoryId: categoryId,
             );
           },
         );
@@ -54,6 +57,7 @@ class AddTaskModelSheet extends StatelessWidget {
               canEditAddons: false, // No addons available for editing
               packageId: isPackage ? service?.id : null,
               isFromPackage: isPackage,
+              categoryId: categoryId,
             ),
           ),
         );
@@ -68,6 +72,7 @@ class AddTaskModelSheet extends StatelessWidget {
             return AddTaskModelSheet(
               service: service,
               isYourTaskList: isYourTaskList,
+              categoryId: categoryId,
             );
           },
         );
@@ -128,6 +133,7 @@ class AddTaskModelSheet extends StatelessWidget {
                 service: service,
                 scrollController: scrollController,
                 currentAddons: currentAddons,
+                categoryId: categoryId,
               ),
             ],
           );
@@ -142,11 +148,13 @@ class AddTaskDetails extends ConsumerStatefulWidget {
     required this.scrollController,
     this.isYourTaskList = false, 
     this.currentAddons, 
+    required this.categoryId,
     super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
   final ScrollController scrollController;
   final List<AddOnModel>? currentAddons;
+  final int categoryId;
 
   @override
   ConsumerState<AddTaskDetails> createState() => _AddTaskDetailsState();
@@ -434,6 +442,7 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                                               canEditAddons: true, // Addons are available for editing
                                               packageId: isPackage ? widget.service?.id : null,
                                               isFromPackage: isPackage,
+                                              categoryId: widget.categoryId,
                                             );
                                           }));
                                 } catch (e) {

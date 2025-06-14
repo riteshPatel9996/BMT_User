@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/exceptions/failure.dart';
+import 'package:bookmytask/feature/profile/model/cancel_boking_model.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
@@ -117,4 +118,19 @@ class SupabaseProfileRepository implements ProfileRepository {
     }
   }
 
+  @override
+  Future<void> updateNote({ required int bookingId,required String userId,required String note}) async {
+    try {
+      await supabase
+          .from('bookings')
+          .update({
+        'note': note,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      })
+          .eq('id', bookingId)
+          .eq('user_id', userId);
+    } catch (e) {
+      throw Failure(e.toString(), 0);
+    }
+  }
 }

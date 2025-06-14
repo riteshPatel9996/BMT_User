@@ -23,8 +23,11 @@ import '../widgets/add_task.dart';
 import '../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
-  const TaskDetailsScreen({required this.service, super.key});
+  const TaskDetailsScreen({
+  required this.categoryId
+  ,required this.service, super.key});
   final ServiceModel service;
+  final int categoryId;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +60,7 @@ class TaskDetailsScreen extends StatelessWidget {
                   ),
                 ),
                 TaskDetails(
+                  categoryId: categoryId,
                   service: service,
                   scrollController: scrollController,
                 ),
@@ -70,11 +74,13 @@ class TaskDetailsScreen extends StatelessWidget {
 class TaskDetails extends ConsumerStatefulWidget {
   const TaskDetails({
     required this.service, 
+    required this.categoryId,
     required this.scrollController,
     super.key
   });
   
   final ServiceModel service;
+  final int categoryId;
   final ScrollController scrollController;
 
   @override
@@ -149,7 +155,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
           ),
           Align(
               alignment: Alignment.bottomCenter,
-              child: _buildAddTaskButton(context)),
+              child: _buildAddTaskButton(context,widget.categoryId)),
         ],
       ),
     );
@@ -420,7 +426,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
     );
   }
 
-  Widget _buildAddTaskButton(BuildContext context) {
+  Widget _buildAddTaskButton(BuildContext context, int categoryId) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: SizedBox(
@@ -442,6 +448,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                 Navigator.pop(context);
                       _isLoadingNotifier.value = true;
                       await AddTaskModelSheet.showConditionally(
+                        categoryId: categoryId,
                         context: context,
                         ref: ref,
                         service: widget.service,

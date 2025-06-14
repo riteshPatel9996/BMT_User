@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:bookmytask/feature/profile/model/post_booking_addons_pricing_model.dart';
+import 'package:bookmytask/feature/profile/model/reschedule_booking_model.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
@@ -20,6 +21,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/http/http_service.dart';
 import '../../profile/model/booking_otp.dart';
+import '../../profile/model/cancel_boking_model.dart';
 import '../../profile/model/user_action_booking.dart';
 import '../../profile/model/booking_addon.dart';
 
@@ -351,6 +353,7 @@ class TaskRepositoryImpl implements TaskRepository {
         'assigned_taskman': booking?.assignedTaskman ?? 1,
         'addon_ids': booking?.addonIds ?? [],
         'package_booking_id': booking?.packageBookingId,
+        "category_id":booking?.categoryId
       };
       debugPrint("Request Body: $requestBody");
 
@@ -631,22 +634,27 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   //OTP verification and addons after booking=============================================================
+
   @override
   Stream<BookingOtp?> streamBookingOtp({
     required int bookingId,
     required String action,
+     String? status,
   }) {
     return supabaseDatabase
         .from('booking_otp')
         .stream(primaryKey: ['id'])
         .map((rows) {
       final filtered = rows.where((row) =>
-      row['booking_id'] == bookingId && row['action'] == action).toList();
+      row['booking_id'] == bookingId &&
+          row['action'] == action  &&
+           (  status == null || row['status'] == status)
+
+      ).toList();
       if (filtered.isEmpty) return null;
       return BookingOtp.fromJson(filtered.first);
     });
   }
-
   @override
   Stream<List<UserBookingAction>> streamUserActionsBooking({
     required int bookingId,
@@ -774,4 +782,60 @@ class TaskRepositoryImpl implements TaskRepository {
           Failure('Exception occurred while updating booking: $e', 500));
     }
   }
+
+  @override
+  Future<Either<Failure, BookingCancellationResponse>> cancelBookingApi({
+    required int bookingId,
+  }) async {
+    try {
+      final response = await httpService.post(
+        url: '/cancel_booking',
+        data: {'booking_id': bookingId},
+      );
+      return response.fold(
+            (failure) => Left(failure),
+            (success) {
+          if (success.data['error'] != null) {
+            return Left(Failure(success.data['error'], 400));
+          }
+          final cancellationResponse = BookingCancellationResponse.fromJson(success.data);
+          return Right(cancellationResponse);
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Failed to cancel booking: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, BookingRescheduleResponse>> rescheduleBookingApi({
+    required int bookingId,
+    required DateTime newScheduleSlot,
+  }) async {
+    try {
+      final response = await httpService.post(
+        url: '/reschedule_booking',
+        data: {
+          'booking_id': bookingId,
+          'new_schedule_slot': newScheduleSlot.toUtc().toIso8601String(),
+        },
+      );
+
+      return response.fold(
+            (failure) => Left(failure),
+            (success) {
+          // Handle error responses that come with 200 status but contain error field
+          if (success.data['error'] != null) {
+            return Left(Failure(success.data['error'], 400));
+          }
+
+          final rescheduleResponse = BookingRescheduleResponse.fromJson(success.data);
+          return Right(rescheduleResponse);
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Failed to reschedule booking: $e', 500));
+    }
+  }
+
 }

@@ -3,11 +3,12 @@ import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import '../model/booking_otp.dart';
 
 // Real-time OTP provider using repository stream methods
-final bookingOtpRealtimeProvider = StreamProvider.family<BookingOtp?, ({int bookingId, String action})>(
+final bookingOtpRealtimeProvider = StreamProvider.family<BookingOtp?, ({int bookingId, String action,String active})>(
       (ref, params) {
     return ref.watch(taskRepositoryProvider).streamBookingOtp(
       bookingId: params.bookingId,
       action: params.action,
+      status: params.active
     );
   },
 );
@@ -52,6 +53,7 @@ final addonVerificationOtpProvider = StreamProvider.family<BookingOtp?, int>(
     return ref.watch(taskRepositoryProvider).streamBookingOtp(
       bookingId: bookingId,
       action: 'addon',
+        status: "active"
     );
   },
 );

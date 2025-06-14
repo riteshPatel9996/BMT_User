@@ -175,10 +175,7 @@ class _BookingCardState extends State<BookingCard> {
           Row(
             children: [
               OutlinedButton(
-                onPressed: () {
-                  context.router.push(BookingDetailsRoute(bookingId:widget.bookingId));
-
-                },
+                onPressed: widget.onBookingDetails,
                 style: ElevatedButton.styleFrom(
                   side: const BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(

@@ -30,4 +30,5 @@ abstract class ProfileRepository {
 
   Future<void> addRating(RatingModel rating);
 
+  Future<void> updateNote({ required int bookingId,required String userId,required String note});
 }
