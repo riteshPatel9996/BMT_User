@@ -8,6 +8,10 @@ import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../auth/screens/otp_verification_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import '../../task/repositories/task_repository.dart';
+import '../../task/providers/fetch_booking_confirmed.dart';
 
 class ClubCard extends StatelessWidget {
   const ClubCard({super.key});
@@ -40,36 +44,39 @@ class ClubCard extends StatelessWidget {
                 ?.copyWith(color: Colors.white, fontSize: 14),
           ),
           verticalSpaceRegular,
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: List.generate(8, (index) {
-            return Padding(
-              padding: const EdgeInsets.only(right: 10.0),
-              child: Container(
-                height: 80,
-                width: 80,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.white),
-                  borderRadius: BorderRadius.circular(8),
-                  image: const DecorationImage(
-                    image: AssetImage(AppPaths.livingHome), // dynamic image list
-                    fit: BoxFit.cover,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: List.generate(8, (index) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 10.0),
+                  child: Container(
+                    height: 80,
+                    width: 80,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.white),
+                      borderRadius: BorderRadius.circular(8),
+                      image: const DecorationImage(
+                        image: AssetImage(
+                            AppPaths.livingHome), // dynamic image list
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            );
-          }),
-        ),
-      ),
+                );
+              }),
+            ),
+          ),
           verticalSpaceRegular,
           Row(
             children: [
               Text(
                 "Explore benefits",
-                style: appTextTheme.bodyMedium
-                    ?.copyWith(color: Colors.white, fontSize: 16,decoration: TextDecoration.underline),
+                style: appTextTheme.bodyMedium?.copyWith(
+                    color: Colors.white,
+                    fontSize: 16,
+                    decoration: TextDecoration.underline),
               ),
               horizontalSpaceTiny,
               const Icon(Icons.arrow_forward_ios_rounded,
@@ -83,7 +90,7 @@ class ClubCard extends StatelessWidget {
 }
 
 class BmtAssuranceWidget extends StatelessWidget {
-   BmtAssuranceWidget({this.isWeb=false ,super.key});
+  BmtAssuranceWidget({this.isWeb = false, super.key});
   bool? isWeb;
 
   @override
@@ -91,8 +98,11 @@ class BmtAssuranceWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color:isWeb==true ? Colors.white : const Color(0XFFF2F2F2),
-        border: Border.all(width: 1,color:isWeb==true ? Color(0xff6A6A6A):const Color(0XFFF2F2F2),),
+        color: isWeb == true ? Colors.white : const Color(0XFFF2F2F2),
+        border: Border.all(
+          width: 1,
+          color: isWeb == true ? Color(0xff6A6A6A) : const Color(0XFFF2F2F2),
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -184,9 +194,13 @@ class BmtAssuranceWidget extends StatelessWidget {
 
 class CancellationBottomSheet {
   final BuildContext context;
+  final VoidCallback? onReschedule;
+  final int? bookingId;
 
   CancellationBottomSheet({
     required this.context,
+    this.onReschedule,
+    this.bookingId,
   });
 
   void show() {
@@ -262,7 +276,12 @@ class CancellationBottomSheet {
                     child: OutlinedButton(
                       onPressed: () {
                         Navigator.pop(context);
-                        CancelBottomSheet(context: context).show();
+                        if (bookingId != null) {
+                          CancelBottomSheet(
+                            context: context,
+                            bookingId: bookingId!,
+                          ).show();
+                        }
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.red,
@@ -284,8 +303,9 @@ class CancellationBottomSheet {
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.pop(context);
-                        RescheduleBottomSheet(context: context)
-                            .rescheduleBottom();
+                        if (onReschedule != null) {
+                          onReschedule!();
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6A1B9A),
@@ -341,203 +361,22 @@ class RescheduleBottomSheet {
       },
     );
   }
-
-  void rescheduleBottom() {
-    int selectedDateIndex = 0;
-    int selectedTimeIndex = -1;
-    final now = DateTime.now();
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return SymmetricPadding(
-              vertical: 24,
-              horizontal: 16,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Select your preferred date',
-                    style: appTextTheme.titleMedium?.copyWith(
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  verticalSpaceMedium,
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: List.generate(
-                        5,
-                        (index) {
-                          final date = now.add(Duration(days: index));
-                          final isSelected = index == selectedDateIndex;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: InkWell(
-                              onTap: () {
-                                setState(() {
-                                  selectedDateIndex = index;
-                                });
-                              },
-                              child: Container(
-                                width: 64,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? AppColors.primary
-                                      : const Color(0xFFF2F2F2),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      '${date.day}',
-                                      style: appTextTheme.titleSmall?.copyWith(
-                                        color: isSelected
-                                            ? Colors.white
-                                            : Colors.black54,
-                                      ),
-                                    ),
-                                    Text(
-                                      _getDayName(date.weekday),
-                                      style:
-                                          appTextTheme.headlineSmall?.copyWith(
-                                        color: isSelected
-                                            ? Colors.white
-                                            : Colors.black54,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  verticalSpaceMedium,
-                  Text(
-                    'Select task start time',
-                    style: appTextTheme.titleMedium?.copyWith(
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  verticalSpaceMedium,
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                      childAspectRatio: 2,
-                    ),
-                    itemCount: 16, // 4 rows of time slots
-                    itemBuilder: (context, index) {
-                      final isSelected = index == selectedTimeIndex;
-                      return InkWell(
-                        onTap: () {
-                          setState(() {
-                            selectedTimeIndex = index;
-                          });
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : const Color(0xFFE0E0E0),
-                            ),
-                            color: isSelected
-                                ? AppColors.primary.withOpacity(0.1)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Center(
-                            child: Text(
-                              '01:30 PM',
-                              style: appTextTheme.headlineSmall?.copyWith(
-                                color: isSelected
-                                    ? AppColors.primary
-                                    : Colors.black54,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  verticalSpaceMedium,
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      child: Text(
-                        'Proceed',
-                        style: appTextTheme.displaySmall?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  String _getDayName(int weekday) {
-    switch (weekday) {
-      case DateTime.monday:
-        return 'Mon';
-      case DateTime.tuesday:
-        return 'Tue';
-      case DateTime.wednesday:
-        return 'Wed';
-      case DateTime.thursday:
-        return 'Thu';
-      case DateTime.friday:
-        return 'Fri';
-      case DateTime.saturday:
-        return 'Sat';
-      case DateTime.sunday:
-        return 'Sun';
-      default:
-        return '';
-    }
-  }
 }
 
-class CancelBottomSheet {
+class CancelBottomSheet extends ConsumerStatefulWidget {
   final BuildContext context;
+  final int bookingId;
+  final VoidCallback? onBookingCanceled;
 
-  CancelBottomSheet({
+  const CancelBottomSheet({
     required this.context,
+    required this.bookingId,
+    this.onBookingCanceled,
+    super.key,
   });
+
+  @override
+  ConsumerState<CancelBottomSheet> createState() => _CancelBottomSheetState();
 
   void show() {
     showModalBottomSheet(
@@ -545,79 +384,162 @@ class CancelBottomSheet {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) {
-        return SymmetricPadding(
-          vertical: 24,
-          horizontal: 16,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Why?🥺',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                ),
-              ),
-              verticalSpaceRegular,
-              Text(
-                'Our cancellation policy:',
-                style: appTextTheme.titleSmall?.copyWith(
-                  color: const Color(0xFF6A6A6A),
-                ),
-              ),
-              Text(
-                "You can cancel or reschedule for free if you do it more than 3 hours before the service or if a task man hasn't been assigned yet. If not, a fee will apply.",
-                style: appTextTheme.headlineSmall?.copyWith(
-                  color: const Color(0xFF6A6A6A),
-                ),
-              ),
-              verticalSpaceRegular,
-              GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                  showDialog(
-                    context: context,
-                    barrierColor: Colors.black54,
-                    builder: (context) => const CancellationPolicyDialog(),
-                  );
-                },
-                child: Text(
-                  'Learn more',
-                  style: appTextTheme.headlineSmall?.copyWith(
-                    color: const Color(0xFF6A6A6A),
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
-              ),
-              verticalSpaceRegular,
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    VerifyModalSheet.show(context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.red),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    'Cancel booking',
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: Colors.red,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+      builder: (context) => this,
+    );
+  }
+}
+
+class _CancelBottomSheetState extends ConsumerState<CancelBottomSheet> {
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _isLoadingNotifier.dispose();
+    super.dispose();
+  }
+
+  Future<void> _cancelBooking() async {
+    _isLoadingNotifier.value = true;
+
+    try {
+      final result = await ref.read(taskRepositoryProvider).cancelBookingApi(
+            bookingId: widget.bookingId,
+          );
+
+      result.fold(
+        (failure) {
+          _showErrorMessage('Failed to cancel booking: ${failure.message}');
+        },
+        (success) {
+          if (success.success == true) {
+            _showSuccessMessage('Booking canceled successfully!');
+            // Invalidate the provider to refresh booking data
+            ref.invalidate(bookingConfirmedProvider(widget.bookingId));
+            // Close the modal
+            Navigator.of(context).pop();
+            // Call the callback if provided after a small delay
+            Future.delayed(const Duration(milliseconds: 100), () {
+              widget.onBookingCanceled?.call();
+            });
+          } else {
+            _showErrorMessage(success.message ?? 'Failed to cancel booking');
+          }
+        },
+      );
+    } catch (e) {
+      _showErrorMessage('An error occurred: ${e.toString()}');
+    } finally {
+      _isLoadingNotifier.value = false;
+    }
+  }
+
+  void _showErrorMessage(String message) {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_LONG,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: Colors.red,
+      textColor: Colors.white,
+    );
+  }
+
+  void _showSuccessMessage(String message) {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: Colors.green,
+      textColor: Colors.white,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SymmetricPadding(
+      vertical: 24,
+      horizontal: 16,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Why?🥺',
+            style: appTextTheme.titleMedium?.copyWith(
+              color: AppColors.primary,
+            ),
           ),
-        );
-      },
+          verticalSpaceRegular,
+          Text(
+            'Our cancellation policy:',
+            style: appTextTheme.titleSmall?.copyWith(
+              color: const Color(0xFF6A6A6A),
+            ),
+          ),
+          Text(
+            "You can cancel or reschedule for free if you do it more than 3 hours before the service or if a task man hasn't been assigned yet. If not, a fee will apply.",
+            style: appTextTheme.headlineSmall?.copyWith(
+              color: const Color(0xFF6A6A6A),
+            ),
+          ),
+          verticalSpaceRegular,
+          GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+              showDialog(
+                context: context,
+                barrierColor: Colors.black54,
+                builder: (context) => const CancellationPolicyDialog(),
+              );
+            },
+            child: Text(
+              'Learn more',
+              style: appTextTheme.headlineSmall?.copyWith(
+                color: const Color(0xFF6A6A6A),
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+          verticalSpaceRegular,
+          SizedBox(
+            width: double.infinity,
+            child: ValueListenableBuilder<bool>(
+                valueListenable: _isLoadingNotifier,
+                builder: (context, isLoading, _) {
+                  return ElevatedButton(
+                    onPressed: isLoading
+                        ? null
+                        : () async {
+                            await _cancelBooking();
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.red),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.red,
+                              strokeWidth: 2.0,
+                            ),
+                          )
+                        : Text(
+                            'Cancel booking',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: Colors.red,
+                              fontSize: 16,
+                            ),
+                          ),
+                  );
+                }),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -699,15 +621,17 @@ class SupportButtonsWidget extends StatelessWidget {
 }
 
 class PlanDetailsSection extends StatelessWidget {
-   PlanDetailsSection({required this.service ,required this.price,super.key});
+  PlanDetailsSection({required this.service, required this.price, super.key});
   final String service;
   final String price;
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: kIsWeb ? null :const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      padding: kIsWeb
+          ? null
+          : const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
-        color: kIsWeb ? Colors.white: const Color(0XFFF2F2F2),
+        color: kIsWeb ? Colors.white : const Color(0XFFF2F2F2),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -717,7 +641,9 @@ class PlanDetailsSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                kIsWeb ?service ?? "Electrical / Plumbing / Gardening / Carpentry" : price ?? "₹1100",
+                kIsWeb
+                    ? service ?? "Electrical / Plumbing / Gardening / Carpentry"
+                    : price ?? "₹1100",
                 style: appTextTheme.headlineSmall
                     ?.copyWith(color: Color(0xff6A6A6A)),
               ),
@@ -747,7 +673,7 @@ class PlanDetailsSection extends StatelessWidget {
           ),
           verticalSpaceSmall,
           Text(
-            "You’ve used 2 hours of service",
+            "You've used 2 hours of service",
             style: appTextTheme.labelMedium?.copyWith(color: AppColors.primary),
           ),
         ],
@@ -756,14 +682,14 @@ class PlanDetailsSection extends StatelessWidget {
   }
 }
 
-
 class CancellationPolicyDialog extends StatefulWidget {
   const CancellationPolicyDialog({
     super.key,
   });
 
   @override
-  State<CancellationPolicyDialog> createState() => _CancellationPolicyDialogState();
+  State<CancellationPolicyDialog> createState() =>
+      _CancellationPolicyDialogState();
 }
 
 class _CancellationPolicyDialogState extends State<CancellationPolicyDialog> {
@@ -862,28 +788,31 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
                   verticalSpaceMedium,
                   Text(
                     'We understand in some cases you may need to cancel or reschedule a Scheduled Task, please refer our Terms of Service for details of the Cancellation and Rescheduling Policy.',
-                    style: appTextTheme.displaySmall?.copyWith(color: Colors.black),
+                    style: appTextTheme.displaySmall
+                        ?.copyWith(color: Colors.black),
                   ),
-                  
-         verticalSpaceRegular,
-                  
+
+                  verticalSpaceRegular,
+
                   // Policy Table
                   Stack(
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.thirdColor, width: 1),
+                          border:
+                              Border.all(color: AppColors.thirdColor, width: 1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
                           children: [
                             // Header row
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 20),
                               decoration: const BoxDecoration(
-                            
                                 border: Border(
-                                  bottom: BorderSide(color: AppColors.thirdColor, width: 1),
+                                  bottom: BorderSide(
+                                      color: AppColors.thirdColor, width: 1),
                                 ),
                                 borderRadius: BorderRadius.only(
                                   topLeft: Radius.circular(12),
@@ -895,17 +824,22 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
                                   Expanded(
                                     child: Text(
                                       'Cancel or Reschedule Task',
-                                      style: appTextTheme.displaySmall?.copyWith(fontWeight: FontWeight.w500,color: AppColors.secondary),
+                                      style: appTextTheme.displaySmall
+                                          ?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.secondary),
                                     ),
                                   ),
                                   Text(
                                     'Charges',
-                                    style: appTextTheme.displaySmall?.copyWith(fontWeight: FontWeight.w500,color: AppColors.secondary),
+                                    style: appTextTheme.displaySmall?.copyWith(
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.secondary),
                                   ),
                                 ],
                               ),
                             ),
-                            
+
                             // Policy rows
                             _buildPolicyRow(
                               '3 Hours prior to the scheduled time',
@@ -929,7 +863,8 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
                       Positioned(
                         top: 1,
                         bottom: 1,
-                        right: MediaQuery.of(context).size.width * 0.25, // Adjust this value to position between columns
+                        right: MediaQuery.of(context).size.width *
+                            0.25, // Adjust this value to position between columns
                         child: Container(
                           width: 1,
                           color: AppColors.thirdColor,
@@ -941,53 +876,60 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
                   // Refunds Section
                   Text(
                     'Refunds',
-                    style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary, fontWeight: FontWeight.w500),
+                    style: appTextTheme.displaySmall?.copyWith(
+                        color: AppColors.secondary,
+                        fontWeight: FontWeight.w500),
                   ),
-                   Text(
+                  Text(
                     'A refund request shall be processed within 10 working days, after completion of verification and confirmation of approval of the refund as per our Refund Policy.',
-                    style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary),
+                    style: appTextTheme.displaySmall
+                        ?.copyWith(color: AppColors.secondary),
                   ),
                   verticalSpaceRegular,
                   // Warranty Section
                   Text(
                     'Warranty',
-                      style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary, fontWeight: FontWeight.w500),
+                    style: appTextTheme.displaySmall?.copyWith(
+                        color: AppColors.secondary,
+                        fontWeight: FontWeight.w500),
                   ),
                   Text(
                     'All services undertaken by BookMyTask which are covered in the Warranty Policy will carry a warranty period as may be specified by BookMyTask for the Services offered. Warranty is restricted to the labour service only and any materials or consumables used in the warranty will be chargeable.',
-                    style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary),
+                    style: appTextTheme.displaySmall
+                        ?.copyWith(color: AppColors.secondary),
                   ),
                   verticalSpaceRegular,
                 ],
               ),
             ),
           ),
-          
-    SymmetricPadding.horizontal(
-      child: ElevatedButton(
-        onPressed: (){
-          Navigator.pop(context);
-        },
-        child: Text(
-          'Got it!',
-          style: appTextTheme.bodyMedium,
-        ),
-      ),
-    ) 
+          SymmetricPadding.horizontal(
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text(
+                'Got it!',
+                style: appTextTheme.bodyMedium,
+              ),
+            ),
+          )
         ],
       ),
     );
   }
-  
-  Widget _buildPolicyRow(String condition, String charge, {required bool showBorder}) {
+
+  Widget _buildPolicyRow(String condition, String charge,
+      {required bool showBorder}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:showBorder == false ? BorderRadius.circular(12) : null,
-        border: showBorder 
-          ? const Border(bottom: BorderSide(color: AppColors.thirdColor, width: 1))
-          : null,
+        borderRadius: showBorder == false ? BorderRadius.circular(12) : null,
+        border: showBorder
+            ? const Border(
+                bottom: BorderSide(color: AppColors.thirdColor, width: 1))
+            : null,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -995,12 +937,14 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
           Expanded(
             child: Text(
               condition,
-              style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary),
+              style: appTextTheme.displaySmall
+                  ?.copyWith(color: AppColors.secondary),
             ),
           ),
           Text(
             charge,
-            style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary),
+            style:
+                appTextTheme.displaySmall?.copyWith(color: AppColors.secondary),
           ),
         ],
       ),

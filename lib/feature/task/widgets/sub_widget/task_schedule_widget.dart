@@ -7,16 +7,21 @@ import 'package:intl/intl.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/booking_notifier.dart';
-
-import 'package:bookmytask/core/theme/app_colors.dart';
-import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../repositories/task_repository.dart';
+import '../../providers/fetch_booking_confirmed.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 class TaskScheduleModelSheet extends StatefulWidget {
-  const TaskScheduleModelSheet({super.key});
+  const TaskScheduleModelSheet({
+    this.isRescheduling = false,
+    this.bookingId,
+    this.currentScheduleTime,
+    super.key,
+  });
+  
+  final bool isRescheduling;
+  final int? bookingId;
+  final DateTime? currentScheduleTime;
 
   @override
   State<TaskScheduleModelSheet> createState() => _TaskScheduleModelSheetState();
@@ -65,6 +70,9 @@ class _TaskScheduleModelSheetState extends State<TaskScheduleModelSheet> {
               ),
               TaskScheduleContent(
                 scrollController: scrollController,
+                isRescheduling: widget.isRescheduling,
+                bookingId: widget.bookingId,
+                currentScheduleTime: widget.currentScheduleTime,
               ),
             ],
           );
@@ -75,8 +83,18 @@ class _TaskScheduleModelSheetState extends State<TaskScheduleModelSheet> {
 }
 
 class TaskScheduleContent extends ConsumerStatefulWidget {
-  const TaskScheduleContent({required this.scrollController, super.key});
+  const TaskScheduleContent({
+    required this.scrollController,
+    this.isRescheduling = false,
+    this.bookingId,
+    this.currentScheduleTime,
+    super.key,
+  });
+  
   final ScrollController scrollController;
+  final bool isRescheduling;
+  final int? bookingId;
+  final DateTime? currentScheduleTime;
 
   @override
   ConsumerState<TaskScheduleContent> createState() =>
@@ -91,6 +109,8 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
   late int selectedDateIndex;
   late int selectedTimeIndex;
   late List<bool> timeSlotEnabled;
+  
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
   @override
   void initState() {
@@ -219,7 +239,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
     }
   }
 
-  void _onProceed() {
+  Future<void> _onProceed() async {
     if (selectedTimeIndex < 0) return;
 
     final selectedTime = timeSlots[selectedTimeIndex];
@@ -250,13 +270,81 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
       minute,
     );
 
-    ref.read(bookingProvider.notifier).updateTaskSchedule(scheduledDateTime);
+    // If in reschedule mode, handle reschedule API call
+    if (widget.isRescheduling) {
+        _isLoadingNotifier.value = true;
+      
+      try {
+        final currentTime = DateTime.now();
+        
+        if (scheduledDateTime.isBefore(currentTime)) {
+          _showErrorMessage('New schedule time must be in the future');
+          return;
+        }
+        if (widget.currentScheduleTime != null &&
+            scheduledDateTime.isAtSameMomentAs(widget.currentScheduleTime!)) {
+          _showErrorMessage('Please select a different time to reschedule');
+          return;
+        }
+        
+        if (widget.bookingId != null) {
+          final rescheduleResult = await ref.read(taskRepositoryProvider).rescheduleBookingApi(
+            bookingId: widget.bookingId!,
+            newScheduleSlot: scheduledDateTime,
+          );
+          
+          rescheduleResult.fold(
+            (failure) {
+              _showErrorMessage('Failed to reschedule: ${failure.message}');
+            },
+            (success) {
+              if (success.success == true) {
+                ref.invalidate(bookingConfirmedProvider(widget.bookingId!));
+                _showSuccessMessage('Task rescheduled successfully!');
+                if (mounted) {
+                  Navigator.pop(context, {'rescheduled': true});
+                }
+              } else {
+                _showErrorMessage(success.message ?? 'Failed to reschedule the task');
+              }
+            },
+          );
+        }
+      } catch (e) {
+        _showErrorMessage('An error occurred: ${e.toString()}');
+      } finally {
+        if (mounted) {
+            _isLoadingNotifier.value = false;
+        }
+      }
+    } else {
+      ref.read(bookingProvider.notifier).updateTaskSchedule(scheduledDateTime);
+      Navigator.pop(context, {
+        'date': selectedDate,
+        'time': selectedTime,
+        'dateTime': scheduledDateTime,
+      });
+    }
+  }
 
-    Navigator.pop(context, {
-      'date': selectedDate,
-      'time': selectedTime,
-      'dateTime': scheduledDateTime,
-    });
+  void _showErrorMessage(String message) {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_LONG,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: Colors.red,
+      textColor: Colors.white,
+    );
+  }
+  
+  void _showSuccessMessage(String message) {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: Colors.green,
+      textColor: Colors.white,
+    );
   }
 
   String _getDayName(int weekday) {
@@ -444,21 +532,35 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
             vertical: 24,
             child: SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                onPressed: selectedTimeIndex >= 0 ? _onProceed : null,
-                child: Text(
-                  'Proceed',
-                  style: appTextTheme.bodyMedium?.copyWith(
-                    color: Colors.white,
-                  ),
-                ),
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _isLoadingNotifier,
+                builder: (context, isLoading, _) {
+                  return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    onPressed: (selectedTimeIndex >= 0 && !isLoading) ? _onProceed : null,
+                    child: isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.0,
+                            ),
+                          )
+                        : Text(
+                            widget.isRescheduling ? 'Reschedule Task' : 'Proceed',
+                            style: appTextTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                  );
+                }
               ),
             ),
           ),

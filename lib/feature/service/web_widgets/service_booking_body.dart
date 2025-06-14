@@ -126,7 +126,9 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
           child: Column(
             children: [
               TaskDetailsSection(
-                service: ServiceModel(),
+
+                service: ServiceModel(), categoryId: 2,
+
               ),
               const Padding(
                 padding: EdgeInsets.all(16),

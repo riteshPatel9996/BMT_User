@@ -40,6 +40,7 @@ class YourTaskList extends ConsumerStatefulWidget {
       this.canEditAddons = true,
       this.packageId,
       this.isFromPackage = false,
+      required this.categoryId,
       super.key});
   final ServiceModel? service;
   final int? optionId;
@@ -47,6 +48,7 @@ class YourTaskList extends ConsumerStatefulWidget {
   final bool canEditAddons;
   final int? packageId;
   final bool isFromPackage;
+  final int categoryId;
 
   @override
   ConsumerState<YourTaskList> createState() => _YourTaskListState();
@@ -170,7 +172,8 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                         verticalSpaceRegular,
                         TaskDetailsSection(
                             service: widget.service,
-                            canEditAddons: widget.canEditAddons),
+                            canEditAddons: widget.canEditAddons,
+                            categoryId: widget.categoryId),
                         verticalSpaceRegular,
                         const ClubCardTask(),
                         verticalSpaceRegular,
@@ -362,7 +365,9 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                                   ? addresses[0].id
                                                   : null);
 
+                                      print("Schedule time:===== ${bookingData.taskSchedule}");
                                       final booking = BookingModel(
+                                        categoryId: widget.categoryId,
                                         serviceId: widget.service?.id,
                                         addressId: addressId,
                                         scheduleSlot: bookingData.taskSchedule,
@@ -372,13 +377,10 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                                         pricingBreakdown:
                                             bookingData.priceBreakdown!,
                                       );
-
-                                      // Check if this is a package booking
                                       if (widget.isFromPackage &&
                                           widget.packageId != null) {
                                         // For packages, call bookPackageApi
-                                        print(
-                                            "🎯 Booking PACKAGE with packageId: ${widget.packageId}");
+
                                         ref
                                             .read(taskRepositoryProvider)
                                             .bookPackageApi(
@@ -539,9 +541,10 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
 
 class TaskDetailsSection extends ConsumerWidget {
   const TaskDetailsSection(
-      {required this.service, this.canEditAddons = true, super.key});
+      {required this.service, this.canEditAddons = true, required this.categoryId, super.key});
   final ServiceModel? service;
   final bool canEditAddons;
+  final int categoryId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -617,6 +620,7 @@ class TaskDetailsSection extends ConsumerWidget {
                                   service: service,
                                   isYourTaskList: true,
                                   currentAddons: bookingData.addons,
+                                  categoryId: categoryId,
                                 ),
                               );
 
