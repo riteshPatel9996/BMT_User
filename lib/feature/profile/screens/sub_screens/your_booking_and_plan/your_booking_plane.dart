@@ -150,40 +150,63 @@ class BookingsList extends ConsumerStatefulWidget {
 }
 
 class _BookingsListState extends ConsumerState<BookingsList> {
+  
+  String _formatStatus(String status) {
+    if (status == "pending_payment" || status == "payment_completed") {
+      return "Booked";
+    }
+    if (status.isEmpty) return status;
+    return status[0].toUpperCase() + status.substring(1).toLowerCase();
+  }
+
+  Future<void> _onRefresh() async {
+    ref.invalidate(fetchAllServiceBookingProfileProvider);
+    await ref.read(fetchAllServiceBookingProfileProvider(null).future);
+  }
+
   @override
   Widget build(BuildContext context) {
     final bookings = ref.watch(fetchAllServiceBookingProfileProvider(null));
     return bookings.when(
       data: (data) {
-        return ListView.builder(
-          physics: const BouncingScrollPhysics(),
-          scrollDirection: Axis.vertical,
-          itemCount: data.length,
-          itemBuilder: (context, index) {
-            final booking = data[index];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: BookingCard(
-                bookingId: booking.id ?? 0,
-                scheduleSlot: AppUtils.formatDateTime(booking.scheduleSlot!),
-                status: booking.status ?? "",
-                price: booking.pricingBreakdown.total.toString(),
-                rating:  booking.ratings?.rating?.toDouble(),
-                services: [
-                  ServiceInfo(
-                    icon: Icons.electrical_services,
-                    title: booking.category?.name ?? "",
-                    serviceName:
-                        booking.service?.name ?? "",
-                    time: "${booking.service?.avgDurationBookingDetails.toString()} hours"
+        return RefreshIndicator(
+          onRefresh: _onRefresh,
+          color: AppColors.primary,
+          backgroundColor: Colors.white,
+          strokeWidth: 3.0,
+          displacement: 40.0,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            scrollDirection: Axis.vertical,
+            itemCount: data.length,
+            itemBuilder: (context, index) {
+              final booking = data[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: BookingCard(
+                  bookingId: booking.id ?? 0,
+                  scheduleSlot: AppUtils.formatDateTime(booking.createdAt!),
+                  status: _formatStatus(booking.status ?? ""),
+                  price: booking.pricingBreakdown.total.toString(),
+                  rating:  booking.ratings,
+                  services: [
+                    ServiceInfo(
+                      icon: Icons.electrical_services,
+                      title: booking.category?.name ?? "",
+                      serviceName:
+                          booking.service?.name ?? "",
+                      time: "${booking.service?.avgDurationBookingDetails.toString()} hours"
 
-                  )
-                ],
-                onBookingDetails: () {},
-                onBookAgain: () {},
-              ),
-            );
-          },
+                    )
+                  ],
+                  onBookingDetails: () {},
+                  onBookAgain: () {},
+                ),
+              );
+            },
+          ),
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -492,7 +515,6 @@ class _CustomPlanCardState extends State<CustomPlanCard> {
                 backgroundColor: Colors.transparent,
                 builder: (context) => RatingDialog(
                   bookingId: widget.id,
-                  bookingDate: widget.date,
                 ),
               );
             },

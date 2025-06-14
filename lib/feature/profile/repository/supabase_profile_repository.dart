@@ -91,6 +91,7 @@ class SupabaseProfileRepository implements ProfileRepository {
   }
 
 
+
   @override
   Future<Either<Failure, List<ServiceBookingModel>>> fetchServicesBookings(int? packageId,
       String userId) async {
@@ -98,9 +99,9 @@ class SupabaseProfileRepository implements ProfileRepository {
       final response = await supabase
           .rpc('get_user_service_bookings', params: {'_user_id': userId, '_package_id': packageId})
           .select();
-      
       final bookings = response.map<ServiceBookingModel>((e) => ServiceBookingModel.fromJson(e)).toList();
-      
+      bookings.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+
       return Right(bookings);
     } catch (e) {
       return Left(Failure(e.toString(), 0));

@@ -75,7 +75,7 @@ FutureProvider.family<UserPackage, int>((ref, bookingId) async {
 
 
 final fetchAllServiceBookingProfileProvider =
-FutureProvider.family<List<ServiceBookingModel> ,int? >((ref,packageId) async {
+FutureProvider.family.autoDispose<List<ServiceBookingModel> ,int? >((ref,packageId) async {
   final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
   final result =
   await ref.watch(profileRepositoryProvider).fetchServicesBookings(packageId,userId!);

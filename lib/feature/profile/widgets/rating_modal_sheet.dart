@@ -1,10 +1,167 @@
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/app_utiles.dart';
 import '../../../core/utility/design_utility.dart';
+
+class RatingSuccessDialog extends StatefulWidget {
+ final RatingModel rating;
+
+  const RatingSuccessDialog({
+    super.key,
+    required this.rating,
+  });
+
+  @override
+  State<RatingSuccessDialog> createState() => _RatingSuccessDialogState();
+}
+
+class _RatingSuccessDialogState extends State<RatingSuccessDialog> {
+  late DraggableScrollableController _dragController;
+
+  @override
+  void initState() {
+    super.initState();
+    _dragController = DraggableScrollableController();
+  }
+
+  @override
+  void dispose() {
+    _dragController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: DraggableScrollableSheet(
+        initialChildSize: 0.5,
+        minChildSize: 0.5,
+        maxChildSize: 0.94,
+        snap: true,
+        snapSizes: const [0.5, 0.94],
+        builder: (context, scrollController) {
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -28,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 12),
+                    width: 48,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
+              ),
+                RatingSuccessDialogDetails(
+                  scrollController: scrollController,
+                  dragController: _dragController,
+                  rating: widget.rating
+                ),
+              ],
+            );
+          },
+        ),
+    );
+  }
+}
+
+class RatingSuccessDialogDetails extends ConsumerStatefulWidget {
+  const RatingSuccessDialogDetails({
+    required this.scrollController,
+    required this.dragController,
+    required this.rating,
+    super.key,
+  });
+
+  final ScrollController scrollController;
+  final DraggableScrollableController dragController;
+  final RatingModel rating;
+
+  @override
+  ConsumerState<RatingSuccessDialogDetails> createState() =>
+      _RatingSuccessDialogDetailsState();
+}
+
+class _RatingSuccessDialogDetailsState extends ConsumerState<RatingSuccessDialogDetails> {
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(left: 16,right: 16,top: 24,bottom: 8),
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.only(topLeft:Radius.circular(16), topRight: Radius.circular(16)),
+        color: Colors.white,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Booking #${widget.rating.bookingId}',
+            style: appTextTheme.titleMedium,),
+          verticalSpaceRegular,
+          Row(
+            children: [
+              Text(
+                'You rated ',
+                style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
+              ),
+              horizontalSpaceSmall,
+              Row(
+                children: List.generate(
+                  5,
+                      (index) => const Icon(
+                    Icons.star ,
+                    size: 24,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              Spacer(),
+              Text(widget.rating.createdAt.toString(),style: appTextTheme.labelMedium?.copyWith(color: const Color(0xff6A6A6A)),)
+            ],
+          ),
+          verticalSpaceMedium,
+          Text(
+            'Forem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicit udin lacus, ut interdum tellus elit sed risus. Maecenas eget condimentum velit, sit amet feugiat lectus. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per',
+            style: appTextTheme.headlineSmall?.copyWith(
+              color: const Color(0xFF6A6A6A),
+            ),
+          ),
+          verticalSpaceMedium,
+          Text(
+            "Thank you for your sweet words!♥️",
+            style: appTextTheme.bodyMedium?.copyWith(
+              color: AppColors.primary,
+            ),
+          ),
+          verticalSpaceMedium,
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              child:  Text("You're welcome!",style: appTextTheme.bodyMedium,),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 
 
 class RatingModalSheet extends StatelessWidget {
@@ -83,61 +240,8 @@ class RatingModalSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Booking #21938',
-            style: appTextTheme.titleMedium,),
-          verticalSpaceRegular,
-          Row(
-            children: [
-              Text(
-                'You rated ',
-                style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
-              ),
-              horizontalSpaceSmall,
-              Row(
-                children: List.generate(
-                  5,
-                  (index) => const Icon(
-                     Icons.star ,
-                    size: 24,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-              Spacer(),
-              Text("23 Jun",style: appTextTheme.labelMedium?.copyWith(color: const Color(0xff6A6A6A)),)
-            ],
-          ),
-          verticalSpaceMedium,
-          Text(
-            'Forem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicit udin lacus, ut interdum tellus elit sed risus. Maecenas eget condimentum velit, sit amet feugiat lectus. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per',
-            style: appTextTheme.headlineSmall?.copyWith(
-              color: const Color(0xFF6A6A6A),
-            ),
-          ),
-          verticalSpaceMedium,
-          Text(
-            "Thank you for your sweet words!♥️",
-            style: appTextTheme.bodyMedium?.copyWith(
-              color: AppColors.primary,
-            ),
-          ),
-          verticalSpaceMedium,
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              child:  Text("You're welcome!",style: appTextTheme.bodyMedium,),
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      children: [],
     );
   }
 }

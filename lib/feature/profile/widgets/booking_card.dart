@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/widgets/rating_modal_sheet.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_dialog.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,7 @@ class BookingCard extends StatefulWidget {
   final List<ServiceInfo> services;
   final VoidCallback onBookingDetails;
   final VoidCallback onBookAgain;
-  final double? rating;
+  final RatingModel? rating;
 
   const BookingCard({
     super.key,
@@ -39,8 +40,9 @@ class _BookingCardState extends State<BookingCard> {
 
   @override
   Widget build(BuildContext context) {
-    final displayRating = widget.rating ?? 0.0;
-    
+    final double displayRating = (widget.rating?.rating ?? 0).toDouble();
+
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -133,11 +135,17 @@ class _BookingCardState extends State<BookingCard> {
                   backgroundColor: Colors.transparent,
                   builder: (context) => RatingDialog(
                     bookingId: widget.bookingId,
-                    bookingDate: widget.scheduleSlot,
                   ),
                 );
               } else {
-                RatingModalSheet.show(context);
+                showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) => RatingSuccessDialog(
+             rating: widget.rating ?? RatingModel(),
+                ),
+                );
               }
             },
             child: Row(
