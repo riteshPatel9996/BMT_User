@@ -223,10 +223,11 @@ class _TaskCategoryAppBar extends StatelessWidget {
               horizontalSpaceMedium,
               InkWell(
                 onTap: (){
-                  final currentRoute = context.router.current.name;
-                  if (currentRoute != ProfileRoute.name) {
-                    context.router.replaceAll([const ProfileRoute()]);
-                  }
+                  // final currentRoute = context.router.current.name;
+                  // if (currentRoute != ProfileRoute.name) {
+                  //   context.router.replaceAll([const ProfileRoute()]);
+                  // }
+                  context.router.push(BottomNavBarRoute(currentIndex: 2));
                 },
                 child: const Icon(
                   Icons.person_outline,

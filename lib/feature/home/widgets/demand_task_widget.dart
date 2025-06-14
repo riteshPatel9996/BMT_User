@@ -55,26 +55,17 @@ class DemandTaskWidget extends StatelessWidget {
           ),
           verticalSpaceSmall,
           if (isMobile)
-            SizedBox(
-              height: 235, // Adjust this height as needed
-              child: ListView.builder(
+          SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                itemCount: 10,
-                itemBuilder: (context, index) {
+                child: Row(
+                    children: List.generate(15, (index) {
                   return const Padding(
-                    padding: EdgeInsets.only(right: 16.0),
-                    child: SizedBox(
-                      width: 160, // Adjust this width as needed
-
+                      padding: EdgeInsets.only(right: 12),
                       child: TaskCard(
                         isMobile: true,
                         isDiscounted: true,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            )
+                      ));
+                })))
           else
             GridView.builder(
               shrinkWrap: true,
