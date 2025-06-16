@@ -41,11 +41,11 @@ class _RatingSuccessDialogState extends State<RatingSuccessDialog> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DraggableScrollableSheet(
-        initialChildSize: 0.5,
-        minChildSize: 0.5,
-        maxChildSize: 0.94,
+        initialChildSize:widget.rating.description == null ? 0.3 : 0.5,
+        maxChildSize: widget.rating.description == null  ? 0.4 : 0.51,
+        minChildSize: widget.rating.description == null ? 0.3 : 0.5,
         snap: true,
-        snapSizes: const [0.5, 0.94],
+        snapSizes: widget.rating.description == null ? const [0.3, 0.4] : const [0.5,0.51],
         builder: (context, scrollController) {
           return Stack(
             clipBehavior: Clip.none,
@@ -140,14 +140,14 @@ class _RatingSuccessDialogDetailsState extends ConsumerState<RatingSuccessDialog
             ),
           ),
           ],
-          verticalSpaceMedium,
+          Spacer(),
           Text(
            widget.rating.rating! >2 ? "Thank you for your sweet words!♥️" : "We will Provide better service next time!♥️",
             style: appTextTheme.bodyMedium?.copyWith(
               color: AppColors.primary,
             ),
           ),
-          Spacer(),
+          verticalSpaceRegular,
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
