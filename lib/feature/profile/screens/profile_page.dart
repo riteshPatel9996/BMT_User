@@ -427,26 +427,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             );
                           },
                         ),
-                        // ProfileMenuItem(
-                        //   icon: SvgPaths.logout,
-                        //   title: "Logout",
-                        //   onTap: () async {
-                        //     final value =
-                        //         await ref.read(authRepositoryProvider).signOut();
-                        //     value.fold((l) {
-                        //       ScaffoldMessenger.of(context).showSnackBar(
-                        //         SnackBar(
-                        //           content: Text(
-                        //               "Error when try to login ${l.toString()}"),
-                        //           backgroundColor: Colors.red,
-                        //           behavior: SnackBarBehavior.floating,
-                        //         ),
-                        //       );
-                        //     }, (r) {
-                        //       context.router.replace(const EmailLoginRoute());
-                        //     });
-                        //   },
-                        // ),
                       ],
                     ),
                   ),
