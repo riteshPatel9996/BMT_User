@@ -291,7 +291,7 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
                 child: Row(
                   children: [
                     _pay(
-                        price: "${bookingData.priceBreakdown?.toPay}",
+                        price: "${bookingData.priceBreakdown?.toPay ?? '0'}",
                         onTap: () {
                           Navigator.push(
                               context,

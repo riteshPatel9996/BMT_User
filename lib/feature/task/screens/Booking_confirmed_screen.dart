@@ -370,47 +370,60 @@ class _BookingConfirmedScreenState
                       ?.copyWith(color: AppColors.primary),
                 ),
                 verticalSpaceRegular,
-                Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                (isPackage
+                    ? (packageDetails?.pricingBreakdown?.discountTotal != null &&
+                    packageDetails!.pricingBreakdown!.discountTotal! > 0)
+                    : (bookingDetails?.pricingBreakdown.discountTotal != null &&
+                    bookingDetails!.pricingBreakdown!.discountTotal! > 0))
+                    ? Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      gradient: isMembershipDiscountPackage ||isMembershipDiscountService ?  const LinearGradient(
+                      gradient: isMembershipDiscountPackage || isMembershipDiscountService
+                          ? const LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
                             Color(0xff61007D),
                             Color(0xffB000E3),
-                          ]) : null,
-                      color: isMembershipDiscountPackage || isMembershipDiscountService ? null : Colors.grey[300],
+                          ])
+                          : null,
+                      color: isMembershipDiscountPackage || isMembershipDiscountService
+                          ? null
+                          : Colors.grey[300],
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Text(
                       isPackage
                           ? isMembershipDiscountPackage
-                              ? "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
-                              : "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal}! "
+                          ? "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
+                          : "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal}! "
                           : isMembershipDiscountService
-                              ? "You saved ₹${bookingDetails?.pricingBreakdown.discountTotal?.toStringAsFixed(0)} with BMT club! "
-                              : "You saved ₹${bookingDetails?.pricingBreakdown.discountTotal}! ",
+                          ? "You saved ₹${bookingDetails?.pricingBreakdown.discountTotal?.toStringAsFixed(0)} with BMT club! "
+                          : "You saved ₹${bookingDetails?.pricingBreakdown.discountTotal}! ",
                       style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 15,
-                        decorationColor: const Color(0xFFF8AF3C),
-                        color: isMembershipDiscountPackage ||  isMembershipDiscountService? null : Colors.black87,
-                        foreground:isMembershipDiscountPackage || isMembershipDiscountService ? (Paint()
-                          ..shader = const LinearGradient(
-                            colors: [
-                              Color(0xFFFFEA75),
-                              Color(0xFFFEE66C),
-                              Color(0xFFFDD84E), // #FDD84E
-                              Color(0xFFF8AF3C), // #F8AF3C
-                              Color(0xFFBD7611), // #BD7611
-                            ],
-                            stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                          ).createShader(
-                            const Rect.fromLTWH(0.0, 0.0, 230.0, 50.0),
-                          )): null
+                          fontSize: 15,
+                          decorationColor: const Color(0xFFF8AF3C),
+                          color: isMembershipDiscountPackage || isMembershipDiscountService
+                              ? null
+                              : Colors.black87,
+                          foreground: isMembershipDiscountPackage || isMembershipDiscountService
+                              ? (Paint()
+                            ..shader = const LinearGradient(
+                              colors: [
+                                Color(0xFFFFEA75),
+                                Color(0xFFFEE66C),
+                                Color(0xFFFDD84E),
+                                Color(0xFFF8AF3C),
+                                Color(0xFFBD7611),
+                              ],
+                              stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                            ).createShader(
+                              const Rect.fromLTWH(0.0, 0.0, 230.0, 50.0),
+                            ))
+                              : null
                       ),
-                    )),
+                    ))
+                    : const SizedBox.shrink(),
                 verticalSpaceSmall,
                 Row(
                   children: [
@@ -481,10 +494,13 @@ class _BookingConfirmedScreenState
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('BMT Club discount',
+                        Text(
+                            isPackage
+                                ? (isMembershipDiscountPackage ? 'BMT Club discount' : 'General discount')
+                                : (isMembershipDiscountService ? 'BMT Club discount' : 'General discount'),
                             style: appTextTheme.titleSmall),
                         Text(
-                           isPackage ? '- ₹ ${packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)}':
+                            isPackage ? '- ₹ ${packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)}':
                             '- ₹ ${bookingDetails?.pricingBreakdown.discountTotal?.toStringAsFixed(0)}',
                             style: appTextTheme.titleSmall),
                       ],
@@ -499,12 +515,12 @@ class _BookingConfirmedScreenState
                             isPackage
                                 ? (packageDetails?.pricingBreakdown?.walletDeduction != null &&
                                 packageDetails!.pricingBreakdown!.walletDeduction! > 0
-                                ? '- ₹ ${packageDetails!.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
+                                ? '- ₹ ${packageDetails.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
                                 : '₹ ${packageDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}')
-                                : (bookingDetails?.pricingBreakdown?.walletDeduction != null &&
-                                bookingDetails!.pricingBreakdown!.walletDeduction! > 0
-                                ? '- ₹ ${bookingDetails!.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
-                                : '₹ ${bookingDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
+                                : (bookingDetails?.pricingBreakdown.walletDeduction != null &&
+                                bookingDetails!.pricingBreakdown.walletDeduction! > 0
+                                ? '- ₹ ${bookingDetails.pricingBreakdown.walletDeduction!.toStringAsFixed(0)}'
+                                : '₹ ${bookingDetails?.pricingBreakdown.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
                             style: appTextTheme.titleSmall
                         ),
                       ],
