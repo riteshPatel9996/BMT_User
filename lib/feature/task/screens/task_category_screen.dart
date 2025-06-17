@@ -59,13 +59,10 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
                           verticalSpaceRegular,
                           const TaskCategoryBanner(),
                           verticalSpaceRegular,
-                          const SymmetricPadding.horizontal(
-                              child
-                              : BmTaskAssuranceCard()),
+                          const SymmetricPadding.horizontal(child: BmTaskAssuranceCard()),
                           verticalSpaceRegular,
                            ServicesList(categoryId: widget.categoryId,tagId: tagIdToPass),
-                          AnotherServicesListings(
-                              width: MediaQuery.of(context).size.width),
+                          AnotherServicesListings(width: MediaQuery.of(context).size.width),
                           const DemandTaskWidget(),
                         ],
                       ),

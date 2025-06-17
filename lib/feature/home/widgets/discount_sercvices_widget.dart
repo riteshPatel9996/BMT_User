@@ -59,7 +59,7 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                     return GestureDetector(
                       onTap: () {
                         ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
-                        context.router.push( TaskCategoriesRoute(
+                      context.router.push( TaskCategoriesRoute(
                             categoryName: categories[index].name,
                             categoryId: categories[index].id));
                       },

@@ -2,6 +2,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/screens/your_task_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
@@ -9,7 +10,12 @@ import '../providers/fetch_addons_provider.dart';
 import '../models/addons_model.dart';
 
 class AddTaskModelSheet extends StatelessWidget {
-  const AddTaskModelSheet({this.service, this.isYourTaskList = false, this.currentAddons, required this.categoryId, super.key});
+  const AddTaskModelSheet(
+      {this.service,
+      this.isYourTaskList = false,
+      this.currentAddons,
+      required this.categoryId,
+      super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
   final List<AddOnModel>? currentAddons;
@@ -24,25 +30,61 @@ class AddTaskModelSheet extends StatelessWidget {
   }) async {
     if (isYourTaskList) {
       if (context.mounted) {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (context) {
-            return AddTaskModelSheet(
-              service: service,
-              isYourTaskList: isYourTaskList,
-              categoryId: categoryId,
-            );
-          },
-        );
+        if (kIsWeb) {
+          // Show as dialog for web
+          showDialog(
+            context: context,
+            barrierColor: Colors.black54,
+            builder: (context) {
+              return Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                child: Container(
+                  constraints:
+                      const BoxConstraints(maxWidth: 600, maxHeight: 700),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: AddTaskModelSheet(
+                    service: service,
+                    isYourTaskList: isYourTaskList,
+                    categoryId: categoryId,
+                  ),
+                ),
+              );
+            },
+          );
+        } else {
+          // Show as bottom sheet for mobile
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) {
+              return AddTaskModelSheet(
+                service: service,
+                isYourTaskList: isYourTaskList,
+                categoryId: categoryId,
+              );
+            },
+          );
+        }
       }
       return;
     }
 
     // Check if we should skip the modal for new tasks
     final shouldSkip = await _shouldSkipModal(ref, service);
-    
+
     if (shouldSkip) {
       // Navigate directly to YourTaskList with empty addons and no addon editing capability
       if (context.mounted) {
@@ -64,23 +106,60 @@ class AddTaskModelSheet extends StatelessWidget {
       }
     } else {
       if (context.mounted) {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (context) {
-            return AddTaskModelSheet(
-              service: service,
-              isYourTaskList: isYourTaskList,
-              categoryId: categoryId,
-            );
-          },
-        );
+        if (kIsWeb) {
+          // Show as dialog for web
+          showDialog(
+            context: context,
+            barrierColor: Colors.black54,
+            builder: (context) {
+              return Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                child: Container(
+                  constraints:
+                      const BoxConstraints(maxWidth: 600, maxHeight: 700),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: AddTaskModelSheet(
+                    service: service,
+                    isYourTaskList: isYourTaskList,
+                    categoryId: categoryId,
+                  ),
+                ),
+              );
+            },
+          );
+        } else {
+          // Show as bottom sheet for mobile
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) {
+              return AddTaskModelSheet(
+                service: service,
+                isYourTaskList: isYourTaskList,
+                categoryId: categoryId,
+              );
+            },
+          );
+        }
       }
     }
   }
 
-  static Future<bool> _shouldSkipModal(WidgetRef ref, ServiceModel? service) async {
+  static Future<bool> _shouldSkipModal(
+      WidgetRef ref, ServiceModel? service) async {
     try {
       final discountValue = service?.discountValue ?? 0;
       if (discountValue == 100) {
@@ -100,6 +179,25 @@ class AddTaskModelSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // For web, use a regular container instead of DraggableScrollableSheet
+    if (kIsWeb) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: AddTaskDetails(
+              isYourTaskList: isYourTaskList,
+              service: service,
+              scrollController: ScrollController(),
+              currentAddons: currentAddons,
+              categoryId: categoryId,
+            ),
+          ),
+        ],
+      );
+    }
+
+    // For mobile, use the existing DraggableScrollableSheet implementation
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DraggableScrollableSheet(
@@ -144,12 +242,13 @@ class AddTaskModelSheet extends StatelessWidget {
 }
 
 class AddTaskDetails extends ConsumerStatefulWidget {
-  const AddTaskDetails({this.service,
-    required this.scrollController,
-    this.isYourTaskList = false, 
-    this.currentAddons, 
-    required this.categoryId,
-    super.key});
+  const AddTaskDetails(
+      {this.service,
+      required this.scrollController,
+      this.isYourTaskList = false,
+      this.currentAddons,
+      required this.categoryId,
+      super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
   final ScrollController scrollController;
@@ -168,12 +267,12 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   @override
   void initState() {
     super.initState();
-    
+
     // Load current addons if editing existing task
     if (widget.isYourTaskList && widget.currentAddons != null) {
       tempSelectedAddons = List.from(widget.currentAddons!);
     }
-    
+
     // Handle free addons after the widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _handleFreeAddons();
@@ -181,8 +280,9 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   }
 
   Future<void> _handleFreeAddons() async {
-    final addOns = await ref.read(addOnsProvider(widget.service?.id ?? 0).future);
-    
+    final addOns =
+        await ref.read(addOnsProvider(widget.service?.id ?? 0).future);
+
     for (final addon in addOns) {
       if (addon.preBookingFinalPrice?.toInt() == 0) {
         // Only add to temporary list
@@ -213,174 +313,207 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (kIsWeb)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    widget.service?.name ?? "Electrical Service",
+                    style: appTextTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
             child: ListView(
               controller: widget.scrollController,
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(24.0),
               children: [
                 addOnsAsync.when(
                   data: (addOns) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(widget.service?.name ?? "Electrical Service",
-                            style: appTextTheme.titleMedium),
-                        verticalSpaceMedium,
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF2F2F2),
-                            borderRadius: BorderRadius.circular(12),
+                        if (!kIsWeb)
+                          Text(widget.service?.name ?? "Electrical Service",
+                              style: appTextTheme.titleMedium),
+                        if (!kIsWeb) verticalSpaceMedium,
+                        if ((widget.service?.discountValue ?? 0) > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16.0),
+                            child: Text(
+                              "Prebook and save ${widget.service?.discountValue}%",
+                              style: appTextTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if ((widget.service?.discountValue ?? 0) > 0)
-                                Text(
-                                    "Prebook and save ${widget.service?.discountValue}%",
-                                    style: appTextTheme.titleMedium),
-                              verticalSpaceSmall,
-                              ...addOns.map((addon) {
-                                final isSelected = tempSelectedAddons
-                                    .any((selectedAddon) => selectedAddon.id == addon.id);
-                                    
-                                final membershipType = addon.membershipType;
-                                Color? buttonColor;
-                                Gradient? buttonGradient;
+                        ...addOns.map((addon) {
+                          final isSelected = tempSelectedAddons.any(
+                              (selectedAddon) => selectedAddon.id == addon.id);
 
-                                if (membershipType == MembershipType.general) {
-                                  buttonColor = AppColors.primary;
-                                } else if (membershipType ==
-                                    MembershipType.enterprise) {
-                                  buttonColor = AppColors.secondary;
-                                } else if (membershipType ==
-                                    MembershipType.clubMembers) {
-                                  buttonGradient = const LinearGradient(
-                                    colors: [
-                                      Color(0xffFFEA75),
-                                      Color(0xffBD7611),
-                                    ],
-                                  );
-                                }else{
-                                  buttonColor =  AppColors.primary;
-                                }
+                          final membershipType = addon.membershipType;
+                          Color? buttonColor;
+                          Gradient? buttonGradient;
 
-                                return Column(
-                                  children: [
-                                    Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          color: Colors.white,
-                                          border: Border.all(
-                                              width: 1,
-                                              color: const Color(0xffCACACA))),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 16.0, horizontal: 16),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                          if (membershipType == MembershipType.general) {
+                            buttonColor = AppColors.greyColor3;
+                          } else if (membershipType ==
+                              MembershipType.enterprise) {
+                            buttonColor = AppColors.secondary;
+                          } else if (membershipType ==
+                              MembershipType.clubMembers) {
+                            buttonGradient = const LinearGradient(
+                              colors: [
+                                Color(0xffFFEA75),
+                                Color(0xffBD7611),
+                              ],
+                            );
+                          } else {
+                            buttonColor = AppColors.primary;
+                          }
+
+                          final isFree =
+                              addon.preBookingFinalPrice?.toInt() == 0;
+                          final buttonLabel = isFree
+                              ? "Free for you!"
+                              : isSelected
+                                  ? "Added"
+                                  : "Add to list";
+
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: Colors.white,
+                              border: Border.all(
+                                width: 1,
+                                color: const Color(0xffCACACA),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
                                           children: [
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    Text(
-                                                      addon.name ??
-                                                          "Spares Procurement",
-                                                      style: appTextTheme
-                                                          .titleSmall,
-                                                    ),
-                                                    horizontalSpaceTiny,
-                                                    const Icon(
-                                                      Icons.info_outline,
-                                                      color:
-                                                          AppColors.secondary,
-                                                      size: 16,
-                                                    )
-                                                  ],
+                                            Flexible(
+                                              child: Text(
+                                                addon.name ??
+                                                    "Spares Procurement",
+                                                style: appTextTheme.titleSmall
+                                                    ?.copyWith(
+                                                  fontWeight: FontWeight.w500,
                                                 ),
-                                                verticalSpaceRegular,
-                                                Row(
-                                                  children: [
-                                                    Text(
-                                                      "₹${addon.price?.toInt() ?? 0}",
-                                                      style: appTextTheme
-                                                          .headlineSmall
-                                                          ?.copyWith(
-                                                        decoration:
-                                                            TextDecoration
-                                                                .lineThrough,
-                                                        color:
-                                                            AppColors.secondary,
-                                                      ),
-                                                    ),
-                                                    horizontalSpaceSmall,
-                                                    Text(
-                                                      "₹${addon.preBookingFinalPrice?.toInt() ?? 0}",
-                                                      style: appTextTheme
-                                                          .headlineSmall
-                                                          ?.copyWith(
-                                                        color:
-                                                            AppColors.primary,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
-                                            InkWell(
-                                                onTap: addon.preBookingFinalPrice?.toInt() == 0 
-                                                    ? null  // Free add-ons can't be toggled (they're always selected)
-                                                    : () {
-                                                        setState(() {
-                                                          if (isSelected) {
-                                                            tempSelectedAddons.removeWhere((a) => a.id == addon.id);
-                                                          } else {
-                                                            tempSelectedAddons.add(addon);
-                                                          }
-                                                        });
-                                                    },
-                                                child: Container(
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal:
-                                                          isSelected || addon.preBookingFinalPrice?.toInt() == 0 ? 10 : 16,
-                                                      vertical: 16),
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(10),
-                                                    color: buttonColor,
-                                                    gradient: buttonGradient,
-                                                  ),
-                                                  child: Text(
-                                                    addon.preBookingFinalPrice?.toInt() == 0
-                                                        ? "Free for you!"
-                                                        : isSelected
-                                                            ? "Selected"
-                                                            : "Add to list",
-                                                    style: appTextTheme
-                                                        .headlineSmall
-                                                        ?.copyWith(
-                                                            color:membershipType == MembershipType.general && isSelected || addon.preBookingFinalPrice?.toInt() == 0
-                                                                ? AppColors.primary
-                                                                : Colors.white ,
-                                                    ),
-                                                  ),
-                                                )),
+                                            horizontalSpaceTiny,
+                                            const Icon(
+                                              Icons.info_outline,
+                                              color: AppColors.secondary,
+                                              size: 16,
+                                            )
                                           ],
+                                        ),
+                                        verticalSpaceRegular,
+                                        Row(
+                                          children: [
+                                            Text(
+                                              "₹${addon.price?.toInt() ?? 0}",
+                                              style: appTextTheme.headlineSmall
+                                                  ?.copyWith(
+                                                decoration:
+                                                    TextDecoration.lineThrough,
+                                                color: AppColors.secondary,
+                                              ),
+                                            ),
+                                            horizontalSpaceSmall,
+                                            Text(
+                                              "₹${addon.preBookingFinalPrice?.toInt() ?? 0}",
+                                              style: appTextTheme.headlineSmall
+                                                  ?.copyWith(
+                                                color: AppColors.primary,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  InkWell(
+                                    onTap: isFree
+                                        ? null // Free add-ons can't be toggled (they're always selected)
+                                        : () {
+                                            setState(() {
+                                              if (isSelected) {
+                                                tempSelectedAddons.removeWhere(
+                                                    (a) => a.id == addon.id);
+                                              } else {
+                                                tempSelectedAddons.add(addon);
+                                              }
+                                            });
+                                          },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal:
+                                            isSelected || isFree ? 16 : 16,
+                                        vertical: 12,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        color: isSelected || isFree
+                                            ? Colors.white
+                                            : buttonColor,
+                                        gradient: buttonGradient,
+                                        border: isSelected || isFree
+                                            ? Border.all(
+                                                color: AppColors.primary)
+                                            : null,
+                                      ),
+                                      child: Text(
+                                        buttonLabel,
+                                        style:
+                                            appTextTheme.bodyMedium?.copyWith(
+                                          color: isSelected || isFree
+                                              ? AppColors.primary
+                                              : Colors.white,
+                                          fontWeight: FontWeight.w500,
                                         ),
                                       ),
                                     ),
-                                    verticalSpaceSmall,
-                                  ],
-                                );
-                              }),
-                            ],
-                          ),
-                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ],
                     );
                   },
@@ -397,11 +530,24 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
             ),
           ),
           // Bottom Add Task Button
-          Padding(
+          Container(
+            width: double.infinity,
             padding: const EdgeInsets.all(16.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: ValueListenableBuilder<bool>(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(20),
+                bottomRight: Radius.circular(20),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 5,
+                  offset: const Offset(0, -2),
+                ),
+              ],
+            ),
+            child: ValueListenableBuilder<bool>(
                 valueListenable: _isLoadingNotifier,
                 builder: (context, isLoading, _) {
                   return ElevatedButton(
@@ -410,41 +556,44 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                         : widget.isYourTaskList == true
                             ? () async {
                                 _isLoadingNotifier.value = true;
-                                
+
                                 try {
                                   // For YourTaskList, return the selected addons for processing
                                   _isLoadingNotifier.value = false;
-                                  Navigator.pop(context, tempSelectedAddons); // Return selected addons
+                                  Navigator.pop(context,
+                                      tempSelectedAddons); // Return selected addons
                                 } catch (e) {
                                   print('Error confirming addons: $e');
                                   _isLoadingNotifier.value = false;
-                                  Navigator.pop(context, tempSelectedAddons); // Return selected addons even on error
+                                  Navigator.pop(context,
+                                      tempSelectedAddons); // Return selected addons even on error
                                 }
                               }
                             : () async {
                                 _isLoadingNotifier.value = true;
-                                
+
                                 try {
                                   // Close the modal sheet first
                                   Navigator.pop(context);
 
                                   // Navigate to YourTaskList with selected addons
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) {
-                                            _isLoadingNotifier.value = false;
-                                            // Check if this is a package type
-                                            final isPackage = widget.service?.type == "PACKAGE";
-                                            return YourTaskList(
-                                              service: widget.service,
-                                              selectedAddons: tempSelectedAddons,
-                                              canEditAddons: true, // Addons are available for editing
-                                              packageId: isPackage ? widget.service?.id : null,
-                                              isFromPackage: isPackage,
-                                              categoryId: widget.categoryId,
-                                            );
-                                          }));
+                                  Navigator.push(context,
+                                      MaterialPageRoute(builder: (context) {
+                                    _isLoadingNotifier.value = false;
+                                    // Check if this is a package type
+                                    final isPackage =
+                                        widget.service?.type == "PACKAGE";
+                                    return YourTaskList(
+                                      service: widget.service,
+                                      selectedAddons: tempSelectedAddons,
+                                      canEditAddons:
+                                          true, // Addons are available for editing
+                                      packageId:
+                                          isPackage ? widget.service?.id : null,
+                                      isFromPackage: isPackage,
+                                      categoryId: widget.categoryId,
+                                    );
+                                  }));
                                 } catch (e) {
                                   print('Error adding task: $e');
                                   _isLoadingNotifier.value = false;
@@ -467,13 +616,16 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                             ),
                           )
                         : Text(
-                            widget.isYourTaskList == true ? "Confirm" : "Add task",
-                            style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+                            widget.isYourTaskList == true
+                                ? "Confirm"
+                                : "Add task",
+                            style: appTextTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                   );
-                }
-              ),
-            ),
+                }),
           ),
         ],
       ),

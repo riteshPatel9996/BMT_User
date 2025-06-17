@@ -141,9 +141,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                     style: appTextTheme.titleSmall
                                         ?.copyWith(fontSize: 14),
                                   ),
-                                  if (widget.service.categories != null &&
-                                      widget
-                                          .service.categories!.isNotEmpty) ...[
+                                  if (widget.service.categories != null && widget.service.categories!.isNotEmpty) ...[
                                     verticalSpaceTiny,
                                     Text(
                                       widget.service.categories!.join(' / '),
