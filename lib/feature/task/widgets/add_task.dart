@@ -9,7 +9,12 @@ import '../providers/fetch_addons_provider.dart';
 import '../models/addons_model.dart';
 
 class AddTaskModelSheet extends StatelessWidget {
-  const AddTaskModelSheet({this.service, this.isYourTaskList = false, this.currentAddons, required this.categoryId, super.key});
+  const AddTaskModelSheet(
+      {this.service,
+      this.isYourTaskList = false,
+      this.currentAddons,
+      required this.categoryId,
+      super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
   final List<AddOnModel>? currentAddons;
@@ -24,25 +29,61 @@ class AddTaskModelSheet extends StatelessWidget {
   }) async {
     if (isYourTaskList) {
       if (context.mounted) {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (context) {
-            return AddTaskModelSheet(
-              service: service,
-              isYourTaskList: isYourTaskList,
-              categoryId: categoryId,
-            );
-          },
-        );
+        if (kIsWeb) {
+          // Show as dialog for web
+          showDialog(
+            context: context,
+            barrierColor: Colors.black54,
+            builder: (context) {
+              return Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                child: Container(
+                  constraints:
+                      const BoxConstraints(maxWidth: 600, maxHeight: 700),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: AddTaskModelSheet(
+                    service: service,
+                    isYourTaskList: isYourTaskList,
+                    categoryId: categoryId,
+                  ),
+                ),
+              );
+            },
+          );
+        } else {
+          // Show as bottom sheet for mobile
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) {
+              return AddTaskModelSheet(
+                service: service,
+                isYourTaskList: isYourTaskList,
+                categoryId: categoryId,
+              );
+            },
+          );
+        }
       }
       return;
     }
 
     // Check if we should skip the modal for new tasks
     final shouldSkip = await _shouldSkipModal(ref, service);
-    
+
     if (shouldSkip) {
       if (context.mounted) {
         final isPackage = service?.type == "PACKAGE";
@@ -62,23 +103,60 @@ class AddTaskModelSheet extends StatelessWidget {
       }
     } else {
       if (context.mounted) {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (context) {
-            return AddTaskModelSheet(
-              service: service,
-              isYourTaskList: isYourTaskList,
-              categoryId: categoryId,
-            );
-          },
-        );
+        if (kIsWeb) {
+          // Show as dialog for web
+          showDialog(
+            context: context,
+            barrierColor: Colors.black54,
+            builder: (context) {
+              return Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                child: Container(
+                  constraints:
+                      const BoxConstraints(maxWidth: 600, maxHeight: 700),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: AddTaskModelSheet(
+                    service: service,
+                    isYourTaskList: isYourTaskList,
+                    categoryId: categoryId,
+                  ),
+                ),
+              );
+            },
+          );
+        } else {
+          // Show as bottom sheet for mobile
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) {
+              return AddTaskModelSheet(
+                service: service,
+                isYourTaskList: isYourTaskList,
+                categoryId: categoryId,
+              );
+            },
+          );
+        }
       }
     }
   }
 
-  static Future<bool> _shouldSkipModal(WidgetRef ref, ServiceModel? service) async {
+  static Future<bool> _shouldSkipModal(
+      WidgetRef ref, ServiceModel? service) async {
     try {
       final discountValue = service?.discountValue ?? 0;
       if (discountValue == 100) {
@@ -98,6 +176,25 @@ class AddTaskModelSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // For web, use a regular container instead of DraggableScrollableSheet
+    if (kIsWeb) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: AddTaskDetails(
+              isYourTaskList: isYourTaskList,
+              service: service,
+              scrollController: ScrollController(),
+              currentAddons: currentAddons,
+              categoryId: categoryId,
+            ),
+          ),
+        ],
+      );
+    }
+
+    // For mobile, use the existing DraggableScrollableSheet implementation
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DraggableScrollableSheet(
@@ -142,12 +239,13 @@ class AddTaskModelSheet extends StatelessWidget {
 }
 
 class AddTaskDetails extends ConsumerStatefulWidget {
-  const AddTaskDetails({this.service,
-    required this.scrollController,
-    this.isYourTaskList = false, 
-    this.currentAddons, 
-    required this.categoryId,
-    super.key});
+  const AddTaskDetails(
+      {this.service,
+      required this.scrollController,
+      this.isYourTaskList = false,
+      this.currentAddons,
+      required this.categoryId,
+      super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
   final ScrollController scrollController;
@@ -166,12 +264,12 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   @override
   void initState() {
     super.initState();
-    
+
     // Load current addons if editing existing task
     if (widget.isYourTaskList && widget.currentAddons != null) {
       tempSelectedAddons = List.from(widget.currentAddons!);
     }
-    
+
     // Handle free addons after the widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _handleFreeAddons();
@@ -179,8 +277,9 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   }
 
   Future<void> _handleFreeAddons() async {
-    final addOns = await ref.read(addOnsProvider(widget.service?.id ?? 0).future);
-    
+    final addOns =
+        await ref.read(addOnsProvider(widget.service?.id ?? 0).future);
+
     for (final addon in addOns) {
       if (addon.preBookingFinalPrice?.toInt() == 0) {
         // Only add to temporary list
@@ -211,6 +310,35 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (kIsWeb)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    widget.service?.name ?? "Electrical Service",
+                    style: appTextTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
             child: ListView(
               controller: widget.scrollController,
@@ -437,7 +565,7 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   // Handle button action for both confirm and add task modes
   Future<void> _handleButtonAction() async {
     _isLoadingNotifier.value = true;
-    
+
     try {
       if (widget.isYourTaskList) {
         // For YourTaskList, return the selected addons for processing
@@ -446,13 +574,13 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
       } else {
         // Close the modal sheet first
         Navigator.pop(context);
-        
+
         // Reset loading state before navigation
         _isLoadingNotifier.value = false;
-        
+
         // Check if this is a package type
         final isPackage = widget.service?.type == "PACKAGE";
-        
+
         // Navigate to YourTaskList with selected addons
         if (context.mounted) {
           Navigator.push(
@@ -473,7 +601,7 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
     } catch (e) {
       print('Error handling button action: $e');
       _isLoadingNotifier.value = false;
-      
+
       // If in YourTaskList mode, still return addons even on error
       if (widget.isYourTaskList) {
         Navigator.pop(context, tempSelectedAddons);

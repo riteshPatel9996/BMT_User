@@ -67,21 +67,24 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
         );
       }, (r) async {
         _isLoading.value = false;
-        
+
         // Store user ID only - Supabase handles session automatically
         await ref.read(prefsProvider).setString(PrefKeys.userId, r.user!.id);
-        
+
         // Debug: Print session info
         if (kDebugMode) {
           final session = r.session;
           if (session != null) {
-            print('Login successful - Session expires at: ${DateTime.fromMillisecondsSinceEpoch((session.expiresAt ?? 0) * 1000)}');
+            print(
+                'Login successful - Session expires at: ${DateTime.fromMillisecondsSinceEpoch((session.expiresAt ?? 0) * 1000)}');
             print('Current time: ${DateTime.now()}');
           }
         }
-        
-        // context.router.replace(const HomeRoute());
-        context.router.push(BottomNavBarRoute(currentIndex: 0));
+        if (kIsWeb) {
+          context.router.replace(const HomeRoute());
+        } else {
+          context.router.push(BottomNavBarRoute(currentIndex: 0));
+        }
       });
     }
   }
