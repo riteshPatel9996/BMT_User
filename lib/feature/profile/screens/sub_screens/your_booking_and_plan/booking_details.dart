@@ -759,7 +759,24 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
 
   Future<void> _handleRescheduleTask(BuildContext context, BookingModel data, WidgetRef ref) async {
     final currentScheduleTime = data.scheduleSlot?.toLocal();
-    ref.read(bookingProvider.notifier).updateTaskSchedule(currentScheduleTime!);
+    
+    // Check if the current schedule time is less than 3 hours away
+    final now = DateTime.now();
+    final difference = currentScheduleTime!.difference(now);
+    
+    if (difference.inHours < 3) {
+      // Show error message if less than 3 hours remaining
+      Fluttertoast.showToast(
+        msg: 'You cannot reschedule a task less than 3 hours before the service start time.',
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+      );
+      return;
+    }
+    
+    ref.read(bookingProvider.notifier).updateTaskSchedule(currentScheduleTime);
 
     await showModalBottomSheet<Map<String, dynamic>>(
       context: context,

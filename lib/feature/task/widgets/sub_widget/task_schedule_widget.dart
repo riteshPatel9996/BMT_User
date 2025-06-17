@@ -281,6 +281,17 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
           _showErrorMessage('New schedule time must be in the future');
           return;
         }
+        
+        // Check if the current schedule time is less than 3 hours away
+        if (widget.currentScheduleTime != null) {
+          final difference = widget.currentScheduleTime!.difference(currentTime);
+          if (difference.inHours < 3) {
+            _showErrorMessage('You cannot reschedule a task less than 3 hours before the service start time.');
+            _isLoadingNotifier.value = false;
+            return;
+          }
+        }
+        
         if (widget.currentScheduleTime != null &&
             scheduledDateTime.isAtSameMomentAs(widget.currentScheduleTime!)) {
           _showErrorMessage('Please select a different time to reschedule');

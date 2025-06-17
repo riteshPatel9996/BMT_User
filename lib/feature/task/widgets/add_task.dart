@@ -44,17 +44,15 @@ class AddTaskModelSheet extends StatelessWidget {
     final shouldSkip = await _shouldSkipModal(ref, service);
     
     if (shouldSkip) {
-      // Navigate directly to YourTaskList with empty addons and no addon editing capability
       if (context.mounted) {
-        // Check if this is a package type
         final isPackage = service?.type == "PACKAGE";
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => YourTaskList(
               service: service,
-              selectedAddons: [], // Empty addons for free services
-              canEditAddons: false, // No addons available for editing
+              selectedAddons: [],
+              canEditAddons: false,
               packageId: isPackage ? service?.id : null,
               isFromPackage: isPackage,
               categoryId: categoryId,
@@ -405,51 +403,7 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                 valueListenable: _isLoadingNotifier,
                 builder: (context, isLoading, _) {
                   return ElevatedButton(
-                    onPressed: isLoading
-                        ? null
-                        : widget.isYourTaskList == true
-                            ? () async {
-                                _isLoadingNotifier.value = true;
-                                
-                                try {
-                                  // For YourTaskList, return the selected addons for processing
-                                  _isLoadingNotifier.value = false;
-                                  Navigator.pop(context, tempSelectedAddons); // Return selected addons
-                                } catch (e) {
-                                  print('Error confirming addons: $e');
-                                  _isLoadingNotifier.value = false;
-                                  Navigator.pop(context, tempSelectedAddons); // Return selected addons even on error
-                                }
-                              }
-                            : () async {
-                                _isLoadingNotifier.value = true;
-                                
-                                try {
-                                  // Close the modal sheet first
-                                  Navigator.pop(context);
-
-                                  // Navigate to YourTaskList with selected addons
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) {
-                                            _isLoadingNotifier.value = false;
-                                            // Check if this is a package type
-                                            final isPackage = widget.service?.type == "PACKAGE";
-                                            return YourTaskList(
-                                              service: widget.service,
-                                              selectedAddons: tempSelectedAddons,
-                                              canEditAddons: true, // Addons are available for editing
-                                              packageId: isPackage ? widget.service?.id : null,
-                                              isFromPackage: isPackage,
-                                              categoryId: widget.categoryId,
-                                            );
-                                          }));
-                                } catch (e) {
-                                  print('Error adding task: $e');
-                                  _isLoadingNotifier.value = false;
-                                }
-                              },
+                    onPressed: isLoading ? null : _handleButtonAction,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -478,6 +432,53 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
         ],
       ),
     );
+  }
+
+  // Handle button action for both confirm and add task modes
+  Future<void> _handleButtonAction() async {
+    _isLoadingNotifier.value = true;
+    
+    try {
+      if (widget.isYourTaskList) {
+        // For YourTaskList, return the selected addons for processing
+        _isLoadingNotifier.value = false;
+        Navigator.pop(context, tempSelectedAddons); // Return selected addons
+      } else {
+        // Close the modal sheet first
+        Navigator.pop(context);
+        
+        // Reset loading state before navigation
+        _isLoadingNotifier.value = false;
+        
+        // Check if this is a package type
+        final isPackage = widget.service?.type == "PACKAGE";
+        
+        // Navigate to YourTaskList with selected addons
+        if (context.mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => YourTaskList(
+                service: widget.service,
+                selectedAddons: tempSelectedAddons,
+                canEditAddons: true, // Addons are available for editing
+                packageId: isPackage ? widget.service?.id : null,
+                isFromPackage: isPackage,
+                categoryId: widget.categoryId,
+              )
+            )
+          );
+        }
+      }
+    } catch (e) {
+      print('Error handling button action: $e');
+      _isLoadingNotifier.value = false;
+      
+      // If in YourTaskList mode, still return addons even on error
+      if (widget.isYourTaskList) {
+        Navigator.pop(context, tempSelectedAddons);
+      }
+    }
   }
 }
 

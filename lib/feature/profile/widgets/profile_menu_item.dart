@@ -34,7 +34,6 @@ class ProfileMenuItem extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minWidth: 100),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             isMobile || isTablet
                 ? Container(
