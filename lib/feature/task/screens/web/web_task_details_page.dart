@@ -3,24 +3,28 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
 import 'package:bookmytask/feature/task/web_widgets/inclusive_exclusive_widget.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/service_policy_widget.dart';
+import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/widgets/bmt_assurance_web_common.dart';
-import '../../../profile/screens/web_profile_card/widgets/faq_widget.dart';
 import '../../widgets/join_register_button.dart';
 
 class WebTaskDetailsPage extends ConsumerWidget {
-  const WebTaskDetailsPage({ super.key});
+  const WebTaskDetailsPage(
+      {super.key, required this.service, required this.categoryId});
+
+  final ServiceModel service;
+  final int categoryId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -34,26 +38,25 @@ class WebTaskDetailsPage extends ConsumerWidget {
           clipBehavior: Clip.none,
           children: [
             Container(
-              padding: const EdgeInsets.only(left: 24,right: 24,top: 24),
-              child: Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(
-                        constraints: const BoxConstraints(maxWidth: 1200),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildServiceBody(ref),
-                            verticalSpaceLarge,
-                            const SizedBox(height: 80), // Space for bottom buttons
-                          ],
-                        ),
+              padding: const EdgeInsets.only(left: 24, right: 24, top: 24),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      constraints: const BoxConstraints(maxWidth: 1200),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildServiceBody(ref),
+                          verticalSpaceLarge,
+                          const SizedBox(
+                              height: 80), // Space for bottom buttons
+                        ],
                       ),
-                      verticalSpaceMedium
-                    ],
-                  ),
+                    ),
+                    verticalSpaceMedium
+                  ],
                 ),
               ),
             ),
@@ -62,19 +65,20 @@ class WebTaskDetailsPage extends ConsumerWidget {
               right: 0,
               bottom: -70,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color:  Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xff6A6A6A))
-                ),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xff6A6A6A))),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 32, vertical: 16),
                         side: const BorderSide(color: AppColors.primary),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -95,7 +99,8 @@ class WebTaskDetailsPage extends ConsumerWidget {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 32, vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -112,7 +117,6 @@ class WebTaskDetailsPage extends ConsumerWidget {
                 ),
               ),
             ),
-
             Positioned(
               right: 0,
               top: -55,
@@ -138,16 +142,18 @@ class WebTaskDetailsPage extends ConsumerWidget {
         ),
       ),
     );
-
   }
 
   Widget _buildServiceBody(WidgetRef ref) {
-    final procedureStepsAsync = ref.watch(procedureStepsProvider(12)); //todo static id write now
+    final procedureStepsAsync =
+        ref.watch(procedureStepsProvider(service.id ?? 0));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ServiceInclusionGroupWidget(serviceId:12),
+        _buildHeader(),
+        verticalSpaceMedium,
+        ServiceInclusionGroupWidget(serviceId: service.id ?? 0),
         verticalSpaceRegular,
         const JoinRegisterButtons(),
         verticalSpaceLarge,
@@ -160,7 +166,7 @@ class WebTaskDetailsPage extends ConsumerWidget {
             borderRadius: BorderRadius.circular(10),
             color: const Color(0xfff2f2f2),
           ),
-          child: TaskNotesCard(serviceId: 12),
+          child: TaskNotesCard(serviceId: service.id ?? 0),
         ),
         verticalSpaceLarge,
         Container(
@@ -266,12 +272,39 @@ class WebTaskDetailsPage extends ConsumerWidget {
                     ?.copyWith(color: const Color(0xff6A6A6A)),
               ),
               verticalSpaceMedium,
-              const FAQWidget()
+              TaskFaqWidget(serviceId: service.id ?? 0)
             ],
           ),
         ),
         verticalSpaceLarge,
         const ServicePolicyWidget(),
+      ],
+    );
+  }
+
+  Widget _buildHeader() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          service.name ?? 'Service',
+          style: appTextTheme.titleMedium,
+        ),
+        verticalSpaceMedium,
+        Text(
+          'Need help with your tasks? Just BookMyTask!\n'
+          'Our licensed professionals handle any job, big or small, at a fixed hourly rate.',
+          style: appTextTheme.headlineSmall?.copyWith(
+            color: AppColors.secondary,
+          ),
+        ),
+        verticalSpaceRegular,
+        Text(
+          'Pay only for the time spent on your project—total control over your expenses!',
+          style: appTextTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ],
     );
   }
