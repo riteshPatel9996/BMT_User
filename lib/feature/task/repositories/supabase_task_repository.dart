@@ -34,7 +34,6 @@ class TaskRepositoryImpl implements TaskRepository {
   TaskRepositoryImpl(
       {required this.httpService, required this.supabaseDatabase});
 
-
   @override
   Future<Either<Failure, List<TagModel>>> getTags() async {
     try {
@@ -90,7 +89,6 @@ class TaskRepositoryImpl implements TaskRepository {
 
   //Package Questioning =====================================================
 
-
   @override
   Future<Either<Failure, int>> getServiceIdByPackageId(int packageId) async {
     try {
@@ -127,18 +125,16 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(int questionId,
-      String userId) async {
+  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(
+      int questionId, String userId) async {
     print("QUESTION ID::::::: $questionId");
     try {
-      final response = await supabaseDatabase
-          .rpc('get_options_with_pricing',
+      final response = await supabaseDatabase.rpc('get_options_with_pricing',
           params: {
-            '_user_id': userId, 
+            '_user_id': userId,
             '_is_package': false,
             '_question_id': questionId
-          })
-          .eq('soft_deleted', false);
+          }).eq('soft_deleted', false);
 
       log("RESPONSE OPTIONS::::::::::::::: $response");
 
@@ -152,9 +148,11 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, List<QuestionModel>>> getNextQuestions(int serviceId,
-      int parentQuestionId,
-      int parentOptionId,) async {
+  Future<Either<Failure, List<QuestionModel>>> getNextQuestions(
+    int serviceId,
+    int parentQuestionId,
+    int parentOptionId,
+  ) async {
     try {
       final response = await supabaseDatabase
           .from('questions_with_heirarchy_view')
@@ -165,7 +163,7 @@ class TaskRepositoryImpl implements TaskRepository {
           .eq('soft_delete', false);
 
       final questions =
-      response.map((question) => QuestionModel.fromJson(question)).toList();
+          response.map((question) => QuestionModel.fromJson(question)).toList();
 
       return Right(questions);
     } catch (e) {
@@ -190,7 +188,9 @@ class TaskRepositoryImpl implements TaskRepository {
 
   @override
   Future<Either<Failure, List<InclusionExclusionModel>>>
-  fetchInclusionExclusionList(int serviceId,) async {
+      fetchInclusionExclusionList(
+    int serviceId,
+  ) async {
     try {
       final response = await supabaseDatabase
           .from('inclusion_exclusion_list_view')
@@ -246,8 +246,8 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, List<AddOnModel>>> fetchAddons(int serviceId,
-      String userId) async {
+  Future<Either<Failure, List<AddOnModel>>> fetchAddons(
+      int serviceId, String userId) async {
     try {
       final response = await supabaseDatabase
           .rpc('get_addons', params: {'_user_id': userId})
@@ -256,13 +256,12 @@ class TaskRepositoryImpl implements TaskRepository {
           .order('created_at', ascending: false);
 
       final addOns =
-      response.map<AddOnModel>((e) => AddOnModel.fromMap(e)).toList();
+          response.map<AddOnModel>((e) => AddOnModel.fromMap(e)).toList();
       return Right(addOns);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
   }
-
 
   @override
   Future<Either<Failure, List<FaqModel>>> fetchFAQById(int serviceId) async {
@@ -272,9 +271,8 @@ class TaskRepositoryImpl implements TaskRepository {
           .select()
           .eq('service_id', serviceId);
 
-      final faqList = (res as List)
-          .map((item) => FaqModel.fromJson(item))
-          .toList();
+      final faqList =
+          (res as List).map((item) => FaqModel.fromJson(item)).toList();
       return Right(faqList);
     } catch (e) {
       if (e is PostgrestException) {
@@ -287,8 +285,9 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(String serviceId,
-      List<String>? addonIds, String? optionId, String? type, {String? packageId}) async {
+  Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(
+      String serviceId, List<String>? addonIds, String? optionId, String? type,
+      {String? packageId}) async {
     try {
       final requestPayload = {
         "service_id": serviceId,
@@ -305,21 +304,23 @@ class TaskRepositoryImpl implements TaskRepository {
       debugPrint("Request payload: $requestPayload");
 
       final response = await httpService.post(
-        url:'/get_pricing_breakdown',
+        url: '/get_pricing_breakdown',
         data: requestPayload,
       );
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null && success.data['breakdown'] != null) {
             debugPrint("Breakdown data: ${success.data['breakdown']}");
-            final breakdown = BreakDownPrice.fromJson(success.data['breakdown']);
-            debugPrint("Successfully parsed breakdown. Total: ${breakdown.toPay}");
+            final breakdown =
+                BreakDownPrice.fromJson(success.data['breakdown']);
+            debugPrint(
+                "Successfully parsed breakdown. Total: ${breakdown.toPay}");
             return Right(breakdown);
           } else {
             debugPrint("ERROR: No breakdown data in response");
@@ -332,7 +333,6 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Exception occurred: $e', 500));
     }
   }
-
 
   //Service=============================================================
 
@@ -353,7 +353,7 @@ class TaskRepositoryImpl implements TaskRepository {
         'assigned_taskman': booking?.assignedTaskman ?? 1,
         'addon_ids': booking?.addonIds ?? [],
         'package_booking_id': booking?.packageBookingId,
-        "category_id":booking?.categoryId
+        "category_id": booking?.categoryId
       };
       debugPrint("Request Body: $requestBody");
 
@@ -363,11 +363,11 @@ class TaskRepositoryImpl implements TaskRepository {
       );
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null) {
             final bookingData = success.data['booking'] ?? success.data;
@@ -379,8 +379,7 @@ class TaskRepositoryImpl implements TaskRepository {
         },
       );
     } catch (e) {
-      return Left(Failure(
-          'Exception occurred during booking: $e', 500));
+      return Left(Failure('Exception occurred during booking: $e', 500));
     }
   }
 
@@ -402,8 +401,10 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure("Error fetching booking: $e", 500));
     }
   }
+
   @override
-  Future<Either<Failure, UserPackage>> fetchPackageBookingById(int bookingId) async {
+  Future<Either<Failure, UserPackage>> fetchPackageBookingById(
+      int bookingId) async {
     try {
       final res = await supabaseDatabase
           .from('user_package_bookings')
@@ -420,6 +421,7 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure("Error fetching booking: ${e.toString()}", 500));
     }
   }
+
   @override
   Future<Either<Failure, List<BookingModel>>> fetchAllServiceBookings() async {
     try {
@@ -439,9 +441,7 @@ class TaskRepositoryImpl implements TaskRepository {
     }
   }
 
-
   //Services and Package=============================================================
-
 
   @override
   Future<Either<Failure, List<ServiceModel>>> getServicesAndPackagesApi({
@@ -461,19 +461,18 @@ class TaskRepositoryImpl implements TaskRepository {
         queryParams: queryParams,
       );
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null) {
             final List<dynamic> dataList = success.data['offerings'] ?? [];
             debugPrint('Parsed offerings count: ${dataList.length}');
 
-            final services = dataList
-                .map((item) => ServiceModel.fromJson(item))
-                .toList();
+            final services =
+                dataList.map((item) => ServiceModel.fromJson(item)).toList();
 
             return Right(services);
           } else {
@@ -486,7 +485,6 @@ class TaskRepositoryImpl implements TaskRepository {
           'Exception occurred while fetching services/packages: $e', 500));
     }
   }
-
 
   //Package=============================================================
 
@@ -506,11 +504,11 @@ class TaskRepositoryImpl implements TaskRepository {
         },
       );
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null && success.data['booking'] != null) {
             final int bookingId = success.data['booking']['id'];
@@ -560,8 +558,6 @@ class TaskRepositoryImpl implements TaskRepository {
   //   }
   // }
 
-
-
   @override
   Future<Either<Failure, List<BookingModel>>> fetchAllPackageBookings(
       int packageId) async {
@@ -599,11 +595,11 @@ class TaskRepositoryImpl implements TaskRepository {
       );
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('API Response Data: ${success.data}');
 
           if (success.data != null && success.data['services'] != null) {
@@ -639,22 +635,22 @@ class TaskRepositoryImpl implements TaskRepository {
   Stream<BookingOtp?> streamBookingOtp({
     required int bookingId,
     required String action,
-     String? status,
+    String? status,
   }) {
     return supabaseDatabase
         .from('booking_otp')
-        .stream(primaryKey: ['id'])
-        .map((rows) {
-      final filtered = rows.where((row) =>
-      row['booking_id'] == bookingId &&
-          row['action'] == action  &&
-           (  status == null || row['status'] == status)
-
-      ).toList();
+        .stream(primaryKey: ['id']).map((rows) {
+      final filtered = rows
+          .where((row) =>
+              row['booking_id'] == bookingId &&
+              row['action'] == action &&
+              (status == null || row['status'] == status))
+          .toList();
       if (filtered.isEmpty) return null;
       return BookingOtp.fromJson(filtered.first);
     });
   }
+
   @override
   Stream<List<UserBookingAction>> streamUserActionsBooking({
     required int bookingId,
@@ -664,10 +660,8 @@ class TaskRepositoryImpl implements TaskRepository {
         .stream(primaryKey: ['id'])
         .eq('booking_id', bookingId)
         .map((data) =>
-    data
-        .map((action) => UserBookingAction.fromJson(action))
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+            data.map((action) => UserBookingAction.fromJson(action)).toList()
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
   }
 
   // @override
@@ -684,7 +678,6 @@ class TaskRepositoryImpl implements TaskRepository {
   //           .toList());
   // }
 
-
   @override
   Stream<List<BookingAddon>> streamBookingAddons({
     required int bookingId,
@@ -698,9 +691,7 @@ class TaskRepositoryImpl implements TaskRepository {
             .eq('booking_id', id)
             .eq('status', 'pending');
 
-        return response
-            .map((addon) => BookingAddon.fromJson(addon))
-            .toList();
+        return response.map((addon) => BookingAddon.fromJson(addon)).toList();
       } catch (e) {
         print('Error in streamBookingAddons: $e');
         return <BookingAddon>[];
@@ -718,20 +709,20 @@ class TaskRepositoryImpl implements TaskRepository {
       };
 
       final response = await httpService.post(
-       url: '/get_booking_pricing_breakdown',
+        url: '/get_booking_pricing_breakdown',
         data: requestBody,
       );
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null) {
-            final pricingModel = PostBookingAddonsPricingModel.fromJson(
-                success.data);
+            final pricingModel =
+                PostBookingAddonsPricingModel.fromJson(success.data);
             debugPrint('Parsed pricing breakdown successfully');
             return Right(pricingModel);
           } else {
@@ -761,14 +752,15 @@ class TaskRepositoryImpl implements TaskRepository {
       );
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null && success.data['success'] == true) {
-            final message = success.data['message'] ?? 'Update completed successfully';
+            final message =
+                success.data['message'] ?? 'Update completed successfully';
             debugPrint('Booking updated successfully');
             return Right(message);
           } else {
@@ -793,12 +785,13 @@ class TaskRepositoryImpl implements TaskRepository {
         data: {'booking_id': bookingId},
       );
       return response.fold(
-            (failure) => Left(failure),
-            (success) {
+        (failure) => Left(failure),
+        (success) {
           if (success.data['error'] != null) {
             return Left(Failure(success.data['error'], 400));
           }
-          final cancellationResponse = BookingCancellationResponse.fromJson(success.data);
+          final cancellationResponse =
+              BookingCancellationResponse.fromJson(success.data);
           return Right(cancellationResponse);
         },
       );
@@ -822,14 +815,15 @@ class TaskRepositoryImpl implements TaskRepository {
       );
 
       return response.fold(
-            (failure) => Left(failure),
-            (success) {
+        (failure) => Left(failure),
+        (success) {
           // Handle error responses that come with 200 status but contain error field
           if (success.data['error'] != null) {
             return Left(Failure(success.data['error'], 400));
           }
 
-          final rescheduleResponse = BookingRescheduleResponse.fromJson(success.data);
+          final rescheduleResponse =
+              BookingRescheduleResponse.fromJson(success.data);
           return Right(rescheduleResponse);
         },
       );
@@ -837,5 +831,4 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Failed to reschedule booking: $e', 500));
     }
   }
-
 }

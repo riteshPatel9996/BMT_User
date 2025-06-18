@@ -48,8 +48,6 @@ class CommonWebModalSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -59,10 +57,8 @@ class CommonWebModalSheet extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Container(
+            
             padding: const EdgeInsets.all(24),
-            constraints: BoxConstraints(
-              maxWidth: screenWidth > 800 ? 500 : screenWidth * 0.9,
-            ),
             child: child,
           ),
           Positioned(
@@ -91,4 +87,3 @@ class CommonWebModalSheet extends StatelessWidget {
     );
   }
 }
-

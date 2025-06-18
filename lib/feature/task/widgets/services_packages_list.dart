@@ -25,7 +25,6 @@ class _ServicesListState extends ConsumerState<ServicesList> {
   @override
   Widget build(BuildContext context) {
     final servicesAsync = ref.watch(fetchServicesAndPackageProvider((categoryId: widget.categoryId, tagId: widget.tagId)));
-
     return servicesAsync.when(
       data: (services) {
         if (services.isEmpty) {
@@ -76,27 +75,3 @@ class _ServicesListState extends ConsumerState<ServicesList> {
     );
   }
 }
-
-//           if(service.type == "PACKAGE" ){
-//                     final result = await ref.read(taskRepositoryProvider).bookPackageApi(packageId: service.id!);
-//                     result.fold(
-//                           (f) {
-//                             print("Package booking failed: ${f.message}");
-//                             setState(() {
-//                               _loadingStates[service.id!] = false;
-//                             });
-//                           },
-//                           (bookingId) {
-//                             ref.invalidate(getUserPackageBookingsProvider);
-//                             print("Package booked successfully! Booking ID: $bookingId");
-//                             setState(() {
-//                               _loadingStates[service.id!] = false;
-//                             });
-//                             Navigator.push(context, MaterialPageRoute(builder: (context)=>PackageServicesListPage(
-//                               packageBookingId: bookingId,
-//                               service: service,
-//                             ) ));
-//                           }
-//                     );
-//                   }
-

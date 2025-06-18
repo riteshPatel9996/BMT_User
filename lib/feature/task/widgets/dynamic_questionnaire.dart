@@ -24,7 +24,6 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
     required this.service,
     super.key,
   });
-
   final int serviceId;
   final String serviceName;
   final  ServiceModel service;
@@ -32,12 +31,10 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
 
 
   @override
-  ConsumerState<DynamicQuestionnaireWidget> createState() =>
-      _DynamicQuestionnaireWidgetState();
+  ConsumerState<DynamicQuestionnaireWidget> createState() =>_DynamicQuestionnaireWidgetState();
 }
 
-class _DynamicQuestionnaireWidgetState
-    extends ConsumerState<DynamicQuestionnaireWidget> {
+class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnaireWidget> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
