@@ -52,3 +52,23 @@ final fetchServicesAndPackageProvider = FutureProvider.family
     },
   );
 });
+
+// Replace global loading state with service-specific loading state
+final serviceLoadingProvider =
+    StateNotifierProvider<ServiceLoadingNotifier, Map<int, bool>>((ref) {
+  return ServiceLoadingNotifier();
+});
+
+class ServiceLoadingNotifier extends StateNotifier<Map<int, bool>> {
+  ServiceLoadingNotifier() : super({});
+
+  void setLoading(int serviceId, bool isLoading) {
+    final newState = Map<int, bool>.from(state);
+    newState[serviceId] = isLoading;
+    state = newState;
+  }
+
+  bool isServiceLoading(int serviceId) {
+    return state[serviceId] ?? false;
+  }
+}

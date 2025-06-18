@@ -5,8 +5,7 @@ import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 
-final addOnsProvider =
-    FutureProvider.family<List<AddOnModel>, int>((ref, serviceId) async {
+final addOnsProvider =FutureProvider.family.autoDispose<List<AddOnModel>, int>((ref, serviceId) async {
       final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
   final result = await ref.watch(taskRepositoryProvider).fetchAddons(
         serviceId,userId!

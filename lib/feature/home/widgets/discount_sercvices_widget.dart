@@ -107,7 +107,7 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                                 cursor: SystemMouseCursors.click,
                                 child: HoverableServiceCard(
                                   onTap: () {
-                                    context.router.push( ServiceWebRoute(
+                                    context.router.push(ServiceWebRoute(
                                         categoryName: categories[index].name,
                                         categoryId: categories[index].id));
                                   },
