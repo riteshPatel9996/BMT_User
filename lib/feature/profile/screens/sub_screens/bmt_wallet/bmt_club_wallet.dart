@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -6,18 +7,18 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/contact_details_widget.dart';
-import '../../../widgets/rating_modal_sheet.dart';
 import '../../../widgets/wallet_card.dart';
 import '../help_and_support/account_related.dart';
 
-class BmtClubWallet extends StatefulWidget {
-  const BmtClubWallet({super.key});
+@RoutePage()
+class BmtClubWalletPage extends StatefulWidget {
+  const BmtClubWalletPage({super.key});
 
   @override
-  State<BmtClubWallet> createState() => _ReferAndEarnState();
+  State<BmtClubWalletPage> createState() => _ReferAndEarnState();
 }
 
-class _ReferAndEarnState extends State<BmtClubWallet> {
+class _ReferAndEarnState extends State<BmtClubWalletPage> {
   int? expandedIndex;
 
   @override
