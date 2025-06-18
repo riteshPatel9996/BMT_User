@@ -81,10 +81,8 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
     final optionId = widget.optionId?.toString();
     final serviceId = widget.service?.id.toString() ?? '';
     final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
-
     try {
       BreakDownPrice breakdown;
-
       if (widget.isFromPackage && widget.packageId != null) {
         breakdown = await ref.read(breakdownPriceProvider((
           serviceId,
@@ -145,16 +143,11 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
       return;
     }
 
-    final name = bookingData.name?.isNotEmpty == true
-        ? bookingData.name
-        : userDetails?.name;
+    final name = bookingData.name?.isNotEmpty == true? bookingData.name: userDetails?.name;
 
-    final phone = bookingData.phoneNumber?.isNotEmpty == true
-        ? bookingData.phoneNumber
-        : userDetails?.phoneNumber;
+    final phone = bookingData.phoneNumber?.isNotEmpty == true? bookingData.phoneNumber: userDetails?.phoneNumber;
 
-    final addressId = bookingData.address?.id ??
-        (addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
+    final addressId = bookingData.address?.id ??(addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
 
     print("Schedule time:===== ${bookingData.taskSchedule}");
     final booking = BookingModel(

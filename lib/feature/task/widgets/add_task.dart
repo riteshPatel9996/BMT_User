@@ -1,5 +1,6 @@
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/screens/your_task_list.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
@@ -30,7 +31,6 @@ class AddTaskModelSheet extends StatelessWidget {
     if (isYourTaskList) {
       if (context.mounted) {
         if (kIsWeb) {
-          // Show as dialog for web
           showDialog(
             context: context,
             barrierColor: Colors.black54,
@@ -155,13 +155,12 @@ class AddTaskModelSheet extends StatelessWidget {
     }
   }
 
-  static Future<bool> _shouldSkipModal(
-      WidgetRef ref, ServiceModel? service) async {
+  static Future<bool> _shouldSkipModal(WidgetRef ref, ServiceModel? service) async {
     try {
       final discountValue = service?.discountValue ?? 0;
-      if (discountValue == 100) {
-        return true;
-      }
+      // if (discountValue == 100) {
+      //   return true;
+      // }
       final addOns = await ref.read(addOnsProvider(service?.id ?? 0).future);
       if (addOns.isEmpty) {
         return true;
