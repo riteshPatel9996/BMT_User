@@ -7,12 +7,10 @@ import 'package:bookmytask/core/widgets/gradient_text_widget.dart';
 import 'package:bookmytask/feature/payment/screen/paymentScreen.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/task/models/addons_model.dart';
-import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
-import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
-import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
@@ -20,13 +18,11 @@ import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_wid
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
-import '../providers/fetch_booking_confirmed.dart';
 import '../widgets/add_task.dart';
 import '../widgets/billing_section_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,33 +73,12 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
   }
 
   Future<void> updatePriceBreakdown() async {
-    final bookingData = ref.read(bookingProvider);
-    final optionId = widget.optionId?.toString();
-    final serviceId = widget.service?.id.toString() ?? '';
-    final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
-    try {
-      BreakDownPrice breakdown;
-      if (widget.isFromPackage && widget.packageId != null) {
-        breakdown = await ref.read(breakdownPriceProvider((
-          serviceId,
-          addonIds.isEmpty ? [] : addonIds,
-          optionId,
-          "PACKAGE",
-          widget.packageId.toString()
-        )).future);
-      } else {
-        breakdown = await ref.read(breakdownPriceProvider((
-          serviceId,
-          addonIds.isEmpty ? [] : addonIds,
-          optionId,
-          "SERVICE",
-          null
-        )).future);
-      }
-      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
-    } catch (e) {
-      print('Error updating price breakdown in YourTaskList: $e');
-    }
+    await ref.read(taskServiceProvider).updatePriceBreakdown(
+      serviceId: widget.service?.id.toString(),
+      optionId: widget.optionId,
+      isFromPackage: widget.isFromPackage,
+      packageId: widget.packageId,
+    );
   }
 
   Future<void> _handleBookTask() async {
@@ -111,119 +86,25 @@ class _YourTaskListState extends ConsumerState<YourTaskList> {
     
     _isLoadingNotifier.value = true;
 
-    final bookingData = ref.read(bookingProvider);
-    final userDetails = ref.read(fetchCurrentUserProvider).value;
-    final addresses = ref.read(addressProvider).value;
-
-    // Validate schedule date is selected (only for regular services, not packages)
-    if (!widget.isFromPackage && bookingData.taskSchedule == null) {
-      _isLoadingNotifier.value = false;
-      Fluttertoast.showToast(
-          msg: 'Please select a date and time to schedule the task',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          timeInSecForIosWeb: 1,
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-          fontSize: 16.0);
-      return;
-    }
-
-    // Validate price breakdown is available
-    if (bookingData.priceBreakdown == null) {
-      _isLoadingNotifier.value = false;
-      Fluttertoast.showToast(
-          msg: 'Price breakdown not available. Please try again.',
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          timeInSecForIosWeb: 1,
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-          fontSize: 16.0);
-      return;
-    }
-
-    final name = bookingData.name?.isNotEmpty == true? bookingData.name: userDetails?.name;
-
-    final phone = bookingData.phoneNumber?.isNotEmpty == true? bookingData.phoneNumber: userDetails?.phoneNumber;
-
-    final addressId = bookingData.address?.id ??(addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
-
-    print("Schedule time:===== ${bookingData.taskSchedule}");
-    final booking = BookingModel(
+    final booking = await ref.read(taskServiceProvider).bookTask(
       categoryId: widget.categoryId,
       serviceId: widget.service?.id,
-      addressId: addressId,
-      scheduleSlot: bookingData.taskSchedule,
-      note: bookingData.notes,
-      name: name,
-      phone: phone,
-      pricingBreakdown: bookingData.priceBreakdown!,
+      optionId: widget.optionId,
+      isFromPackage: widget.isFromPackage,
+      packageId: widget.packageId,
     );
     
-    if (widget.isFromPackage && widget.packageId != null) {
-      // For packages, call bookPackageApi
-      final result = await ref.read(taskRepositoryProvider).bookPackageApi(
-            packageId: widget.packageId!,
-            selectedServiceOptionId: widget.optionId,
-            pricingBreakdown: bookingData.priceBreakdown!,
-          );
-          
-      result.fold(
-        (failure) {
-          ref.invalidate(fetchAllServiceBookingProvider);
-          _isLoadingNotifier.value = false;
-          Fluttertoast.showToast(
-              msg: 'Package booking failed: ${failure.message}',
-              toastLength: Toast.LENGTH_SHORT,
-              gravity: ToastGravity.BOTTOM,
-              timeInSecForIosWeb: 1,
-              backgroundColor: Colors.red,
-              textColor: Colors.white,
-              fontSize: 16.0);
-        },
-        (bookingId) {
-          _isLoadingNotifier.value = false;
-          ref.read(bookingProvider.notifier).reset();
-
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => BookingConfirmedScreen(
-                        bookingId: bookingId,
-                        isPackage: true,
-                      )));
-        },
-      );
-    } else {
-      // For regular services, call addBookingApi
-      final result = await ref.read(taskRepositoryProvider).addBookingApi(booking: booking);
-          
-      result.fold(
-        (failure) {
-          ref.invalidate(fetchAllServiceBookingProvider);
-          _isLoadingNotifier.value = false;
-          Fluttertoast.showToast(
-              msg: 'Booking failed: ${failure.message}',
-              toastLength: Toast.LENGTH_SHORT,
-              gravity: ToastGravity.BOTTOM,
-              timeInSecForIosWeb: 1,
-              backgroundColor: Colors.red,
-              textColor: Colors.white,
-              fontSize: 16.0);
-        },
-        (booking) {
-          _isLoadingNotifier.value = false;
-          ref.read(bookingProvider.notifier).reset();
-
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => BookingConfirmedScreen(
-                        bookingId: booking.id,
-                        isPackage: false,
-                      )));
-        },
+    _isLoadingNotifier.value = false;
+    
+    if (booking != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => BookingConfirmedScreen(
+            bookingId: booking.id,
+            isPackage: widget.isFromPackage,
+          )
+        )
       );
     }
   }
