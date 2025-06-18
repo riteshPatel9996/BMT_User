@@ -13,6 +13,7 @@ import '../../../../core/theme/text_theme.dart';
 import '../../../../core/widgets/LabeledWidget.dart';
 import '../../widgets/business_details_section.dart';
 import '../../widgets/wallet_card.dart';
+import '../../widgets/wallet_card_section_widget.dart';
 
 @RoutePage()
 class EditProfilePage extends ConsumerStatefulWidget {
@@ -86,34 +87,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                           ],
                         ),
                         verticalSpaceRegular,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: WalletCard(
-                                  startColor: const Color(0xff61007D),
-                                  endColor: const Color(0xffB000E3),
-                                  subtitle: "Savings ₹1,200",
-                                  action: "Explore benefits",
-                                  icon: Icons.chevron_right,
-                                  isTrue: true,
-                                  isPrice: false,
-                                  isTitle: false),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: WalletCard(
-                                  startColor: const Color(0xffFFBB00),
-                                  endColor: const Color(0xffFF9800),
-                                  title: "Your wallet balance",
-                                  subtitle: "₹0",
-                                  action: "Add money",
-                                  icon: Icons.chevron_right,
-                                  isTrue: false,
-                                  isPrice: false,
-                                  isTitle: false),
-                            ),
-                          ],
-                        ),
+                        const WalletCardSectionWidget(showRow: false,),
                         verticalSpaceMedium,
                         Stack(
                           children: [

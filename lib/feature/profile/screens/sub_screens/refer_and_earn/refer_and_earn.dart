@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -8,15 +9,18 @@ import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/rating_modal_sheet.dart';
 import '../../../widgets/sub_widgets/refer_and_earn_mobile_body_widget.dart';
 import '../../../widgets/wallet_card.dart';
+import '../../../widgets/wallet_card_section_widget.dart';
 
-class ReferAndEarn extends StatefulWidget {
-  const ReferAndEarn({super.key});
+
+@RoutePage()
+class ReferAndEarnPage extends StatefulWidget {
+  const ReferAndEarnPage({super.key});
 
   @override
-  State<ReferAndEarn> createState() => _ReferAndEarnState();
+  State<ReferAndEarnPage> createState() => _ReferAndEarnState();
 }
 
-class _ReferAndEarnState extends State<ReferAndEarn> {
+class _ReferAndEarnState extends State<ReferAndEarnPage> {
 
   @override
   Widget build(BuildContext context) {
@@ -43,35 +47,7 @@ class _ReferAndEarnState extends State<ReferAndEarn> {
                   ],
                 ),
                 verticalSpaceMedium,
-                Row(
-                  children: [
-                    Expanded(
-                      child: WalletCard(
-                        startColor: const Color(0xff61007D),
-                        endColor: const Color(0xffB000E3),
-                        subtitle: "Savings ₹1,200",
-                        action: "Explore benefits",
-                        icon: Icons.chevron_right,
-                        isTrue: true,
-                        isPrice: false,
-                        isTitle: false,
-                      ),
-                    ),
-                    horizontalSpaceSmall,
-                    Expanded(
-                      child: WalletCard(
-                          startColor: const Color(0xffFFBB00),
-                          endColor: const Color(0xffFF9800),
-                          title: "Your wallet balance",
-                          subtitle: "₹0",
-                          action: "Add money",
-                          icon: Icons.chevron_right,
-                          isTrue: false,
-                          isPrice: false,
-                          isTitle: false),
-                    ),
-                  ],
-                ),
+                const WalletCardSectionWidget(showRow: false,),
                 verticalSpaceMedium,
                 const ReferAndEarnMobileBody()
               ],

@@ -4,6 +4,7 @@ class AppColors {
   static const Color primary = Color(0xFF61007D);
   static const Color secondary = Color(0xFF6A6A6A);
   static const Color thirdColor = Color(0xFFCACACA);
+  static const Color shimmerBaseColorLight = Color.fromARGB(255, 230, 230, 230);
   static const Color greyColor2 = Color(0xFF6A6A6A);
   static const Color buttonTextColor = Colors.white;
   static const Color blackColor = Colors.black;
