@@ -12,6 +12,7 @@ import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 import 'package:bookmytask/feature/task/screens/web/web_task_details_page.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:flutter/material.dart';
@@ -373,7 +374,9 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                             showDialog(
                                 context: context,
                                 builder: (context) {
-                                  return WebTaskDetailsPage(service: service, categoryId: widget.categoryId);
+                                  return WebTaskDetailsPage(
+                                      service: service,
+                                      categoryId: widget.categoryId);
                                 });
                           },
                           child: Text(
@@ -453,68 +456,7 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                     children: [
                       InkWell(
                         onTap: () async {
-                          setState(() {
-                            _loadingStates[service.id!] = true;
-                          });
-
-                          if (service.pricingType == "QUESTION_BASED" ||
-                              (service.type == "PACKAGE" &&
-                                  service.packageSubtype ==
-                                      "LINKED_TO_SERVICE")) {
-                            ref.read(bookingProvider.notifier).reset();
-
-                            try {
-                              int serviceIdToUse = service.id!;
-                              String serviceNameToUse = service.name ?? '-';
-                              // If it's a package, fetch the actual service ID from the package
-                              if (service.type == "PACKAGE" &&
-                                  service.packageSubtype ==
-                                      "LINKED_TO_SERVICE") {
-                                serviceIdToUse = await ref.read(
-                                    fetchServiceIdForPackageProvider(
-                                            service.id!)
-                                        .future);
-                              }
-
-                              setState(() {
-                                _loadingStates[service.id!] = false;
-                              });
-
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                builder: (context) => CommonBottomSheet(
-                                  child: DynamicQuestionnaireWidget(
-                                    service: service,
-                                    categoryId: widget.categoryId,
-                                    serviceName: serviceNameToUse,
-                                    serviceId: serviceIdToUse,
-                                  ),
-                                ),
-                              );
-                            } catch (e) {
-                              setState(() {
-                                _loadingStates[service.id!] = false;
-                              });
-                              // Handle error - show a snackbar
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                    content: Text(
-                                        'Error loading package details: $e')),
-                              );
-                            }
-                          } else {
-                            await AddTaskModelSheet.showConditionally(
-                              context: context,
-                              ref: ref,
-                              service: service,
-                              categoryId: widget.categoryId,
-                            );
-                            setState(() {
-                              _loadingStates[service.id!] = false;
-                            });
-                          }
+                          ref.read(taskServiceProvider).addTask(service, widget.categoryId, context, ref);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
