@@ -1,3 +1,4 @@
+import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -5,11 +6,12 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
-import '../../../widgets/wallet_card.dart';
+import '../../../widgets/wallet_card_section_widget.dart';
 import 'account_related.dart';
 
-class HelpAndSupport extends StatelessWidget {
-  const HelpAndSupport({super.key});
+@RoutePage()
+class HelpAndSupportPage extends StatelessWidget {
+  const HelpAndSupportPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -36,34 +38,7 @@ class HelpAndSupport extends StatelessWidget {
                   ],
                 ),
                 verticalSpaceMedium,
-                Row(
-                  children: [
-                    Expanded(
-                      child: WalletCard(
-                          startColor: const Color(0xff61007D),
-                          endColor: const Color(0xffB000E3),
-                          subtitle: "Savings ₹1,200",
-                          action: "Explore benefits",
-                          icon: Icons.chevron_right,
-                          isTrue: true,
-                          isPrice: false,
-                          isTitle: false),
-                    ),
-                    horizontalSpaceSmall,
-                    Expanded(
-                      child: WalletCard(
-                          startColor: const Color(0xffFFBB00),
-                          endColor: const Color(0xffFF9800),
-                          title: "Your wallet balance",
-                          subtitle: "₹0",
-                          action: "Add money",
-                          icon: Icons.chevron_right,
-                          isTrue: false,
-                          isPrice: false,
-                          isTitle: false),
-                    ),
-                  ],
-                ),
+                const WalletCardSectionWidget(showRow: false,),
                 verticalSpaceMedium,
                 _buildSupportCard(
                   icon: Icons.phone_outlined,

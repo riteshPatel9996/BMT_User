@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/_address_card_widget.dart';
@@ -6,12 +7,11 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../../core/constants/paths.dart';
-import '../../../../../core/widgets/google_map.dart';
 import '../../../widgets/add_new_address_sheet.dart';
-import '../../../widgets/wallet_card.dart';
 import '../../../provider/fetch_address_provider.dart';
+import '../../../widgets/wallet_card_section_widget.dart';
 
+@RoutePage()
 class AddressPage extends ConsumerStatefulWidget {
   const AddressPage({super.key});
 
@@ -48,34 +48,7 @@ class _AddressPageState extends ConsumerState<AddressPage> {
                         ],
                       ),
                       verticalSpaceRegular,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: WalletCard(
-                                startColor: const Color(0xff61007D),
-                                endColor: const Color(0xffB000E3),
-                                subtitle: "Savings ₹1,200",
-                                action: "Explore benefits",
-                                icon: Icons.chevron_right,
-                                isTrue: true,
-                                isPrice: false,
-                                isTitle: false),
-                          ),
-                          horizontalSpaceSmall,
-                          Expanded(
-                            child: WalletCard(
-                                startColor: const Color(0xffFFBB00),
-                                endColor: const Color(0xffFF9800),
-                                title: "Your wallet balance",
-                                subtitle: "₹0",
-                                action: "Add money",
-                                icon: Icons.chevron_right,
-                                isTrue: false,
-                                isPrice: false,
-                                isTitle: false),
-                          ),
-                        ],
-                      ),
+                      const WalletCardSectionWidget(showRow: false,),
                       verticalSpaceMedium,
                       addresses.when(
                         data: (addresses) {
