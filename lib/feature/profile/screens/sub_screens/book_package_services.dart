@@ -4,6 +4,7 @@ import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/package_booking_service_list_Page.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
@@ -66,10 +67,13 @@ class _BookPackageServicesState extends ConsumerState<BookPackageServices> {
               servicesAsync.when(
                 data: (services) {
                   if (services.isEmpty) {
-                    return  Expanded(
-                        child: Center(child: Text('No services found',
-                          style: appTextTheme.labelMedium?.copyWith(color: AppColors.primary),
-                        )));
+                    return Expanded(
+                        child: Center(
+                            child: Text(
+                      'No services found',
+                      style: appTextTheme.labelMedium
+                          ?.copyWith(color: AppColors.primary),
+                    )));
                   }
                   return Expanded(
                     child: ListView.separated(
@@ -120,8 +124,7 @@ class _BookPackageServicesState extends ConsumerState<BookPackageServices> {
                             //                               });
                             //                             }
 
-                            if (service.pricingType ==
-                                "QUESTION_BASED") {
+                            if (service.pricingType == "QUESTION_BASED") {
                               ref.read(bookingProvider.notifier).reset();
                               showModalBottomSheet(
                                 context: context,
@@ -129,19 +132,20 @@ class _BookPackageServicesState extends ConsumerState<BookPackageServices> {
                                 backgroundColor: Colors.transparent,
                                 builder: (context) => CommonBottomSheet(
                                   child: DynamicQuestionnaireWidget(
-                                    service: service,
-                                    categoryId: widget.categoryId,
+                                      service: service,
+                                      categoryId: widget.categoryId,
                                       serviceName: service.name ?? '-',
                                       serviceId: service.id ?? -999),
                                 ),
                               );
                             } else {
-                              await AddTaskModelSheet.showConditionally(
-                                categoryId: widget.categoryId,
-                                context: context,
-                                ref: ref,
-                                service: service,
-                              );
+                              // await AddTaskModelSheet.showConditionally(
+                              //   categoryId: widget.categoryId,
+                              //   context: context,
+                              //   ref: ref,
+                              //   service: service,
+                              // );
+                              ref.read(taskServiceProvider).addTask(service, widget.categoryId, context, ref);
                             }
                           },
                           service: service,

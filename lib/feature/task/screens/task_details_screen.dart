@@ -9,6 +9,7 @@ import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_prov
 import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
@@ -447,12 +448,13 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                   : () async {
                 Navigator.pop(context);
                       _isLoadingNotifier.value = true;
-                      await AddTaskModelSheet.showConditionally(
-                        categoryId: categoryId,
-                        context: context,
-                        ref: ref,
-                        service: widget.service,
-                      );
+                      // await AddTaskModelSheet.showConditionally(
+                      //   categoryId: categoryId,
+                      //   context: context,
+                      //   ref: ref,
+                      //   service: widget.service,
+                      // );
+                      ref.read(taskServiceProvider).addTask(widget.service, categoryId, context, ref);
                       _isLoadingNotifier.value = false;
                     },
               child: isLoading
