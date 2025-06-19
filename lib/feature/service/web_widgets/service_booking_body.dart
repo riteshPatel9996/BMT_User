@@ -1,5 +1,19 @@
+import 'package:bookmytask/core/utility/app_utiles.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
+import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
+import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
+import 'package:bookmytask/feature/task/widgets/club_card_task.dart';
+import 'package:bookmytask/feature/task/widgets/service_agrement.dart';
+import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
+import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
+import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
+import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
@@ -8,17 +22,28 @@ import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/dotted_line_painter_widget.dart';
 import '../../home/widgets/task_card.dart';
-import '../../task/screens/your_task_list.dart';
+import '../../task/screens/cart_screen.dart';
 import 'billing_section_web_widget.dart';
 
-class ServiceBookingBody extends StatefulWidget {
-  const ServiceBookingBody({super.key});
+class ServiceBookingBody extends ConsumerStatefulWidget {
+  const ServiceBookingBody(
+      {super.key,
+      required this.service,
+      required this.categoryId,
+      required this.isFromPackage,
+      this.optionId,
+      this.packageId});
+  final ServiceModel service;
+  final int categoryId;
+  final int? optionId;
+  final bool isFromPackage;
+  final int? packageId;
 
   @override
-  State<ServiceBookingBody> createState() => _ServiceBookingBodyState();
+  ConsumerState<ServiceBookingBody> createState() => _ServiceBookingBodyState();
 }
 
-class _ServiceBookingBodyState extends State<ServiceBookingBody> {
+class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
   bool agreeToProvide = true;
   bool pledgeDignity = true;
 
@@ -37,7 +62,10 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
       ),
       child: Column(
         children: [
-          isTablet ? _buildMobileLayout() : _buildDesktopLayout(isMobile),
+          isTablet
+              ? _buildMobileLayout()
+              : _buildDesktopLayout(isMobile, widget.service, widget.categoryId,
+                  widget.optionId, widget.isFromPackage, widget.packageId),
           verticalSpaceLarge,
         ],
       ),
@@ -50,21 +78,31 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
     );
   }
 
-  Widget _buildDesktopLayout(bool isMobile) {
+  Widget _buildDesktopLayout(bool isMobile, ServiceModel service,
+      int categoryId, int? optionId, bool isFromPackage, int? packageId) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         verticalStepTracker(),
         horizontalSpaceRegular,
-        Expanded(child: serviceUserInfo(isMobile)),
+        Expanded(
+            child: DetailsForBooking(
+          categoryId,
+          service,
+          optionId,
+          isFromPackage,
+          packageId,
+        )),
         horizontalSpaceMedium,
-        Expanded(child: serviceBookingInfo(isMobile)),
+        Expanded(child: serviceBookingInfo(isMobile, service)),
       ],
     );
   }
 
   Widget verticalStepTracker() {
-    List<bool> steps = [true, true, true, false];
+    final bookingData = ref.watch(bookingProvider);
+
+    List<bool> steps = [true, true, bookingData.taskSchedule != null, false];
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32.0),
@@ -115,7 +153,8 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
     );
   }
 
-  Widget serviceBookingInfo(bool isMobile) {
+  Widget serviceBookingInfo(bool isMobile, ServiceModel service) {
+    final bookingData = ref.watch(bookingProvider);
     return Column(
       children: [
         Container(
@@ -125,10 +164,9 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
           ),
           child: Column(
             children: [
-              TaskDetailsSection(
-
-                service: ServiceModel(), categoryId: 2,
-
+              TaskDetailsListtile(
+                service: service,
+                categoryId: 2,
               ),
               const Padding(
                 padding: EdgeInsets.all(16),
@@ -139,7 +177,14 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
         ),
         verticalSpaceMedium,
         InkWell(
-          onTap: () {},
+          onTap: () {
+            showDialog(
+                context: context,
+                builder: (context) => CommonWebModalSheet(
+                    child: SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.35,
+                        child: const AddNoteModelSheet())));
+          },
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -164,7 +209,9 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
                     )),
                 horizontalSpaceSmall,
                 Text(
-                  "Add a note for the Service Executive",
+                  bookingData.notes != null && bookingData.notes!.isNotEmpty
+                      ? bookingData.notes!
+                      : "Add a note for the Service Executive",
                   style: appTextTheme.titleSmall
                       ?.copyWith(fontSize: 18, color: AppColors.secondary),
                 ),
@@ -213,116 +260,72 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
           ),
         ),
         verticalSpaceMedium,
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xffF2F2F2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: const BoxDecoration(
-                  color: Color(0xffE5E5E5),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.percent,
-                  size: 21,
-                  color: AppColors.secondary,
-                ),
-              ),
-              horizontalSpaceSmall,
-              Text(
-                "Apply coupons & offers",
-                style: appTextTheme.titleSmall
-                    ?.copyWith(fontSize: 18, color: AppColors.secondary),
-              ),
-              const Spacer(),
-              Text(
-                "1 offer",
-                style: appTextTheme.titleSmall,
-              ),
-              const Icon(
-                Icons.keyboard_arrow_right,
-                color: AppColors.primary,
-              ),
-            ],
-          ),
-        ),
+        // Container(
+        //   padding: const EdgeInsets.all(16),
+        //   decoration: BoxDecoration(
+        //     color: const Color(0xffF2F2F2),
+        //     borderRadius: BorderRadius.circular(8),
+        //   ),
+        //   child: Row(
+        //     mainAxisAlignment: MainAxisAlignment.start,
+        //     children: [
+        //       Container(
+        //         padding: const EdgeInsets.all(10),
+        //         decoration: const BoxDecoration(
+        //           color: Color(0xffE5E5E5),
+        //           shape: BoxShape.circle,
+        //         ),
+        //         child: const Icon(
+        //           Icons.percent,
+        //           size: 21,
+        //           color: AppColors.secondary,
+        //         ),
+        //       ),
+        //       horizontalSpaceSmall,
+        //       Text(
+        //         "Apply coupons & offers",
+        //         style: appTextTheme.titleSmall
+        //             ?.copyWith(fontSize: 18, color: AppColors.secondary),
+        //       ),
+        //       const Spacer(),
+        //       Text(
+        //         "1 offer",
+        //         style: appTextTheme.titleSmall,
+        //       ),
+        //       const Icon(
+        //         Icons.keyboard_arrow_right,
+        //         color: AppColors.primary,
+        //       ),
+        //     ],
+        //   ),
+        // ),
         verticalSpaceMedium,
         const BillingSectionWeb(),
       ],
     );
   }
+}
 
-  Widget serviceUserInfo(bool isMobile) {
-    return Column(
-      children: [
-        _taskInfoCard(
-            context: context,
-            icon: Icons.person_outline_outlined,
-            title: "Booking for",
-            subTitle: "Abhishek Chaturvedi | +91 93819 73928",
-            onTap: () {}),
-        verticalSpaceRegular,
-        _taskInfoCard(
-            context: context,
-            icon: Icons.location_on_outlined,
-            title: "Address",
-            subTitle: "Home",
-            description:
-                "Shop No B101, Samartha Aishwarya, Andheri West, Mumbai 400 053.",
-            onTap: () {}),
-        verticalSpaceRegular,
-        _taskInfoCard(
-            context: context,
-            icon: Icons.calendar_today_outlined,
-            title: "Task scheduled for",
-            subTitle: "2:00 PM  |  Wed, July 24",
-            onTap: () {}),
-        verticalSpaceRegular,
-        _taskInfoCard(
-          context: context,
-          icon: Icons.account_balance_wallet_rounded,
-          isPay: true,
-          widget: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                gradient: const LinearGradient(
-                  colors: [Color(0xff61007D), Color(0xffB000E3)],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                )),
-            child: Center(
-                child: Text(
-              "Pay ₹384",
-              style: appTextTheme.labelMedium?.copyWith(color: Colors.white),
-            )),
-          ),
-        ),
-        verticalSpaceMediumLarge,
-        const ServiceAgreementList(),
-        verticalSpaceMedium,
-        const CancellationPolicyWidget(),
-      ],
-    );
-  }
+class TaskInfoCard extends StatelessWidget {
+  const TaskInfoCard(
+      {super.key,
+      required this.icon,
+      this.title,
+      this.subTitle,
+      this.description,
+      required this.onTap,
+      this.widget,
+      this.isPay = false});
+  final IconData icon;
+  final String? title;
+  final String? subTitle;
+  final String? description;
+  final void Function()? onTap;
+  final Widget? widget;
+  final bool isPay;
 
-  Widget _taskInfoCard({
-    required BuildContext context,
-    required IconData icon,
-    String? title,
-    String? subTitle,
-    String? description,
-    void Function()? onTap,
-    Widget? widget,
-    bool isPay = false,
-  }) {
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -357,14 +360,14 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
                           children: [
                             if (title != null)
                               Text(
-                                title,
+                                title ?? '',
                                 style: appTextTheme.titleSmall,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             if (subTitle != null) ...[
                               verticalSpaceSmall,
                               Text(
-                                subTitle,
+                                subTitle ?? '',
                                 style: appTextTheme.bodyMedium
                                     ?.copyWith(color: Colors.black),
                                 overflow: TextOverflow.ellipsis,
@@ -373,7 +376,7 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
                             ],
                             if (description != null)
                               Text(
-                                description,
+                                description ?? '',
                                 style: appTextTheme.headlineSmall
                                     ?.copyWith(color: AppColors.secondary),
                                 overflow: TextOverflow.ellipsis,
@@ -396,6 +399,138 @@ class _ServiceBookingBodyState extends State<ServiceBookingBody> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class DetailsForBooking extends ConsumerStatefulWidget {
+  const DetailsForBooking(this.categoryId, this.service, this.optionId,
+      this.isFromPackage, this.packageId,
+      {super.key});
+  final int categoryId;
+  final ServiceModel? service;
+  final int? optionId;
+  final bool isFromPackage;
+  final int? packageId;
+
+  @override
+  ConsumerState<DetailsForBooking> createState() => _DetailsForBookingState();
+}
+
+class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
+  Future<void> _handleBookTask() async {
+    ref.read(isLoadingBookingProvider.notifier).state = true;
+    final booking = await ref.read(taskServiceProvider).bookTask(
+          categoryId: widget.categoryId,
+          serviceId: widget.service?.id,
+          optionId: widget.optionId,
+          isFromPackage: widget.isFromPackage,
+          packageId: widget.packageId,
+        );
+    ref.read(isLoadingBookingProvider.notifier).state = false;
+    if (booking != null) {
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (context) => BookingConfirmedScreen(
+                    bookingId: booking.id,
+                    isPackage: widget.isFromPackage,
+                  )));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bookingData = ref.watch(bookingProvider);
+    final isLoading = ref.watch(isLoadingBookingProvider);
+    return Column(
+      children: [
+        TaskInfoCard(
+            icon: Icons.person_outline_outlined,
+            title: "Booking for",
+            subTitle: "${bookingData.name} | +91 ${bookingData.phoneNumber}",
+            onTap: () {
+              showDialog(
+                  context: context,
+                  builder: (context) => CommonWebModalSheet(
+                      child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.35,
+                          child: const UserDetailsModelSheet())));
+            }),
+        verticalSpaceRegular,
+        TaskInfoCard(
+            icon: Icons.location_on_outlined,
+            title: "Address",
+            subTitle: bookingData.address?.addressName ?? '',
+            description:
+                AppUtils.formatAddress(bookingData.address ?? AddressModel()),
+            onTap: () {
+              showDialog(
+                  context: context,
+                  builder: (context) => CommonWebModalSheet(
+                      child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.35,
+                          child: const SavedAddressModelSheet())));
+            }),
+        verticalSpaceRegular,
+        TaskInfoCard(
+            icon: Icons.calendar_today_outlined,
+            title: "Task scheduled for",
+            subTitle: bookingData.taskSchedule != null
+                ? AppUtils.formatScheduleDateTime(bookingData.taskSchedule!)
+                : 'Choose a date to schedule',
+            onTap: () {
+              showDialog(
+                  context: context,
+                  builder: (context) => CommonWebModalSheet(
+                      child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.35,
+                          child: const TaskScheduleModelSheet())));
+            }),
+        verticalSpaceRegular,
+        TaskInfoCard(
+          icon: Icons.account_balance_wallet_rounded,
+          isPay: true,
+          widget: GestureDetector(
+            onTap: bookingData.taskSchedule != null ? _handleBookTask : null,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: bookingData.taskSchedule != null
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xff61007D), Color(0xffB000E3)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ))
+                  : BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: AppColors.thirdColor,
+                    ),
+              child: Center(
+                  child: isLoading
+                      ? const SizedBox(
+                          width: 25,
+                          height: 25,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          "Pay ₹${bookingData.priceBreakdown?.toPay?.toStringAsFixed(0) ?? '0'}",
+                          style: appTextTheme.labelMedium
+                              ?.copyWith(color: Colors.white),
+                        )),
+            ),
+          ),
+          onTap: () {},
+        ),
+        verticalSpaceMediumLarge,
+        const ServiceAgreementList(),
+        verticalSpaceMedium,
+        const CancellationPolicyWidget(),
+      ],
     );
   }
 }

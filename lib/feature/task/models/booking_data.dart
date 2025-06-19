@@ -26,6 +26,8 @@ class BookingData {
     this.priceBreakdown,
   }) : addons = addons ?? [];
 
+  get service => null;
+
   BookingData copyWith({
     String? notes,
     AddressModel? address,

@@ -1,6 +1,6 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
-import 'package:bookmytask/feature/task/screens/your_task_list.dart';
+import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -359,7 +359,7 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
           Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => YourTaskList(
+                  builder: (context) => CartPage(
                         service: widget.service,
                         selectedAddons: tempSelectedAddons,
                         canEditAddons: true, // Addons are available for editing

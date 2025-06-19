@@ -50,13 +50,13 @@ class SupabaseUserRepository implements UserRepository {
       final res = await supabaseStorage
           .from('user-profile-image')
           .upload(imagePath, file);
-      final downloadUrl = supabaseStorage.from('user-profile-image').getPublicUrl(imagePath);
+      final downloadUrl =
+          supabaseStorage.from('user-profile-image').getPublicUrl(imagePath);
       return Right(downloadUrl);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
   }
-
 
   @override
   Future<Either<Failure, void>> saveUser(UserModel user) async {
@@ -67,8 +67,6 @@ class SupabaseUserRepository implements UserRepository {
       return Left(Failure(e.toString(), 0));
     }
   }
-
-
 
   Future<String?> createUserName(String firstName) async {
     // String username = AppUtils.generateUsername(firstName);
@@ -198,7 +196,8 @@ class SupabaseUserRepository implements UserRepository {
       final res = await supabaseDatabase
           .from('addresses')
           .select('*')
-          .eq('createdBy', userId);
+          .eq('createdBy', userId)
+          .order('created_at', ascending: false);
       final addresses = res.map((e) => AddressModel.fromMap(e)).toList();
       return Right(addresses);
     } catch (e) {
@@ -209,10 +208,8 @@ class SupabaseUserRepository implements UserRepository {
   @override
   Future<Either<Failure, void>> deleteAddress(String addressId) async {
     try {
-      final res = await supabaseDatabase
-          .from('addresses')
-          .delete()
-          .eq("id", addressId);
+      final res =
+          await supabaseDatabase.from('addresses').delete().eq("id", addressId);
       return Right('');
     } catch (e) {
       return Left(Failure(e.toString(), 0));
@@ -264,7 +261,8 @@ class SupabaseUserRepository implements UserRepository {
 
       // If we don't have enough usernames, generate more with random numbers
       while (availableUsernames.length < 5) {
-        String newUsername ='${firstName.toLowerCase()}${Random().nextInt(99999)}';
+        String newUsername =
+            '${firstName.toLowerCase()}${Random().nextInt(99999)}';
         final isAvailable = await checkUserNameisAvaialbaleOrNot(newUsername);
         await isAvailable.fold(
           (failure) => throw failure,

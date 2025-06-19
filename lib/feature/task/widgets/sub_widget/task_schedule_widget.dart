@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -18,7 +19,7 @@ class TaskScheduleModelSheet extends StatefulWidget {
     this.currentScheduleTime,
     super.key,
   });
-  
+
   final bool isRescheduling;
   final int? bookingId;
   final DateTime? currentScheduleTime;
@@ -30,6 +31,7 @@ class TaskScheduleModelSheet extends StatefulWidget {
 class _TaskScheduleModelSheetState extends State<TaskScheduleModelSheet> {
   final DraggableScrollableController _controller =
       DraggableScrollableController();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void dispose() {
@@ -39,6 +41,9 @@ class _TaskScheduleModelSheetState extends State<TaskScheduleModelSheet> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return TaskScheduleContent(scrollController: _scrollController);
+    }
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DraggableScrollableSheet(
@@ -90,7 +95,7 @@ class TaskScheduleContent extends ConsumerStatefulWidget {
     this.currentScheduleTime,
     super.key,
   });
-  
+
   final ScrollController scrollController;
   final bool isRescheduling;
   final int? bookingId;
@@ -109,7 +114,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
   late int selectedDateIndex;
   late int selectedTimeIndex;
   late List<bool> timeSlotEnabled;
-  
+
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
   @override
@@ -272,38 +277,41 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
 
     // If in reschedule mode, handle reschedule API call
     if (widget.isRescheduling) {
-        _isLoadingNotifier.value = true;
-      
+      _isLoadingNotifier.value = true;
+
       try {
         final currentTime = DateTime.now();
-        
+
         if (scheduledDateTime.isBefore(currentTime)) {
           _showErrorMessage('New schedule time must be in the future');
           return;
         }
-        
+
         // Check if the current schedule time is less than 3 hours away
         if (widget.currentScheduleTime != null) {
-          final difference = widget.currentScheduleTime!.difference(currentTime);
+          final difference =
+              widget.currentScheduleTime!.difference(currentTime);
           if (difference.inHours < 3) {
-            _showErrorMessage('You cannot reschedule a task less than 3 hours before the service start time.');
+            _showErrorMessage(
+                'You cannot reschedule a task less than 3 hours before the service start time.');
             _isLoadingNotifier.value = false;
             return;
           }
         }
-        
+
         if (widget.currentScheduleTime != null &&
             scheduledDateTime.isAtSameMomentAs(widget.currentScheduleTime!)) {
           _showErrorMessage('Please select a different time to reschedule');
           return;
         }
-        
+
         if (widget.bookingId != null) {
-          final rescheduleResult = await ref.read(taskRepositoryProvider).rescheduleBookingApi(
-            bookingId: widget.bookingId!,
-            newScheduleSlot: scheduledDateTime,
-          );
-          
+          final rescheduleResult =
+              await ref.read(taskRepositoryProvider).rescheduleBookingApi(
+                    bookingId: widget.bookingId!,
+                    newScheduleSlot: scheduledDateTime,
+                  );
+
           rescheduleResult.fold(
             (failure) {
               _showErrorMessage('Failed to reschedule: ${failure.message}');
@@ -316,7 +324,8 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                   Navigator.pop(context, {'rescheduled': true});
                 }
               } else {
-                _showErrorMessage(success.message ?? 'Failed to reschedule the task');
+                _showErrorMessage(
+                    success.message ?? 'Failed to reschedule the task');
               }
             },
           );
@@ -325,7 +334,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
         _showErrorMessage('An error occurred: ${e.toString()}');
       } finally {
         if (mounted) {
-            _isLoadingNotifier.value = false;
+          _isLoadingNotifier.value = false;
         }
       }
     } else {
@@ -347,7 +356,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
       textColor: Colors.white,
     );
   }
-  
+
   void _showSuccessMessage(String message) {
     Fluttertoast.showToast(
       msg: message,
@@ -544,35 +553,38 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
             child: SizedBox(
               width: double.infinity,
               child: ValueListenableBuilder<bool>(
-                valueListenable: _isLoadingNotifier,
-                builder: (context, isLoading, _) {
-                  return ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                  valueListenable: _isLoadingNotifier,
+                  builder: (context, isLoading, _) {
+                    return ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    onPressed: (selectedTimeIndex >= 0 && !isLoading) ? _onProceed : null,
-                    child: isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2.0,
+                      onPressed: (selectedTimeIndex >= 0 && !isLoading)
+                          ? _onProceed
+                          : null,
+                      child: isLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.0,
+                              ),
+                            )
+                          : Text(
+                              widget.isRescheduling
+                                  ? 'Reschedule Task'
+                                  : 'Proceed',
+                              style: appTextTheme.bodyMedium?.copyWith(
+                                color: Colors.white,
+                              ),
                             ),
-                          )
-                        : Text(
-                            widget.isRescheduling ? 'Reschedule Task' : 'Proceed',
-                            style: appTextTheme.bodyMedium?.copyWith(
-                              color: Colors.white,
-                            ),
-                          ),
-                  );
-                }
-              ),
+                    );
+                  }),
             ),
           ),
         ],
