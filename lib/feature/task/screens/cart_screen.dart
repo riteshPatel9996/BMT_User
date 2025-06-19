@@ -153,6 +153,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
         bottom: false,
         child: kIsWeb
             ? WebCartPage(
+                canEditAddons: widget.canEditAddons,
                 isLoading: isLoading,
                 service: widget.service ?? ServiceModel(),
                 categoryId: widget.categoryId,

@@ -9,14 +9,15 @@ import '../../profile/screens/web_profile_card/widgets/profile_sub_header_widget
 import '../web_widgets/service_booking_body.dart';
 
 @RoutePage()
-class WebCartPage extends StatelessWidget {
-  const WebCartPage({super.key, required this.isLoading, required this.service, required this.categoryId, required this.isFromPackage, required this.optionId, required this.packageId});
+    class WebCartPage extends StatelessWidget {
+      const WebCartPage({super.key, required this.isLoading, required this.service, required this.categoryId, required this.isFromPackage, required this.optionId, required this.packageId, required this.canEditAddons});
   final bool isLoading;
   final ServiceModel service;
   final int categoryId;
   final int? optionId;
   final bool isFromPackage;
   final int? packageId;
+  final bool canEditAddons;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,8 @@ class WebCartPage extends StatelessWidget {
                           categoryId: categoryId,
                           isFromPackage: isFromPackage,
                           optionId: optionId,
-                          packageId: packageId),
+                          packageId: packageId,
+                          canEditAddons: canEditAddons),
                       verticalSpaceLarge100,
                       verticalSpaceLarge200,
                       const AppPromotion(),

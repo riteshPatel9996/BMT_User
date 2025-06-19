@@ -32,12 +32,14 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
       required this.categoryId,
       required this.isFromPackage,
       this.optionId,
-      this.packageId});
+      this.packageId,
+      required this.canEditAddons});
   final ServiceModel service;
   final int categoryId;
   final int? optionId;
   final bool isFromPackage;
   final int? packageId;
+  final bool canEditAddons;
 
   @override
   ConsumerState<ServiceBookingBody> createState() => _ServiceBookingBodyState();
@@ -65,7 +67,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           isTablet
               ? _buildMobileLayout()
               : _buildDesktopLayout(isMobile, widget.service, widget.categoryId,
-                  widget.optionId, widget.isFromPackage, widget.packageId),
+                  widget.optionId, widget.isFromPackage, widget.packageId, widget.canEditAddons),
           verticalSpaceLarge,
         ],
       ),
@@ -79,7 +81,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
   }
 
   Widget _buildDesktopLayout(bool isMobile, ServiceModel service,
-      int categoryId, int? optionId, bool isFromPackage, int? packageId) {
+      int categoryId, int? optionId, bool isFromPackage, int? packageId, bool canEditAddons) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -94,7 +96,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           packageId,
         )),
         horizontalSpaceMedium,
-        Expanded(child: serviceBookingInfo(isMobile, service)),
+        Expanded(child: serviceBookingInfo(isMobile, service, canEditAddons)),
       ],
     );
   }
@@ -153,7 +155,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
     );
   }
 
-  Widget serviceBookingInfo(bool isMobile, ServiceModel service) {
+  Widget serviceBookingInfo(bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
     return Column(
       children: [
@@ -165,6 +167,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           child: Column(
             children: [
               TaskDetailsListtile(
+                canEditAddons: canEditAddons,
                 service: service,
                 categoryId: 2,
               ),
