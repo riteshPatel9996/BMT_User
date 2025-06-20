@@ -1,7 +1,9 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,7 +17,7 @@ class AddNoteModelSheet extends StatefulWidget {
 
 class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
   bool _isKeyboardVisible = false;
-  
+
   @override
   void initState() {
     super.initState();
@@ -30,7 +32,7 @@ class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
       });
     });
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
@@ -43,10 +45,14 @@ class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
         }
       });
     }
-    
+
     final screenHeight = MediaQuery.of(context).size.height;
     final initialSize = _isKeyboardVisible ? 0.65 : 0.35;
-    
+
+    if (kIsWeb) {
+      return AddNote(scrollController: ScrollController());
+    }
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: true,
@@ -76,7 +82,8 @@ class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
                   ),
                 ),
               ),
-              AddNote(isUpdate: widget.isUpdate,
+              AddNote(
+                isUpdate: widget.isUpdate,
                 scrollController: scrollController,
                 isKeyboardVisible: _isKeyboardVisible,
               ),
@@ -89,13 +96,12 @@ class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
 }
 
 class AddNote extends ConsumerStatefulWidget {
-  const AddNote({
-    required this.scrollController, 
-    this.isUpdate = false, 
-    this.isKeyboardVisible = false,
-    super.key
-  });
-  
+  const AddNote(
+      {required this.scrollController,
+      this.isUpdate = false,
+      this.isKeyboardVisible = false,
+      super.key});
+
   final bool isUpdate;
   final ScrollController scrollController;
   final bool isKeyboardVisible;
@@ -171,7 +177,8 @@ class _AddNoteState extends ConsumerState<AddNote> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.primary),
+                          borderSide:
+                              const BorderSide(color: AppColors.primary),
                         ),
                       ),
                     ),
@@ -191,11 +198,13 @@ class _AddNoteState extends ConsumerState<AddNote> {
                       onPressed: isLoading
                           ? null
                           : () {
-                        _isLoadingNotifier.value = true;
-                        final note = _noteController.text.trim();
-                        ref.read(bookingProvider.notifier).updateNotes(note);
-                        Navigator.pop(context);
-                      },
+                              _isLoadingNotifier.value = true;
+                              final note = _noteController.text.trim();
+                              ref
+                                  .read(bookingProvider.notifier)
+                                  .updateNotes(note);
+                              Navigator.pop(context);
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -205,20 +214,20 @@ class _AddNoteState extends ConsumerState<AddNote> {
                       ),
                       child: isLoading
                           ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2.0,
-                        ),
-                      )
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.0,
+                              ),
+                            )
                           : Text(
-                        widget.isUpdate ? "Update" : "Submit",
-                        style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                      ),
+                              widget.isUpdate ? "Update" : "Submit",
+                              style: appTextTheme.bodyMedium
+                                  ?.copyWith(color: Colors.white),
+                            ),
                     );
-                  }
-              ),
+                  }),
             ),
           ),
         ],

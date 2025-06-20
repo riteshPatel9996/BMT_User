@@ -10,7 +10,7 @@ import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
-import 'package:bookmytask/feature/task/screens/your_task_list.dart';
+import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -17,7 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../providers/fetch_booking_confirmed.dart';
-import '../screens/your_task_list.dart';
+import '../screens/cart_screen.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
   return TaskService(ref: ref);
@@ -99,7 +99,7 @@ class TaskService {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => YourTaskList(
+            builder: (context) => CartPage(
               service: service,
               selectedAddons: [],
               canEditAddons: false,
@@ -184,8 +184,7 @@ class TaskService {
         ? bookingData.phoneNumber
         : userDetails?.phoneNumber;
 
-    final addressId = bookingData.address?.id ??
-        (addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
+    final addressId = bookingData.address?.id ??(addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
 
     final booking = BookingModel(
       categoryId: categoryId,

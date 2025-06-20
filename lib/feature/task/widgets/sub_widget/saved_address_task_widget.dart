@@ -5,12 +5,12 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/profile/widgets/add_new_address_sheet.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final selectedAddressIndexProvider =
     StateProvider.autoDispose<int?>((ref) => null);
-
 
 class SavedAddressModelSheet extends StatefulWidget {
   const SavedAddressModelSheet({super.key});
@@ -21,7 +21,8 @@ class SavedAddressModelSheet extends StatefulWidget {
 
 class _SavedAddressModelSheetState extends State<SavedAddressModelSheet> {
   final DraggableScrollableController _controller =
-  DraggableScrollableController();
+      DraggableScrollableController();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void dispose() {
@@ -31,6 +32,9 @@ class _SavedAddressModelSheetState extends State<SavedAddressModelSheet> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return SavedAddressContent(scrollController: _scrollController);
+    }
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DraggableScrollableSheet(
@@ -71,21 +75,16 @@ class _SavedAddressModelSheetState extends State<SavedAddressModelSheet> {
   }
 }
 
-
-
-
 class SavedAddressContent extends ConsumerStatefulWidget {
-  const SavedAddressContent({required this.scrollController,super.key});
+  const SavedAddressContent({required this.scrollController, super.key});
   final ScrollController scrollController;
-
 
   @override
   ConsumerState<SavedAddressContent> createState() =>
       _SavedAddressContentState();
 }
 
-class _SavedAddressContentState
-    extends ConsumerState<SavedAddressContent> {
+class _SavedAddressContentState extends ConsumerState<SavedAddressContent> {
   bool _initialized = false;
 
   @override
@@ -157,40 +156,38 @@ class _SavedAddressContentState
                     data: (list) {
                       return list.isEmpty
                           ? Center(
-                          child: Text('No addresses saved yet',
-                              style: appTextTheme.titleSmall))
+                              child: Text('No addresses saved yet',
+                                  style: appTextTheme.titleSmall))
                           : Column(
-                        children: list.asMap().entries.map((entry) {
-                          final index = entry.key;
-                          final address = entry.value;
+                              children: list.asMap().entries.map((entry) {
+                                final index = entry.key;
+                                final address = entry.value;
 
-                          return Column(
-                            children: [
-                              if (index >= 0)
-                                const Divider(
-                                  color: Color(0xffCACACA),
-                                ),
-                              addressCard(
-                                title:
-                                address.addressName ?? 'Address',
-                                address:
-                                AppUtils.formatAddress(address),
-                                isSelected: selectedIndex == index,
-                                onEdit: () => AddNewAddressSheet.show(
-                                    context,
-                                    addressToEdit: address),
-                                onTap: () => ref
-                                    .read(selectedAddressIndexProvider
-                                    .notifier)
-                                    .state = index,
-                              ),
-                            ],
-                          );
-                        }).toList(),
-                      );
+                                return Column(
+                                  children: [
+                                    if (index >= 0)
+                                      const Divider(
+                                        color: Color(0xffCACACA),
+                                      ),
+                                    addressCard(
+                                      title: address.addressName ?? 'Address',
+                                      address: AppUtils.formatAddress(address),
+                                      isSelected: selectedIndex == index,
+                                      onEdit: () => AddNewAddressSheet.show(
+                                          context,
+                                          addressToEdit: address),
+                                      onTap: () => ref
+                                          .read(selectedAddressIndexProvider
+                                              .notifier)
+                                          .state = index,
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            );
                     },
                     loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                        const Center(child: CircularProgressIndicator()),
                     error: (err, _) => Center(
                       child: Text('Error loading addresses: $err',
                           style: appTextTheme.bodySmall
@@ -226,8 +223,8 @@ class _SavedAddressContentState
                   Navigator.pop(context);
                 },
                 child: Text('Proceed',
-                    style: appTextTheme.bodyMedium
-                        ?.copyWith(color: Colors.white)),
+                    style:
+                        appTextTheme.bodyMedium?.copyWith(color: Colors.white)),
               ),
             ),
           ),

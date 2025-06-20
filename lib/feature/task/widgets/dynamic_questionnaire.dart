@@ -2,7 +2,7 @@ import 'package:bookmytask/core/extensions/string.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
-import 'package:bookmytask/feature/task/screens/your_task_list.dart';
+import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/screens/package_booking_service_list_Page.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
@@ -17,7 +17,7 @@ import '../../profile/provider/get_user_package_bookings_provider.dart';
 import '../models/service_model.dart';
 
 class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
-   DynamicQuestionnaireWidget({
+  DynamicQuestionnaireWidget({
     required this.serviceId,
     required this.serviceName,
     required this.categoryId,
@@ -26,15 +26,16 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
   });
   final int serviceId;
   final String serviceName;
-  final  ServiceModel service;
+  final ServiceModel service;
   int categoryId;
 
-
   @override
-  ConsumerState<DynamicQuestionnaireWidget> createState() =>_DynamicQuestionnaireWidgetState();
+  ConsumerState<DynamicQuestionnaireWidget> createState() =>
+      _DynamicQuestionnaireWidgetState();
 }
 
-class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnaireWidget> {
+class _DynamicQuestionnaireWidgetState
+    extends ConsumerState<DynamicQuestionnaireWidget> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
@@ -85,25 +86,26 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
       final selectedOptions = ref.read(selectedOptionsProvider);
       final history = ref.read(questionHistoryProvider);
       final currentIndex = ref.read(currentQuestionIndexProvider);
-      
+
       if (history.isNotEmpty && currentIndex < history.length) {
         final currentQuestion = history[currentIndex];
         final selectedOption = selectedOptions[currentQuestion.id];
-        
+
         if (selectedOption != null) {
           // Check if this is a package type
           final isPackage = widget.service.type == "PACKAGE";
-          
+
           // Navigate to YourTaskList with optionId and appropriate package parameters
           if (mounted) {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => YourTaskList(
+                builder: (context) => CartPage(
                   optionId: selectedOption.optionId,
                   service: widget.service,
                   selectedAddons: [], // Empty addons for question-based services
-                  canEditAddons: false, // Question-based services don't have editable addons
+                  canEditAddons:
+                      false, // Question-based services don't have editable addons
                   packageId: isPackage ? widget.service.id : null,
                   isFromPackage: isPackage,
                   categoryId: widget.categoryId,
@@ -161,7 +163,9 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
                     child: _buildQuestionContent(history[currentIndex]),
                   ),
                   verticalSpaceMoreThanRegular,
-                  Center(child: _buildProgressIndicator(history.length, currentIndex)),
+                  Center(
+                      child: _buildProgressIndicator(
+                          history.length, currentIndex)),
                 ] else
                   const Center(child: CircularProgressIndicator()),
               ],
@@ -172,7 +176,7 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
             loading: () => const SizedBox.shrink(),
             error: (_, __) => const SizedBox.shrink(),
             data: (isComplete) => isComplete
-                ? _buildSummaryFooter(totalPrice,history[currentIndex])
+                ? _buildSummaryFooter(totalPrice, history[currentIndex])
                 : const SizedBox.shrink(),
           ),
         ],
@@ -181,24 +185,28 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
   }
 
   Widget _buildQuestionContent(QuestionModel question) {
-    final optionsAsync = ref.watch(questionOptionsProvider(question.id ?? -999));
+    final optionsAsync =
+        ref.watch(questionOptionsProvider(question.id ?? -999));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(question.title ?? '-', style: appTextTheme.titleMedium?.copyWith(fontSize: 22)),
+        Text(question.title ?? '-',
+            style: appTextTheme.titleMedium?.copyWith(fontSize: 22)),
         if ((question.description ?? '').isNotEmpty) ...[
           verticalSpaceSmall,
           Text(
             question.description ?? '-',
-            style: appTextTheme.bodyMedium?.copyWith(color: AppColors.secondary),
+            style:
+                appTextTheme.bodyMedium?.copyWith(color: AppColors.secondary),
           ),
         ],
         if ((question.notes ?? '').isNotEmpty) ...[
           verticalSpaceSmall,
           Text(
             question.notes ?? '-',
-            style: appTextTheme.bodySmall?.copyWith(color: AppColors.greyColor2),
+            style:
+                appTextTheme.bodySmall?.copyWith(color: AppColors.greyColor2),
           ),
         ],
         verticalSpaceRegular,
@@ -212,7 +220,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
                   style: const TextStyle(color: Colors.red),
                 ),
                 ElevatedButton(
-                  onPressed: () => ref.refresh(questionOptionsProvider(question.id ?? -999)),
+                  onPressed: () =>
+                      ref.refresh(questionOptionsProvider(question.id ?? -999)),
                   child: const Text('Retry'),
                 ),
               ],
@@ -220,7 +229,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
           ),
           data: (options) => Column(
             children: options
-                .map((option) => _buildOptionWidget(option, question.id ?? -999))
+                .map(
+                    (option) => _buildOptionWidget(option, question.id ?? -999))
                 .toList(),
           ),
         ),
@@ -228,7 +238,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
     );
   }
 
-  Widget _buildSelectionOption(OptionModel option, int questionId, bool isSelected) {
+  Widget _buildSelectionOption(
+      OptionModel option, int questionId, bool isSelected) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       margin: const EdgeInsets.only(bottom: 8),
@@ -255,9 +266,9 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
                       Text(
                         option.title ?? '-',
                         style: appTextTheme.titleSmall?.copyWith(
-                          color: isSelected ? Colors.white : AppColors.primary,
-                          fontSize: 14
-                        ),
+                            color:
+                                isSelected ? Colors.white : AppColors.primary,
+                            fontSize: 14),
                       ),
                       if ((option.description ?? '').isNotEmpty) ...[
                         verticalSpaceSmall,
@@ -276,24 +287,35 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
                 if (option.price != null) ...[
                   RichText(
                     text: TextSpan(
-                      style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(color: Colors.white),
                       children: [
                         if (option.discountType != null) ...[
                           TextSpan(
                             text: '₹${option.price}',
                             style: TextStyle(
-                              decoration: TextDecoration.lineThrough,
-                              color: isSelected ? Colors.white.withOpacity(0.6) : AppColors.greyColor2,
-                              fontSize: 12
-                            ),
+                                decoration: TextDecoration.lineThrough,
+                                color: isSelected
+                                    ? Colors.white.withOpacity(0.6)
+                                    : AppColors.greyColor2,
+                                fontSize: 12),
                           ),
                           const TextSpan(text: '  '),
                           TextSpan(
-                            text: '₹${option.finalPrice?.toStringAsFixed(2)}',
-                            style: TextStyle(color: isSelected ? Colors.white : AppColors.primary, fontSize: 12)
-                          ),
+                              text: '₹${option.finalPrice?.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : AppColors.primary,
+                                  fontSize: 12)),
                         ] else
-                          TextSpan(text: '₹${option.price}', style: TextStyle(color: isSelected ? Colors.white : AppColors.primary, fontSize: 12)),
+                          TextSpan(
+                              text: '₹${option.price}',
+                              style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : AppColors.primary,
+                                  fontSize: 12)),
                       ],
                     ),
                   ),
@@ -323,9 +345,11 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
     }
   }
 
-  Widget _buildCounterOption(OptionModel option, int questionId, bool isSelected) {
+  Widget _buildCounterOption(
+      OptionModel option, int questionId, bool isSelected) {
     final selectedOptions = ref.watch(selectedOptionsProvider);
-    final currentCount = selectedOptions[questionId]?.quantity ?? option.minUnit ?? 0;
+    final currentCount =
+        selectedOptions[questionId]?.quantity ?? option.minUnit ?? 0;
 
     return InkWell(
       onTap: () => _handleOptionSelection(option, questionId),
@@ -336,7 +360,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           color: Colors.white,
-          border: Border.all(color: isSelected ? AppColors.primary : const Color(0xffCACACA)),
+          border: Border.all(
+              color: isSelected ? AppColors.primary : const Color(0xffCACACA)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -354,10 +379,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
                 if (option.perUnitPrice != null)
                   Text(
                     '₹${option.perUnitPrice! * currentCount}',
-                    style: appTextTheme.titleSmall?.copyWith(
-                      color: AppColors.primary,
-                      fontSize: 12
-                    ),
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(color: AppColors.primary, fontSize: 12),
                   ),
               ],
             ),
@@ -376,9 +399,13 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
               children: [
                 InkWell(
                   onTap: currentCount > (option.minUnit ?? 0)
-                      ? () => _updateCounter(option, questionId, currentCount - 1)
+                      ? () =>
+                          _updateCounter(option, questionId, currentCount - 1)
                       : null,
-                  child: Icon(Icons.remove, color: currentCount > (option.minUnit ?? 0) ? AppColors.secondary : Colors.grey[400]),
+                  child: Icon(Icons.remove,
+                      color: currentCount > (option.minUnit ?? 0)
+                          ? AppColors.secondary
+                          : Colors.grey[400]),
                 ),
                 horizontalSpaceSmall,
                 Text(
@@ -387,7 +414,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
                 ),
                 horizontalSpaceSmall,
                 InkWell(
-                  onTap: () => _updateCounter(option, questionId, currentCount + 1),
+                  onTap: () =>
+                      _updateCounter(option, questionId, currentCount + 1),
                   child: const Icon(Icons.add, color: AppColors.secondary),
                 ),
               ],
@@ -443,12 +471,14 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
     );
   }*/
 
-  Widget _buildRedirectOption(OptionModel option, int questionId, bool isSelected) {
+  Widget _buildRedirectOption(
+      OptionModel option, int questionId, bool isSelected) {
     if (option.linkedServiceId == null) {
       return const SizedBox.shrink();
     }
 
-    final linkedServiceAsync = ref.watch(linkedServiceProvider(option.linkedServiceId!));
+    final linkedServiceAsync =
+        ref.watch(linkedServiceProvider(option.linkedServiceId!));
 
     return linkedServiceAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -476,7 +506,7 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
                   color: isSelected ? Colors.white : AppColors.primary,
                 ),
               ),
-              if(isSelected)...[
+              if (isSelected) ...[
                 verticalSpaceSmall,
                 Text(
                   option.note ?? '-',
@@ -489,7 +519,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
                   verticalSpaceSmall,
                   RichText(
                     text: TextSpan(
-                      style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(color: Colors.white),
                       children: [
                         if (linkedService.discountValue != null &&
                             linkedService.discountValue! > 0) ...[
@@ -502,7 +533,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
                           ),
                           const TextSpan(text: ' '),
                           TextSpan(
-                            text: '₹${linkedService.finalPrice?.toStringAsFixed(2)}',
+                            text:
+                                '₹${linkedService.finalPrice?.toStringAsFixed(2)}',
                           ),
                         ] else
                           TextSpan(text: '₹${linkedService.price}'),
@@ -518,7 +550,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
     );
   }
 
-  Widget _buildZeroPricedOption(OptionModel option, int questionId, bool isSelected) {
+  Widget _buildZeroPricedOption(
+      OptionModel option, int questionId, bool isSelected) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -579,7 +612,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
       };
 
       // For REDIRECT type, handle navigation
-      if (option.optionType == OptionType.REDIRECT && option.linkedServiceId != null) {
+      if (option.optionType == OptionType.REDIRECT &&
+          option.linkedServiceId != null) {
         // Navigator.pop(context);
         // TODO: Navigate to linked service
         return;
@@ -588,10 +622,10 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
       // For other types, check for next questions
       final nextQuestionsResult = await ref.read(
         nextQuestionsProvider((
-        serviceId: widget.serviceId,
-        parentQuestionId: questionId,
-        parentOptionId: option.id ?? -999,
-        optionType: option.optionType,
+          serviceId: widget.serviceId,
+          parentQuestionId: questionId,
+          parentOptionId: option.id ?? -999,
+          optionType: option.optionType,
         )).future,
       );
 
@@ -603,7 +637,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
         newHistory.add(nextQuestionsResult.first);
 
         ref.read(questionHistoryProvider.notifier).state = newHistory;
-        ref.read(currentQuestionIndexProvider.notifier).state = currentIndex + 1;
+        ref.read(currentQuestionIndexProvider.notifier).state =
+            currentIndex + 1;
 
         _scrollController.animateTo(
           0,
@@ -640,10 +675,10 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
     if (!selectedOptions.containsKey(questionId)) {
       final nextQuestionsResult = await ref.read(
         nextQuestionsProvider((
-        serviceId: widget.serviceId,
-        parentQuestionId: questionId,
-        parentOptionId: option.id ?? -999,
-        optionType: OptionType.COUNTER,
+          serviceId: widget.serviceId,
+          parentQuestionId: questionId,
+          parentOptionId: option.id ?? -999,
+          optionType: OptionType.COUNTER,
         )).future,
       );
 
@@ -655,7 +690,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
         newHistory.add(nextQuestionsResult.first);
 
         ref.read(questionHistoryProvider.notifier).state = newHistory;
-        ref.read(currentQuestionIndexProvider.notifier).state = currentIndex + 1;
+        ref.read(currentQuestionIndexProvider.notifier).state =
+            currentIndex + 1;
 
         _scrollController.animateTo(
           0,
@@ -673,8 +709,7 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
         if (currentStep > 0)
           InkWell(
             onTap: _handleBack,
-            child: const Icon(Icons.keyboard_arrow_left,
-               color: Colors.black54),
+            child: const Icon(Icons.keyboard_arrow_left, color: Colors.black54),
           ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -717,7 +752,8 @@ class _DynamicQuestionnaireWidgetState extends ConsumerState<DynamicQuestionnair
         ),
         child: Text(
           'Add Task',
-          style: appTextTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: 16),
+          style: appTextTheme.bodyMedium
+              ?.copyWith(color: Colors.white, fontSize: 16),
         ),
       ),
     );

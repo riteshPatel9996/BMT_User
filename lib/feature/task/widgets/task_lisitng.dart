@@ -20,7 +20,7 @@ class AnotherServicesListings extends ConsumerWidget {
 
     return Padding(
       padding:
-      EdgeInsets.symmetric(horizontal: isMobile ? 0 : horizontalPadding),
+    EdgeInsets.symmetric(horizontal: isMobile ? 0 : horizontalPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

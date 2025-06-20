@@ -57,7 +57,6 @@ class CommonWebModalSheet extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Container(
-            
             padding: const EdgeInsets.all(24),
             child: child,
           ),
