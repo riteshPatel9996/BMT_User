@@ -81,18 +81,19 @@ class _PostAddonPaymentPageState extends ConsumerState<PostAddonPaymentPage> {
                                     children: [
                                       Text(
                                         "Add-on id: ${addon.addonId}",
-                                        style: appTextTheme.titleSmall?.copyWith(
-                                          fontSize: 18,
-                                        ),                                      ),
-                                      Text(
-                                        "Add-on name: ${addon.addon?.name}",
-                                        style: appTextTheme.titleSmall?.copyWith(
+                                        style:
+                                            appTextTheme.titleSmall?.copyWith(
                                           fontSize: 18,
                                         ),
                                       ),
-
+                                      Text(
+                                        "Add-on name: ${addon.addon?.name}",
+                                        style:
+                                            appTextTheme.titleSmall?.copyWith(
+                                          fontSize: 18,
+                                        ),
+                                      ),
                                       const SizedBox(height: 4),
-
                                     ],
                                   ),
                                 );
@@ -169,9 +170,11 @@ class _PostAddonPaymentPageState extends ConsumerState<PostAddonPaymentPage> {
                               ? const SizedBox(
                                   height: 20,
                                   width: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2.0,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.0,
+                                    ),
                                   ),
                                 )
                               : Text(
@@ -185,7 +188,8 @@ class _PostAddonPaymentPageState extends ConsumerState<PostAddonPaymentPage> {
                   );
                 },
                 error: (er, st) => Text(er.toString()),
-                loading: () => const CircularProgressIndicator())),
+                loading: () =>
+                    const Center(child: CircularProgressIndicator()))),
       ),
     );
   }

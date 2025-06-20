@@ -25,7 +25,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
-import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
@@ -147,12 +146,6 @@ class _YourTaskListState extends ConsumerState<CartPage> {
 
   @override
   Widget build(BuildContext context) {
-    print("SERVICE id:::-${widget.service?.id}");
-    print("packageId id:::-${widget.packageId}");
-    print("id:::-");
-    print("id:::-");
-    print("id:::-");
-    print("id:::-");
     final bookingData = ref.watch(bookingProvider);
     final breakdownPrice = bookingData.priceBreakdown;
     final hasNote = bookingData.notes != null && bookingData.notes!.isNotEmpty;
