@@ -212,25 +212,25 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                                 itemCount: data.length,
                                 itemBuilder: (_, int index) {
                                   final service = data[index];
-                                  return BookingCard(
-                                    bookingId: 0,
-                                    scheduleSlot: '',
-                                    status: 'Booked',
-                                    // price: service.pricingBreakdown.subtotal.toString(),
-                                    price: service.service?.price.toString(),
-                                    services: [
-                                      ServiceInfo(
-                                          icon: Icons.electrical_services,
-                                          title: 'Electrician',
-                                          serviceName: ""),
-                                      ServiceInfo(
-                                          icon: Icons.handyman,
-                                          title: 'Carpenty',
-                                          serviceName: ""),
-                                    ],
-                                    onBookingDetails: () {},
-                                    onBookAgain: () {},
-                                  );
+                                  // return BookingCard(
+                                  //   bookingId: 0,
+                                  //   scheduleSlot: '',
+                                  //   status: 'Booked',
+                                  //   // price: service.pricingBreakdown.subtotal.toString(),
+                                  //   price: service.service?.price.toString(),
+                                  //   services: [
+                                  //     ServiceInfo(
+                                  //         icon: Icons.electrical_services,
+                                  //         title: 'Electrician',
+                                  //         serviceName: ""),
+                                  //     ServiceInfo(
+                                  //         icon: Icons.handyman,
+                                  //         title: 'Carpenty',
+                                  //         serviceName: ""),
+                                  //   ],
+                                  //   onBookingDetails: () {},
+                                  //   onBookAgain: () {},
+                                  // );
                                 });
                           },
                           error: (er, st) => Text(er.toString()),

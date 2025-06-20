@@ -5,10 +5,8 @@ import '../../../../../core/constants/paths.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
-import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
 import '../booking_details_web.dart';
-import '../dialogs/rating_dialog.dart';
 
 class PlansBookingCardWeb extends StatefulWidget {
   PlansBookingCardWeb({super.key, this.isClubCard = false});
@@ -196,7 +194,6 @@ class _BookingDetailsCardState extends State<PlansBookingCardWeb> {
 class BookingCardWeb extends StatefulWidget {
   final String status;
   final String? price;
-  final List<ServiceInfo> services;
   final VoidCallback onBookingDetails;
   final VoidCallback onBookAgain;
 
@@ -204,7 +201,6 @@ class BookingCardWeb extends StatefulWidget {
     super.key,
     required this.status,
     this.price,
-    required this.services,
     required this.onBookingDetails,
     required this.onBookAgain,
   });
@@ -329,21 +325,21 @@ class _BookingCardState extends State<BookingCardWeb> {
               verticalSpaceRegular,
               const Divider(color: Color(0xffCACACA),height: 0,),
               verticalSpaceRegular,
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: widget.services
-                      .map((service) => Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ServiceCard(
-                              icon: service.icon,
-                              title: service.title,
-                              serviceName: "",
-                            ),
-                          ))
-                      .toList(),
-                ),
-              ),
+              // SingleChildScrollView(
+              //   scrollDirection: Axis.horizontal,
+              //   child: Row(
+              //     children: widget.services
+              //         .map((service) => Padding(
+              //               padding: const EdgeInsets.only(right: 8),
+              //               child: ServiceCard(
+              //                 icon: service.icon,
+              //                 title: service.title,
+              //                 serviceName: "",
+              //               ),
+              //             ))
+              //         .toList(),
+              //   ),
+              // ),
               verticalSpaceRegular,
               const Divider(color: Color(0xffCACACA),height: 0,),
               verticalSpaceRegular,
