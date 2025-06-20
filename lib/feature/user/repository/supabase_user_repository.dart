@@ -50,13 +50,13 @@ class SupabaseUserRepository implements UserRepository {
       final res = await supabaseStorage
           .from('user-profile-image')
           .upload(imagePath, file);
-      final downloadUrl =
-          supabaseStorage.from('user-profile-image').getPublicUrl(imagePath);
+      final downloadUrl = supabaseStorage.from('user-profile-image').getPublicUrl(imagePath);
       return Right(downloadUrl);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
   }
+
 
   @override
   Future<Either<Failure, void>> saveUser(UserModel user) async {
@@ -67,6 +67,8 @@ class SupabaseUserRepository implements UserRepository {
       return Left(Failure(e.toString(), 0));
     }
   }
+
+
 
   Future<String?> createUserName(String firstName) async {
     // String username = AppUtils.generateUsername(firstName);
@@ -153,81 +155,6 @@ class SupabaseUserRepository implements UserRepository {
     }
   }
 
-  @override
-  Future<Either<Failure, void>> updatePhone(
-      String phoneNumber, String userId) async {
-    try {
-      final res = await supabaseDatabase
-          .from('users')
-          .update({'phone_number': phoneNumber}).eq('user_id', userId);
-      return Right('');
-    } catch (e) {
-      return Left(Failure(e.toString(), e.hashCode));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> updateEmail(String email, String userId) async {
-    try {
-      final res = await supabaseDatabase
-          .from('users')
-          .update({'email': email}).eq('user_id', userId);
-      return Right('');
-    } catch (e) {
-      return Left(Failure(e.toString(), e.hashCode));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> addAddress(AddressModel address) async {
-    try {
-      final res =
-          await supabaseDatabase.from('addresses').insert(address.toMap());
-      return Right('');
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<AddressModel>>> fetchAddresses(
-      String userId) async {
-    try {
-      final res = await supabaseDatabase
-          .from('addresses')
-          .select('*')
-          .eq('createdBy', userId)
-          .order('created_at', ascending: false);
-      final addresses = res.map((e) => AddressModel.fromMap(e)).toList();
-      return Right(addresses);
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> deleteAddress(String addressId) async {
-    try {
-      final res =
-          await supabaseDatabase.from('addresses').delete().eq("id", addressId);
-      return Right('');
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> editAddress(AddressModel address) async {
-    try {
-      final res = await supabaseDatabase
-          .from('addresses')
-          .update(address.toMap())
-          .eq("id", address.id!);
-      return Right('');
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
 
   Future<Either<Failure, List<String>>> generateAvailableUsernames(
       String firstName) async {
@@ -261,8 +188,7 @@ class SupabaseUserRepository implements UserRepository {
 
       // If we don't have enough usernames, generate more with random numbers
       while (availableUsernames.length < 5) {
-        String newUsername =
-            '${firstName.toLowerCase()}${Random().nextInt(99999)}';
+        String newUsername ='${firstName.toLowerCase()}${Random().nextInt(99999)}';
         final isAvailable = await checkUserNameisAvaialbaleOrNot(newUsername);
         await isAvailable.fold(
           (failure) => throw failure,

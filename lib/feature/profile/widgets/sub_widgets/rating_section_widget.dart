@@ -1,0 +1,76 @@
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/widgets/fractional_rating_star.dart';
+import 'package:bookmytask/feature/profile/model/rating_model.dart';
+import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_dialog.dart';
+import 'package:bookmytask/feature/profile/widgets/rating_modal_sheet.dart';
+import 'package:flutter/material.dart';
+
+class RatingSectionWidget extends StatelessWidget {
+  final double displayRating;
+  final int bookingId;
+  final int? packageBookingId;
+  bool? isPackage;
+  final RatingModel? ratingModel;
+
+   RatingSectionWidget({
+    super.key,
+    required this.displayRating,
+    required this.bookingId,
+    this.ratingModel,
+    this.isPackage,
+    this.packageBookingId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        if (displayRating == 0.0) {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => RatingDialog(
+              bookingId: bookingId,
+              isPackage: isPackage,
+            ),
+          );
+        } else {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => RatingSuccessDialog(
+              rating: ratingModel ?? RatingModel(),
+            ),
+          );
+        }
+      },
+      child: Column(
+        children: [
+          verticalSpaceRegular,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Rate your experience',
+                style: appTextTheme.titleSmall?.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
+              horizontalSpaceSmall,
+              FractionalRatingStars(
+                rating: displayRating,
+                starSize: 20,
+                starColor: AppColors.primary,
+              ),
+            ],
+          ),
+          verticalSpaceRegular,
+        ],
+      ),
+    );
+  }
+}

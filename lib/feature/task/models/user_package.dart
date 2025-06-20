@@ -1,14 +1,17 @@
 import 'dart:convert';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 
+import '../../profile/model/rating_model.dart';
+
 class UserPackage {
 final int? id;
 final DateTime? createdAt;
+final DateTime? expiryAt;
 final DateTime? updatedAt;
 final int? packageId;
 final int? primaryTotal;
 final int? primaryUsed;
-final String? primaryUnit;
+final String? primaryUnit;//expiry_on
 final int? secondaryTotal;
 final int? secondaryUsed;
 final String? secondaryUnit;
@@ -16,11 +19,13 @@ final int? selectedServiceOptionId;
 final BreakDownPrice? pricingBreakdown;
 final PackageUsages? packageUsages;
 final Package? package;
+final RatingModel? ratings;
 
 UserPackage({
 this.id,
 this.createdAt,
 this.updatedAt,
+this.expiryAt,
 this.packageId,
 this.primaryTotal,
 this.primaryUsed,
@@ -32,6 +37,7 @@ this.selectedServiceOptionId,
 this.pricingBreakdown,
 this.packageUsages,
 this.package,
+this.ratings,
 });
 
 factory UserPackage.fromRawJson(String str) => UserPackage.fromJson(json.decode(str));
@@ -42,6 +48,7 @@ factory UserPackage.fromJson(Map<String, dynamic> json) => UserPackage(
 id: json["id"],
 createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
 updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+  expiryAt: json["expiry_on"] == null ? null : DateTime.parse(json["expiry_on"]),
 packageId: json["package_id"],
 primaryTotal: json["primary_total"],
 primaryUsed: json["primary_used"],
@@ -53,12 +60,14 @@ selectedServiceOptionId: json["selected_service_option_id"],
 pricingBreakdown: json["pricing_breakdown"] == null ? null : BreakDownPrice.fromJson(json["pricing_breakdown"]),
 packageUsages: json["package_usages"] == null ? null : PackageUsages.fromJson(json["package_usages"]),
 package: json["package"] == null ? null : Package.fromJson(json["package"]),
+ratings: json["ratings"] == null ? null : RatingModel.fromJson(json["ratings"]),
 );
 
 Map<String, dynamic> toJson() => {
 "id": id,
 "created_at": createdAt?.toIso8601String(),
 "updated_at": updatedAt?.toIso8601String(),
+"expiry_on": expiryAt?.toIso8601String(),
 "package_id": packageId,
 "primary_total": primaryTotal,
 "primary_used": primaryUsed,
@@ -70,6 +79,7 @@ Map<String, dynamic> toJson() => {
 "pricing_breakdown": pricingBreakdown?.toJson(),
 "package_usages": packageUsages?.toJson(),
 "package": package?.toJson(),
+"ratings": ratings?.toJson(),
 };
 }
 

@@ -1,3 +1,4 @@
+import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/app_colors.dart';
@@ -11,10 +12,12 @@ import '../../../model/rating_model.dart';
 
 class RatingDialog extends StatefulWidget {
   final int bookingId;
+  bool? isPackage;
 
-  const RatingDialog({
+  RatingDialog({
     super.key,
     required this.bookingId,
+    this.isPackage = false,
   });
 
   @override
@@ -83,6 +86,7 @@ class _RatingDialogState extends State<RatingDialog> {
                   scrollController: scrollController,
                   dragController: _dragController,
                   bookingId: widget.bookingId,
+                  isPackage: widget.isPackage,
                 ),
               ],
             );
@@ -94,16 +98,18 @@ class _RatingDialogState extends State<RatingDialog> {
 }
 
 class RatingDialogDetails extends ConsumerStatefulWidget {
-  const RatingDialogDetails({
+  RatingDialogDetails({
     required this.scrollController,
     required this.dragController,
     required this.bookingId,
+    this.isPackage,
     super.key,
   });
 
   final ScrollController scrollController;
   final DraggableScrollableController dragController;
   final int bookingId;
+  bool? isPackage;
 
   @override
   ConsumerState<RatingDialogDetails> createState() =>
@@ -137,11 +143,15 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
   ];
 
   List<String> get _currentTags {
-    return (_rating >= 3 || _rating == 0) ? positiveRatingTags : negativeRatingTags;
+    return (_rating >= 3 || _rating == 0)
+        ? positiveRatingTags
+        : negativeRatingTags;
   }
 
   String get _tagSectionTitle {
-    return (_rating >= 3 || _rating == 0) ? 'What did you like the most?' : 'How can we improve?';
+    return (_rating >= 3 || _rating == 0)
+        ? 'What did you like the most?'
+        : 'How can we improve?';
   }
 
   @override
@@ -208,8 +218,9 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
       final rating = RatingModel(
         rating: _rating,
         userId: userId,
-        bookingId: widget.bookingId,
-        taskmanId: 1,
+        bookingId: widget.isPackage == true ? null : widget.bookingId,
+        packageBookingId: widget.isPackage == true ? widget.bookingId : null,
+        taskmanId: widget.isPackage == true ? null: 1,
         quickOptions: _selectedTags,
         description: _feedbackController.text.isNotEmpty
             ? _feedbackController.text
@@ -220,6 +231,7 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
 
       if (mounted) {
         ref.invalidate(fetchAllServiceBookingProfileProvider);
+        ref.invalidate(getUserPackageBookingsProvider);
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -243,7 +255,8 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        borderRadius: BorderRadius.only(topLeft:Radius.circular(16), topRight: Radius.circular(16)),
+        borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(16), topRight: Radius.circular(16)),
         color: Colors.white,
       ),
       child: Padding(
@@ -252,10 +265,9 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
-            Text(
-                'Booking #${widget.bookingId}',
-                style: appTextTheme.titleMedium?.copyWith(color: AppColors.primary)
-            ),
+            Text('Booking #${widget.bookingId}',
+                style: appTextTheme.titleMedium
+                    ?.copyWith(color: AppColors.primary)),
             verticalSpaceRegular,
             Row(
               children: [
@@ -342,7 +354,7 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
                             ),
                             TextSpan(
                               text:
-                              '(optional but you would make our day if you told us)',
+                                  '(optional but you would make our day if you told us)',
                               style: appTextTheme.headlineSmall?.copyWith(
                                 color: AppColors.thirdColor,
                               ),
@@ -358,7 +370,11 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
                           margin: const EdgeInsets.only(top: 24),
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: (_rating > 0 && _selectedTags.isNotEmpty && !isLoading) ? _submitRating : null,
+                            onPressed: (_rating > 0 &&
+                                    _selectedTags.isNotEmpty &&
+                                    !isLoading)
+                                ? _submitRating
+                                : null,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF6B2C91),
                               disabledBackgroundColor: Colors.grey[300],
@@ -370,17 +386,17 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDialogDetails> {
                             ),
                             child: isLoading
                                 ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            )
-                                :  Text(
-                                'Submit',
-                                style:appTextTheme.bodyMedium?.copyWith(color: Colors.white)
-                            ),
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          Colors.white),
+                                    ),
+                                  )
+                                : Text('Submit',
+                                    style: appTextTheme.bodyMedium
+                                        ?.copyWith(color: Colors.white)),
                           ),
                         );
                       },

@@ -24,6 +24,16 @@ class AppUtils {
     return null;
   }
 
+  static String simpleFormatDate(DateTime? date) {
+    if (date == null) return '';
+    return DateFormat('dd MMM').format(date);
+  }
+
+  static String simpleFormatDateWithYear(DateTime? date) {
+    if (date == null) return '';
+    return DateFormat('dd MMM yyyy').format(date);
+  }
+
   static String formatAddress(AddressModel address) {
     return [
       address.buildingName,
@@ -70,6 +80,8 @@ class AppUtils {
           "${dateTime.weekday}, ${dateTime.day} ${dateTime.month}";
     }
   }
+
+
 
   // static bool emailValidation(String value) {
   //   final validEmail = RegExp(r"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+");

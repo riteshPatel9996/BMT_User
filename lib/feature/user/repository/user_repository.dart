@@ -29,12 +29,6 @@ abstract class UserRepository {
   Future<String?> createUserName(String firstName);
   Future<Either<Failure, bool>> checkPhoneIsRegisteredOrNot(String phoneNumber);
   Future<Either<Failure, String>> uploadProfileImage(File file);
-  Future<Either<Failure, void>> updatePhone(String phoneNumber, String userId);
-  Future<Either<Failure, void>> updateEmail(String email, String userId);
-  Future<Either<Failure, void>> addAddress(AddressModel address);
-  Future<Either<Failure, List<AddressModel>>> fetchAddresses(String userId);
-  Future<Either<Failure, void>> editAddress(AddressModel address);
-  Future<Either<Failure, void>> deleteAddress(String addressId);
   Future<Either<Failure, List<String>>> generateAvailableUsernames(
       String firstName);
 }
