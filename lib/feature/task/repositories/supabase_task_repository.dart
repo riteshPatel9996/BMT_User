@@ -352,6 +352,7 @@ class TaskRepositoryImpl implements TaskRepository {
         'assigned_taskman': booking?.assignedTaskman ?? 1,
         'addon_ids': booking?.addonIds ?? [],
         'package_booking_id': booking?.packageBookingId,
+        'package_id': booking?.packageId,
         "category_id": booking?.categoryId
       };
       debugPrint("Request Body: $requestBody");
@@ -820,7 +821,6 @@ class TaskRepositoryImpl implements TaskRepository {
           if (success.data['error'] != null) {
             return Left(Failure(success.data['error'], 400));
           }
-
           final rescheduleResponse =
               BookingRescheduleResponse.fromJson(success.data);
           return Right(rescheduleResponse);
@@ -830,4 +830,21 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Failed to reschedule booking: $e', 500));
     }
   }
+
+  @override
+  Future<Either<Failure, ServiceModel>> fetchServiceById(int serviceId) async {
+    try {
+      final response = await supabaseDatabase
+          .from('services')
+          .select()
+          .eq('id', serviceId)
+          .single();
+
+      final service = ServiceModel.fromJson(response);
+      return Right(service);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
 }

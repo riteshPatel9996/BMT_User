@@ -116,4 +116,6 @@ abstract class TaskRepository {
     required DateTime newScheduleSlot,
   });
 
+  Future<Either<Failure, ServiceModel>> fetchServiceById(int serviceId);
+
 }
