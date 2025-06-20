@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class CustomTextFieldWidget extends StatelessWidget {
@@ -31,8 +32,8 @@ class CustomTextFieldWidget extends StatelessWidget {
       focusNode: focusNode,
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: TextStyle(
-          color: Colors.grey.shade400,
+        hintStyle: const TextStyle(
+          color: AppColors.thirdColor,
           fontSize: 16,
         ),
         prefixIcon: Padding(
@@ -42,24 +43,24 @@ class CustomTextFieldWidget extends StatelessWidget {
             children: [
               Icon(
                 prefixIcon,
-                color: Colors.grey.shade400,
+                color: AppColors.thirdColor,
                 size: 24,
               ),
               if (isPhone ?? false) ...[
                 const SizedBox(width: 8),
-                Text(
+                const Text(
                   "+91",
                   style: TextStyle(
                     fontSize: 16,
-                    color: Colors.grey.shade700,
-                    fontWeight: FontWeight.w500,
+                    color: AppColors.greyColor2,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
                   height: 24,
                   width: 1,
-                  color: Colors.grey.shade300,
+                  color: AppColors.thirdColor,
                 ),
                 const SizedBox(width: 8),
               ],

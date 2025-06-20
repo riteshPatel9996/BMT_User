@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/booking_card.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/service/web_widgets/club_category_card.dart';
+import 'package:bookmytask/feature/service/web_widgets/service_booking_body.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';

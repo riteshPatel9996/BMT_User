@@ -16,6 +16,7 @@ Future<void> main() async {
     url: Config.databaseUrl,
     anonKey: Config.anonKey,
   );
+  
   getIt.registerSingleton<AppRouter>(AppRouter());
   WidgetsFlutterBinding.ensureInitialized();
   SharedPreferences prefs = await SharedPreferences.getInstance();

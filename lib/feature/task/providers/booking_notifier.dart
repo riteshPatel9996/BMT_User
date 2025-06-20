@@ -11,19 +11,22 @@ class BookingNotifier extends Notifier<BookingData> {
   @override
   BookingData build() => BookingData();
 
+  void resetAddons() {
+    state = state.copyWith(addons: []);
+  }
+
   // Toggle an addon in list - add if not present, remove if exists
   void toggleAddon(AddOnModel addon) {
     if (addon.id == null) return;
-    
     final updatedAddons = List<AddOnModel>.from(state.addons);
     final existingIndex = updatedAddons.indexWhere((a) => a.id == addon.id);
-    
+
     if (existingIndex >= 0) {
       updatedAddons.removeAt(existingIndex);
     } else {
       updatedAddons.add(addon);
     }
-    
+
     state = state.copyWith(addons: updatedAddons);
   }
 
@@ -31,7 +34,7 @@ class BookingNotifier extends Notifier<BookingData> {
     state = state.copyWith(notes: notes);
   }
 
-  void updateName(String name, String phoneNumber) {
+  void updateNameAndPhoneNumber(String name, String phoneNumber) {
     state = state.copyWith(name: name, phoneNumber: phoneNumber);
   }
 
@@ -51,5 +54,6 @@ class BookingNotifier extends Notifier<BookingData> {
   void reset() {
     state = BookingData();
   }
-
 }
+
+final isLoadingBookingProvider = StateProvider<bool>((ref) => false);
