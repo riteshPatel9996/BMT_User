@@ -50,6 +50,10 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
     return status?.toLowerCase() == 'cancelled';
   }
 
+  bool _isBookingCompleted(String? status) {
+    return status?.toLowerCase() == 'completed';
+  }
+
   Widget bmtAssuranceInfoRow({
     required IconData leadingIcon,
     required String leadingText,
@@ -81,12 +85,13 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
 
     // Watch for pending addon actions
-    final pendingAddonActions = ref.watch(pendingAddonActionsProvider(widget.bookingId));
+    final pendingAddonActions =
+        ref.watch(pendingAddonActionsProvider(widget.bookingId));
 
     // Check if any of the main providers are loading
-    final isAnyLoading = bookingConfirmDetails.isLoading || 
-                        startBooking.isLoading || 
-                        endBooking.isLoading;
+    final isAnyLoading = bookingConfirmDetails.isLoading ||
+        startBooking.isLoading ||
+        endBooking.isLoading;
 
     if (isAnyLoading) {
       return const Scaffold(
@@ -140,7 +145,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                             child: Column(
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       "Task details",
@@ -150,7 +156,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     Text(
                                       "Booking ID #${data.id.toString()}",
                                       style: appTextTheme.headlineSmall
-                                          ?.copyWith(color: AppColors.secondary),
+                                          ?.copyWith(
+                                              color: AppColors.secondary),
                                     )
                                   ],
                                 ),
@@ -164,15 +171,16 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     ),
                                     horizontalSpaceSmall,
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           data.service?.name ??
                                               'Electrical Service',
                                           style: appTextTheme.titleSmall
                                               ?.copyWith(
-                                              color: AppColors.primary,
-                                              fontSize: 18),
+                                                  color: AppColors.primary,
+                                                  fontSize: 18),
                                         ),
                                         verticalSpaceTiny,
                                         Row(
@@ -262,36 +270,51 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     AppUtils.formatScheduleDateTime(
                                         data.scheduleSlot?.toUtc().toLocal() ??
                                             DateTime.now()),
-                                    editOntap: !_isBookingCancelled(data.status),
+                                    editOntap:
+                                        !_isBookingCancelled(data.status) &&
+                                            !_isBookingCompleted(data.status),
                                     addNote: false,
-                                  onTap: _isBookingCancelled(data.status) ? null : () async {
-                                    await _handleRescheduleTask(context, data, ref);
-                                  }
-                                ),
+                                    onTap: _isBookingCancelled(data.status) &&
+                                            _isBookingCompleted(data.status)
+                                        ? null
+                                        : () async {
+                                            await _handleRescheduleTask(
+                                                context, data, ref);
+                                          }),
                                 verticalSpaceSmall,
                                 const Divider(),
                                 verticalSpaceSmall,
                                 bookingInfoCard(context, Icons.edit_outlined,
                                     "Note for the task man", data.note ?? "N/A",
-                                    editOntap: !_isBookingCancelled(data.status), addNote: true ,
-                                onTap: _isBookingCancelled(data.status) ? null : (){
-                                  final hasNote = data.note != null && data.note!.isNotEmpty;
-                                  showModalBottomSheet(
-                                    context: context,
-                                    isScrollControlled: true,
-                                    backgroundColor: Colors.transparent,
-                                    builder: (context) => BookingNoteModelSheet(
-                                      isUpdate: hasNote,
-                                      currentNote: data.note,
-                                      bookingId: widget.bookingId,
-                                      onNoteUpdated: () {
-                                        // Refresh the booking data after note update
-                                        ref.invalidate(bookingConfirmedProvider(widget.bookingId));
-                                      },
-                                    ),
-                                  );
-                                }
-                                )
+                                    editOntap:
+                                        !_isBookingCancelled(data.status) &&
+                                            !_isBookingCompleted(data.status),
+                                    addNote: true,
+                                    onTap: _isBookingCancelled(data.status) &&
+                                            _isBookingCompleted(data.status)
+                                        ? null
+                                        : () {
+                                            final hasNote = data.note != null &&
+                                                data.note!.isNotEmpty;
+                                            showModalBottomSheet(
+                                              context: context,
+                                              isScrollControlled: true,
+                                              backgroundColor:
+                                                  Colors.transparent,
+                                              builder: (context) =>
+                                                  BookingNoteModelSheet(
+                                                isUpdate: hasNote,
+                                                currentNote: data.note,
+                                                bookingId: widget.bookingId,
+                                                onNoteUpdated: () {
+                                                  // Refresh the booking data after note update
+                                                  ref.invalidate(
+                                                      bookingConfirmedProvider(
+                                                          widget.bookingId));
+                                                },
+                                              ),
+                                            );
+                                          })
                               ],
                             ),
                           ),
@@ -309,7 +332,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       "Payment details",
@@ -319,17 +343,28 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     // Conditional discount banner
                                     Builder(
                                       builder: (context) {
-                                        final isMembershipDiscount = data.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false;
-                                        final discountAmount = isMembershipDiscount 
-                                            ? data.pricingBreakdown.totalMembershipDiscountAvailed
-                                            : data.pricingBreakdown.totalNonMembershipDiscountAvailed;
-                                        
-                                        if (discountAmount != null && discountAmount > 0) {
+                                        final isMembershipDiscount = data
+                                                .pricingBreakdown.discounts
+                                                ?.any((discount) =>
+                                                    discount
+                                                        .isMembershipDiscount ==
+                                                    true) ??
+                                            false;
+                                        final discountAmount = isMembershipDiscount
+                                            ? data.pricingBreakdown
+                                                .totalMembershipDiscountAvailed
+                                            : data.pricingBreakdown
+                                                .totalNonMembershipDiscountAvailed;
+
+                                        if (discountAmount != null &&
+                                            discountAmount > 0) {
                                           if (isMembershipDiscount) {
                                             // Use the existing SVG for membership discount
                                             return Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 12, vertical: 6),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 6),
                                               decoration: BoxDecoration(
                                                 gradient: const LinearGradient(
                                                     begin: Alignment.topCenter,
@@ -338,15 +373,19 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                                       Color(0xff61007D),
                                                       Color(0xffB000E3),
                                                     ]),
-                                                borderRadius: BorderRadius.circular(5),
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
                                               ),
                                               child: Text(
                                                 "You saved ₹${discountAmount.toStringAsFixed(0)} with BMT club! ",
-                                                style: appTextTheme.titleSmall?.copyWith(
+                                                style: appTextTheme.titleSmall
+                                                    ?.copyWith(
                                                   fontSize: 12,
-                                                  decorationColor: const Color(0xFFF8AF3C),
+                                                  decorationColor:
+                                                      const Color(0xFFF8AF3C),
                                                   foreground: Paint()
-                                                    ..shader = const LinearGradient(
+                                                    ..shader =
+                                                        const LinearGradient(
                                                       colors: [
                                                         Color(0xFFFFEA75),
                                                         Color(0xFFFEE66C),
@@ -354,9 +393,16 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                                         Color(0xFFF8AF3C),
                                                         Color(0xFFBD7611),
                                                       ],
-                                                      stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                                                      stops: [
+                                                        0.0,
+                                                        0.25,
+                                                        0.5,
+                                                        0.75,
+                                                        1.0
+                                                      ],
                                                     ).createShader(
-                                                      const Rect.fromLTWH(0.0, 0.0, 400.0, 300.0),
+                                                      const Rect.fromLTWH(0.0,
+                                                          0.0, 400.0, 300.0),
                                                     ),
                                                 ),
                                               ),
@@ -364,15 +410,19 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                           } else {
                                             // Simple banner for non-membership discount
                                             return Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 12, vertical: 6),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 6),
                                               decoration: BoxDecoration(
                                                 color: Colors.grey[300],
-                                                borderRadius: BorderRadius.circular(5),
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
                                               ),
                                               child: Text(
                                                 "You saved ₹${discountAmount.toStringAsFixed(0)}! ",
-                                                style: appTextTheme.titleSmall?.copyWith(
+                                                style: appTextTheme.titleSmall
+                                                    ?.copyWith(
                                                   fontSize: 12,
                                                   color: Colors.black87,
                                                 ),
@@ -392,14 +442,14 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     horizontalSpaceSmall,
                                     Column(
                                       crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           "Payment mode",
                                           style: appTextTheme.titleSmall
                                               ?.copyWith(
-                                              color: Colors.black,
-                                              fontSize: 14),
+                                                  color: Colors.black,
+                                                  fontSize: 14),
                                         ),
                                         verticalSpaceSmall,
                                         Text(
@@ -420,7 +470,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                       verticalSpaceRegular,
                                       Row(
                                         mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
                                             'Total of all tasks',
@@ -441,7 +491,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                       verticalSpaceSmall,
                                       Row(
                                         mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
                                             'Taxes',
@@ -462,13 +512,18 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                       verticalSpaceSmall,
                                       Row(
                                         mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            data.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false
-                                                ? 'BMT Club discount'
-                                                : 'General discount',
-                                            style: appTextTheme.titleSmall),
+                                              data.pricingBreakdown.discounts
+                                                          ?.any((discount) =>
+                                                              discount
+                                                                  .isMembershipDiscount ==
+                                                              true) ??
+                                                      false
+                                                  ? 'BMT Club discount'
+                                                  : 'General discount',
+                                              style: appTextTheme.titleSmall),
                                           Text(
                                               '- ₹ ${(data.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false ? data.pricingBreakdown.totalMembershipDiscountAvailed : data.pricingBreakdown.totalNonMembershipDiscountAvailed)?.toStringAsFixed(0) ?? '0'}',
                                               style: appTextTheme.titleSmall),
@@ -477,17 +532,21 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                       verticalSpaceSmall,
                                       Row(
                                         mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text('BMT Wallet Balance',
                                               style: appTextTheme.titleSmall),
                                           Text(
-                                            (data.pricingBreakdown.walletDeduction == null || data.pricingBreakdown.walletDeduction == 0)
+                                            (data.pricingBreakdown
+                                                            .walletDeduction ==
+                                                        null ||
+                                                    data.pricingBreakdown
+                                                            .walletDeduction ==
+                                                        0)
                                                 ? '₹ 0'
                                                 : '- ₹ ${data.pricingBreakdown.walletDeduction!.toStringAsFixed(0)}',
                                             style: appTextTheme.titleSmall,
                                           )
-
                                         ],
                                       ),
                                       verticalSpaceSmall,
@@ -559,31 +618,36 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                 ),
                               ),
                               verticalSpaceMedium,
-                              OutlinedButton(
-                                onPressed: _isBookingCancelled(data.status) ? null : () {
-                                  CancellationBottomSheet(
-                                    context: context,
-                                    bookingId: widget.bookingId,
-                           
-                                    onReschedule: () async {
-                                      await _handleRescheduleTask(context, data, ref);
-                                    },
-                                  ).show();
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.red,
-                                  side: const BorderSide(color: Colors.red),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
+                              if (_isBookingCompleted(data.status) == false)
+                                OutlinedButton(
+                                  onPressed: _isBookingCancelled(data.status)
+                                      ? null
+                                      : () {
+                                          CancellationBottomSheet(
+                                            context: context,
+                                            bookingId: widget.bookingId,
+                                            onReschedule: () async {
+                                              await _handleRescheduleTask(
+                                                  context, data, ref);
+                                            },
+                                          ).show();
+                                        },
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.red,
+                                    side: const BorderSide(color: Colors.red),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _isBookingCancelled(data.status)
+                                        ? 'Cancelled'
+                                        : 'Cancel booking',
+                                    style: appTextTheme.displaySmall?.copyWith(
+                                      color: const Color(0xffD70015),
+                                    ),
                                   ),
                                 ),
-                                child: Text(
-                                  _isBookingCancelled(data.status) ? 'Cancelled' : 'Cancel booking',
-                                  style: appTextTheme.displaySmall?.copyWith(
-                                    color: const Color(0xffD70015),
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
                           verticalSpaceMedium,
@@ -622,9 +686,10 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                 if (_isBookingCancelled(data.status)) {
                   return const SizedBox.shrink();
                 }
-                
+
                 return Container(
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                   width: double.infinity,
                   decoration: BoxDecoration(
                     borderRadius: const BorderRadius.only(
@@ -639,51 +704,57 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                     ],
                     color: Colors.white,
                   ),
-                  child: startBooking.when(data: (startOtp) {
-                    return endBooking.when(data: (endOtp) {
+                  child: startBooking.when(
+                      data: (startOtp) {
+                        return endBooking.when(
+                            data: (endOtp) {
+                              String title = "OTP to start the service";
+                              String otpValue = "Waiting...";
+                              Color otpColor = AppColors.primary;
 
-                      String title = "OTP to start the service";
-                      String otpValue = "Waiting...";
-                      Color otpColor = AppColors.primary;
+                              if (startOtp != null) {
+                                if (startOtp.status != 'used') {
+                                  title = "OTP to start the service";
+                                  otpValue = startOtp.otp;
+                                } else {
+                                  if (endOtp != null) {
+                                    if (endOtp.status != 'used') {
+                                      title = "OTP to end the service";
+                                      otpValue = endOtp.otp;
+                                    } else {
+                                      title = "Service completed";
+                                      otpValue = "✓ Done";
+                                      otpColor = Colors.green;
+                                    }
+                                  } else {
+                                    title = "Waiting for end OTP";
+                                    otpValue = "Pending...";
+                                  }
+                                }
+                              }
 
-                      if (startOtp != null) {
-                        if (startOtp.status != 'used') {
-                          title = "OTP to start the service";
-                          otpValue = startOtp.otp;
-                        } else {
-                          if (endOtp != null) {
-                            if (endOtp.status != 'used') {
-                              title = "OTP to end the service";
-                              otpValue = endOtp.otp;
-                            } else {
-                              title = "Service completed";
-                              otpValue = "✓ Done";
-                              otpColor = Colors.green;
-                            }
-                          } else {
-                            title = "Waiting for end OTP";
-                            otpValue = "Pending...";
-                          }
-                        }
-                      }
-
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(title,
-                            style: appTextTheme.bodyMedium
-                                ?.copyWith(color: AppColors.primary),
-                          ),
-                          Text(otpValue,
-                            style: appTextTheme.bodyMedium
-                                ?.copyWith(color: otpColor),
-                          ),
-                        ],
-                      );
-
-                    }, error: (er, st) => Text(er.toString()), loading: () => const SizedBox.shrink());
-
-                  }, error: (er,st)=>Text(er.toString()), loading:()=> const SizedBox.shrink()),
+                              return Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: appTextTheme.bodyMedium
+                                        ?.copyWith(color: AppColors.primary),
+                                  ),
+                                  Text(
+                                    otpValue,
+                                    style: appTextTheme.bodyMedium
+                                        ?.copyWith(color: otpColor),
+                                  ),
+                                ],
+                              );
+                            },
+                            error: (er, st) => Text(er.toString()),
+                            loading: () => const SizedBox.shrink());
+                      },
+                      error: (er, st) => Text(er.toString()),
+                      loading: () => const SizedBox.shrink()),
                 );
               },
               loading: () => const SizedBox.shrink(),
@@ -723,7 +794,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
               ),
               verticalSpaceSmall,
               Text(
-                body,
+                body.isEmpty ? "N/A" : body,
                 style: appTextTheme.headlineSmall
                     ?.copyWith(color: AppColors.secondary, fontSize: 16),
               ),
@@ -734,7 +805,9 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                   child: Row(
                     children: [
                       Text(
-                        addNote ? (body == "N/A" ? "Add note" : "Edit note") : "Reschedule task",
+                        addNote
+                            ? (body == "N/A" ? "Add note" : "Edit note")
+                            : "Reschedule task",
                         style: appTextTheme.titleSmall?.copyWith(
                           color: AppColors.primary,
                           fontSize: 14,
@@ -757,17 +830,19 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
     );
   }
 
-  Future<void> _handleRescheduleTask(BuildContext context, BookingModel data, WidgetRef ref) async {
+  Future<void> _handleRescheduleTask(
+      BuildContext context, BookingModel data, WidgetRef ref) async {
     final currentScheduleTime = data.scheduleSlot?.toLocal();
-    
+
     // Check if the current schedule time is less than 3 hours away
     final now = DateTime.now();
     final difference = currentScheduleTime!.difference(now);
-    
+
     if (difference.inHours < 3) {
       // Show error message if less than 3 hours remaining
       Fluttertoast.showToast(
-        msg: 'You cannot reschedule a task less than 3 hours before the service start time.',
+        msg:
+            'You cannot reschedule a task less than 3 hours before the service start time.',
         toastLength: Toast.LENGTH_LONG,
         gravity: ToastGravity.BOTTOM,
         backgroundColor: Colors.red,
@@ -775,7 +850,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
       );
       return;
     }
-    
+
     ref.read(bookingProvider.notifier).updateTaskSchedule(currentScheduleTime);
 
     await showModalBottomSheet<Map<String, dynamic>>(
@@ -793,29 +868,24 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
 }
 
 class AdditionalAddonsVerification extends ConsumerWidget {
-  const AdditionalAddonsVerification({
-    required this.actions, 
-    required this.bookingId, 
-    super.key
-  });
-  
+  const AdditionalAddonsVerification(
+      {required this.actions, required this.bookingId, super.key});
+
   final List<UserBookingAction> actions;
   final int bookingId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isPaymentPending = actions.any((action) =>
-      action.actionType == 'payment_required' && action.status == 'pending'
-    );
-    
-    final hasOtpPending = actions.any((action) => 
-      action.actionType == 'otp_verification_pending' && action.status == 'pending'
-    );
+        action.actionType == 'payment_required' && action.status == 'pending');
+
+    final hasOtpPending = actions.any((action) =>
+        action.actionType == 'otp_verification_pending' &&
+        action.status == 'pending');
 
     final addonOtp = ref.watch(addonVerificationOtpProvider(bookingId));
     return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: 16, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
         color: const Color(0XFFF2F2F2),
         borderRadius: BorderRadius.circular(12),
@@ -827,30 +897,36 @@ class AdditionalAddonsVerification extends ConsumerWidget {
             style: appTextTheme.titleSmall,
           ),
           verticalSpaceMedium,
-          
+
           // Payment section
           InkWell(
-            onTap: isPaymentPending ? () {
-              Navigator.push(context, MaterialPageRoute(builder: (context) => PostAddonPaymentPage(
-                bookingId: bookingId,
-              )));
-            } : null,
+            onTap: isPaymentPending
+                ? () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => PostAddonPaymentPage(
+                                  bookingId: bookingId,
+                                )));
+                  }
+                : null,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
                 child: Text(
-                  isPaymentPending ? "Make Payment for addons" : "Payment Completed",
+                  isPaymentPending
+                      ? "Make Payment for addons"
+                      : "Payment Completed",
                   style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
                 ),
               ),
             ),
           ),
-          
+
           if (hasOtpPending) ...[
             verticalSpaceRegular,
             // OTP verification section
@@ -859,8 +935,8 @@ class AdditionalAddonsVerification extends ConsumerWidget {
                 // OTP verification functionality can be added here
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 decoration: BoxDecoration(
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(12),
@@ -870,20 +946,25 @@ class AdditionalAddonsVerification extends ConsumerWidget {
                   children: [
                     Text(
                       "Verification Code for addons",
-                      style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(color: Colors.white),
                     ),
                     addonOtp.when(
                       data: (otp) {
                         if (otp != null && !isPaymentPending) {
                           return Text(
                             otp.otp,
-                            style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                            style: appTextTheme.titleSmall
+                                ?.copyWith(color: Colors.white),
                           );
                         }
-                        return const Icon(Icons.lock_outline, color: Colors.white);
+                        return const Icon(Icons.lock_outline,
+                            color: Colors.white);
                       },
-                      loading: () => const Icon(Icons.lock_outline, color: Colors.white),
-                      error: (error, stack) => const Icon(Icons.lock_outline, color: Colors.white),
+                      loading: () =>
+                          const Icon(Icons.lock_outline, color: Colors.white),
+                      error: (error, stack) =>
+                          const Icon(Icons.lock_outline, color: Colors.white),
                     ),
                   ],
                 ),
@@ -916,7 +997,7 @@ class BookingNoteModelSheet extends StatefulWidget {
 
 class _BookingNoteModelSheetState extends State<BookingNoteModelSheet> {
   bool _isKeyboardVisible = false;
-  
+
   @override
   void initState() {
     super.initState();
@@ -931,7 +1012,7 @@ class _BookingNoteModelSheetState extends State<BookingNoteModelSheet> {
       });
     });
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
@@ -944,9 +1025,9 @@ class _BookingNoteModelSheetState extends State<BookingNoteModelSheet> {
         }
       });
     }
-    
+
     final initialSize = _isKeyboardVisible ? 0.65 : 0.35;
-    
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: true,
@@ -1002,7 +1083,7 @@ class BookingNoteContent extends ConsumerStatefulWidget {
     this.isKeyboardVisible = false,
     super.key,
   });
-  
+
   final bool isUpdate;
   final String? currentNote;
   final int bookingId;
@@ -1022,7 +1103,9 @@ class _BookingNoteContentState extends ConsumerState<BookingNoteContent> {
   @override
   void initState() {
     super.initState();
-    if (widget.currentNote != null && widget.currentNote!.isNotEmpty && widget.currentNote != "N/A") {
+    if (widget.currentNote != null &&
+        widget.currentNote!.isNotEmpty &&
+        widget.currentNote != "N/A") {
       _noteController.text = widget.currentNote!;
     }
   }
@@ -1079,7 +1162,8 @@ class _BookingNoteContentState extends ConsumerState<BookingNoteContent> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.primary),
+                          borderSide:
+                              const BorderSide(color: AppColors.primary),
                         ),
                       ),
                     ),
@@ -1099,50 +1183,57 @@ class _BookingNoteContentState extends ConsumerState<BookingNoteContent> {
                       onPressed: isLoading
                           ? null
                           : () async {
-                        _isLoadingNotifier.value = true;
-                        try {
-                          final note = _noteController.text.trim();
-                          final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
-                          
-                          if (userId != null) {
-                            await ref.read(profileRepositoryProvider).updateNote(
-                              userId: userId,
-                              bookingId: widget.bookingId,
-                              note: note,
-                            );
-                            
-                            widget.onNoteUpdated();
-                            
-                            Fluttertoast.showToast(
-                              msg: widget.isUpdate ? 'Note updated successfully' : 'Note added successfully',
-                              toastLength: Toast.LENGTH_SHORT,
-                              gravity: ToastGravity.BOTTOM,
-                              backgroundColor: Colors.green,
-                              textColor: Colors.white,
-                            );
-                            
-                            Navigator.pop(context);
-                          } else {
-                            Fluttertoast.showToast(
-                              msg: 'Unable to update note. Please try again.',
-                              toastLength: Toast.LENGTH_SHORT,
-                              gravity: ToastGravity.BOTTOM,
-                              backgroundColor: Colors.red,
-                              textColor: Colors.white,
-                            );
-                          }
-                        } catch (e) {
-                          Fluttertoast.showToast(
-                            msg: 'Failed to update note: ${e.toString()}',
-                            toastLength: Toast.LENGTH_SHORT,
-                            gravity: ToastGravity.BOTTOM,
-                            backgroundColor: Colors.red,
-                            textColor: Colors.white,
-                          );
-                        } finally {
-                          _isLoadingNotifier.value = false;
-                        }
-                      },
+                              _isLoadingNotifier.value = true;
+                              try {
+                                final note = _noteController.text.trim();
+                                final userId = ref
+                                    .read(prefsProvider)
+                                    .getString(PrefKeys.userId);
+
+                                if (userId != null) {
+                                  await ref
+                                      .read(profileRepositoryProvider)
+                                      .updateNote(
+                                        userId: userId,
+                                        bookingId: widget.bookingId,
+                                        note: note,
+                                      );
+
+                                  widget.onNoteUpdated();
+
+                                  Fluttertoast.showToast(
+                                    msg: widget.isUpdate
+                                        ? 'Note updated successfully'
+                                        : 'Note added successfully',
+                                    toastLength: Toast.LENGTH_SHORT,
+                                    gravity: ToastGravity.BOTTOM,
+                                    backgroundColor: Colors.green,
+                                    textColor: Colors.white,
+                                  );
+
+                                  Navigator.pop(context);
+                                } else {
+                                  Fluttertoast.showToast(
+                                    msg:
+                                        'Unable to update note. Please try again.',
+                                    toastLength: Toast.LENGTH_SHORT,
+                                    gravity: ToastGravity.BOTTOM,
+                                    backgroundColor: Colors.red,
+                                    textColor: Colors.white,
+                                  );
+                                }
+                              } catch (e) {
+                                Fluttertoast.showToast(
+                                  msg: 'Failed to update note: ${e.toString()}',
+                                  toastLength: Toast.LENGTH_SHORT,
+                                  gravity: ToastGravity.BOTTOM,
+                                  backgroundColor: Colors.red,
+                                  textColor: Colors.white,
+                                );
+                              } finally {
+                                _isLoadingNotifier.value = false;
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -1152,20 +1243,20 @@ class _BookingNoteContentState extends ConsumerState<BookingNoteContent> {
                       ),
                       child: isLoading
                           ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2.0,
-                        ),
-                      )
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.0,
+                              ),
+                            )
                           : Text(
-                        widget.isUpdate ? "Update" : "Submit",
-                        style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                      ),
+                              widget.isUpdate ? "Update" : "Submit",
+                              style: appTextTheme.bodyMedium
+                                  ?.copyWith(color: Colors.white),
+                            ),
                     );
-                  }
-              ),
+                  }),
             ),
           ),
         ],
