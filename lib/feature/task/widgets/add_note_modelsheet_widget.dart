@@ -76,7 +76,7 @@ class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
                     width: 48,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: AppColors.thirdColor,
                       borderRadius: BorderRadius.circular(24),
                     ),
                   ),
@@ -147,7 +147,9 @@ class _AddNoteState extends ConsumerState<AddNote> {
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: kIsWeb
+                    ? const EdgeInsets.all(0)
+                    : const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -164,7 +166,10 @@ class _AddNoteState extends ConsumerState<AddNote> {
                       maxLines: 5,
                       decoration: InputDecoration(
                         hintText: 'Leave your message here',
-                        hintStyle: TextStyle(color: Colors.grey[400]),
+                        hintStyle: const TextStyle(
+                            color: kIsWeb
+                                ? AppColors.thirdColor
+                                : AppColors.greyColor2),
                         filled: true,
                         fillColor: Colors.grey[50],
                         border: OutlineInputBorder(
@@ -187,8 +192,10 @@ class _AddNoteState extends ConsumerState<AddNote> {
               ),
             ),
           ),
+          if (kIsWeb) verticalSpaceMedium,
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding:
+                kIsWeb ? const EdgeInsets.all(0) : const EdgeInsets.all(16.0),
             child: SizedBox(
               width: double.infinity,
               child: ValueListenableBuilder<bool>(
@@ -207,7 +214,9 @@ class _AddNoteState extends ConsumerState<AddNote> {
                             },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: kIsWeb
+                            ? const EdgeInsets.symmetric(vertical: 16)
+                            : const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -223,8 +232,12 @@ class _AddNoteState extends ConsumerState<AddNote> {
                             )
                           : Text(
                               widget.isUpdate ? "Update" : "Submit",
-                              style: appTextTheme.bodyMedium
-                                  ?.copyWith(color: Colors.white),
+                              style: appTextTheme.bodyMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontSize: kIsWeb ? 24 : 18,
+                                  fontWeight: kIsWeb
+                                      ? FontWeight.w400
+                                      : FontWeight.w500),
                             ),
                     );
                   }),

@@ -184,9 +184,11 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
             showDialog(
                 context: context,
                 builder: (context) => CommonWebModalSheet(
-                    child: SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.35,
-                        child: const AddNoteModelSheet())));
+                    child: IntrinsicHeight(
+                      child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.35,
+                          child: const AddNoteModelSheet()),
+                    )));
           },
           child: Container(
             padding: const EdgeInsets.all(16),

@@ -241,9 +241,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                   verticalSpaceRegular,
                                   const CancellationPolicyWidget(),
                                   verticalSpaceRegular,
-                                  BillingSection(
-                                    breakDownPrice: BreakDownPrice(),
-                                  ),
+                                  BillingSection(breakDownPrice:breakdownPrice ?? BreakDownPrice()),
                                   verticalSpaceRegular,
                                   PaymentButton(
                                     bookingData: bookingData,
