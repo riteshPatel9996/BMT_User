@@ -1,6 +1,5 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
-import 'package:bookmytask/feature/profile/widgets/booking_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -8,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/app_utiles.dart';
 import '../../../core/utility/design_utility.dart';
+import '../../../core/widgets/fractional_rating_star.dart';
 
 class RatingSuccessDialog extends StatefulWidget {
  final RatingModel rating;
@@ -490,5 +490,3 @@ class CouponSuccessSheet extends StatelessWidget {
     );
   }
 }
-//                Navigator.pop(context);
-//                   RatingModalSheet.successCouponCode(context);

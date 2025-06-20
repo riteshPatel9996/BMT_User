@@ -104,18 +104,6 @@ class _YourBookingAndPlansCardWebState extends State<YourBookingAndPlansCardWeb>
         return BookingCardWeb(
           status: 'Booked',
           price: "QMC",
-          services: [
-            ServiceInfo(
-              icon: Icons.electrical_services,
-              title: 'Electrician',
-              serviceName: ""
-            ),
-            ServiceInfo(
-              icon: Icons.handyman,
-              title: 'Carpenty',
-              serviceName: ""
-            ),
-          ],
           onBookingDetails: () {},
           onBookAgain: () {},
         );
