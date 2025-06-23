@@ -1,5 +1,3 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:bookmytask/core/router/app_router.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
@@ -8,12 +6,13 @@ import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_s
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
+import 'package:bookmytask/feature/task/widgets/add_task.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
-import '../../task/providers/service_note_provider.dart';
 import '../model/rating_model.dart';
 
 class PlanBookingCard extends ConsumerStatefulWidget {
@@ -88,7 +87,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 primaryUsed: widget.planBooking.primaryUsed!,
                 secondaryTotal: widget.planBooking.secondaryTotal,
                 secondaryUnit: widget.planBooking.secondaryUnit,
-                secondaryUsed: widget.planBooking.primaryUsed,
+                secondaryUsed: widget.planBooking.secondaryUsed,
                 date: widget.planBooking.expiryAt ?? DateTime.now(),
               ),
               verticalSpaceRegular,
@@ -157,21 +156,16 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text('Error: ${l.message}')),
                             );
-                          }, (service) {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => CartPage(
-                                        categoryId:
-                                            1 //need to change when it going to added,
-                                      ,
-                                      packageId: widget.planBooking.package!.id,
-                                      service: service,
-                                      optionId: widget.planBooking.selectedServiceOptionId,
-                                      selectedAddons: [],
-                                      isPackageServiceBooking: true,
-                                      packageBookingId: widget.planBooking.id,
-                                    )));
+                          }, (service) async {
+                            ref.read(taskServiceProvider).addTask(
+                              service, 
+                              1, // categoryId
+                              context, 
+                              ref,
+                              packageId: widget.planBooking.package!.id,
+                              packageBookingId: widget.planBooking.id,
+                              isPackageServiceBooking: true,
+                            );
                           });
                         } else {
                           showModalBottomSheet(

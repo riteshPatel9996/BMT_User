@@ -12,6 +12,7 @@ class ProgressIndicatorBar extends StatefulWidget {
     this.secondaryTotal,
     this.secondaryUsed,
     this.secondaryUnit,
+    this.isFromPackageDetail=false,
     required this.date,
     super.key});
   final int primaryTotal;
@@ -20,6 +21,7 @@ class ProgressIndicatorBar extends StatefulWidget {
   final int? secondaryTotal;
   final int? secondaryUsed;
   final String? secondaryUnit;
+  final bool? isFromPackageDetail;
   final DateTime date;
 
   @override
@@ -59,10 +61,12 @@ class _ProgressIndicatorBarState extends State<ProgressIndicatorBar> {
                 "You've used ${widget.primaryUsed} ${widget.primaryUnit}  of service",
                 style: appTextTheme.displaySmall?.copyWith(
                   color: AppColors.primary,
+                  fontSize:  widget.isFromPackageDetail == true ? 18 :12
+
                 ),
               ),
             ),
-            Flexible(
+          widget.isFromPackageDetail==true ? const SizedBox.shrink():  Flexible(
               child: Text(
                 "Valid until ${AppUtils.simpleFormatDateWithYear(widget.date)}",
                 style: appTextTheme.displaySmall?.copyWith(
@@ -72,8 +76,8 @@ class _ProgressIndicatorBarState extends State<ProgressIndicatorBar> {
             ),
           ],
         ),
-        verticalSpaceRegular,
         if (widget.secondaryTotal != null) ...[
+          verticalSpaceRegular,
           Row(
             children: List.generate(
               widget.secondaryTotal!,
@@ -103,12 +107,13 @@ class _ProgressIndicatorBarState extends State<ProgressIndicatorBar> {
                   "You've used ${widget.secondaryUsed} ${widget.secondaryUnit} of service",
                   style: appTextTheme.displaySmall?.copyWith(
                     color: AppColors.primary,
+                    fontSize: widget.isFromPackageDetail == true ? 18:12
                   ),
                 ),
               ),
             ],
           ),
-          verticalSpaceRegular,
+          widget.isFromPackageDetail == true ? const SizedBox.shrink():  verticalSpaceRegular,
         ],
       ],
     );
