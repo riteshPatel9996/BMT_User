@@ -22,12 +22,18 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
     required this.serviceName,
     required this.categoryId,
     required this.service,
+    this.packageId,
+    this.packageBookingId,
+    this.isPackageServiceBooking = false,
     super.key,
   });
   final int serviceId;
   final String serviceName;
   final ServiceModel service;
-  int categoryId;
+  final int categoryId;
+  final int? packageId;
+  final int? packageBookingId;
+  final bool isPackageServiceBooking;
 
   @override
   ConsumerState<DynamicQuestionnaireWidget> createState() =>
@@ -106,9 +112,11 @@ class _DynamicQuestionnaireWidgetState
                   selectedAddons: [], // Empty addons for question-based services
                   canEditAddons:
                       false, // Question-based services don't have editable addons
-                  packageId: isPackage ? widget.service.id : null,
+                  packageId: widget.packageId ?? (isPackage ? widget.service.id : null),
                   isFromPackage: isPackage,
                   categoryId: widget.categoryId,
+                  packageBookingId: widget.packageBookingId,
+                  isPackageServiceBooking: widget.isPackageServiceBooking,
                 ),
               ),
             );

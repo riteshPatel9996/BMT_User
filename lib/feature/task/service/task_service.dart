@@ -27,7 +27,11 @@ class TaskService {
   final Ref ref;
   TaskService({required this.ref});
   Future<void> addTask(ServiceModel service, int categoryId,
-      BuildContext context, WidgetRef widgetRef) async {
+      BuildContext context, WidgetRef widgetRef, {
+      int? packageId,
+      int? packageBookingId,
+      bool isPackageServiceBooking = false,
+      }) async {
     // Use service-specific loading state
     if (service.id == null) {
       // Handle case where service ID is null
@@ -64,6 +68,9 @@ class TaskService {
                     categoryId: categoryId,
                     serviceName: serviceNameToUse,
                     serviceId: serviceIdToUse,
+                    packageId: packageId,
+                    packageBookingId: packageBookingId,
+                    isPackageServiceBooking: isPackageServiceBooking,
                   ),
                 ),
               ),
@@ -80,6 +87,9 @@ class TaskService {
                 categoryId: categoryId,
                 serviceName: serviceNameToUse,
                 serviceId: serviceIdToUse,
+                packageId: packageId,
+                packageBookingId: packageBookingId,
+                isPackageServiceBooking: isPackageServiceBooking,
               ),
             ),
           );
@@ -103,9 +113,12 @@ class TaskService {
               service: service,
               selectedAddons: [],
               canEditAddons: false,
-              packageId: isPackage ? service.id : null,
+              packageId: packageId ?? (isPackage ? service.id : null),
               isFromPackage: isPackage,
               categoryId: categoryId,
+              packageBookingId: packageBookingId,
+              isPackageServiceBooking: isPackageServiceBooking,
+              optionId: null,
             ),
           ),
         );
@@ -120,6 +133,9 @@ class TaskService {
                     service: service,
                     isYourTaskList: false,
                     categoryId: categoryId,
+                    packageId: packageId,
+                    packageBookingId: packageBookingId,
+                    isPackageServiceBooking: isPackageServiceBooking,
                   ),
                 ),
               ),
@@ -135,6 +151,9 @@ class TaskService {
                 service: service,
                 isYourTaskList: false,
                 categoryId: categoryId,
+                packageId: packageId,
+                packageBookingId: packageBookingId,
+                isPackageServiceBooking: isPackageServiceBooking,
               );
             },
           );

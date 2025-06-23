@@ -1,5 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
+import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../../task/models/user_package.dart';
+import '../../../shimmer/booking_card_shimmer.dart';
 import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
 
@@ -25,228 +27,174 @@ class PlanDetailsPage extends ConsumerStatefulWidget {
 }
 
 class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
+  final ScrollController _scrollController = ScrollController();
+
+  Future<void> _refreshBookings() async {
+    await ref.refresh(
+        fetchAllServiceBookingProfileProvider(widget.userPackage.packageId)
+            .future);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final userPackage = widget.userPackage;
-    final bookingservice = ref
-        .watch(fetchAllPackageServiceBookingProvider(widget.userPackage.id!));
-
+    final bookingService =
+        ref.watch(fetchAllServiceBookingProfileProvider(widget.userPackage.id));
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                child: SymmetricPadding(
-                  vertical: 24,
-                  horizontal: 16,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          InkWell(
-                            onTap: () => Navigator.pop(context),
-                            child: const Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 20,
-                            ),
-                          ),
-                          Text(
-                            "Booking #${widget.userPackage.id}",
-                            style: appTextTheme.titleSmall,
-                          ),
-                          const Spacer(),
-                          Text(
-                            "Active",
-                            style: appTextTheme.titleSmall?.copyWith(
-                              color: const Color(0xFF6A6A6A),
-                            ),
-                          ),
-                        ],
-                      ),
-                      verticalSpaceMedium,
-                      Text(
-                        userPackage.package?.name ??
-                            "Quarterly maintenance package",
-                        style: appTextTheme.bodyMedium
-                            ?.copyWith(color: AppColors.primary),
-                      ),
-                      verticalSpaceRegular,
-                      Text(
-                        userPackage.package?.categoryNames?.join(' / ') ?? '',
-                        style: appTextTheme.displaySmall
-                            ?.copyWith(color: const Color(0xff6A6A6A)),
-                      ),
-                      verticalSpaceMedium,
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 24),
-                        decoration: BoxDecoration(
-                          color: const Color(0XFFF2F2F2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+              child: RefreshIndicator(
+                onRefresh: _refreshBookings,
+                color: AppColors.primary,
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: SymmetricPadding(
+                    vertical: 24,
+                    horizontal: 16,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  "₹1100",
-                                  style: appTextTheme.headlineSmall?.copyWith(
-                                      color: const Color(0xff6A6A6A)),
-                                ),
-                                Text(
-                                  "Valid until 04 Jan 2024",
-                                  style: appTextTheme.headlineSmall
-                                      ?.copyWith(color: Color(0xff6A6A6A)),
-                                ),
-                              ],
+                            InkWell(
+                              onTap: () => Navigator.pop(context),
+                              child: const Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                size: 20,
+                              ),
                             ),
-                            verticalSpaceSmall,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Primary progress indicator
-                                Row(
-                                  children: List.generate(
-                                    userPackage.primaryTotal ?? 0,
-                                    (index) => Flexible(
-                                      child: Container(
-                                        height: 4,
-                                        margin: EdgeInsets.only(
-                                            right: index ==
-                                                    (userPackage.primaryTotal ??
-                                                            0) -
-                                                        1
-                                                ? 0
-                                                : 4),
-                                        decoration: BoxDecoration(
-                                          color: index <
-                                                  (userPackage.primaryUsed ?? 0)
-                                              ? AppColors.primary
-                                              : const Color(0xFFDFC9E4),
-                                          borderRadius:
-                                              BorderRadius.circular(2),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                // Secondary progress indicator (only if data exists)
-                                if ((userPackage.secondaryTotal ?? 0) > 0 &&
-                                    userPackage.secondaryUnit != null) ...[
-                                  verticalSpaceTiny,
-                                  Row(
-                                    children: List.generate(
-                                      userPackage.secondaryTotal ?? 0,
-                                      (index) => Flexible(
-                                        child: Container(
-                                          height: 4,
-                                          margin: EdgeInsets.only(
-                                              right: index ==
-                                                      (userPackage.secondaryTotal ??
-                                                              0) -
-                                                          1
-                                                  ? 0
-                                                  : 4),
-                                          decoration: BoxDecoration(
-                                            color: index <
-                                                    (userPackage
-                                                            .secondaryUsed ??
-                                                        0)
-                                                ? AppColors.secondary
-                                                : const Color(0xFFDFC9E4),
-                                            borderRadius:
-                                                BorderRadius.circular(2),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                            verticalSpaceSmall,
                             Text(
-                              (userPackage.secondaryTotal ?? 0) > 0 &&
-                                      userPackage.secondaryUnit != null
-                                  ? "You've used ${userPackage.primaryUsed ?? 0} ${userPackage.primaryUnit ?? ''} and ${userPackage.secondaryUsed ?? 0} ${userPackage.secondaryUnit} of service"
-                                  : "You've used ${userPackage.primaryUsed ?? 0} ${userPackage.primaryUnit ?? ''} of service",
-                              style: appTextTheme.labelMedium
-                                  ?.copyWith(color: AppColors.primary),
+                              "Booking #${widget.userPackage.id}",
+                              style: appTextTheme.titleSmall,
+                            ),
+                            const Spacer(),
+                            Text(
+                              "Active",
+                              style: appTextTheme.titleSmall?.copyWith(
+                                color: const Color(0xFF6A6A6A),
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                      // pendingAddonActions.when(
-                      //   data: (actions) => actions.isNotEmpty
-                      //       ? Column(
-                      //           children: [
-                      //             verticalSpaceMedium,
-                      //             AdditionalAddonsVerification(isPaymentDone: false),
-                      //           ],
-                      //         )
-                      //       : const SizedBox.shrink(),
-                      //   loading: () => const SizedBox.shrink(),
-                      //   error: (error, stack) => const SizedBox.shrink(),
-                      // ),
-                      verticalSpaceMedium,
-                      const ClubCard(),
-                      verticalSpaceMedium,
-                      bookingservice.when(
-                          data: (data) {
-                            if (data.isEmpty) {
-                              return Center(
-                                child: Text(
-                                  'No booked services found.',
-                                  style: appTextTheme.labelMedium
-                                      ?.copyWith(color: AppColors.primary),
-                                ),
-                              );
-                            }
-                            return ListView.builder(
+                        verticalSpaceMedium,
+                        Text(
+                          userPackage.package?.name ??
+                              "Quarterly maintenance package",
+                          style: appTextTheme.bodyMedium
+                              ?.copyWith(color: AppColors.primary),
+                        ),
+                        verticalSpaceRegular,
+                        Text(
+                          userPackage.package?.categoryNames?.join(' / ') ?? '',
+                          style: appTextTheme.displaySmall
+                              ?.copyWith(color: const Color(0xff6A6A6A)),
+                        ),
+                        verticalSpaceMedium,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 24),
+                          decoration: BoxDecoration(
+                            color: const Color(0XFFF2F2F2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    (widget.userPackage.pricingBreakdown
+                                                ?.total ??
+                                            0)
+                                        .toString(),
+                                    style: appTextTheme.headlineSmall?.copyWith(
+                                        color: const Color(0xff6A6A6A)),
+                                  ),
+                                  Text(
+                                    "Valid until ${AppUtils.simpleFormatDateWithYear(userPackage.expiryAt ?? DateTime.now())}",
+                                    style: appTextTheme.headlineSmall?.copyWith(
+                                        color: const Color(0xff6A6A6A)),
+                                  ),
+                                ],
+                              ),
+                              verticalSpaceSmall,
+                              ProgressIndicatorBar(
+                                  isFromPackageDetail: true,
+                                  primaryTotal: userPackage.primaryTotal ?? 0,
+                                  primaryUsed: userPackage.primaryUsed ?? 0,
+                                  primaryUnit: userPackage.primaryUnit ?? "",
+                                  secondaryTotal:
+                                      widget.userPackage.secondaryTotal,
+                                  secondaryUnit:
+                                      widget.userPackage.secondaryUnit,
+                                  secondaryUsed:
+                                      widget.userPackage.secondaryUsed,
+                                  date: userPackage.expiryAt ?? DateTime.now()),
+                            ],
+                          ),
+                        ),
+                        verticalSpaceMedium,
+                        const ClubCard(),
+                        verticalSpaceMedium,
+                        bookingService.when(
+                            data: (data) {
+                              if (data.isEmpty) {
+                                return Center(
+                                  child: Text(
+                                    'No booked services found.',
+                                    style: appTextTheme.labelMedium
+                                        ?.copyWith(color: AppColors.primary),
+                                  ),
+                                );
+                              }
+                              return ListView.builder(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
+                                scrollDirection: Axis.vertical,
                                 itemCount: data.length,
-                                itemBuilder: (_, int index) {
-                                  final service = data[index];
-                                  // return BookingCard(
-                                  //   bookingId: 0,
-                                  //   scheduleSlot: '',
-                                  //   status: 'Booked',
-                                  //   // price: service.pricingBreakdown.subtotal.toString(),
-                                  //   price: service.service?.price.toString(),
-                                  //   services: [
-                                  //     ServiceInfo(
-                                  //         icon: Icons.electrical_services,
-                                  //         title: 'Electrician',
-                                  //         serviceName: ""),
-                                  //     ServiceInfo(
-                                  //         icon: Icons.handyman,
-                                  //         title: 'Carpenty',
-                                  //         serviceName: ""),
-                                  //   ],
-                                  //   onBookingDetails: () {},
-                                  //   onBookAgain: () {},
-                                  // );
-                                });
-                          },
-                          error: (er, st) => Text(er.toString()),
-                          loading: () => const CircularProgressIndicator())
-                    ],
+                                itemBuilder: (context, index) {
+                                  final booking = data[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: BookingCard(
+                                      booking: booking,
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                            error: (er, st) => Text(er.toString()),
+                            loading: () => const BookingCardShimmer())
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-            AppUtils.ContainerActionButton(
-                context: context,text: "Renew now to continue saving",
-            onPressed: (){}),
+            widget.userPackage.primaryUsed! >=
+                        widget.userPackage.primaryTotal! &&
+                    (widget.userPackage.secondaryTotal == null ||
+                        widget.userPackage.secondaryUsed! >=
+                            widget.userPackage.secondaryTotal!)
+                ? AppUtils.ContainerActionButton(
+                    context: context,
+                    text: "Renew now to continue saving",
+                    onPressed: () {})
+                : const SizedBox.shrink(),
           ],
         ),
       ),
     );
   }
 }
-
