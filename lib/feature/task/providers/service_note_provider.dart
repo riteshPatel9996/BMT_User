@@ -1,3 +1,4 @@
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_note_model.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

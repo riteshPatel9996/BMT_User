@@ -4,21 +4,26 @@ import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indi
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import 'package:bookmytask/feature/task/screens/cart_screen.dart';
+import 'package:bookmytask/feature/task/widgets/add_task.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../model/rating_model.dart';
 
-class PlanBookingCard extends StatefulWidget {
+class PlanBookingCard extends ConsumerStatefulWidget {
   const PlanBookingCard({required this.planBooking, super.key});
   final UserPackage planBooking;
 
   @override
-  State<PlanBookingCard> createState() => _PlanBookingCardState();
+  ConsumerState<PlanBookingCard> createState() => _PlanBookingCardState();
 }
 
-class _PlanBookingCardState extends State<PlanBookingCard> {
+class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
   @override
   Widget build(BuildContext context) {
     final double displayRating =
@@ -82,7 +87,7 @@ class _PlanBookingCardState extends State<PlanBookingCard> {
                 primaryUsed: widget.planBooking.primaryUsed!,
                 secondaryTotal: widget.planBooking.secondaryTotal,
                 secondaryUnit: widget.planBooking.secondaryUnit,
-                secondaryUsed: widget.planBooking.primaryUsed,
+                secondaryUsed: widget.planBooking.secondaryUsed,
                 date: widget.planBooking.expiryAt ?? DateTime.now(),
               ),
               verticalSpaceRegular,
@@ -138,23 +143,30 @@ class _PlanBookingCardState extends State<PlanBookingCard> {
                         padding: const EdgeInsets.symmetric(
                             vertical: 16.0, horizontal: 16),
                       ),
-                      onPressed: () {
+                      onPressed: () async {
                         final packageType =
                             widget.planBooking.package?.packageType;
-                        if (packageType == 'LINKED_TO_SERVICE') {
-                        } else if (packageType == 'DIRECT') {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (context) {
-                              return PackageInfoSheet(
-                                packageName: widget.planBooking.package?.name ??
-                                    'Package',
-                                packageType: packageType!,
-                              );
-                            },
-                          );
+                        if (packageType == 'LINKED_TO_SERVICE' ||
+                            packageType == 'DIRECT') {
+                          final result = await ref
+                              .watch(taskRepositoryProvider)
+                              .fetchServiceById(
+                                  widget.planBooking.package!.serviceId!);
+                          result.fold((l) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Error: ${l.message}')),
+                            );
+                          }, (service) async {
+                            ref.read(taskServiceProvider).addTask(
+                              service, 
+                              1, // categoryId
+                              context, 
+                              ref,
+                              packageId: widget.planBooking.package!.id,
+                              packageBookingId: widget.planBooking.id,
+                              isPackageServiceBooking: true,
+                            );
+                          });
                         } else {
                           showModalBottomSheet(
                             context: context,
@@ -184,164 +196,5 @@ class _PlanBookingCardState extends State<PlanBookingCard> {
             ],
           )
         ]));
-  }
-}
-
-class PackageInfoSheet extends StatelessWidget {
-  const PackageInfoSheet({
-    required this.packageName,
-    required this.packageType,
-    super.key,
-  });
-
-  final String packageName;
-  final String packageType;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DraggableScrollableSheet(
-        initialChildSize: 0.4,
-        minChildSize: 0.4,
-        maxChildSize: 0.6,
-        snap: true,
-        snapSizes: const [0.4, 0.6],
-        builder: (context, scrollController) {
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                top: -28,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 12),
-                    width: 48,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
-                ),
-              ),
-              PackageInfoDetails(
-                packageName: packageName,
-                packageType: packageType,
-                scrollController: scrollController,
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class PackageInfoDetails extends StatelessWidget {
-  const PackageInfoDetails({
-    required this.packageName,
-    required this.packageType,
-    required this.scrollController,
-    super.key,
-  });
-
-  final String packageName;
-  final String packageType;
-  final ScrollController scrollController;
-
-  @override
-  Widget build(BuildContext context) {
-    String displayMessage;
-    if (packageType == 'LINKED_TO_SERVICE') {
-      displayMessage = 'Linked to Service Type Package';
-    } else if (packageType == 'DIRECT') {
-      displayMessage = 'Direct Type Package';
-    } else {
-      displayMessage = 'Package Information';
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: Colors.white,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              packageName,
-              style: appTextTheme.titleMedium,
-            ),
-            verticalSpaceMedium,
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF5F5F5),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: const Color(0xFFE0E0E0),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    packageType == 'LINKED_TO_SERVICE'
-                        ? Icons.link_rounded
-                        : Icons.inventory_2_outlined,
-                    size: 48,
-                    color: AppColors.primary,
-                  ),
-                  verticalSpaceMedium,
-                  Text(
-                    displayMessage,
-                    style: appTextTheme.titleSmall?.copyWith(
-                      color: AppColors.primary,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  verticalSpaceSmall,
-                  Text(
-                    packageType == 'LINKED_TO_SERVICE'
-                        ? 'This package is directly linked to a specific service and can be booked automatically.'
-                        : 'This is a direct booking package with predefined configurations.',
-                    style: appTextTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF6A6A6A),
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: Text(
-                  'Got it',
-                  style: appTextTheme.titleSmall?.copyWith(
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

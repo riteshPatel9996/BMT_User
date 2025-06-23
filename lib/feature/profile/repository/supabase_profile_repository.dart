@@ -98,7 +98,7 @@ class SupabaseProfileRepository implements ProfileRepository {
       String userId) async {
     try {
       final response = await supabase
-          .rpc('get_user_service_bookings', params: {'_user_id': userId, '_package_id': packageId})
+          .rpc('get_user_service_bookings', params: {'_user_id': userId, '_package_booking_id': packageId})
           .select();
       final bookings = response.map<ServiceBookingModel>((e) => ServiceBookingModel.fromJson(e)).toList();
       bookings.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));

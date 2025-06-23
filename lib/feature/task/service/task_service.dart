@@ -27,7 +27,11 @@ class TaskService {
   final Ref ref;
   TaskService({required this.ref});
   Future<void> addTask(ServiceModel service, int categoryId,
-      BuildContext context, WidgetRef widgetRef) async {
+      BuildContext context, WidgetRef widgetRef, {
+      int? packageId,
+      int? packageBookingId,
+      bool isPackageServiceBooking = false,
+      }) async {
     // Use service-specific loading state
     if (service.id == null) {
       // Handle case where service ID is null
@@ -64,6 +68,9 @@ class TaskService {
                     categoryId: categoryId,
                     serviceName: serviceNameToUse,
                     serviceId: serviceIdToUse,
+                    packageId: packageId,
+                    packageBookingId: packageBookingId,
+                    isPackageServiceBooking: isPackageServiceBooking,
                   ),
                 ),
               ),
@@ -80,6 +87,9 @@ class TaskService {
                 categoryId: categoryId,
                 serviceName: serviceNameToUse,
                 serviceId: serviceIdToUse,
+                packageId: packageId,
+                packageBookingId: packageBookingId,
+                isPackageServiceBooking: isPackageServiceBooking,
               ),
             ),
           );
@@ -103,9 +113,12 @@ class TaskService {
               service: service,
               selectedAddons: [],
               canEditAddons: false,
-              packageId: isPackage ? service.id : null,
+              packageId: packageId ?? (isPackage ? service.id : null),
               isFromPackage: isPackage,
               categoryId: categoryId,
+              packageBookingId: packageBookingId,
+              isPackageServiceBooking: isPackageServiceBooking,
+              optionId: null,
             ),
           ),
         );
@@ -120,6 +133,9 @@ class TaskService {
                     service: service,
                     isYourTaskList: false,
                     categoryId: categoryId,
+                    packageId: packageId,
+                    packageBookingId: packageBookingId,
+                    isPackageServiceBooking: isPackageServiceBooking,
                   ),
                 ),
               ),
@@ -135,6 +151,9 @@ class TaskService {
                 service: service,
                 isYourTaskList: false,
                 categoryId: categoryId,
+                packageId: packageId,
+                packageBookingId: packageBookingId,
+                isPackageServiceBooking: isPackageServiceBooking,
               );
             },
           );
@@ -162,6 +181,7 @@ class TaskService {
     required int? optionId,
     required bool isFromPackage,
     required int? packageId,
+    int? packageBookingId,
   }) async {
     final bookingData = ref.read(bookingProvider);
     final userDetails = ref.read(fetchCurrentUserProvider).value;
@@ -184,18 +204,21 @@ class TaskService {
         ? bookingData.phoneNumber
         : userDetails?.phoneNumber;
 
-    final addressId = bookingData.address?.id ??(addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
+    final addressId = bookingData.address?.id ??
+        (addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
 
     final booking = BookingModel(
-      categoryId: categoryId,
-      serviceId: serviceId,
-      addressId: addressId,
-      scheduleSlot: bookingData.taskSchedule,
-      note: bookingData.notes,
-      name: name,
-      phone: phone,
-      pricingBreakdown: bookingData.priceBreakdown!,
-      questionOptionId: optionId,
+        categoryId: categoryId,
+        serviceId: serviceId,
+        addressId: addressId,
+        scheduleSlot: bookingData.taskSchedule,
+        note: bookingData.notes,
+        name: name,
+        phone: phone,
+        pricingBreakdown: bookingData.priceBreakdown!,
+        questionOptionId: optionId,
+        packageBookingId: packageBookingId,
+        packageId: packageId
     );
 
     try {
@@ -250,6 +273,7 @@ class TaskService {
     required String? serviceId,
     required int? optionId,
     required bool isFromPackage,
+    required bool isPackageServiceBooking,
     required int? packageId,
   }) async {
     try {
@@ -263,6 +287,14 @@ class TaskService {
           addonIds.isEmpty ? [] : addonIds,
           optionId?.toString(),
           "PACKAGE",
+          packageId.toString()
+        )).future);
+      } else if (isPackageServiceBooking == true) {
+        breakdown = await ref.read(breakdownPriceProvider((
+          serviceId ?? '',
+          addonIds.isEmpty ? [] : addonIds,
+          optionId?.toString(),
+          "PACKAGE_BOOKING",
           packageId.toString()
         )).future);
       } else {

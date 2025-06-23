@@ -1,4 +1,3 @@
-import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:flutter/foundation.dart';
@@ -16,11 +15,17 @@ class AddTaskModelSheet extends StatelessWidget {
       this.isYourTaskList = false,
       this.currentAddons,
       required this.categoryId,
+      this.packageId,
+      this.packageBookingId,
+      this.isPackageServiceBooking = false,
       super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
   final List<AddOnModel>? currentAddons;
   final int categoryId;
+  final int? packageId;
+  final int? packageBookingId;
+  final bool isPackageServiceBooking;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +37,9 @@ class AddTaskModelSheet extends StatelessWidget {
           scrollController: ScrollController(),
           currentAddons: currentAddons,
           categoryId: categoryId,
+          packageId: packageId,
+          packageBookingId: packageBookingId,
+          isPackageServiceBooking: isPackageServiceBooking,
         ),
       );
     }
@@ -70,6 +78,9 @@ class AddTaskModelSheet extends StatelessWidget {
                 scrollController: scrollController,
                 currentAddons: currentAddons,
                 categoryId: categoryId,
+                packageId: packageId,
+                packageBookingId: packageBookingId,
+                isPackageServiceBooking: isPackageServiceBooking,
               ),
             ],
           );
@@ -86,12 +97,18 @@ class AddTaskDetails extends ConsumerStatefulWidget {
       this.isYourTaskList = false,
       this.currentAddons,
       required this.categoryId,
+      this.packageId,
+      this.packageBookingId,
+      this.isPackageServiceBooking = false,
       super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
   final ScrollController scrollController;
   final List<AddOnModel>? currentAddons;
   final int categoryId;
+  final int? packageId;
+  final int? packageBookingId;
+  final bool isPackageServiceBooking;
 
   @override
   ConsumerState<AddTaskDetails> createState() => _AddTaskDetailsState();
@@ -363,9 +380,11 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                         service: widget.service,
                         selectedAddons: tempSelectedAddons,
                         canEditAddons: true, // Addons are available for editing
-                        packageId: isPackage ? widget.service?.id : null,
+                        packageId: widget.packageId ?? (isPackage ? widget.service?.id : null),
                         isFromPackage: isPackage,
                         categoryId: widget.categoryId,
+                        packageBookingId: widget.packageBookingId,
+                        isPackageServiceBooking: widget.isPackageServiceBooking,
                       )));
         }
       }

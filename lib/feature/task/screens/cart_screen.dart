@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/prefs_keys.dart';
 import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
-import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
@@ -26,6 +25,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
+import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
@@ -35,14 +35,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
 
 class CartPage extends ConsumerStatefulWidget {
-  const CartPage(
+  CartPage(
       {this.optionId,
       this.service,
       this.selectedAddons,
       this.canEditAddons = true,
       this.packageId,
       this.isFromPackage = false,
+      this.isPackageServiceBooking = false,
       required this.categoryId,
+      this.packageBookingId,
       super.key});
   final ServiceModel? service;
   final int? optionId;
@@ -50,7 +52,9 @@ class CartPage extends ConsumerStatefulWidget {
   final bool canEditAddons;
   final int? packageId;
   final bool isFromPackage;
+  final bool isPackageServiceBooking;
   final int categoryId;
+  final int? packageBookingId;
 
   @override
   ConsumerState<CartPage> createState() => _YourTaskListState();
@@ -102,11 +106,11 @@ class _YourTaskListState extends ConsumerState<CartPage> {
 
   Future<void> updatePriceBreakdown() async {
     await ref.read(taskServiceProvider).updatePriceBreakdown(
-          serviceId: widget.service?.id.toString(),
-          optionId: widget.optionId,
-          isFromPackage: widget.isFromPackage,
-          packageId: widget.packageId,
-        );
+        serviceId: widget.service?.id.toString(),
+        optionId: widget.optionId,
+        isFromPackage: widget.isFromPackage,
+        packageId: widget.packageId,
+        isPackageServiceBooking: widget.isPackageServiceBooking);
   }
 
   Future<void> _handleBookTask() async {
@@ -115,12 +119,12 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     _isLoadingNotifier.value = true;
 
     final booking = await ref.read(taskServiceProvider).bookTask(
-          categoryId: widget.categoryId,
-          serviceId: widget.service?.id,
-          optionId: widget.optionId,
-          isFromPackage: widget.isFromPackage,
-          packageId: widget.packageId,
-        );
+        categoryId: widget.categoryId,
+        serviceId: widget.service?.id,
+        optionId: widget.optionId,
+        isFromPackage: widget.isFromPackage,
+        packageId: widget.packageId,
+        packageBookingId: widget.packageBookingId);
 
     _isLoadingNotifier.value = false;
 
@@ -241,19 +245,21 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                   verticalSpaceRegular,
                                   const CancellationPolicyWidget(),
                                   verticalSpaceRegular,
-                                  BillingSection(breakDownPrice:breakdownPrice ?? BreakDownPrice()),
-                                  verticalSpaceRegular,
-                                  PaymentButton(
-                                    bookingData: bookingData,
-                                    isLoadingNotifier: _isLoadingNotifier,
-                                    handleBookTask: _handleBookTask,
+                                  BillingSection(
+                                    breakDownPrice:
+                                        breakdownPrice ?? BreakDownPrice(),
                                   ),
-                                  verticalSpaceLarge
+                                  verticalSpaceRegular,
                                 ],
                               ),
                             ),
                           ),
                         ),
+                      ),
+                      PaymentButton(
+                        bookingData: bookingData,
+                        isLoadingNotifier: _isLoadingNotifier,
+                        handleBookTask: _handleBookTask,
                       ),
                     ],
                   ),

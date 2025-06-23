@@ -25,10 +25,18 @@ import '../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
   const TaskDetailsScreen({
-  required this.categoryId
-  ,required this.service, super.key});
+    required this.categoryId,
+    required this.service, 
+    this.packageId,
+    this.packageBookingId,
+    this.isPackageServiceBooking = false,
+    super.key
+  });
   final ServiceModel service;
   final int categoryId;
+  final int? packageId;
+  final int? packageBookingId;
+  final bool isPackageServiceBooking;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +72,9 @@ class TaskDetailsScreen extends StatelessWidget {
                   categoryId: categoryId,
                   service: service,
                   scrollController: scrollController,
+                  packageId: packageId,
+                  packageBookingId: packageBookingId,
+                  isPackageServiceBooking: isPackageServiceBooking,
                 ),
               ],
             );
@@ -77,12 +88,18 @@ class TaskDetails extends ConsumerStatefulWidget {
     required this.service, 
     required this.categoryId,
     required this.scrollController,
+    this.packageId,
+    this.packageBookingId,
+    this.isPackageServiceBooking = false,
     super.key
   });
   
   final ServiceModel service;
   final int categoryId;
   final ScrollController scrollController;
+  final int? packageId;
+  final int? packageBookingId;
+  final bool isPackageServiceBooking;
 
   @override
   ConsumerState<TaskDetails> createState() => _TaskDetailsState();
@@ -446,15 +463,17 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
               onPressed: isLoading
                   ? null
                   : () async {
-                Navigator.pop(context);
+                      Navigator.pop(context);
                       _isLoadingNotifier.value = true;
-                      // await AddTaskModelSheet.showConditionally(
-                      //   categoryId: categoryId,
-                      //   context: context,
-                      //   ref: ref,
-                      //   service: widget.service,
-                      // );
-                      ref.read(taskServiceProvider).addTask(widget.service, categoryId, context, ref);
+                      ref.read(taskServiceProvider).addTask(
+                        widget.service, 
+                        categoryId, 
+                        context, 
+                        ref,
+                        packageId: widget.packageId,
+                        packageBookingId: widget.packageBookingId,
+                        isPackageServiceBooking: widget.isPackageServiceBooking,
+                      );
                       _isLoadingNotifier.value = false;
                     },
               child: isLoading

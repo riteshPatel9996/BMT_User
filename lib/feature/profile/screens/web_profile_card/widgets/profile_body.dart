@@ -17,6 +17,7 @@ import '../../../../../core/utility/design_utility.dart';
 import '../../../widgets/profile_menu_item.dart';
 import '../paymentCard.dart';
 import '../your_information.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class ProfileBody extends ConsumerStatefulWidget {
   const ProfileBody({ super.key});
@@ -153,9 +154,12 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
                   vertical: 6, horizontal: isMobile ? 10 : 15),
               color: Colors.grey.shade300, // or theme-based color
             ),
-            itemBuilder: (context, index) => GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                child: menuItems[index]),
+            itemBuilder: (context, index) => SizedBox(
+              width: 40,
+              child: Center(
+                child: menuItems[index],
+              ),
+            ),
           ),
         ),
         _getSelectedContent(),

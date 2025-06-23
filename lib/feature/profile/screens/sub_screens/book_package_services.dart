@@ -1,9 +1,11 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
+import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
+import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -87,8 +89,6 @@ class _CategoryServiceListScreenState extends ConsumerState<CategoryServiceListS
                             builder: (context) => TaskDetailsScreen(
                               categoryId: widget.categoryId,
                               service: service,
-
-
                             ),
                           );
                         },
@@ -101,16 +101,27 @@ class _CategoryServiceListScreenState extends ConsumerState<CategoryServiceListS
                               backgroundColor: Colors.transparent,
                               builder: (context) => CommonBottomSheet(
                                 child: DynamicQuestionnaireWidget(
-                                    service: service,
-                                    categoryId: widget.categoryId,
-                                    serviceName: service.name ?? '-',
-                                    serviceId: service.id ?? -999),
+                                  service: service,
+                                  categoryId: widget.categoryId,
+                                  serviceName: service.name ?? '-',
+                                  serviceId: service.id ?? -999,
+                                  packageId: widget.packageId,
+                                  packageBookingId: widget.packageBookingId,
+                                  isPackageServiceBooking: true,
+                                ),
                               ),
                             );
                           } else {
+                            // Use the improved addTask method which handles addons checking internally
                             ref.read(taskServiceProvider).addTask(
-
-                                service, widget.categoryId, context, ref);
+                              service,
+                              widget.categoryId,
+                              context,
+                              ref,
+                              packageId: widget.packageId,
+                              packageBookingId: widget.packageBookingId,
+                              isPackageServiceBooking: true,
+                            );
                           }
                         },
                         service: service,
