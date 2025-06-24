@@ -3,7 +3,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/fractional_rating_star.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
-import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_dialog.dart';
+import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_model_sheet.dart';
 import 'package:bookmytask/feature/profile/widgets/rating_modal_sheet.dart';
 import 'package:flutter/material.dart';
 
@@ -32,7 +32,7 @@ class RatingSectionWidget extends StatelessWidget {
             context: context,
             isScrollControlled: true,
             backgroundColor: Colors.transparent,
-            builder: (context) => RatingDialog(
+            builder: (context) => RatingModelSheet(
               bookingId: bookingId,
               isPackage: isPackage,
             ),
@@ -42,7 +42,7 @@ class RatingSectionWidget extends StatelessWidget {
             context: context,
             isScrollControlled: true,
             backgroundColor: Colors.transparent,
-            builder: (context) => RatingSuccessDialog(
+            builder: (context) => RatingSuccessModelSheet(
               rating: ratingModel ?? RatingModel(),
             ),
           );
