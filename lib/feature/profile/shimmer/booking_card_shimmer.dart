@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:bookmytask/core/widgets/shimmer_base.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 
 class BookingCardShimmer extends StatelessWidget {
@@ -31,6 +32,8 @@ class BookingCardShimmerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -41,34 +44,11 @@ class BookingCardShimmerItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ShimmerBase(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _shimmerTextBlock(16, 120), // Booking #ID
-                _shimmerTextBlock(14, 80), // Date
-              ],
-            ),
-          ),
-          verticalSpaceRegular,
-          ShimmerBase(
-            child: Row(
-              children: [
-                Container(
-                  height: 16,
-                  width: 16,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                horizontalSpaceTiny,
-                _shimmerTextBlock(14, 60), // Status
-                horizontalSpaceSmall,
-                _shimmerTextBlock(14, 80), // Price
-              ],
-            ),
-          ),
+          // Header section
+          isDesktopView 
+              ? _buildDesktopHeaderShimmer()
+              : _buildMobileHeaderShimmer(),
+          
           verticalSpaceRegular,
           const ShimmerBase(
             child: Divider(
@@ -77,7 +57,10 @@ class BookingCardShimmerItem extends StatelessWidget {
             ),
           ),
           verticalSpaceRegular,
+          
+          // Task info card
           _taskInfoCardShimmer(),
+          
           verticalSpaceRegular,
           const ShimmerBase(
             child: Divider(
@@ -85,8 +68,11 @@ class BookingCardShimmerItem extends StatelessWidget {
               color: Colors.white,
             ),
           ),
-          verticalSpaceRegular,
-          _ratingShimmer(),
+          
+          // Rating section for mobile
+          if (!isDesktopView)
+            _ratingShimmer(),
+            
           const ShimmerBase(
             child: Divider(
               height: 0,
@@ -94,28 +80,116 @@ class BookingCardShimmerItem extends StatelessWidget {
             ),
           ),
           verticalSpaceRegular,
-          ShimmerBase(
-            child: Row(
-              children: [
-                Container(
-                  height: 48,
-                  width: 130,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.primary),
-                  ),
+          
+          // Bottom action buttons
+          isDesktopView 
+              ? _buildDesktopActionButtonsShimmer()
+              : _buildActionButtonsShimmer(false),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopHeaderShimmer() {
+    return ShimmerBase(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              _shimmerTextBlock(16, 120), // Booking #ID
+              horizontalSpaceRegular,
+              _shimmerTextBlock(14, 180), // Location and Date
+            ],
+          ),
+          Row(
+            children: [
+              Container(
+                height: 16,
+                width: 16,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(4),
                 ),
-                horizontalSpaceRegular,
-                Container(
-                  height: 48,
-                  width: 120,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+              ),
+              horizontalSpaceTiny,
+              _shimmerTextBlock(14, 60), // Status
+              horizontalSpaceSmall,
+              _shimmerTextBlock(14, 80), // Price
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileHeaderShimmer() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ShimmerBase(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _shimmerTextBlock(16, 120), // Booking #ID
+              _shimmerTextBlock(14, 80), // Date
+            ],
+          ),
+        ),
+        verticalSpaceRegular,
+        ShimmerBase(
+          child: Row(
+            children: [
+              Container(
+                height: 16,
+                width: 16,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(4),
                 ),
-              ],
+              ),
+              horizontalSpaceTiny,
+              _shimmerTextBlock(14, 60), // Status
+              horizontalSpaceSmall,
+              _shimmerTextBlock(14, 80), // Price
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopActionButtonsShimmer() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _ratingShimmer(),
+        _buildActionButtonsShimmer(true),
+      ],
+    );
+  }
+
+  Widget _buildActionButtonsShimmer(bool isDesktop) {
+    return ShimmerBase(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Container(
+            height: isDesktop ? 56 : 48,
+            width: isDesktop ? 150 : 130,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.primary),
+            ),
+          ),
+          horizontalSpaceRegular,
+          Container(
+            height: isDesktop ? 56 : 48,
+            width: isDesktop ? 140 : 120,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
         ],
@@ -177,16 +251,15 @@ class BookingCardShimmerItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _shimmerTextBlock(16, 80), // Rating text
+            horizontalSpaceSmall,
             Row(
               children: List.generate(
                 5,
                 (index) => const Padding(
                   padding: EdgeInsets.only(right: 4),
-                  child: Icon(Icons.star_border_outlined,size: 20,)
-
+                  child: Icon(Icons.star_border_outlined, size: 20)
                 ),
               ),
             ),

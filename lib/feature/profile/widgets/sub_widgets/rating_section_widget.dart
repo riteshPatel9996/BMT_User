@@ -12,6 +12,7 @@ class RatingSectionWidget extends StatelessWidget {
   final int bookingId;
   final int? packageBookingId;
   bool? isPackage;
+  bool? isDeskTop;
   final RatingModel? ratingModel;
 
    RatingSectionWidget({
@@ -20,6 +21,7 @@ class RatingSectionWidget extends StatelessWidget {
     required this.bookingId,
     this.ratingModel,
     this.isPackage,
+    this.isDeskTop=false,
     this.packageBookingId,
   });
 
@@ -50,7 +52,7 @@ class RatingSectionWidget extends StatelessWidget {
       },
       child: Column(
         children: [
-          verticalSpaceRegular,
+          isDeskTop==true ?const SizedBox.shrink() : verticalSpaceRegular,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -58,17 +60,18 @@ class RatingSectionWidget extends StatelessWidget {
                 'Rate your experience',
                 style: appTextTheme.titleSmall?.copyWith(
                   color: AppColors.primary,
+                  fontSize: isDeskTop==true ? 18 :14
                 ),
               ),
               horizontalSpaceSmall,
               FractionalRatingStars(
                 rating: displayRating,
-                starSize: 20,
+                starSize: isDeskTop==true ? 28:20,
                 starColor: AppColors.primary,
               ),
             ],
           ),
-          verticalSpaceRegular,
+          isDeskTop==true ?const SizedBox.shrink() : verticalSpaceRegular,
         ],
       ),
     );
