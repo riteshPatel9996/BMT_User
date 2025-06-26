@@ -11,21 +11,89 @@ import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
+import 'package:bookmytask/feature/task/widgets/payment_processing_widget.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:bookmytask/core/config/config.dart';
 import '../providers/fetch_booking_confirmed.dart';
 import '../screens/cart_screen.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
-  return TaskService(ref: ref);
+  final service = TaskService(ref: ref);
+  
+  ref.onDispose(() {
+    service.dispose();
+  });
+  
+  return service;
 });
 
 class TaskService {
   final Ref ref;
-  TaskService({required this.ref});
+  late Razorpay _razorpay;
+  
+  TaskService({required this.ref}) {
+    _razorpay = Razorpay();
+    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+  }
+
+  // Payment handlers
+  void _handlePaymentSuccess(PaymentSuccessResponse response) {
+    debugPrint('Payment Success: ${response.paymentId}');
+    debugPrint('Order ID: ${response.orderId}');
+    debugPrint('Signature: ${response.signature}');
+
+    Future.delayed(const Duration(seconds: 10), () {
+      debugPrint('Forcing a status check after payment success');
+      // We don't need to do anything here - the dialog will check status automatically
+    });
+  }
+
+  void _handlePaymentError(PaymentFailureResponse response) {
+    debugPrint('Payment Error: ${response.code} - ${response.message}');
+    _showToast('Payment Failed: ${response.message}');
+  }
+
+  void _handleExternalWallet(ExternalWalletResponse response) {
+    debugPrint('External Wallet: ${response.walletName}');
+  }
+
+  void _openRazorpayCheckout({
+    required String orderId,
+  }) {
+    var options = {
+      'key': Config.razorPayKeyId,
+      'order_id': orderId,
+      'name': 'BookMyTask',
+      'description': 'Task Booking Payment',
+      'prefill': {
+        'contact': '9876543210',
+        'email': 'user@example.com',
+      },
+      'theme': {'color': '#3399cc'},
+      'method': {
+        'netbanking': true,
+        'card': true,
+        'upi': true,
+        'wallet': true,
+      },
+    };
+
+    try {
+      debugPrint('Opening Razorpay checkout with options: $options');
+      _razorpay.open(options);
+    } catch (e) {
+      debugPrint('Error opening Razorpay: $e');
+      _showToast('Error opening payment gateway: $e');
+    }
+  }
+
   Future<void> addTask(ServiceModel service, int categoryId,
       BuildContext context, WidgetRef widgetRef, {
       int? packageId,
@@ -175,13 +243,14 @@ class TaskService {
     }
   }
 
-  Future<BookingModel?> bookTask({
+  Future<int?> bookTask({
     required int categoryId,
     required int? serviceId,
     required int? optionId,
     required bool isFromPackage,
     required int? packageId,
     int? packageBookingId,
+    required BuildContext context,
   }) async {
     final bookingData = ref.read(bookingProvider);
     final userDetails = ref.read(fetchCurrentUserProvider).value;
@@ -222,47 +291,78 @@ class TaskService {
     );
 
     try {
+      int? bookingId;
+      String? razorpayOrderId;
+      
       if (isFromPackage && packageId != null) {
         // For packages, call bookPackageApi
-        final result = await ref.read(taskRepositoryProvider).bookPackageApi(
+        final packageResult = await ref.read(taskRepositoryProvider).bookPackageApi(
               packageId: packageId,
               selectedServiceOptionId: optionId,
               pricingBreakdown: bookingData.priceBreakdown!,
             );
 
-        return result.fold(
+        final packageData = packageResult.fold(
           (failure) {
             ref.invalidate(fetchAllServiceBookingProvider);
             _showToast('Package booking failed: ${failure.message}');
             return null;
           },
-          (bookingId) {
+          (data) {
             ref.read(bookingProvider.notifier).reset();
-            // Return a BookingModel with just the ID for package bookings
-            return BookingModel(
-              id: bookingId,
-              pricingBreakdown: bookingData.priceBreakdown!,
-            );
+            return data;
           },
         );
+        
+        if (packageData != null) {
+          bookingId = packageData['booking_id'];
+          razorpayOrderId = packageData['razorpay_order_id'];
+        }
       } else {
         // For regular services, call addBookingApi
-        final result = await ref
+        final bookingResult = await ref
             .read(taskRepositoryProvider)
             .addBookingApi(booking: booking);
 
-        return result.fold(
+        final result = bookingResult.fold(
           (failure) {
             ref.invalidate(fetchAllServiceBookingProvider);
             _showToast('Booking failed: ${failure.message}');
             return null;
           },
-          (booking) {
+          (data) {
             ref.read(bookingProvider.notifier).reset();
-            return booking;
+            bookingId = data['booking_id'];
+            razorpayOrderId = data['razorpay_order_id'];
+            return data;
           },
         );
       }
+
+      if (bookingId != null) {
+        // First show the payment processing dialog
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => PaymentProcessingDialog(
+            bookingId: bookingId!,
+            isPackage: isFromPackage,
+          ),
+        );
+        
+        // Open Razorpay for payment if we have order ID
+        if (razorpayOrderId != null) {
+          // Short delay to ensure dialog is visible before opening Razorpay
+          Future.delayed(Duration(milliseconds: 700), () {
+            debugPrint('Opening Razorpay payment gateway');
+            _openRazorpayCheckout(orderId: razorpayOrderId!);
+          });
+        } else {
+          _showToast('Payment information not available');
+        }
+        return bookingId;
+      }
+      return null;
     } catch (e) {
       _showToast('An error occurred: $e');
       return null;
@@ -325,5 +425,9 @@ class TaskService {
         backgroundColor: Colors.red,
         textColor: Colors.white,
         fontSize: 16.0);
+  }
+
+  void dispose() {
+    _razorpay.clear();
   }
 }

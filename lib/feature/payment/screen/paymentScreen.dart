@@ -97,7 +97,6 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           // Step 2: Open Razorpay payment gateway
           _openRazorpayCheckout(
             orderId: orderData['order_id'],
-            amount: orderData['amount'],
           );
         },
       );
@@ -118,12 +117,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
   void _openRazorpayCheckout({
     required String orderId,
-    required int amount,
   }) {
     var options = {
       'key': Config.razorPayKeyId,
-      'amount': amount, // Amount in paise
-      'order_id': orderId,
+      'order_id': "order_QlRiuprgQCMGXK",
       'name': 'BookMyTask',
       'description': 'Task Booking Payment',
       'prefill': {

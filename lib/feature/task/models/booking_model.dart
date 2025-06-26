@@ -1,3 +1,4 @@
+import 'package:bookmytask/feature/task/models/razorpay_order_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import '../../user/model/address_model.dart';
@@ -23,6 +24,7 @@ class BookingModel {
   final int? categoryId;
   ServiceModel? service;
   AddressModel? address;
+  final RazorpayOrderModel? razorpayOrder;
 
   BookingModel({
     this.id,
@@ -45,6 +47,7 @@ class BookingModel {
     this.categoryId,
     this.service,
     this.address,
+    this.razorpayOrder
   });
 
 
@@ -84,6 +87,9 @@ class BookingModel {
           : null,
       address: json['address'] != null
           ? AddressModel.fromMap(json['address'])
+          : null,
+      razorpayOrder: json['razorpay_order'] != null
+          ? RazorpayOrderModel.fromJson(json['razorpay_order'])
           : null,
     );
   }
