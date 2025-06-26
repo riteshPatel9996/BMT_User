@@ -57,5 +57,40 @@
       });
     });
   </script>
+  <script>
+    // Prevent browser back/forward swipe on horizontal scroll
+    window.addEventListener('wheel', function (e) {
+      const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if (isHorizontal) {
+        let el = e.target;
+        while (el && el !== document.body) {
+          if (el.classList?.contains('prevent-history-swipe') || 
+              el.classList?.contains('flutter-scroll')) {
+            e.preventDefault();
+            break;
+          }
+          el = el.parentElement;
+        }
+      }
+    }, { passive: false });  // Changed to passive: false to allow preventDefault
+    
+    // Additional touch handler for mobile devices
+    window.addEventListener('touchmove', function(e) {
+      // Only if horizontal swipe is detected
+      if (e.touches && e.touches.length && e.touches[0].screenX) {
+        // Find if the element or any parent has the prevent-history-swipe class
+        let el = e.target;
+        while (el && el !== document.body) {
+          if (el.classList?.contains('prevent-history-swipe') || 
+              el.classList?.contains('flutter-scroll')) {
+            // This prevents the browser from handling the swipe as navigation
+            e.stopPropagation();
+            break;
+          }
+          el = el.parentElement;
+        }
+      }
+    }, { passive: true });
+  </script>
 </body>
 </html>

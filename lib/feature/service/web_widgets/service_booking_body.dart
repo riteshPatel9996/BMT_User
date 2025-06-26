@@ -3,6 +3,7 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
+import 'package:bookmytask/feature/task/screens/booking_confirmation_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
@@ -12,6 +13,7 @@ import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_wi
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -66,8 +68,14 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
         children: [
           isTablet
               ? _buildMobileLayout()
-              : _buildDesktopLayout(isMobile, widget.service, widget.categoryId,
-                  widget.optionId, widget.isFromPackage, widget.packageId, widget.canEditAddons),
+              : _buildDesktopLayout(
+                  isMobile,
+                  widget.service,
+                  widget.categoryId,
+                  widget.optionId,
+                  widget.isFromPackage,
+                  widget.packageId,
+                  widget.canEditAddons),
           verticalSpaceLarge,
         ],
       ),
@@ -80,12 +88,18 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
     );
   }
 
-  Widget _buildDesktopLayout(bool isMobile, ServiceModel service,
-      int categoryId, int? optionId, bool isFromPackage, int? packageId, bool canEditAddons) {
+  Widget _buildDesktopLayout(
+      bool isMobile,
+      ServiceModel service,
+      int categoryId,
+      int? optionId,
+      bool isFromPackage,
+      int? packageId,
+      bool canEditAddons) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        verticalStepTracker(),
+        if (widget.service.type != "PACKAGE") verticalStepTracker(),
         horizontalSpaceRegular,
         Expanded(
             child: DetailsForBooking(
@@ -155,7 +169,8 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
     );
   }
 
-  Widget serviceBookingInfo(bool isMobile, ServiceModel service, bool canEditAddons) {
+  Widget serviceBookingInfo(
+      bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
     return Column(
       children: [
@@ -183,12 +198,15 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           onTap: () {
             showDialog(
                 context: context,
-                builder: (context) => CommonWebModalSheet(
-                    child: IntrinsicHeight(
-                      child: SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.35,
-                          child: const AddNoteModelSheet()),
-                    )));
+                builder: (dialogContext) => Builder(builder: (builderContext) {
+                      return CommonWebModalSheet(
+                          child: IntrinsicHeight(
+                        child: SizedBox(
+                            width:
+                                MediaQuery.of(builderContext).size.width * 0.35,
+                            child: const AddNoteModelSheet()),
+                      ));
+                    }));
           },
           child: Container(
             padding: const EdgeInsets.all(16),
@@ -447,62 +465,119 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final bookingData = ref.watch(bookingProvider);
     final isLoading = ref.watch(isLoadingBookingProvider);
     return Column(
       children: [
-        TaskInfoCard(
-            icon: Icons.person_outline_outlined,
-            title: "Booking for",
-            subTitle: "${bookingData.name} | +91 ${bookingData.phoneNumber}",
-            onTap: () {
-              showDialog(
-                  context: context,
-                  builder: (context) => CommonWebModalSheet(
-                      child: SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.35,
-                          child: const UserDetailsModelSheet())));
-            }),
-        verticalSpaceRegular,
-        TaskInfoCard(
-            icon: Icons.location_on_outlined,
-            title: "Address",
-            subTitle: bookingData.address?.addressName ?? '',
-            description:
-                AppUtils.formatAddress(bookingData.address ?? AddressModel()),
-            onTap: () {
-              showDialog(
-                  context: context,
-                  builder: (context) => CommonWebModalSheet(
-                      child: SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.35,
-                          child: const SavedAddressModelSheet())));
-            }),
-        verticalSpaceRegular,
-        TaskInfoCard(
-            icon: Icons.calendar_today_outlined,
-            title: "Task scheduled for",
-            subTitle: bookingData.taskSchedule != null
-                ? AppUtils.formatScheduleDateTime(bookingData.taskSchedule!)
-                : 'Choose a date to schedule',
-            onTap: () {
-              showDialog(
-                  context: context,
-                  builder: (context) => CommonWebModalSheet(
-                      child: SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.35,
-                          child: const TaskScheduleModelSheet())));
-            }),
+        if (widget.service?.type != "PACKAGE") ...[
+          TaskInfoCard(
+              icon: Icons.person_outline_outlined,
+              title: "Booking for",
+              subTitle: "${bookingData.name} | +91 ${bookingData.phoneNumber}",
+              onTap: () {
+                showDialog(
+                    context: context,
+                    builder: (dialogContext) =>
+                        Builder(builder: (builderContext) {
+                          final isTablet =
+                              ResponsiveBreakpoints.of(builderContext)
+                                  .smallerThan(DESKTOP);
+                          return CommonWebModalSheet(
+                              child: SizedBox(
+                                  width: isTablet
+                                      ? MediaQuery.of(builderContext)
+                                              .size
+                                              .width *
+                                          0.8
+                                      : MediaQuery.of(builderContext)
+                                              .size
+                                              .width *
+                                          0.35,
+                                  child: const UserDetailsModelSheet()));
+                        }));
+              }),
+          verticalSpaceRegular,
+          TaskInfoCard(
+              icon: Icons.location_on_outlined,
+              title: "Address",
+              subTitle: bookingData.address?.addressName ?? '',
+              description:
+                  AppUtils.formatAddress(bookingData.address ?? AddressModel()),
+              onTap: () {
+                showDialog(
+                    context: context,
+                    builder: (dialogContext) =>
+                        Builder(builder: (builderContext) {
+                          final isTablet =
+                              ResponsiveBreakpoints.of(builderContext)
+                                  .smallerThan(DESKTOP);
+                          return CommonWebModalSheet(
+                              child: SizedBox(
+                                  width: isTablet
+                                      ? MediaQuery.of(builderContext)
+                                              .size
+                                              .width *
+                                          0.6
+                                      : MediaQuery.of(builderContext)
+                                              .size
+                                              .width *
+                                          0.35,
+                                  height: MediaQuery.of(builderContext)
+                                          .size
+                                          .height *
+                                      0.5,
+                                  child: const SavedAddressModelSheet()));
+                        }));
+              }),
+          verticalSpaceRegular,
+          TaskInfoCard(
+              icon: Icons.calendar_today_outlined,
+              title: "Task scheduled for",
+              subTitle: bookingData.taskSchedule != null
+                  ? AppUtils.formatScheduleDateTime(bookingData.taskSchedule!)
+                  : 'Choose a date to schedule',
+              onTap: () {
+                showDialog(
+                    context: context,
+                    builder: (dialogContext) =>
+                        Builder(builder: (builderContext) {
+                          final isTablet =
+                              ResponsiveBreakpoints.of(builderContext)
+                                  .smallerThan(DESKTOP);
+                          return CommonWebModalSheet(
+                              child: SizedBox(
+                                  width: isTablet
+                                      ? MediaQuery.of(builderContext)
+                                              .size
+                                              .width *
+                                          0.8
+                                      : MediaQuery.of(builderContext)
+                                              .size
+                                              .width *
+                                          0.35,
+                                  height: MediaQuery.of(builderContext)
+                                          .size
+                                          .height *
+                                      0.5,
+                                  child: const TaskScheduleModelSheet()));
+                        }));
+              }),
+        ],
         verticalSpaceRegular,
         TaskInfoCard(
           icon: Icons.account_balance_wallet_rounded,
           isPay: true,
           widget: GestureDetector(
-            onTap: bookingData.taskSchedule != null ? _handleBookTask : null,
+            onTap: bookingData.taskSchedule != null ||
+                    widget.service?.type == "PACKAGE"
+                ? _handleBookTask
+                : null,
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: bookingData.taskSchedule != null
+              decoration: bookingData.taskSchedule != null ||
+                      widget.service?.type == "PACKAGE"
                   ? BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       gradient: const LinearGradient(

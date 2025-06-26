@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
@@ -9,6 +10,7 @@ import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
 import 'add_task.dart';
 
@@ -24,6 +26,9 @@ class ServicesList extends ConsumerStatefulWidget {
 class _ServicesListState extends ConsumerState<ServicesList> {
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final isMobileDevice = ref.watch(checkDeviceProvider);
     final servicesAsync = ref.watch(fetchServicesAndPackageProvider((categoryId: widget.categoryId, tagId: widget.tagId)));
     return servicesAsync.when(
       data: (services) {
@@ -53,7 +58,7 @@ class _ServicesListState extends ConsumerState<ServicesList> {
                 );
               },
               onAddTaskTap: () async {
-                ref.read(taskServiceProvider).addTask(service, widget.categoryId, context, ref);
+                 ref.read(taskServiceProvider).addTask( service, widget.categoryId, context, ref);
               },
               service: service,
             );

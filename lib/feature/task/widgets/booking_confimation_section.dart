@@ -175,7 +175,7 @@ class BookingConfirmationSection extends ConsumerWidget {
           maxLines: 4,
           overflow: TextOverflow.clip,
           addressDetails,
-          style: appTextTheme.bodySmall?.copyWith(color: AppColors.secondary),
+          style: appTextTheme.bodySmall?.copyWith(color: const Color.fromARGB(255, 112, 109, 109)),
         ),
       ],
     );

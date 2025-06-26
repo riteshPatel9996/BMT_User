@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/gradients.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -17,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
 import '../../interior/web_widgets/faq.dart';
 import '../../service/web_widgets/bmt_assurance.dart';
@@ -445,6 +447,9 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
   }
 
   Widget _buildAddTaskButton(BuildContext context, int categoryId) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final isMobileDevice = ref.watch(checkDeviceProvider);
     return Padding(
       padding: const EdgeInsets.all(16),
       child: SizedBox(
@@ -468,7 +473,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                       ref.read(taskServiceProvider).addTask(
                         widget.service, 
                         categoryId, 
-                        context, 
+                        context,
                         ref,
                         packageId: widget.packageId,
                         packageBookingId: widget.packageBookingId,
