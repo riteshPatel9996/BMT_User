@@ -119,23 +119,16 @@ class _YourTaskListState extends ConsumerState<CartPage> {
 
     _isLoadingNotifier.value = true;
 
-    final booking = await ref.read(taskServiceProvider).bookTask(
+    final bookingId = await ref.read(taskServiceProvider).bookTask(
         categoryId: widget.categoryId,
         serviceId: widget.service?.id,
         optionId: widget.optionId,
         isFromPackage: widget.isFromPackage,
         packageId: widget.packageId,
-        packageBookingId: widget.packageBookingId);
+        packageBookingId: widget.packageBookingId,
+        context: context);
+
     _isLoadingNotifier.value = false;
-    if (booking != null) {
-      Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (context) => BookingConfirmedScreen(
-                    bookingId: booking.id,
-                    isPackage: widget.isFromPackage,
-                  )));
-    }
   }
 
   @override

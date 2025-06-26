@@ -3,6 +3,7 @@ import 'package:bookmytask/feature/profile/model/post_booking_addons_pricing_mod
 import 'package:bookmytask/feature/profile/model/reschedule_booking_model.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
+import 'package:bookmytask/feature/task/models/razorpay_order_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:flutter/cupertino.dart';
@@ -24,7 +25,6 @@ import '../../profile/model/booking_otp.dart';
 import '../../profile/model/cancel_boking_model.dart';
 import '../../profile/model/user_action_booking.dart';
 import '../../profile/model/booking_addon.dart';
-
 
 class TaskRepositoryImpl implements TaskRepository {
   final SupabaseClient supabaseDatabase;
@@ -336,7 +336,7 @@ class TaskRepositoryImpl implements TaskRepository {
   //Service=============================================================
 
   @override
-  Future<Either<Failure, BookingModel>> addBookingApi({
+  Future<Either<Failure, Map<String, dynamic>>> addBookingApi({
     BookingModel? booking,
   }) async {
     try {
@@ -370,9 +370,14 @@ class TaskRepositoryImpl implements TaskRepository {
         (success) {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null) {
-            final bookingData = success.data['booking'] ?? success.data;
-            final booking = BookingModel.fromJson(bookingData);
-            return Right(booking);
+            // Just return the essential data needed for payment
+            final bookingId = success.data['booking']['id'] ?? 0;
+            final razorpayOrderId = success.data['razorpay_order']?['id'];
+            
+            return Right({
+              'booking_id': bookingId,
+              'razorpay_order_id': razorpayOrderId,
+            });
           } else {
             return const Left(Failure('No data received from API', 500));
           }
@@ -489,7 +494,7 @@ class TaskRepositoryImpl implements TaskRepository {
   //Package=============================================================
 
   @override
-  Future<Either<Failure, int>> bookPackageApi({
+  Future<Either<Failure, Map<String, dynamic>>> bookPackageApi({
     required int packageId,
     int? selectedServiceOptionId,
     required BreakDownPrice pricingBreakdown,
@@ -512,8 +517,12 @@ class TaskRepositoryImpl implements TaskRepository {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null && success.data['booking'] != null) {
             final int bookingId = success.data['booking']['id'];
-            debugPrint('Booking ID: $bookingId');
-            return Right(bookingId);
+            final String? razorpayOrderId = success.data['razorpay_order']?['id'];
+            debugPrint('Booking ID: $bookingId, Razorpay Order ID: $razorpayOrderId');
+            return Right({
+              'booking_id': bookingId,
+              'razorpay_order_id': razorpayOrderId,
+            });
           } else {
             return const Left(
                 Failure('No booking data received from API', 500));
@@ -524,39 +533,6 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Exception occurred while booking package: $e', 500));
     }
   }
-  //
-  // @override
-  // Future<Either<Failure, int>> bookPackageApi({
-  //   required int packageId,
-  // }) async {
-  //   try {
-  //     final response = await httpService.post(
-  //       url: '/book_package',
-  //       data: {
-  //         'package_id': packageId,
-  //       },
-  //     );
-  //     return response.fold(
-  //           (failure) {
-  //         debugPrint('API Error: ${failure.message}');
-  //         return Left(failure);
-  //       },
-  //           (success) {
-  //         debugPrint('API Response Data: ${success.data}');
-  //         if (success.data != null && success.data['booking'] != null) {
-  //           final int bookingId = success.data['booking']['id'];
-  //           debugPrint('Booking ID: $bookingId');
-  //           return Right(bookingId);
-  //         } else {
-  //           return const Left(
-  //               Failure('No booking data received from API', 500));
-  //         }
-  //       },
-  //     );
-  //   } catch (e) {
-  //     return Left(Failure('Exception occurred while booking package: $e', 500));
-  //   }
-  // }
 
   @override
   Future<Either<Failure, List<BookingModel>>> fetchAllPackageBookings(
@@ -847,4 +823,83 @@ class TaskRepositoryImpl implements TaskRepository {
     }
   }
 
+  @override
+  Stream<BookingModel?> streamBookingStatus(int bookingId) {
+    return supabaseDatabase
+        .from('bookings')
+        .stream(primaryKey: ['id'])
+        .eq('id', bookingId)
+        .map((data) {
+          if (data.isEmpty) {
+            return null;
+          }
+          final bookingData = data.first;
+          return BookingModel.fromJson(bookingData);
+        })
+        .handleError((error) {
+          debugPrint('Error in real-time streamBookingStatus: $error');
+          return null;
+        });
+  }
+
+  @override
+  Stream<UserPackage?> streamPackageStatus(int packageId) {
+    return supabaseDatabase
+        .from('user_package_bookings')
+        .stream(primaryKey: ['id'])
+        .eq('id', packageId)
+        .map((data) {
+      if (data.isEmpty) {
+        return null;
+      }
+      final packageData = data.first;
+      debugPrint('Got package status: ${packageData['status']}');
+      return UserPackage.fromJson(packageData);
+    })
+        .handleError((error) {
+      debugPrint('Error in real-time streamPackageStatus: $error');
+      return null;
+    });
+  }
+
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> initiateAddonPaymentApi({
+    required int bookingId,
+  }) async {
+    try {
+      final requestBody = {
+        'booking_id': bookingId,
+      };
+      debugPrint("Request Body: $requestBody");
+
+      final response = await httpService.post(
+        url: '/initiate_addon_payment',
+        data: requestBody,
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            final razorpayOrder = success.data['razorpay_order'];
+            final amount = success.data['amount'];
+            final message = success.data['message'];
+
+            return Right({
+              'razorpay_order_id': razorpayOrder?['id'],
+              'amount': amount,
+            });
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred during addon payment initiation: $e', 500));
+    }
+  }
 }

@@ -3,7 +3,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/fractional_rating_star.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
-import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_dialog.dart';
+import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_model_sheet.dart';
 import 'package:bookmytask/feature/profile/widgets/rating_modal_sheet.dart';
 import 'package:flutter/material.dart';
 
@@ -12,6 +12,7 @@ class RatingSectionWidget extends StatelessWidget {
   final int bookingId;
   final int? packageBookingId;
   bool? isPackage;
+  bool? isDeskTop;
   final RatingModel? ratingModel;
 
    RatingSectionWidget({
@@ -20,6 +21,7 @@ class RatingSectionWidget extends StatelessWidget {
     required this.bookingId,
     this.ratingModel,
     this.isPackage,
+    this.isDeskTop=false,
     this.packageBookingId,
   });
 
@@ -32,7 +34,7 @@ class RatingSectionWidget extends StatelessWidget {
             context: context,
             isScrollControlled: true,
             backgroundColor: Colors.transparent,
-            builder: (context) => RatingDialog(
+            builder: (context) => RatingModelSheet(
               bookingId: bookingId,
               isPackage: isPackage,
             ),
@@ -42,7 +44,7 @@ class RatingSectionWidget extends StatelessWidget {
             context: context,
             isScrollControlled: true,
             backgroundColor: Colors.transparent,
-            builder: (context) => RatingSuccessDialog(
+            builder: (context) => RatingSuccessModelSheet(
               rating: ratingModel ?? RatingModel(),
             ),
           );
@@ -50,7 +52,7 @@ class RatingSectionWidget extends StatelessWidget {
       },
       child: Column(
         children: [
-          verticalSpaceRegular,
+          isDeskTop==true ?const SizedBox.shrink() : verticalSpaceRegular,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -58,17 +60,18 @@ class RatingSectionWidget extends StatelessWidget {
                 'Rate your experience',
                 style: appTextTheme.titleSmall?.copyWith(
                   color: AppColors.primary,
+                  fontSize: isDeskTop==true ? 18 :14
                 ),
               ),
               horizontalSpaceSmall,
               FractionalRatingStars(
                 rating: displayRating,
-                starSize: 20,
+                starSize: isDeskTop==true ? 28:20,
                 starColor: AppColors.primary,
               ),
             ],
           ),
-          verticalSpaceRegular,
+          isDeskTop==true ?const SizedBox.shrink() : verticalSpaceRegular,
         ],
       ),
     );

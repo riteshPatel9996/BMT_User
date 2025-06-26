@@ -5,13 +5,15 @@ import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/model/service_booking_model.dart';
+import 'package:bookmytask/feature/profile/screens/web_profile_card/booking_details_web.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/text_theme.dart';
 
-class BookingCard extends StatefulWidget {
+class BookingCard extends StatelessWidget {
   final ServiceBookingModel booking;
 
   const BookingCard({
@@ -20,14 +22,11 @@ class BookingCard extends StatefulWidget {
   });
 
   @override
-  State<BookingCard> createState() => _BookingCardState();
-}
-
-class _BookingCardState extends State<BookingCard> {
-  @override
   Widget build(BuildContext context) {
-    final double displayRating =
-        (widget.booking.ratings?.rating ?? 0).toDouble();
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    final double displayRating = (booking.ratings?.rating ?? 0).toDouble();
+    final String formattedStatus = _formatStatus(booking.status ?? '');
+    final bool isCompleted = booking.status == "completed";
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -39,112 +38,176 @@ class _BookingCardState extends State<BookingCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "Booking #${widget.booking.id.toString()} ",
-                style:
-                    appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
-              ),
-              Text(
-                AppUtils.simpleFormatDate(widget.booking.createdAt),
-                style: appTextTheme.labelMedium?.copyWith(
-                  color: const Color(0xFF6A6A6A),
-                ),
-              ),
-            ],
-          ),
+          isDesktopView
+              ? _buildDesktopHeader(context, formattedStatus)
+              : _buildMobileHeader(context, formattedStatus),
           verticalSpaceRegular,
-          Row(
-            children: [
-              SvgPicture.asset(
-                _formatStatus(widget.booking.status ?? '') == 'Cancelled'
-                    ? SvgPaths.incomplete
-                    : SvgPaths.logo,
-                color: _formatStatus(widget.booking.status ?? '') == 'Cancelled'
-                    ? const Color(0xff6A6A6A)
-                    : Colors.orange,
-                height: 16,
-                width: 16,
-              ),
-              horizontalSpaceTiny,
-              Text(
-                _formatStatus(widget.booking.status ?? ''),
-                style: appTextTheme.labelMedium?.copyWith(
-                  color: const Color(0xFF6A6A6A),
-                ),
-              ),
-              horizontalSpaceSmall,
-              Text(
-                '| ₹ ${widget.booking.pricingBreakdown.total.toString()}',
-                style: appTextTheme.bodySmall
-                    ?.copyWith(color: const Color(0xff6A6A6A)),
-              ),
-            ],
-          ),
-          verticalSpaceRegular,
-          const Divider(
-            height: 0,
-            color: Color(0xffCACACA),
-          ),
+          const Divider(height: 0, color: Color(0xffCACACA)),
           verticalSpaceRegular,
           taskInfoCard(
-              categoryName: widget.booking.category?.name ?? "",
-              serviceName: widget.booking.service?.name ?? "",
+            isDesktop: isDesktopView,
+              categoryName: booking.category?.name ?? "",
+              serviceName: booking.service?.name ?? "",
               duration:
-                  "${widget.booking.service?.avgDurationBookingDetails.toString()} hours"),
+                  "${booking.service?.avgDurationBookingDetails.toString()} hours"),
           verticalSpaceRegular,
-          const Divider(
-            height: 0,
-            color: Color(0xffCACACA),
-          ),
-          RatingSectionWidget(
-            bookingId: widget.booking.id ?? 0,
-            displayRating: displayRating,
-            ratingModel: widget.booking.ratings ?? RatingModel(),
-          ),
-          const Divider(
-            height: 0,
-            color: Color(0xffCACACA),
-          ),
+          const Divider(height: 0, color: Color(0xffCACACA)),
+          if (!isDesktopView && isCompleted)
+            RatingSectionWidget(
+              bookingId: booking.id ?? 0,
+              displayRating: displayRating,
+              ratingModel: booking.ratings ?? RatingModel(),
+            ),
+          const Divider(height: 0, color: Color(0xffCACACA)),
           verticalSpaceRegular,
-          Row(
+          isDesktopView
+              ? _buildDesktopActionButtons(context, isCompleted, displayRating)
+              : _buildMobileActionButtons(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopHeader(BuildContext context, String formattedStatus) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        RichText(
+          text: TextSpan(
+            style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
             children: [
-              OutlinedButton(
-                onPressed: () {
-                  context.router
-                      .push(BookingDetailsRoute(bookingId: widget.booking.id!));
-                },
-                style: ElevatedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.primary),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 16.0),
-                ),
-                child: Text('Booking details',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(color: AppColors.primary)),
+              TextSpan(
+                text: "Booking #${booking.id.toString()} ",
               ),
-              horizontalSpaceRegular,
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 16.0),
-                ),
-                onPressed: () {},
-                child: Text(
-                  'Book again',
-                  style:
-                      appTextTheme.headlineSmall?.copyWith(color: Colors.white),
+              WidgetSpan(
+                child: horizontalSpaceRegular,
+              ),
+              TextSpan(
+                text:
+                    "${"Bandra, Mumbai"} | ${AppUtils.simpleFormatDate(booking.createdAt)}",
+                style: appTextTheme.labelMedium?.copyWith(
+                  color: const Color(0xFF6A6A6A),
                 ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+        _buildStatusAndPrice(formattedStatus),
+      ],
+    );
+  }
+
+  Widget _buildMobileHeader(BuildContext context, String formattedStatus) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "Booking #${booking.id.toString()} ",
+              style:
+                  appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
+            ),
+            Text(
+              AppUtils.simpleFormatDate(booking.createdAt),
+              style: appTextTheme.labelMedium?.copyWith(
+                color: const Color(0xFF6A6A6A),
+              ),
+            ),
+          ],
+        ),
+        verticalSpaceRegular,
+        _buildStatusAndPrice(formattedStatus),
+      ],
+    );
+  }
+
+  Widget _buildStatusAndPrice(String formattedStatus) {
+    return Row(
+      children: [
+        SvgPicture.asset(
+          formattedStatus == 'Cancelled' ? SvgPaths.incomplete : SvgPaths.logo,
+          color: formattedStatus == 'Cancelled'
+              ? const Color(0xff6A6A6A)
+              : Colors.orange,
+          height: 16,
+          width: 16,
+        ),
+        horizontalSpaceTiny,
+        Text(
+          formattedStatus,
+          style: appTextTheme.labelMedium?.copyWith(
+            color: const Color(0xFF6A6A6A),
+          ),
+        ),
+        horizontalSpaceSmall,
+        Text(
+          '| ₹ ${booking.pricingBreakdown.total.toString()}',
+          style:
+              appTextTheme.bodySmall?.copyWith(color: const Color(0xff6A6A6A)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopActionButtons(
+      BuildContext context, bool isCompleted, double displayRating) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        isCompleted
+            ? RatingSectionWidget(
+                isDeskTop: true,
+                bookingId: booking.id ?? 0,
+                displayRating: displayRating,
+                ratingModel: booking.ratings ?? RatingModel(),
+              )
+            : const SizedBox.shrink(),
+        _buildActionButtons(true,context),
+      ],
+    );
+  }
+
+  Widget _buildMobileActionButtons( BuildContext context) {
+    return _buildActionButtons(false  ,context);
+  }
+
+  Widget _buildActionButtons(bool isDesktop , BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        OutlinedButton(
+          onPressed: () {
+        isDesktop ? Navigator.push(context, MaterialPageRoute(builder: (context)=>const BookingDetailsWeb())) :    context.router.push(BookingDetailsRoute(bookingId: booking.id!));
+          },
+          style: ElevatedButton.styleFrom(
+            side: const BorderSide(color: AppColors.primary),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            padding:  EdgeInsets.symmetric(horizontal: 16, vertical:isDesktop ? 18: 16.0),
+          ),
+          child: Text('Booking details',
+              style: appTextTheme.headlineSmall
+                  ?.copyWith(
+                  fontSize: isDesktop ? 18:14,
+                  color: AppColors.primary)),
+        ),
+        horizontalSpaceRegular,
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            padding:  EdgeInsets.symmetric(horizontal: 16, vertical:isDesktop ? 18: 16.0),
+          ),
+          onPressed: () {},
+          child: Text(
+            'Book again',
+            style: appTextTheme.headlineSmall?.copyWith(
+                fontSize: isDesktop ? 18:14,
+                color: Colors.white),
+          ),
+        ),
+      ],
     );
   }
 
@@ -157,7 +220,9 @@ class _BookingCardState extends State<BookingCard> {
   }
 
   Widget taskInfoCard(
-      {required String categoryName,
+      {
+        required bool isDesktop,
+        required String categoryName,
       required String serviceName,
       required String duration}) {
     return Container(
@@ -171,9 +236,9 @@ class _BookingCardState extends State<BookingCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.electrical_services,
-              size: 32, color: Color(0xffDFC9E4)),
-          horizontalSpaceRegular,
+           Icon(Icons.electrical_services,
+              size: isDesktop ? 40 :32, color: const Color(0xffDFC9E4)),
+          isDesktop ? horizontalSpaceSmall :  horizontalSpaceRegular,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -201,3 +266,12 @@ class _BookingCardState extends State<BookingCard> {
     );
   }
 }
+
+
+//         (kIsWeb && isMobile || isTablet== false)
+
+
+// showDialog(
+//                         //   context: context,
+//                         //   builder: (context) => const RatingDialog(),
+//                         // );

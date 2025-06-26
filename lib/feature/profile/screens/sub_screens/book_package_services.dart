@@ -2,11 +2,9 @@ import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
-import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
-import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -120,9 +118,6 @@ class _CategoryServiceListScreenState
                           } else {
                             // Use the improved addTask method which handles addons checking internally
                             ref.read(taskServiceProvider).addTask(
-                                  isMobileDevice,
-                                  isMobile,
-                                  isTablet,
                                   service,
                                   widget.categoryId,
                                   context,

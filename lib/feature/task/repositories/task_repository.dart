@@ -59,7 +59,7 @@ abstract class TaskRepository {
   Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(
       String serviceId, List<String>? addonIds, String? optionId, String? type, {String? packageId});
 
-  Future<Either<Failure, BookingModel>> addBookingApi({
+  Future<Either<Failure, Map<String, dynamic>>> addBookingApi({
     BookingModel? booking,
   });
 
@@ -70,7 +70,7 @@ abstract class TaskRepository {
     required int? tagId,
   });
 
-  Future<Either<Failure, int>> bookPackageApi({
+  Future<Either<Failure, Map<String, dynamic>>> bookPackageApi({
     required int packageId,
     int? selectedServiceOptionId,
     required BreakDownPrice pricingBreakdown,
@@ -117,5 +117,9 @@ abstract class TaskRepository {
   });
 
   Future<Either<Failure, ServiceModel>> fetchServiceById(int serviceId);
+
+  Stream<BookingModel?> streamBookingStatus(int bookingId);
+
+  Stream<UserPackage?> streamPackageStatus(int packageId);
 
 }

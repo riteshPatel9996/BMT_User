@@ -43,8 +43,8 @@ class CommonBottomSheet extends StatelessWidget {
 }
 
 class CommonWebModalSheet extends StatelessWidget {
-  CommonWebModalSheet({super.key, required this.child});
-  Widget child;
+  const CommonWebModalSheet({super.key, required this.child});
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +63,7 @@ class CommonWebModalSheet extends StatelessWidget {
           Positioned(
             right: 0,
             top: -40,
-            child: GestureDetector(
+            child: InkWell(
               onTap: () => Navigator.of(context).pop(),
               child: Container(
                 padding: const EdgeInsets.all(2),
