@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
@@ -287,6 +288,9 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
   }
 
   Widget _buildServiceCardWithTitle(ServiceModel service) {
+     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final isMobileDevice = ref.watch(checkDeviceProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -404,60 +408,11 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                   service.pricingType == "DIRECT"
                       ? buildDirectPrice(service)
                       : buildStartingPrice(service),
-                  // Row(
-                  //   children: [
-                  //     RichText(
-                  //       text: TextSpan(
-                  //         style: appTextTheme.bodyMedium?.copyWith(
-                  //           fontSize: 18,
-                  //           color: AppColors.primary,
-                  //         ),
-                  //         children: [
-
-                  //           if (service.discountValue != null &&service.discountValue != 0 ) ...[
-                  //             TextSpan(
-                  //               text: '₹${service.price ?? 0}',
-                  //               style: appTextTheme.bodyMedium?.copyWith(
-                  //                 color: const Color(0xffCACACA),
-                  //                 fontSize: 18,
-                  //                 decoration: TextDecoration.lineThrough,
-                  //               ),
-                  //             ),
-                  //             const TextSpan(text: ' '),
-                  //             TextSpan(
-                  //               text: '₹${service.finalPrice?.toStringAsFixed(2)}',
-                  //             ),
-                  //           ] else ...[
-                  //             TextSpan(
-                  //               text: '₹${service.startingPrice ?? 0}',
-                  //             ),
-                  //           ],
-                  //           // Duration part
-                  //           TextSpan(
-                  //             text: service.unitType != null &&
-                  //                     service.unitQuantity != null
-                  //                 ? " / ${service.unitQuantity} ${service.unitType?.toLowerCase()}"
-                  //                 : "",
-                  //           ),
-                  //         ],
-                  //       ),
-                  //     )
-                  //   ],
-                  // ),
-                  // Flexible(
-                  //   child: Text(
-                  //     "₹${service.finalPrice.toString() ?? ''}",
-                  //     style: appTextTheme.bodyMedium?.copyWith(
-                  //       fontSize: 18,
-                  //       color: AppColors.primary,
-                  //     ),
-                  //   ),
-                  // ),
                   Row(
                     children: [
                       InkWell(
                         onTap: () async {
-                          ref.read(taskServiceProvider).addTask(service, widget.categoryId, context, ref);
+                          ref.read(taskServiceProvider).addTask(isMobileDevice,isMobile, isTablet, service, widget.categoryId, context, ref);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(

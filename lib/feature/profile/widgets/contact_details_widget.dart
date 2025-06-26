@@ -1,4 +1,5 @@
 import 'package:bookmytask/feature/profile/widgets/verify_modal_sheet.dart';
+import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -89,19 +90,34 @@ class ClubCard extends StatelessWidget {
   }
 }
 
-class BmtAssuranceWidget extends StatelessWidget {
-  BmtAssuranceWidget({this.isWeb = false, super.key});
+class BmtAssuranceWidget extends StatefulWidget {
+  BmtAssuranceWidget(
+      {this.isWeb = false,
+      this.isComeFromBookingDetailConfirmation = false,
+      this.data,
+      super.key});
   bool? isWeb;
+  final bool isComeFromBookingDetailConfirmation;
+  final BookingModel? data;
+
+  @override
+  State<BmtAssuranceWidget> createState() => _BmtAssuranceWidgetState();
+}
+
+class _BmtAssuranceWidgetState extends State<BmtAssuranceWidget> {
+  bool _isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isWeb == true ? Colors.white : const Color(0XFFF2F2F2),
+        color: widget.isWeb == true ? Colors.white : const Color(0XFFF2F2F2),
         border: Border.all(
           width: 1,
-          color: isWeb == true ? Color(0xff6A6A6A) : const Color(0XFFF2F2F2),
+          color: widget.isWeb == true
+              ? AppColors.thirdColor
+              : const Color(0XFFF2F2F2),
         ),
         borderRadius: BorderRadius.circular(12),
       ),
@@ -115,32 +131,33 @@ class BmtAssuranceWidget extends StatelessWidget {
             ),
           ),
           verticalSpaceRegular,
-          Container(
-            decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(5)),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text("You saved ₹300 with BMT Club!",
-                  style: appTextTheme.titleSmall?.copyWith(
-                    foreground: Paint()
-                      ..style = PaintingStyle.fill
-                      ..shader = const LinearGradient(
-                        colors: [
-                          Color(0xFFFFEA75),
-                          Color(0xFFFEE66C),
-                          Color(0xFFFDD84E),
-                          Color(0xFFF8AF3C),
-                          Color(0xFFBD7611),
-                        ],
-                        stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                      ).createShader(
-                        const Rect.fromLTWH(0.0, 120.0, 160.0, 200.0),
-                      ),
-                    fontWeight: FontWeight.w600,
-                  )),
+          if (widget.isComeFromBookingDetailConfirmation == false)
+            Container(
+              decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(5)),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text("You saved ₹300 with BMT Club!",
+                    style: appTextTheme.titleSmall?.copyWith(
+                      foreground: Paint()
+                        ..style = PaintingStyle.fill
+                        ..shader = const LinearGradient(
+                          colors: [
+                            Color(0xFFFFEA75),
+                            Color(0xFFFEE66C),
+                            Color(0xFFFDD84E),
+                            Color(0xFFF8AF3C),
+                            Color(0xFFBD7611),
+                          ],
+                          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                        ).createShader(
+                          const Rect.fromLTWH(0.0, 120.0, 160.0, 200.0),
+                        ),
+                      fontWeight: FontWeight.w600,
+                    )),
+              ),
             ),
-          ),
           verticalSpaceRegular,
           Row(
             children: [
@@ -154,12 +171,28 @@ class BmtAssuranceWidget extends StatelessWidget {
                     style: appTextTheme.titleSmall
                         ?.copyWith(color: Colors.black, fontSize: 14),
                   ),
-                  verticalSpaceSmall,
-                  Text(
-                    "Amazon pay wallet | ₹213.23",
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: const Color(0xff6A6A6A),
-                    ),
+                  verticalSpaceTiny,
+                  Row(
+                    children: [
+                      Text(
+                        "Amazon pay wallet",
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          color: const Color(0xff6A6A6A),
+                        ),
+                      ),
+                      Text(
+                        " | ",
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          color: const Color(0xff6A6A6A),
+                        ),
+                      ),
+                      Text(
+                        "₹213.23",
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          color: const Color(0xff6A6A6A),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               )
@@ -170,22 +203,154 @@ class BmtAssuranceWidget extends StatelessWidget {
             color: Color(0xff6A6A6A),
           ),
           verticalSpaceRegular,
-          Row(
-            children: [
-              Text(
-                "Grand total",
-                style: appTextTheme.titleSmall?.copyWith(color: Colors.black),
-              ),
-              Spacer(),
-              Text("₹ 500",
-                  style: appTextTheme.bodySmall?.copyWith(color: Colors.black)),
-              horizontalSpaceTiny,
-              const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 20,
-              )
-            ],
-          )
+          InkWell(
+            onTap: () {
+              setState(() {
+                _isExpanded = !_isExpanded;
+              });
+            },
+            child: Row(
+              children: [
+                Row(
+                  children: [
+                    SvgPicture.asset(
+                      height: 16,
+                      width: 16,
+                      SvgPaths.rupeeIcon,
+                      color: AppColors.thirdColor,
+                    ),
+                    horizontalSpaceSmall,
+                    Text(
+                      widget.isComeFromBookingDetailConfirmation
+                          ? 'To Pay'
+                          : 'Total',
+                      style: appTextTheme.titleSmall?.copyWith(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Text(
+                  widget.isComeFromBookingDetailConfirmation == false
+                      ? '₹ 500'
+                      : '',
+                  style: appTextTheme.titleSmall?.copyWith(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                horizontalSpaceTiny,
+                Icon(
+                  _isExpanded
+                      ? Icons.keyboard_arrow_up_rounded
+                      : Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: Colors.black54,
+                )
+              ],
+            ),
+          ),
+          if (_isExpanded) ...[
+            Column(
+              children: [
+                verticalSpaceRegular,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Total of all tasks',
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      '₹ ${widget.data?.pricingBreakdown.subtotal?.toStringAsFixed(0)}',
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+                verticalSpaceSmall,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Taxes',
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      '₹ ${widget.data?.pricingBreakdown.taxes?.toStringAsFixed(0)}',
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+                verticalSpaceSmall,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                        widget.data?.pricingBreakdown.discounts?.any(
+                                    (discount) =>
+                                        discount.isMembershipDiscount ==
+                                        true) ??
+                                false
+                            ? 'BMT Club discount'
+                            : 'General discount',
+                        style: appTextTheme.titleSmall),
+                    Text(
+                        '- ₹ ${(widget.data?.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false ? widget.data?.pricingBreakdown.totalMembershipDiscountAvailed : widget.data?.pricingBreakdown.totalNonMembershipDiscountAvailed)?.toStringAsFixed(0) ?? '0'}',
+                        style: appTextTheme.titleSmall),
+                  ],
+                ),
+                verticalSpaceSmall,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('BMT Wallet Balance', style: appTextTheme.titleSmall),
+                    Text(
+                      (widget.data?.pricingBreakdown.walletDeduction == null ||
+                              widget.data?.pricingBreakdown.walletDeduction ==
+                                  0)
+                          ? '₹ 0'
+                          : '- ₹ ${widget.data?.pricingBreakdown.walletDeduction!.toStringAsFixed(0)}',
+                      style: appTextTheme.titleSmall,
+                    )
+                  ],
+                ),
+                verticalSpaceSmall,
+              ],
+            ),
+          ],
+          verticalSpaceSmall,
+          if (widget.isComeFromBookingDetailConfirmation)
+            const Divider(
+              color: AppColors.secondary,
+            ),
+          if (widget.isComeFromBookingDetailConfirmation) verticalSpaceSmall,
+          if (widget.isComeFromBookingDetailConfirmation)
+            Row(
+              children: [
+                horizontalSpaceMedium,
+                Text('Total',
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(color: AppColors.greyColor2)),
+                const Spacer(),
+                Text(
+                  '₹ ${widget.data?.pricingBreakdown.total?.toStringAsFixed(0)}',
+                  style: appTextTheme.titleSmall?.copyWith(
+                    color: AppColors.greyColor2,
+                    fontWeight: FontWeight.w400,
+                  ),
+                )
+              ],
+            ),
         ],
       ),
     );
@@ -795,7 +960,7 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
                   verticalSpaceRegular,
 
                   // Policy Table
-                policyTable(),
+                  policyTable(),
                   verticalSpaceRegular,
                   // Refunds Section
                   Text(
@@ -843,7 +1008,8 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
       ),
     );
   }
-    Widget policyTable() {
+
+  Widget policyTable() {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: const Color(0xffCACACA)),

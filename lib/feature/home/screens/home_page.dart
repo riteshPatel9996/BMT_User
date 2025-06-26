@@ -11,7 +11,6 @@ import 'package:bookmytask/feature/home/widgets/enterprise_solution_card.dart';
 import 'package:bookmytask/feature/home/widgets/featured_task_card.dart';
 import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
 import 'package:bookmytask/feature/home/widgets/membership_card.dart';
-import 'package:bookmytask/feature/home/widgets/scrollable_services_widget.dart';
 import 'package:bookmytask/feature/home/widgets/scrolling_services.dart';
 import 'package:bookmytask/feature/home/widgets/search_bar_home_web.dart';
 import 'package:bookmytask/feature/home/widgets/terminology_and_exercise_widget.dart';
@@ -30,6 +29,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
 
+
 const double kTabletBreakpoint = 768.0;
 const double kDesktopBreakpoint = 1024.0;
 
@@ -41,6 +41,7 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
+  final GlobalKey _pageWrapperKey = GlobalKey();
   late VideoPlayerController _testimonialVideoController;
   late VideoPlayerController _expertiseVideoController;
   late ChewieController _testimonialChewieController;
@@ -49,6 +50,22 @@ class _HomePageState extends ConsumerState<HomePage> {
   bool isExpertiseMuted = true;
   bool _videosInitialized = false;
   int _currentIndex = 0;
+  @override
+  void initState() {
+    super.initState();
+    _initializeVideoPlayers();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final element = _pageWrapperKey.currentContext?.findRenderObject();
+      if (element != null) {
+        try {
+          final htmlElement = (element as dynamic).htmlElement;
+          htmlElement?.classes?.add('prevent-history-swipe');
+        } catch (e) {
+          debugPrint("Unable to add prevent-history-swipe: $e");
+        }
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,14 +73,14 @@ class _HomePageState extends ConsumerState<HomePage> {
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return kIsWeb
         ? Scaffold(
-      backgroundColor: Colors.white,
+            backgroundColor: Colors.white,
             body: LayoutBuilder(
               builder: (context, constraints) {
                 return Column(
                   children: [
                     const TopNavBarWeb(),
                     verticalSpaceSemiLarge,
-                     const HomeAppBar(),
+                    const HomeAppBar(),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
@@ -73,17 +90,25 @@ class _HomePageState extends ConsumerState<HomePage> {
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: isMobile ? 20 : 267,
-                              ),                              child: const SearchBarHome(),
+                              ),
+                              child: const SearchBarHome(),
                             ),
                             verticalSpaceMediumLarge,
                             Padding(
-                              padding:
-                              EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 121),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: isMobile ? 8.0 : 121),
                               child: const DiscountServicesWidget(),
                             ),
-                            const SizedBox(height: 69,),
+                            const SizedBox(
+                              height: 69,
+                            ),
                             Padding(
-                              padding: EdgeInsets.symmetric(horizontal: isMobile ? 20  : isTablet ? 24 :122),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: isMobile
+                                      ? 20
+                                      : isTablet
+                                          ? 24
+                                          : 122),
                               child: _videosInitialized
                                   ? TerminologyAndExerciseWidget(
                                       width: constraints.maxWidth,
@@ -107,8 +132,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                             ),
                             verticalSpaceLarge120,
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              child: _buildMiddleText(isMobile, isTablet: isTablet),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: _buildMiddleText(isMobile,
+                                  isTablet: isTablet),
                             ),
                             verticalSpaceLarge120,
                             const TodayDiscountedServices(),
@@ -123,8 +150,18 @@ class _HomePageState extends ConsumerState<HomePage> {
                             verticalSpaceMediumLarge,
                             Container(
                               color: const Color(0XFFF2F2F2),
-                              child:  Padding(
-                                padding:  EdgeInsets.symmetric(horizontal: isMobile ? 16: isTablet ? 24 :120,vertical:isMobile ? 24: isTablet ? 30 : 60),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: isMobile
+                                        ? 16
+                                        : isTablet
+                                            ? 24
+                                            : 120,
+                                    vertical: isMobile
+                                        ? 24
+                                        : isTablet
+                                            ? 30
+                                            : 60),
                                 child: Column(
                                   children: [
                                     const EnterpriseSolutionCard(),
@@ -161,13 +198,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Padding(
-                            padding :EdgeInsets.symmetric( horizontal: isMobile ? 16 : 267,),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isMobile ? 16 : 267,
+                            ),
                             child: const SearchBarHome(),
                           ),
                           verticalSpaceSemiLarge,
                           Padding(
-                            padding:
-                            EdgeInsets.symmetric(horizontal: isMobile ? 0 : 121),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: isMobile ? 0 : 121),
                             child: const DiscountServicesWidget(),
                           ),
                           verticalSpaceLarge,
@@ -175,8 +214,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: _videosInitialized
                                 ? RunningVideoCard(
-                                    screenWidth: MediaQuery.of(context).size.width,
-                                    chewieController: _expertiseChewieController,
+                                    screenWidth:
+                                        MediaQuery.of(context).size.width,
+                                    chewieController:
+                                        _expertiseChewieController,
                                     isMuted: isExpertiseMuted,
                                     isMobile: isMobile)
                                 : Container(
@@ -184,7 +225,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     height: 240,
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
-                                        colors: [Color(0xff61007D), Color(0xffB000E3)],
+                                        colors: [
+                                          Color(0xff61007D),
+                                          Color(0xffB000E3)
+                                        ],
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
                                       ),
@@ -250,16 +294,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                           Container(
                             padding: const EdgeInsets.symmetric(vertical: 24),
                             color: const Color(0xffF2F2F2),
-                            child:  Column(
+                            child: Column(
                               children: [
-                                EnterpriseSolutionCard(),
-                                       verticalSpaceMedium,
-                          const TodayDiscountedServices(),
+                                const EnterpriseSolutionCard(),
+                                verticalSpaceMedium,
+                                const TodayDiscountedServices(),
                               ],
                             ),
                           ),
-                   
-                          verticalSpaceMedium,  
+                          verticalSpaceMedium,
                           const DemandTaskWidget(),
                           verticalSpaceMedium
                         ],
@@ -272,8 +315,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           );
   }
 
-
-  Column _buildMiddleText(bool isMobileDevice, {bool isTablet =false}) {
+  Column _buildMiddleText(bool isMobileDevice, {bool isTablet = false}) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -281,25 +323,30 @@ class _HomePageState extends ConsumerState<HomePage> {
         Text(
           "Experience the change with our ",
           textAlign: TextAlign.center,
-          style: appTextTheme.titleLarge
-              ?.copyWith(
-              foreground: Paint()..shader = isTablet ? linearGradientTextColor : linearGradientTextColorWeb,
-              fontSize: isMobileDevice ? 24 :isTablet ? 35 : 48),
+          style: appTextTheme.titleLarge?.copyWith(
+              foreground: Paint()
+                ..shader = isTablet
+                    ? linearGradientTextColor
+                    : linearGradientTextColorWeb,
+              fontSize: isMobileDevice
+                  ? 24
+                  : isTablet
+                      ? 35
+                      : 48),
         ),
         Text(
           "trained professionals verified by securitas",
           textAlign: TextAlign.center,
           style: appTextTheme.titleLarge?.copyWith(
-              fontSize: isMobileDevice ? 24 : isTablet ? 35: 48, color: AppColors.orangeColor),
+              fontSize: isMobileDevice
+                  ? 24
+                  : isTablet
+                      ? 35
+                      : 48,
+              color: AppColors.orangeColor),
         ),
       ],
     );
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _initializeVideoPlayers();
   }
 
   @override
@@ -315,7 +362,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     _testimonialVideoController = VideoPlayerController.network(
       'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
     );
-    
+
     _expertiseVideoController = VideoPlayerController.network(
       'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
     );
@@ -358,7 +405,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
   }
 
-  Widget _homeAppBar(){
+  Widget _homeAppBar() {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 16,
@@ -394,8 +441,8 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
               horizontalSpaceMedium,
               InkWell(
-                onTap: (){
-                  context.router.push( BottomNavBarRoute(currentIndex: 2));
+                onTap: () {
+                  context.router.push(BottomNavBarRoute(currentIndex: 2));
                 },
                 child: const Icon(
                   Icons.person_outline,

@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
@@ -8,6 +9,7 @@ import 'package:bookmytask/feature/task/widgets/service_card.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
@@ -29,9 +31,13 @@ class CategoryServiceListScreen extends ConsumerStatefulWidget {
       _CategoryServiceListScreenState();
 }
 
-class _CategoryServiceListScreenState extends ConsumerState<CategoryServiceListScreen> {
+class _CategoryServiceListScreenState
+    extends ConsumerState<CategoryServiceListScreen> {
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final isMobileDevice = ref.watch(checkDeviceProvider);
     final servicesAsync = ref.watch(fetchAvailableServicesForPackageProvider((
       packageId: widget.packageId,
       categoryId: widget.categoryId,
@@ -114,14 +120,17 @@ class _CategoryServiceListScreenState extends ConsumerState<CategoryServiceListS
                           } else {
                             // Use the improved addTask method which handles addons checking internally
                             ref.read(taskServiceProvider).addTask(
-                              service,
-                              widget.categoryId,
-                              context,
-                              ref,
-                              packageId: widget.packageId,
-                              packageBookingId: widget.packageBookingId,
-                              isPackageServiceBooking: true,
-                            );
+                                  isMobileDevice,
+                                  isMobile,
+                                  isTablet,
+                                  service,
+                                  widget.categoryId,
+                                  context,
+                                  ref,    
+                                  packageId: widget.packageId,
+                                  packageBookingId: widget.packageBookingId,
+                                  isPackageServiceBooking: true,
+                                );
                           }
                         },
                         service: service,

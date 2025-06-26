@@ -121,6 +121,7 @@ class SvgPaths {
   static const String gradientMultipleStop = 'assets/svg/gradient_multiple_stop.svg';
   static const String gradientLocalPolice = 'assets/svg/gradient_local_police.svg';
   static const String gradientGroupRupee = 'assets/svg/gradient_Group_ruppe.svg';
+  static const String locationOnn2 = 'assets/svg/location_onnn.svg';
 }
 
 class AppPaths {
