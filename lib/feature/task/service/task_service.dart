@@ -26,12 +26,18 @@ final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
 class TaskService {
   final Ref ref;
   TaskService({required this.ref});
-  Future<void> addTask(ServiceModel service, int categoryId,
-      BuildContext context, WidgetRef widgetRef, {
-      int? packageId,
-      int? packageBookingId,
-      bool isPackageServiceBooking = false,
-      }) async {
+  Future<void> addTask(
+    bool isMobileDevice,
+    bool isMobile,
+    bool isTablet,
+    ServiceModel service,
+    int categoryId,
+    BuildContext context,
+    WidgetRef widgetRef, {
+    int? packageId,
+    int? packageBookingId,
+    bool isPackageServiceBooking = false,
+  }) async {
     // Use service-specific loading state
     if (service.id == null) {
       // Handle case where service ID is null
@@ -54,10 +60,8 @@ class TaskService {
               .read(fetchServiceIdForPackageProvider(service.id!).future);
         }
 
-        ref
-            .read(serviceLoadingProvider.notifier)
-            .setLoading(service.id!, false);
-        if (kIsWeb) {
+        ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+        if (kIsWeb && isMobile == false) {
           showDialog(
             context: context,
             builder: (context) => CommonWebModalSheet(
@@ -95,11 +99,8 @@ class TaskService {
           );
         }
       } catch (e) {
-        ref
-            .read(serviceLoadingProvider.notifier)
-            .setLoading(service.id!, false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading package details: $e')),
+        ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error loading package details: $e')),
         );
       }
     } else {
@@ -218,8 +219,7 @@ class TaskService {
         pricingBreakdown: bookingData.priceBreakdown!,
         questionOptionId: optionId,
         packageBookingId: packageBookingId,
-        packageId: packageId
-    );
+        packageId: packageId);
 
     try {
       if (isFromPackage && packageId != null) {

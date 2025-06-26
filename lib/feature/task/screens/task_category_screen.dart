@@ -43,7 +43,7 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                 _TaskCategoryAppBar(widget.categoryName),
+                 TaskCategoryAppBar(widget.categoryName),
                 // Category Filter Bar
                 const TaskCategoryFilterWidget(),
                 Expanded(
@@ -179,8 +179,8 @@ class TaskCategoryBanner extends StatelessWidget {
   }
 }
 
-class _TaskCategoryAppBar extends StatelessWidget {
-  const _TaskCategoryAppBar(this.categoryName);
+class TaskCategoryAppBar extends StatelessWidget {
+  const TaskCategoryAppBar(this.categoryName);
   final String categoryName;
 
   @override

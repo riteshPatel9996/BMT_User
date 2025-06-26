@@ -73,8 +73,8 @@ class BmTaskAssuranceCard extends StatelessWidget {
         Align(
           alignment: Alignment.bottomRight,
           child: Text('*Terms & Conditions apply',
-              style: appTextTheme.displaySmall?.copyWith(
-                  color: AppColors.secondary , fontSize: 10)),
+              style: appTextTheme.displaySmall
+                  ?.copyWith(color: AppColors.secondary, fontSize: 10)),
         ),
       ],
     );
@@ -93,7 +93,8 @@ class BmTaskAssuranceCard extends StatelessWidget {
         Expanded(
           child: Text(
             text1,
-            style: appTextTheme.displaySmall?.copyWith(color: AppColors.secondary,fontSize: 12),
+            style: appTextTheme.displaySmall
+                ?.copyWith(color: AppColors.secondary, fontSize: 12),
           ),
         ),
       ],
@@ -101,17 +102,16 @@ class BmTaskAssuranceCard extends StatelessWidget {
   }
 }
 
-
-
-class  BmTaskAssuranceCardWeb extends StatelessWidget {
+class BmTaskAssuranceCardWeb extends StatelessWidget {
   const BmTaskAssuranceCardWeb({super.key});
-
 
   @override
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    return isMobile || isTablet ? const BmTaskAssuranceCard()  : webBmtAssuranceView();
+    return isMobile || isTablet
+        ? const BmTaskAssuranceCard()
+        : webBmtAssuranceView();
   }
 
   Widget webBmtAssuranceView() {
@@ -173,7 +173,6 @@ class  BmTaskAssuranceCardWeb extends StatelessWidget {
                       icon: SvgPaths.secureBookingProcessIcon,
                       text1: 'Secure booking process',
                     ),
-
                   ],
                 ),
               ),
@@ -213,13 +212,9 @@ class  BmTaskAssuranceCardWeb extends StatelessWidget {
         Flexible(
           child: Text(text1,
               style: appTextTheme.displaySmall
-                  ?.copyWith(
-                  fontSize: 14,
-                  color: AppColors.secondary)),
+                  ?.copyWith(fontSize: 14, color: AppColors.secondary)),
         ),
       ],
     );
   }
-
-
 }

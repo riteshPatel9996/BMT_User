@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
@@ -10,6 +11,7 @@ import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
@@ -26,6 +28,9 @@ class PlanBookingCard extends ConsumerStatefulWidget {
 class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final isMobileDevice = ref.watch(checkDeviceProvider);
     final double displayRating =
         (widget.planBooking.ratings?.rating ?? 0).toDouble();
 
@@ -158,14 +163,17 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                             );
                           }, (service) async {
                             ref.read(taskServiceProvider).addTask(
-                              service, 
-                              1, // categoryId
-                              context, 
-                              ref,
-                              packageId: widget.planBooking.package!.id,
-                              packageBookingId: widget.planBooking.id,
-                              isPackageServiceBooking: true,
-                            );
+                                  isMobileDevice,
+                                  isMobile,
+                                  isTablet,
+                                  service,
+                                  1, // categoryId
+                                  context,
+                                  ref,
+                                  packageId: widget.planBooking.package!.id,
+                                  packageBookingId: widget.planBooking.id,
+                                  isPackageServiceBooking: true,
+                                );
                           });
                         } else {
                           showModalBottomSheet(
