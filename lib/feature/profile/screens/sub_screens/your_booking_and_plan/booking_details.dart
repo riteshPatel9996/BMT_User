@@ -38,13 +38,6 @@ class BookingDetailsPage extends ConsumerStatefulWidget {
 class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
   bool _isExpanded = false;
 
-  String _formatStatus(String status) {
-    if (status == "pending_payment" || status == "payment_completed") {
-      return "Booked";
-    }
-    if (status.isEmpty) return "Booked";
-    return status[0].toUpperCase() + status.substring(1).toLowerCase();
-  }
 
   bool _isBookingCancelled(String? status) {
     return status?.toLowerCase() == 'cancelled';
@@ -83,10 +76,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
         ref.watch(bookingConfirmedProvider(widget.bookingId ?? 0));
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
-
-    // Watch for pending addon actions
-    final pendingAddonActions =
-        ref.watch(pendingAddonActionsProvider(widget.bookingId));
+    final pendingAddonActions =ref.watch(pendingAddonActionsProvider(widget.bookingId));
 
     // Check if any of the main providers are loading
     final isAnyLoading = bookingConfirmDetails.isLoading ||
@@ -128,7 +118,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                               ),
                               const Spacer(),
                               Text(
-                                _formatStatus(data.status ?? "Booked"),
+                                AppUtils.formatStatus(data.status ?? "Booked"),
                                 style: appTextTheme.titleSmall?.copyWith(
                                   color: const Color(0xFF6A6A6A),
                                 ),

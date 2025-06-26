@@ -5,6 +5,8 @@ import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
+import 'package:bookmytask/feature/task/screens/web/web_booking_confirmation_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,10 +23,12 @@ class PaymentProcessingDialog extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<PaymentProcessingDialog> createState() => _PaymentProcessingDialogState();
+  ConsumerState<PaymentProcessingDialog> createState() =>
+      _PaymentProcessingDialogState();
 }
 
-class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialog>
+class _PaymentProcessingDialogState
+    extends ConsumerState<PaymentProcessingDialog>
     with TickerProviderStateMixin {
   StreamSubscription? _bookingStatusSubscription;
   Timer? _statusCheckTimer;
@@ -49,10 +53,14 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
   };
 
   static const Map<PaymentState, String> _messages = {
-    PaymentState.pending: "Please complete the payment process. Do not close this screen until payment is confirmed.",
-    PaymentState.processing: "Your payment is being processed. Please wait while we verify your transaction.",
-    PaymentState.completed: "Your payment was successful and your booking has been confirmed. Redirecting you to the confirmation page.",
-    PaymentState.failed: "Payment could not be processed. Please try again or contact support if the issue persists.",
+    PaymentState.pending:
+        "Please complete the payment process. Do not close this screen until payment is confirmed.",
+    PaymentState.processing:
+        "Your payment is being processed. Please wait while we verify your transaction.",
+    PaymentState.completed:
+        "Your payment was successful and your booking has been confirmed. Redirecting you to the confirmation page.",
+    PaymentState.failed:
+        "Payment could not be processed. Please try again or contact support if the issue persists.",
   };
 
   static const Map<PaymentState, Color> _colors = {
@@ -70,8 +78,10 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
   }
 
   void _initializeAnimations() {
-    _pulseController = AnimationController(duration: const Duration(seconds: 2), vsync: this);
-    _successController = AnimationController(duration: const Duration(milliseconds: 800), vsync: this);
+    _pulseController =
+        AnimationController(duration: const Duration(seconds: 2), vsync: this);
+    _successController = AnimationController(
+        duration: const Duration(milliseconds: 800), vsync: this);
 
     _pulseAnimation = Tween<double>(begin: 0.8, end: 1.2).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -89,21 +99,24 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
   }
 
   void _initializePaymentFlow() {
-    debugPrint('PaymentProcessingDialog initialized for booking ID: ${widget.bookingId}, isPackage: ${widget.isPackage}');
+    debugPrint(
+        'PaymentProcessingDialog initialized for booking ID: ${widget.bookingId}, isPackage: ${widget.isPackage}');
 
     // Start listening immediately - don't delay this
     _startListeningToStatus();
 
     // Check status immediately and then periodically
     _checkStatus();
-    _statusCheckTimer = Timer.periodic(const Duration(seconds: 50), (_) => _checkStatus());
+    _statusCheckTimer =
+        Timer.periodic(const Duration(seconds: 50), (_) => _checkStatus());
     _timeoutTimer = Timer(const Duration(minutes: 10), _handleTimeout);
   }
 
   void _startListeningToStatus() {
     if (!mounted) return;
 
-    debugPrint('Starting to listen to status for ID: ${widget.bookingId}, isPackage: ${widget.isPackage}');
+    debugPrint(
+        'Starting to listen to status for ID: ${widget.bookingId}, isPackage: ${widget.isPackage}');
 
     if (widget.isPackage) {
       // For package bookings, listen to package status
@@ -111,8 +124,9 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
           .read(taskRepositoryProvider)
           .streamPackageStatus(widget.bookingId)
           .listen(
-            (packageBooking) {
-          debugPrint('Package stream update received: ${packageBooking?.status}');
+        (packageBooking) {
+          debugPrint(
+              'Package stream update received: ${packageBooking?.status}');
           _handlePackageUpdate(packageBooking);
         },
         onError: (error) {
@@ -126,7 +140,7 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
           .read(taskRepositoryProvider)
           .streamBookingStatus(widget.bookingId)
           .listen(
-            (booking) {
+        (booking) {
           debugPrint('Booking stream update received: ${booking?.status}');
           _handleBookingUpdate(booking);
         },
@@ -160,21 +174,29 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
 
     try {
       if (widget.isPackage) {
-        debugPrint('Manually checking package status for ID: ${widget.bookingId}');
-        final result = await ref.read(taskRepositoryProvider).fetchPackageBookingById(widget.bookingId);
+        debugPrint(
+            'Manually checking package status for ID: ${widget.bookingId}');
+        final result = await ref
+            .read(taskRepositoryProvider)
+            .fetchPackageBookingById(widget.bookingId);
         result.fold(
-              (failure) => debugPrint('Failed to fetch package status: ${failure.message}'),
-              (packageBooking) {
+          (failure) =>
+              debugPrint('Failed to fetch package status: ${failure.message}'),
+          (packageBooking) {
             debugPrint('Manual package check result: ${packageBooking.status}');
             _handlePackageUpdate(packageBooking);
           },
         );
       } else {
-        debugPrint('Manually checking booking status for ID: ${widget.bookingId}');
-        final result = await ref.read(taskRepositoryProvider).fetchBookingById(widget.bookingId);
+        debugPrint(
+            'Manually checking booking status for ID: ${widget.bookingId}');
+        final result = await ref
+            .read(taskRepositoryProvider)
+            .fetchBookingById(widget.bookingId);
         result.fold(
-              (failure) => debugPrint('Failed to fetch booking status: ${failure.message}'),
-              (booking) {
+          (failure) =>
+              debugPrint('Failed to fetch booking status: ${failure.message}'),
+          (booking) {
             debugPrint('Manual booking check result: ${booking.status}');
             _handleBookingUpdate(booking);
           },
@@ -235,15 +257,26 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
     _isNavigating = true;
     debugPrint('Navigating to booking confirmation screen');
 
-    // Close the dialog and navigate to confirmation screen
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (context) => BookingConfirmedScreen(
-          bookingId: widget.bookingId,
-          isPackage: widget.isPackage,
+    if (kIsWeb) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => WebBookingConfirmationScreen(
+            isComeFromBookingDetailConfirmation: true,
+            bookingId: widget.bookingId,
+            isPackage: widget.isPackage,
+          ),
         ),
-      ),
-    );
+      );
+    } else {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => BookingConfirmedScreen(
+            bookingId: widget.bookingId,
+            isPackage: widget.isPackage,
+          ),
+        ),
+      );
+    }
   }
 
   void _handleTimeout() {
@@ -390,7 +423,8 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
   }
 
   Widget _buildProgressIndicator(Color color) {
-    if (_paymentState == PaymentState.completed || _paymentState == PaymentState.failed) {
+    if (_paymentState == PaymentState.completed ||
+        _paymentState == PaymentState.failed) {
       return const SizedBox.shrink();
     }
 
@@ -412,7 +446,9 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
               child: Container(
                 height: 4,
                 decoration: BoxDecoration(
-                  color: _paymentState == PaymentState.processing ? color : Colors.grey[300],
+                  color: _paymentState == PaymentState.processing
+                      ? color
+                      : Colors.grey[300],
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -449,7 +485,8 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
             backgroundColor: color,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           child: const Text('Close'),
         ),
