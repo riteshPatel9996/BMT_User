@@ -1,25 +1,11 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
-import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
-import 'package:bookmytask/feature/profile/screens/sub_screens/book_package_services.dart';
-import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/booking_list_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/plan_list_widget.dart';
-import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
-import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
-import '../../../../home/providers/categories_provider.dart';
-import '../../../widgets/booking_card.dart';
-import '../../../widgets/wallet_card.dart';
-import '../../../widgets/plan_card.dart';
-import '../../../widgets/rating_modal_sheet.dart';
 import '../../../widgets/wallet_card_section_widget.dart';
 
 @RoutePage()

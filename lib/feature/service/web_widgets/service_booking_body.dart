@@ -443,7 +443,8 @@ class DetailsForBooking extends ConsumerStatefulWidget {
 class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
   Future<void> _handleBookTask() async {
     ref.read(isLoadingBookingProvider.notifier).state = true;
-    final booking = await ref.read(taskServiceProvider).bookTask(
+    final bookingId = await ref.read(taskServiceProvider).bookTask(
+      context: context,
           categoryId: widget.categoryId,
           serviceId: widget.service?.id,
           optionId: widget.optionId,
@@ -451,12 +452,12 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
           packageId: widget.packageId,
         );
     ref.read(isLoadingBookingProvider.notifier).state = false;
-    if (booking != null) {
+    if (bookingId != null) {
       Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => BookingConfirmationScreenWeb(
-                    bookingId: booking.id,
+              builder: (context) => BookingConfirmedScreen(
+                    bookingId: bookingId,
                     isPackage: widget.isFromPackage,
                   )));
     }

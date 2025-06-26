@@ -1,11 +1,12 @@
-import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/booking_card_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
+import 'package:bookmytask/feature/profile/widgets/sub_widgets/booking_list_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../widgets/booking_card.dart';
+import '../../widgets/sub_widgets/plan_list_widget.dart';
 
 class YourBookingAndPlansCardWeb extends StatefulWidget {
   const YourBookingAndPlansCardWeb({ super.key});
@@ -85,51 +86,15 @@ class _YourBookingAndPlansCardWebState extends State<YourBookingAndPlansCardWeb>
               height: MediaQuery.of(context).size.height * 0.8,
               child: TabBarView(
                 controller: _tabController,
-                children: [
-                  _buildBookingsTab(),
-                  _planTabs(),
+                children: const [
+                  BookingsList(),
+                  PlansList(),
                 ],
               ),
             ),
           ],
         ),
       ],
-    );
-  }
-
-  Widget _buildBookingsTab() {
-    return ListView.builder(
-      itemCount: 3,
-      itemBuilder: (context, index) {
-        return BookingCardWeb(
-          status: 'Booked',
-          price: "QMC",
-          onBookingDetails: () {},
-          onBookAgain: () {},
-        );
-      },
-    );
-  }
-
-  Widget _planTabs() {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          verticalSpaceRegular,
-          PlansBookingCardWeb(),
-          verticalSpaceMediumLarge,
-          PlansBookingCardWeb(),
-          verticalSpaceMediumLarge,
-          PlansBookingCardWeb(),
-          verticalSpaceMediumLarge,
-          PlansBookingCardWeb(
-            isClubCard: true,
-          ),
-          verticalSpaceMediumLarge,
-          PlansBookingCardWeb(),
-          verticalSpaceLarge100
-        ],
-      ),
     );
   }
 }

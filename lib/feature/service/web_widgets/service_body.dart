@@ -1,25 +1,12 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
-import 'package:bookmytask/core/provider/check_device_provider.dart';
-import 'package:bookmytask/core/router/app_router.gr.dart';
-import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
-import 'package:bookmytask/feature/profile/widgets/booking_card.dart';
-import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
-import 'package:bookmytask/feature/service/web_widgets/club_category_card.dart';
-import 'package:bookmytask/feature/service/web_widgets/service_booking_body.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
-import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
-import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 import 'package:bookmytask/feature/task/screens/web/web_task_details_page.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
-import 'package:bookmytask/feature/task/widgets/add_task.dart';
-import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
@@ -412,7 +399,7 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                     children: [
                       InkWell(
                         onTap: () async {
-                          ref.read(taskServiceProvider).addTask(isMobileDevice,isMobile, isTablet, service, widget.categoryId, context, ref);
+                          ref.read(taskServiceProvider).addTask(service, widget.categoryId, context, ref);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
