@@ -5,6 +5,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/core/widgets/loader.dart';
 import 'package:bookmytask/feature/profile/provider/booking_otp_provider.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
@@ -12,11 +13,14 @@ import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
+import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../home/widgets/top_nav_bar_web.dart';
 import '../../widgets/contact_details_widget.dart';
@@ -83,10 +87,6 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
 
-    // Watch for pending addon actions
-    final pendingAddonActions =
-        ref.watch(pendingAddonActionsProvider(widget.bookingId));
-
     // Check if any of the main providers are loading
     final isAnyLoading = bookingConfirmDetails.isLoading ||
         startBooking.isLoading ||
@@ -99,24 +99,6 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  pendingAddonActions.when(
-                    data: (actions) {
-                      if (actions.isNotEmpty) {
-                        return Column(
-                          children: [
-                            verticalSpaceMedium,
-                            AdditionalAddonsVerification(
-                              actions: actions,
-                              bookingId: widget.bookingId,
-                            ),
-                          ],
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    },
-                    loading: () => const SizedBox.shrink(),
-                    error: (error, stack) => const SizedBox.shrink(),
-                  ),
                   verticalSpaceSemiLarge,
                   // Header Section with Responsive Support Buttons
                   if (isSmallScreen)
@@ -264,11 +246,34 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
   }
 
   Widget _buildLeftSection(BookingModel bookingData) {
+    // Watch for pending addon actions
+    final pendingAddonActions =
+        ref.watch(pendingAddonActionsProvider(widget.bookingId));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildTaskDetailsCard(bookingData),
-        const SizedBox(height: 24),
+        verticalSpaceMedium,
+        pendingAddonActions.when(
+          data: (actions) {
+            if (actions.isNotEmpty) {
+              return Column(
+                children: [
+                  verticalSpaceMedium,
+                  AdditionalAddonsVerification(
+                    actions: actions,
+                    bookingId: widget.bookingId,
+                  ),
+                ],
+              );
+            }
+            return const SizedBox.shrink();
+          },
+          loading: () => const SizedBox.shrink(),
+          error: (error, stack) => const SizedBox.shrink(),
+        ),
+        verticalSpaceMedium,
         const ClubCard(),
       ],
     );
@@ -371,14 +376,15 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
         ),
         Text(
           subtitle,
-          style: appTextTheme.bodySmall?.copyWith(color: Color(0xff6A6A6A)),
+          style:
+              appTextTheme.bodySmall?.copyWith(color: const Color(0xff6A6A6A)),
         ),
       ],
     );
   }
 }
 
-class BookedForSection extends StatelessWidget {
+class BookedForSection extends ConsumerStatefulWidget {
   const BookedForSection(
       {super.key,
       required this.bookingDetails,
@@ -387,7 +393,56 @@ class BookedForSection extends StatelessWidget {
   final bool isComeFromBookingDetailConfirmation;
 
   @override
+  ConsumerState<BookedForSection> createState() => _BookedForSectionState();
+}
+
+class _BookedForSectionState extends ConsumerState<BookedForSection> {
+  bool _isBookingCancelled(String? status) {
+    return status?.toLowerCase() == 'cancelled';
+  }
+
+  bool _isBookingCompleted(String? status) {
+    return status?.toLowerCase() == 'completed';
+  }
+
+  Future<void> handleRescheduleTask(BookingModel bookingDetails) async {
+    final currentScheduleTime = bookingDetails.scheduleSlot?.toLocal();
+
+    // Check if the current schedule time is less than 3 hours away
+    final now = DateTime.now();
+    final difference = currentScheduleTime!.difference(now);
+
+    if (difference.inHours < 3) {
+      // Show error message if less than 3 hours remaining
+      Fluttertoast.showToast(
+        msg:
+            'You cannot reschedule a task less than 3 hours before the service start time.',
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+      );
+      return;
+    }
+
+    ref.read(bookingProvider.notifier).updateTaskSchedule(currentScheduleTime);
+
+    await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => TaskScheduleModelSheet(
+        isRescheduling: true,
+        bookingId: bookingDetails.id,
+        currentScheduleTime: currentScheduleTime,
+      ),
+    );
+    ref.read(bookingProvider.notifier).reset();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
@@ -404,7 +459,8 @@ class BookedForSection extends StatelessWidget {
               color: Color(0xffCACACA),
             ),
             title: "Contact details",
-            content: "${bookingDetails.name} | ${bookingDetails.phone}",
+            content:
+                "${widget.bookingDetails.name} | ${widget.bookingDetails.phone}",
           ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -414,39 +470,26 @@ class BookedForSection extends StatelessWidget {
                 color: AppColors.thirdColor),
             title: "Address",
             content:
-                "${bookingDetails.address?.addressName} | ${bookingDetails.address?.houseFlatFloorNo}, ${bookingDetails.address?.buildingName}, ${bookingDetails.address?.area}, ${bookingDetails.address?.houseFlatFloorNo},",
+                "${widget.bookingDetails.address?.addressName} | ${widget.bookingDetails.address?.houseFlatFloorNo}, ${widget.bookingDetails.address?.buildingName}, ${widget.bookingDetails.address?.area}, ${widget.bookingDetails.address?.houseFlatFloorNo},",
           ),
           verticalSpaceRegular,
           const CommonDivider(),
           verticalSpaceRegular,
           _buildInfoRow(
-            icon: SvgPicture.asset(SvgPaths.calenderClock,
-                color: AppColors.thirdColor),
-            title: "Task scheduled for",
-            content: AppUtils.formatScheduleDateTime(
-                bookingDetails.scheduleSlot ?? DateTime.now()),
-            action: isComeFromBookingDetailConfirmation
-                ? null
-                : InkWell(
-                    onTap: () {},
-                    child: Row(
-                      children: [
-                        Text(
-                          "Reschedule task",
-                          style: appTextTheme.titleSmall,
-                        ),
-                        const SizedBox(
-                          width: 4,
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 15,
-                          color: AppColors.primary,
-                        )
-                      ],
-                    ),
-                  ),
-          ),
+              icon: SvgPicture.asset(SvgPaths.calenderClock,
+                  color: AppColors.thirdColor),
+              title: "Task scheduled for",
+              content: AppUtils.formatScheduleDateTime(
+                  widget.bookingDetails.scheduleSlot ?? DateTime.now()),
+              editOntap: !_isBookingCancelled(widget.bookingDetails.status) &&
+                  !_isBookingCompleted(widget.bookingDetails.status),
+              addNote: false,
+              onTap: _isBookingCancelled(widget.bookingDetails.status) &&
+                      _isBookingCompleted(widget.bookingDetails.status)
+                  ? null
+                  : () async {
+                      await handleRescheduleTask(widget.bookingDetails);
+                    }),
           verticalSpaceRegular,
           const CommonDivider(),
           verticalSpaceRegular,
@@ -456,7 +499,51 @@ class BookedForSection extends StatelessWidget {
                 color: const Color(0xffCACACA),
               ),
               title: "Note for the task man",
-              content: bookingDetails.note ?? ""),
+              content: widget.bookingDetails.note ?? "",
+              editOntap: !_isBookingCancelled(widget.bookingDetails.status) &&
+                  !_isBookingCompleted(widget.bookingDetails.status),
+              addNote: true,
+              onTap: _isBookingCancelled(widget.bookingDetails.status) &&
+                      _isBookingCompleted(widget.bookingDetails.status)
+                  ? null
+                  : () {
+                      final hasNote = widget.bookingDetails.note != null &&
+                          widget.bookingDetails.note!.isNotEmpty;
+                      final isMobileView =
+                          ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+                      if (isDesktopView == false || !isMobileView) {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => BookingNoteModelSheet(
+                            isUpdate: hasNote,
+                            currentNote: widget.bookingDetails.note,
+                            bookingId: widget.bookingDetails.id!,
+                            onNoteUpdated: () {
+                              ref.invalidate(bookingConfirmedProvider(
+                                  widget.bookingDetails.id!));
+                            },
+                          ),
+                        );
+                      } else {
+                        showDialog(
+                          context: context,
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.5),
+                          builder: (context) => BookingNoteModelSheet(
+                            isUpdate: hasNote,
+                            currentNote: widget.bookingDetails.note,
+                            bookingId: widget.bookingDetails.id!,
+                            onNoteUpdated: () {
+                              // Refresh the booking data after note update
+                              ref.invalidate(bookingConfirmedProvider(
+                                  widget.bookingDetails.id!));
+                            },
+                          ),
+                        );
+                      }
+                    })
         ],
       ),
     );
@@ -467,6 +554,9 @@ class BookedForSection extends StatelessWidget {
     required String title,
     required String content,
     Widget? action,
+    bool? editOntap,
+    bool addNote = false,
+    void Function()? onTap,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,8 +588,31 @@ class BookedForSection extends StatelessWidget {
                 style:
                     appTextTheme.bodySmall?.copyWith(color: Color(0xff6A6A6A)),
               ),
-              if (action != null) const SizedBox(height: 8),
-              if (action != null) action,
+              if (editOntap == true) ...[
+                verticalSpaceSmall,
+                InkWell(
+                  onTap: onTap,
+                  child: Row(
+                    children: [
+                      Text(
+                        addNote
+                            ? (content == "N/A" ? "Add note" : "Edit note")
+                            : "Reschedule task",
+                        style: appTextTheme.titleSmall?.copyWith(
+                          color: AppColors.primary,
+                          fontSize: 14,
+                        ),
+                      ),
+                      horizontalSpaceTiny,
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: AppColors.primary,
+                        size: 13,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),

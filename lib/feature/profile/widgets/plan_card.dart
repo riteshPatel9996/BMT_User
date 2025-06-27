@@ -187,7 +187,6 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
     );
   }
 
-
   Widget _buildActionButtons(bool isDesktop) {
     return Row(
       children: [
@@ -205,14 +204,13 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
-            padding:  EdgeInsets.symmetric(vertical:isDesktop ? 18: 16.0, horizontal: 16),
+            padding: EdgeInsets.symmetric(
+                vertical: isDesktop ? 18 : 16.0, horizontal: 16),
           ),
           child: Text(
             'Plan details',
-            style:
-                appTextTheme.headlineSmall?.copyWith(
-                    fontSize: isDesktop ? 18:14,
-                    color: AppColors.primary),
+            style: appTextTheme.headlineSmall?.copyWith(
+                fontSize: isDesktop ? 18 : 14, color: AppColors.primary),
           ),
         ),
         horizontalSpaceRegular,
@@ -229,14 +227,14 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
-              padding:
-                   EdgeInsets.symmetric(vertical:isDesktop ? 18: 16.0, horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                  vertical: isDesktop ? 18 : 16.0, horizontal: 16),
             ),
             onPressed: () => _handleBookAgain(),
             child: Text(
               'Book again',
               style: appTextTheme.headlineSmall?.copyWith(
-                fontSize: isDesktop ? 18:14,
+                fontSize: isDesktop ? 18 : 14,
                 color: Colors.white,
               ),
             ),
@@ -249,7 +247,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
   Future<void> _handleBookAgain() async {
     final packageType = widget.planBooking.package?.packageType;
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
-    
+
     if (packageType == 'LINKED_TO_SERVICE' || packageType == 'DIRECT') {
       final result = await ref
           .watch(taskRepositoryProvider)

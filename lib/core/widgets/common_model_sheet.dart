@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class CommonBottomSheet extends StatelessWidget {
   final Widget child;
@@ -48,6 +49,7 @@ class CommonWebModalSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -57,7 +59,8 @@ class CommonWebModalSheet extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Container(
-            padding: const EdgeInsets.all(32),
+            padding:
+                isMobile ? const EdgeInsets.all(8) : const EdgeInsets.all(32),
             child: child,
           ),
           Positioned(
