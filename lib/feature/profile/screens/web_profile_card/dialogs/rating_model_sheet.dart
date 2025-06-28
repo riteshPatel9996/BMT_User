@@ -2,6 +2,7 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
@@ -42,11 +43,27 @@ class _RatingModelSheetState extends State<RatingModelSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
 
     double initialSize = keyboardHeight > 0 ? 0.75 : 0.5;
     double maxSize = keyboardHeight > 0 ? 0.85 : 0.94;
     double minSize = keyboardHeight > 0 ? 0.6 : 0.4;
+
+    if (isDesktopView) {
+      return CommonWebModalSheet(
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width * 0.35,
+          height: MediaQuery.of(context).size.height * 0.53,
+          child: RatingDetails(
+            scrollController: ScrollController(),
+            dragController: _dragController,
+            bookingId: widget.bookingId,
+            isPackage: widget.isPackage,
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -100,8 +117,8 @@ class _RatingModelSheetState extends State<RatingModelSheet> {
 
 class RatingDetails extends ConsumerStatefulWidget {
   RatingDetails({
-     this.scrollController,
-     this.dragController,
+    this.scrollController,
+    this.dragController,
     required this.bookingId,
     this.isPackage,
     super.key,
@@ -113,8 +130,7 @@ class RatingDetails extends ConsumerStatefulWidget {
   bool? isPackage;
 
   @override
-  ConsumerState<RatingDetails> createState() =>
-      _RatingDialogDetailsState();
+  ConsumerState<RatingDetails> createState() => _RatingDialogDetailsState();
 }
 
 class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
@@ -221,7 +237,7 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
         userId: userId,
         bookingId: widget.isPackage == true ? null : widget.bookingId,
         packageBookingId: widget.isPackage == true ? widget.bookingId : null,
-        taskmanId: widget.isPackage == true ? null: 1,
+        taskmanId: widget.isPackage == true ? null : 1,
         quickOptions: _selectedTags,
         description: _feedbackController.text.isNotEmpty
             ? _feedbackController.text
@@ -490,18 +506,16 @@ class _CustomHintTextFieldState extends State<CustomHintTextField> {
   }
 }
 
-
-
 class RatingDialog extends StatelessWidget {
-   RatingDialog({required this.bookingId ,    this.isPackage = false,super.key});
+  RatingDialog({required this.bookingId, this.isPackage = false, super.key});
   final int bookingId;
   bool? isPackage;
   @override
   Widget build(BuildContext context) {
-    return CommonWebModalSheet(child:RatingDetails(
+    return CommonWebModalSheet(
+        child: RatingDetails(
       bookingId: bookingId,
       isPackage: isPackage,
-
     ));
   }
 }

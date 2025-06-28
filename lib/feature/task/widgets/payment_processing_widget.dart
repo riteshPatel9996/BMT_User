@@ -6,6 +6,8 @@ import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
+import 'package:bookmytask/feature/task/screens/web/web_booking_confirmation_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -163,7 +165,7 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
     if (payment == null || !mounted) return;
 
     setState(() => _addonPayment = payment);
-    
+
     final status = payment['status'] as String?;
     debugPrint('Processing addon payment update with status: $status');
     setState(() => _statusText = status ?? 'pending');
@@ -295,14 +297,34 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
     }
 
     // For regular bookings and packages, navigate to confirmation screen
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (context) => BookingConfirmedScreen(
-          bookingId: widget.bookingId,
-          isPackage: widget.isPackage,
+    // Navigator.of(context).pushReplacement(
+    //   MaterialPageRoute(
+    //     builder: (context) => BookingConfirmedScreen(
+    //       bookingId: widget.bookingId,
+    //       isPackage: widget.isPackage,
+    //     ),
+    //   ),
+    // );
+    if (kIsWeb) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => WebBookingConfirmationScreen(
+            isComeFromBookingDetailConfirmation: true,
+            bookingId: widget.bookingId,
+            isPackage: widget.isPackage,
+          ),
         ),
-      ),
-    );
+      );
+    } else {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => BookingConfirmedScreen(
+            bookingId: widget.bookingId,
+            isPackage: widget.isPackage,
+          ),
+        ),
+      );
+    }
   }
 
   void _handleTimeout() {

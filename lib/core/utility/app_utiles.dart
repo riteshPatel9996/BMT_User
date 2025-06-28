@@ -10,6 +10,14 @@ import 'design_utility.dart';
 
 class AppUtils {
 
+  static String formatStatus(String status) {
+    if (status == "pending_payment" || status == "payment_completed") {
+      return "Booked";
+    }
+    if (status.isEmpty) return "Booked";
+    return status[0].toUpperCase() + status.substring(1).toLowerCase();
+  }
+
   static String? emailValidation(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your email';

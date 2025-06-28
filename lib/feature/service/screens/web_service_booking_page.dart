@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
@@ -9,8 +11,16 @@ import '../../profile/screens/web_profile_card/widgets/profile_sub_header_widget
 import '../web_widgets/service_booking_body.dart';
 
 @RoutePage()
-    class WebCartPage extends StatelessWidget {
-      const WebCartPage({super.key, required this.isLoading, required this.service, required this.categoryId, required this.isFromPackage, required this.optionId, required this.packageId, required this.canEditAddons});
+class WebCartPage extends StatelessWidget {
+  const WebCartPage(
+      {super.key,
+      required this.isLoading,
+      required this.service,
+      required this.categoryId,
+      required this.isFromPackage,
+      required this.optionId,
+      required this.packageId,
+      required this.canEditAddons});
   final bool isLoading;
   final ServiceModel service;
   final int categoryId;
@@ -22,7 +32,7 @@ import '../web_widgets/service_booking_body.dart';
   @override
   Widget build(BuildContext context) {
     return isLoading
-        ? ShimmerDemoScreen()
+        ? const BookingPageShimmer()
         : Column(
             children: [
               const TopNavBarWeb(),
@@ -55,161 +65,299 @@ import '../web_widgets/service_booking_body.dart';
   }
 }
 
-class ShimmerDemoScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Shimmer Effects Demo'),
-        backgroundColor: Colors.purple,
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Card Shimmer',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 10),
-            ShimmerCard(),
-            SizedBox(height: 30),
-            Text(
-              'List Item Shimmer',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 10),
-            ...List.generate(3, (index) => ShimmerListItem()),
-            SizedBox(height: 30),
-            Text(
-              'Text Shimmer',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 10),
-            ShimmerText(),
-            SizedBox(height: 30),
-            Text(
-              'Image Shimmer',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 10),
-            ShimmerImage(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Custom Shimmer Widget
-class Shimmer extends StatefulWidget {
-  final Widget child;
-  final Duration duration;
-  final Color baseColor;
-  final Color highlightColor;
-
-  const Shimmer({
-    Key? key,
-    required this.child,
-    this.duration = const Duration(milliseconds: 1500),
-    this.baseColor = const Color(0xFFE0E0E0),
-    this.highlightColor = const Color(0xFFF5F5F5),
-  }) : super(key: key);
+class BookingPageShimmer extends StatefulWidget {
+  const BookingPageShimmer({Key? key}) : super(key: key);
 
   @override
-  _ShimmerState createState() => _ShimmerState();
+  State<BookingPageShimmer> createState() => _BookingPageShimmerState();
 }
 
-class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+class _BookingPageShimmerState extends State<BookingPageShimmer>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
   late Animation<double> _animation;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: widget.duration,
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
       vsync: this,
     );
-    _animation = Tween<double>(begin: -2, end: 2).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    _animation = Tween<double>(begin: -1.0, end: 2.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
-    _controller.repeat();
+    _animationController.repeat();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _animationController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return ShaderMask(
-          shaderCallback: (bounds) {
-            return LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                widget.baseColor,
-                widget.highlightColor,
-                widget.baseColor,
-              ],
-              stops: [
-                0.0,
-                0.5,
-                1.0,
-              ],
-              transform: GradientRotation(_animation.value),
-            ).createShader(bounds);
-          },
-          child: widget.child,
-        );
-      },
-    );
-  }
-}
-
-// Shimmer Card Component
-class ShimmerCard extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Shimmer(
-      child: Card(
-        margin: EdgeInsets.symmetric(vertical: 8),
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
+      body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Column(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: double.infinity,
-                height: 150,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(8),
+              // Left Section
+              Expanded(
+                flex: 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      // Timeline Steps
+                      _buildTimelineSteps(),
+                      const SizedBox(height: 40),
+                      // Payment Button
+                      _buildShimmerBox(
+                        width: double.infinity,
+                        height: 50,
+                        borderRadius: 8,
+                      ),
+                      const SizedBox(height: 30),
+                      // Checkboxes
+                      _buildCheckboxSection(),
+                      const SizedBox(height: 30),
+                      // Policy Text
+                      _buildShimmerBox(
+                        width: 200,
+                        height: 16,
+                        borderRadius: 4,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildShimmerBox(
+                        width: double.infinity,
+                        height: 14,
+                        borderRadius: 4,
+                      ),
+                      const SizedBox(height: 8),
+                      _buildShimmerBox(
+                        width: 250,
+                        height: 14,
+                        borderRadius: 4,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                height: 16,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              SizedBox(height: 8),
-              Container(
-                width: MediaQuery.of(context).size.width * 0.6,
-                height: 16,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(4),
+              const SizedBox(width: 20),
+              // Right Section
+              Expanded(
+                flex: 1,
+                child: Column(
+                  children: [
+                    // Service Card
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildShimmerBox(
+                                width: 150,
+                                height: 20,
+                                borderRadius: 4,
+                              ),
+                              _buildShimmerBox(
+                                width: 60,
+                                height: 16,
+                                borderRadius: 4,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          _buildShimmerBox(
+                            width: 120,
+                            height: 14,
+                            borderRadius: 4,
+                          ),
+                          const SizedBox(height: 20),
+                          _buildShimmerBox(
+                            width: double.infinity,
+                            height: 12,
+                            borderRadius: 4,
+                          ),
+                          const SizedBox(height: 8),
+                          _buildShimmerBox(
+                            width: double.infinity,
+                            height: 12,
+                            borderRadius: 4,
+                          ),
+                          const SizedBox(height: 8),
+                          _buildShimmerBox(
+                            width: 200,
+                            height: 12,
+                            borderRadius: 4,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    // Club Membership Card
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildShimmerBox(
+                                width: 120,
+                                height: 18,
+                                borderRadius: 4,
+                                color: Colors.white.withOpacity(0.3),
+                              ),
+                              _buildShimmerBox(
+                                width: 80,
+                                height: 16,
+                                borderRadius: 4,
+                                color: Colors.white.withOpacity(0.3),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          _buildShimmerBox(
+                            width: 180,
+                            height: 14,
+                            borderRadius: 4,
+                            color: Colors.white.withOpacity(0.3),
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildShimmerBox(
+                                width: 140,
+                                height: 16,
+                                borderRadius: 4,
+                                color: Colors.white.withOpacity(0.3),
+                              ),
+                              _buildShimmerBox(
+                                width: 70,
+                                height: 32,
+                                borderRadius: 16,
+                                color: Colors.white.withOpacity(0.3),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    // Note Section
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(20),
+                      child: Row(
+                        children: [
+                          _buildShimmerBox(
+                            width: 24,
+                            height: 24,
+                            borderRadius: 4,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildShimmerBox(
+                              width: double.infinity,
+                              height: 16,
+                              borderRadius: 4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    // Tasks Section
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildShimmerBox(
+                            width: 200,
+                            height: 18,
+                            borderRadius: 4,
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: List.generate(
+                              4,
+                              (index) => Expanded(
+                                child: Container(
+                                  margin: EdgeInsets.only(
+                                    right: index < 3 ? 12 : 0,
+                                  ),
+                                  child: _buildShimmerBox(
+                                    width: double.infinity,
+                                    height: 80,
+                                    borderRadius: 8,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -218,156 +366,171 @@ class ShimmerCard extends StatelessWidget {
       ),
     );
   }
-}
 
-// Shimmer List Item Component
-class ShimmerListItem extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Shimmer(
-      child: Container(
-        margin: EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                shape: BoxShape.circle,
-              ),
-            ),
-            SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildTimelineSteps() {
+    return Column(
+      children: List.generate(3, (index) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 32),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Timeline dot and line
+              Column(
                 children: [
-                  Container(
-                    width: double.infinity,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+                  _buildShimmerBox(
+                    width: 36,
+                    height: 36,
+                    borderRadius: 18,
                   ),
-                  SizedBox(height: 8),
-                  Container(
-                    width: MediaQuery.of(context).size.width * 0.4,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(4),
+                  if (index < 2)
+                    Container(
+                      width: 2,
+                      height: 40,
+                      color: Colors.grey[200],
+                      margin: const EdgeInsets.only(top: 8),
                     ),
-                  ),
                 ],
               ),
+              const SizedBox(width: 16),
+              // Content
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 4),
+                    _buildShimmerBox(
+                      width: 120,
+                      height: 14,
+                      borderRadius: 4,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildShimmerBox(
+                      width: 180,
+                      height: 16,
+                      borderRadius: 4,
+                    ),
+                    const SizedBox(height: 6),
+                    _buildShimmerBox(
+                      width: 240,
+                      height: 12,
+                      borderRadius: 4,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildCheckboxSection() {
+    return Column(
+      children: List.generate(2, (index) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildShimmerBox(
+                width: 18,
+                height: 18,
+                borderRadius: 3,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildShimmerBox(
+                  width: double.infinity,
+                  height: 14,
+                  borderRadius: 4,
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildShimmerBox({
+    required double width,
+    required double height,
+    required double borderRadius,
+    Color? color,
+  }) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(borderRadius),
+            gradient: LinearGradient(
+              colors: color != null
+                  ? [
+                      color,
+                      color.withOpacity(0.5),
+                      color,
+                    ]
+                  : [
+                      Colors.grey[300]!,
+                      Colors.grey[100]!,
+                      Colors.grey[300]!,
+                    ],
+              stops: const [0.0, 0.5, 1.0],
+              begin: Alignment(-1.0 + _animation.value, 0.0),
+              end: Alignment(1.0 + _animation.value, 0.0),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
 
-// Shimmer Text Component
-class ShimmerText extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Shimmer(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            height: 16,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          SizedBox(height: 8),
-          Container(
-            width: MediaQuery.of(context).size.width * 0.8,
-            height: 16,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          SizedBox(height: 8),
-          Container(
-            width: MediaQuery.of(context).size.width * 0.6,
-            height: 16,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Shimmer Image Component
-class ShimmerImage extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Shimmer(
-      child: Container(
-        width: double.infinity,
-        height: 200,
-        decoration: BoxDecoration(
-          color: Colors.grey[300],
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
-    );
-  }
-}
-
-// Alternative Shimmer using built-in Flutter effects
-class AlternativeShimmer extends StatefulWidget {
-  final Widget child;
-
-  const AlternativeShimmer({Key? key, required this.child}) : super(key: key);
+// Usage Example
+class BookingPage extends StatefulWidget {
+  const BookingPage({Key? key}) : super(key: key);
 
   @override
-  _AlternativeShimmerState createState() => _AlternativeShimmerState();
+  State<BookingPage> createState() => _BookingPageState();
 }
 
-class _AlternativeShimmerState extends State<AlternativeShimmer>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
+class _BookingPageState extends State<BookingPage> {
+  bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: Duration(milliseconds: 1200),
-      vsync: this,
-    );
-    _animation = Tween<double>(begin: 0, end: 1).animate(_controller);
-    _controller.repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+    // Simulate loading delay
+    Timer(const Duration(seconds: 3), () {
+      setState(() {
+        isLoading = false;
+      });
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return Opacity(
-          opacity: 0.3 + (_animation.value * 0.4),
-          child: widget.child,
-        );
-      },
+    return isLoading
+        ? const BookingPageShimmer()
+        : const ActualBookingPage(); // Your actual booking page widget
+  }
+}
+
+// Placeholder for actual booking page
+class ActualBookingPage extends StatelessWidget {
+  const ActualBookingPage({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Text('Actual Booking Page Content'),
+      ),
     );
   }
 }

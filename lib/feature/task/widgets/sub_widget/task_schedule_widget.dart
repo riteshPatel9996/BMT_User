@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -42,7 +43,12 @@ class _TaskScheduleModelSheetState extends State<TaskScheduleModelSheet> {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
-      return TaskScheduleContentWeb(scrollController: _scrollController);
+      return CommonWebModalSheet(
+          child: TaskScheduleContentWeb(
+              isRescheduling: widget.isRescheduling,
+              bookingId: widget.bookingId,
+              currentScheduleTime: widget.currentScheduleTime,
+              scrollController: _scrollController));
     }
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -921,18 +927,22 @@ class _TaskScheduleContentWebState
                           itemBuilder: (context, index) {
                             final date = dates[index];
                             final isSelected = index == selectedDateIndex;
-                            final screenWidth =MediaQuery.of(context).size.width;
+                            final screenWidth =
+                                MediaQuery.of(context).size.width;
                             // Calculate square size based on screen dimensions
-                            final itemSize = (screenWidth * 0.1).clamp(75.0, 95.0); // 20% of screen width
+                            final itemSize = (screenWidth * 0.1)
+                                .clamp(75.0, 95.0); // 20% of screen width
                             return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 8),
                               child: Tooltip(
                                 message: _getFormattedMonth(date),
                                 child: InkWell(
                                   onTap: () => _onDateSelected(index),
                                   child: Container(
                                     width: itemSize, // Square width
-                                    height:itemSize, // Square height - exactly same as width
+                                    height:
+                                        itemSize, // Square height - exactly same as width
                                     decoration: BoxDecoration(
                                       border: Border.all(
                                         color: isSelected

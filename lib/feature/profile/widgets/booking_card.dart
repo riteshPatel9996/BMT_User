@@ -45,7 +45,7 @@ class BookingCard extends StatelessWidget {
           const Divider(height: 0, color: Color(0xffCACACA)),
           verticalSpaceRegular,
           taskInfoCard(
-            isDesktop: isDesktopView,
+              isDesktop: isDesktopView,
               categoryName: booking.category?.name ?? "",
               serviceName: booking.service?.name ?? "",
               duration:
@@ -164,47 +164,53 @@ class BookingCard extends StatelessWidget {
                 ratingModel: booking.ratings ?? RatingModel(),
               )
             : const SizedBox.shrink(),
-        _buildActionButtons(true,context),
+        _buildActionButtons(true, context),
       ],
     );
   }
 
-  Widget _buildMobileActionButtons( BuildContext context) {
-    return _buildActionButtons(false  ,context);
+  Widget _buildMobileActionButtons(BuildContext context) {
+    return _buildActionButtons(false, context);
   }
 
-  Widget _buildActionButtons(bool isDesktop , BuildContext context) {
+  Widget _buildActionButtons(bool isDesktop, BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         OutlinedButton(
           onPressed: () {
-        isDesktop ? Navigator.push(context, MaterialPageRoute(builder: (context)=>const BookingDetailsWeb())) :    context.router.push(BookingDetailsRoute(bookingId: booking.id!));
+            isDesktop
+                ? Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) =>
+                            BookingDetailsWeb(bookingId: booking.id!)))
+                : context.router
+                    .push(BookingDetailsRoute(bookingId: booking.id!));
           },
           style: ElevatedButton.styleFrom(
             side: const BorderSide(color: AppColors.primary),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
-            padding:  EdgeInsets.symmetric(horizontal: 16, vertical:isDesktop ? 18: 16.0),
+            padding: EdgeInsets.symmetric(
+                horizontal: 16, vertical: isDesktop ? 18 : 16.0),
           ),
           child: Text('Booking details',
-              style: appTextTheme.headlineSmall
-                  ?.copyWith(
-                  fontSize: isDesktop ? 18:14,
-                  color: AppColors.primary)),
+              style: appTextTheme.headlineSmall?.copyWith(
+                  fontSize: isDesktop ? 18 : 14, color: AppColors.primary)),
         ),
         horizontalSpaceRegular,
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            padding:  EdgeInsets.symmetric(horizontal: 16, vertical:isDesktop ? 18: 16.0),
+            padding: EdgeInsets.symmetric(
+                horizontal: 16, vertical: isDesktop ? 18 : 16.0),
           ),
           onPressed: () {},
           child: Text(
             'Book again',
-            style: appTextTheme.headlineSmall?.copyWith(
-                fontSize: isDesktop ? 18:14,
-                color: Colors.white),
+            style: appTextTheme.headlineSmall
+                ?.copyWith(fontSize: isDesktop ? 18 : 14, color: Colors.white),
           ),
         ),
       ],
@@ -220,9 +226,8 @@ class BookingCard extends StatelessWidget {
   }
 
   Widget taskInfoCard(
-      {
-        required bool isDesktop,
-        required String categoryName,
+      {required bool isDesktop,
+      required String categoryName,
       required String serviceName,
       required String duration}) {
     return Container(
@@ -236,9 +241,9 @@ class BookingCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-           Icon(Icons.electrical_services,
-              size: isDesktop ? 40 :32, color: const Color(0xffDFC9E4)),
-          isDesktop ? horizontalSpaceSmall :  horizontalSpaceRegular,
+          Icon(Icons.electrical_services,
+              size: isDesktop ? 40 : 32, color: const Color(0xffDFC9E4)),
+          isDesktop ? horizontalSpaceSmall : horizontalSpaceRegular,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -1,12 +1,15 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/post_addon_payment_page.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../../core/constants/prefs_keys.dart';
 import '../../../../../core/provider/shared_prefs_provider.dart';
 import '../../../../../core/theme/app_colors.dart';
@@ -37,14 +40,6 @@ class BookingDetailsPage extends ConsumerStatefulWidget {
 
 class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
   bool _isExpanded = false;
-
-  String _formatStatus(String status) {
-    if (status == "pending_payment" || status == "payment_completed") {
-      return "Booked";
-    }
-    if (status.isEmpty) return "Booked";
-    return status[0].toUpperCase() + status.substring(1).toLowerCase();
-  }
 
   bool _isBookingCancelled(String? status) {
     return status?.toLowerCase() == 'cancelled';
@@ -83,8 +78,6 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
         ref.watch(bookingConfirmedProvider(widget.bookingId ?? 0));
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
-
-    // Watch for pending addon actions
     final pendingAddonActions =
         ref.watch(pendingAddonActionsProvider(widget.bookingId));
 
@@ -128,7 +121,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                               ),
                               const Spacer(),
                               Text(
-                                _formatStatus(data.status ?? "Booked"),
+                                AppUtils.formatStatus(data.status ?? "Booked"),
                                 style: appTextTheme.titleSmall?.copyWith(
                                   color: const Color(0xFF6A6A6A),
                                 ),
@@ -278,7 +271,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                             _isBookingCompleted(data.status)
                                         ? null
                                         : () async {
-                                            await _handleRescheduleTask(
+                                            await handleRescheduleTask(
                                                 context, data, ref);
                                           }),
                                 verticalSpaceSmall,
@@ -627,7 +620,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                             context: context,
                                             bookingId: widget.bookingId,
                                             onReschedule: () async {
-                                              await _handleRescheduleTask(
+                                              await handleRescheduleTask(
                                                   context, data, ref);
                                             },
                                           ).show();
@@ -830,7 +823,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
     );
   }
 
-  Future<void> _handleRescheduleTask(
+  Future<void> handleRescheduleTask(
       BuildContext context, BookingModel data, WidgetRef ref) async {
     final currentScheduleTime = data.scheduleSlot?.toLocal();
 
@@ -1031,16 +1024,35 @@ class _BookingNoteModelSheetState extends State<BookingNoteModelSheet> {
       });
     }
 
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    final isMobileView = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final initialSize = _isKeyboardVisible ? 0.65 : 0.35;
-
+    if (isDesktopView || !isMobileView) {
+      return CommonWebModalSheet(
+        child: SizedBox(
+          child: IntrinsicWidth(
+            child: IntrinsicHeight(
+              child: BookingNoteContentWeb(
+                isUpdate: widget.isUpdate,
+                currentNote: widget.currentNote,
+                bookingId: widget.bookingId,
+                onNoteUpdated: widget.onNoteUpdated,
+                scrollController: ScrollController(),
+                isKeyboardVisible: _isKeyboardVisible,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: true,
       body: DraggableScrollableSheet(
-        initialChildSize: initialSize,
-        minChildSize: 0.35,
+        initialChildSize: kIsWeb ? 0.4 : initialSize,
+        minChildSize: kIsWeb ? 0.4 : 0.35,
         maxChildSize: 0.94,
-        snapSizes: const [0.35, 0.7, 0.94],
+        snapSizes: const [kIsWeb ? 0.4 : 0.35, 0.7, 0.94],
         snap: true,
         builder: (context, scrollController) {
           return Stack(
@@ -1136,45 +1148,10 @@ class _BookingNoteContentState extends ConsumerState<BookingNoteContent> {
           Expanded(
             child: SingleChildScrollView(
               controller: widget.scrollController,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        widget.isUpdate
-                            ? "Update a note for the taskman"
-                            : "Add a note for the taskman",
-                        style: appTextTheme.titleMedium
-                            ?.copyWith(color: AppColors.primary)),
-                    verticalSpaceMedium,
-                    TextField(
-                      controller: _noteController,
-                      focusNode: _focusNode,
-                      maxLines: 5,
-                      decoration: InputDecoration(
-                        hintText: 'Leave your message here',
-                        hintStyle: TextStyle(color: Colors.grey[400]),
-                        filled: true,
-                        fillColor: Colors.grey[50],
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey[300]!),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey[300]!),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide:
-                              const BorderSide(color: AppColors.primary),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              child: UpdateBookingNote(
+                  isUpdate: widget.isUpdate,
+                  noteController: _noteController,
+                  focusNode: _focusNode),
             ),
           ),
           Padding(
@@ -1194,7 +1171,6 @@ class _BookingNoteContentState extends ConsumerState<BookingNoteContent> {
                                 final userId = ref
                                     .read(prefsProvider)
                                     .getString(PrefKeys.userId);
-
                                 if (userId != null) {
                                   await ref
                                       .read(profileRepositoryProvider)
@@ -1203,9 +1179,7 @@ class _BookingNoteContentState extends ConsumerState<BookingNoteContent> {
                                         bookingId: widget.bookingId,
                                         note: note,
                                       );
-
                                   widget.onNoteUpdated();
-
                                   Fluttertoast.showToast(
                                     msg: widget.isUpdate
                                         ? 'Note updated successfully'
@@ -1262,6 +1236,212 @@ class _BookingNoteContentState extends ConsumerState<BookingNoteContent> {
                             ),
                     );
                   }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class BookingNoteContentWeb extends ConsumerStatefulWidget {
+  const BookingNoteContentWeb({
+    required this.scrollController,
+    required this.isUpdate,
+    required this.currentNote,
+    required this.bookingId,
+    required this.onNoteUpdated,
+    this.isKeyboardVisible = false,
+    super.key,
+  });
+
+  final bool isUpdate;
+  final String? currentNote;
+  final int bookingId;
+  final VoidCallback onNoteUpdated;
+  final ScrollController scrollController;
+  final bool isKeyboardVisible;
+
+  @override
+  ConsumerState<BookingNoteContentWeb> createState() =>
+      _BookingNoteContentWebState();
+}
+
+class _BookingNoteContentWebState extends ConsumerState<BookingNoteContentWeb> {
+  final TextEditingController _noteController = TextEditingController();
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.currentNote != null &&
+        widget.currentNote!.isNotEmpty &&
+        widget.currentNote != "N/A") {
+      _noteController.text = widget.currentNote!;
+    }
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    _isLoadingNotifier.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UpdateBookingNote(
+              isUpdate: widget.isUpdate,
+              noteController: _noteController,
+              focusNode: _focusNode),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: SizedBox(
+              width: double.infinity,
+              child: ValueListenableBuilder<bool>(
+                  valueListenable: _isLoadingNotifier,
+                  builder: (context, isLoading, _) {
+                    return ElevatedButton(
+                      onPressed: isLoading
+                          ? null
+                          : () async {
+                              _isLoadingNotifier.value = true;
+                              try {
+                                final note = _noteController.text.trim();
+                                final userId = ref
+                                    .read(prefsProvider)
+                                    .getString(PrefKeys.userId);
+                                if (userId != null) {
+                                  await ref
+                                      .read(profileRepositoryProvider)
+                                      .updateNote(
+                                        userId: userId,
+                                        bookingId: widget.bookingId,
+                                        note: note,
+                                      );
+                                  widget.onNoteUpdated();
+                                  Fluttertoast.showToast(
+                                    msg: widget.isUpdate
+                                        ? 'Note updated successfully'
+                                        : 'Note added successfully',
+                                    toastLength: Toast.LENGTH_SHORT,
+                                    gravity: ToastGravity.BOTTOM,
+                                    backgroundColor: Colors.green,
+                                    textColor: Colors.white,
+                                  );
+
+                                  Navigator.pop(context);
+                                } else {
+                                  Fluttertoast.showToast(
+                                    msg:
+                                        'Unable to update note. Please try again.',
+                                    toastLength: Toast.LENGTH_SHORT,
+                                    gravity: ToastGravity.BOTTOM,
+                                    backgroundColor: Colors.red,
+                                    textColor: Colors.white,
+                                  );
+                                }
+                              } catch (e) {
+                                Fluttertoast.showToast(
+                                  msg: 'Failed to update note: ${e.toString()}',
+                                  toastLength: Toast.LENGTH_SHORT,
+                                  gravity: ToastGravity.BOTTOM,
+                                  backgroundColor: Colors.red,
+                                  textColor: Colors.white,
+                                );
+                              } finally {
+                                _isLoadingNotifier.value = false;
+                              }
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: isLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.0,
+                              ),
+                            )
+                          : Text(
+                              widget.isUpdate ? "Update" : "Submit",
+                              style: appTextTheme.bodyMedium
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                    );
+                  }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class UpdateBookingNote extends StatelessWidget {
+  const UpdateBookingNote({
+    required this.isUpdate,
+    super.key,
+    required TextEditingController noteController,
+    required FocusNode focusNode,
+  })  : _noteController = noteController,
+        _focusNode = focusNode;
+
+  final TextEditingController _noteController;
+  final FocusNode _focusNode;
+  final bool isUpdate;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+              isUpdate
+                  ? "Update a note for the taskman"
+                  : "Add a note for the taskman",
+              style:
+                  appTextTheme.titleMedium?.copyWith(color: AppColors.primary)),
+          verticalSpaceMedium,
+          TextField(
+            controller: _noteController,
+            focusNode: _focusNode,
+            maxLines: 5,
+            decoration: InputDecoration(
+              hintText: 'Leave your message here',
+              hintStyle: TextStyle(color: Colors.grey[400]),
+              filled: true,
+              fillColor: Colors.grey[50],
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey[300]!),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey[300]!),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.primary),
+              ),
             ),
           ),
         ],
