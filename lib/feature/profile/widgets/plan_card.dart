@@ -232,7 +232,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             ),
             onPressed: () => _handleBookAgain(),
             child: Text(
-              'Book again',
+              widget.planBooking.primaryUsed ==0 ?"Book now" :'Book again',
               style: appTextTheme.headlineSmall?.copyWith(
                 fontSize: isDesktop ? 18 : 14,
                 color: Colors.white,
