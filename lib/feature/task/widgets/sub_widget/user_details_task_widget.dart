@@ -275,6 +275,8 @@ class UserData extends StatelessWidget {
         ),
         verticalSpaceSmall,
         CustomTextFieldWidget(
+          suffixIcon:
+              InkWell(onTap: () {}, child: Icon(Icons.contact_page_outlined)),
           controller: phoneController,
           hintText: "Phone number",
           prefixIcon: Icons.phone_outlined,

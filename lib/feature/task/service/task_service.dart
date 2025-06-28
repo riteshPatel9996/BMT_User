@@ -20,7 +20,9 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:bookmytask/core/config/config.dart';
 import '../providers/fetch_booking_confirmed.dart';
+import '../screens/Booking_confirmed_screen.dart';
 import '../screens/cart_screen.dart';
+import '../screens/web/web_booking_confirmation_screen.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
   final service = TaskService(ref: ref);
@@ -342,6 +344,47 @@ class TaskService {
       }
 
       if (bookingId != null) {
+
+        bool isZeroPriceBooking = false;
+        final toPay = bookingData.priceBreakdown?.toPay;
+        if (toPay == null) {
+          isZeroPriceBooking = true;
+        } else if (toPay is num) {
+          isZeroPriceBooking = toPay <= 0;
+        } else {
+          final toPayStr = toPay.toString();
+          final toPayNum = double.tryParse(toPayStr);
+          isZeroPriceBooking = toPayNum != null && toPayNum <= 0;
+        }
+        if (isZeroPriceBooking) {
+          // SKIP payment dialog and Razorpay
+          ref.read(bookingProvider.notifier).reset();
+          ref.invalidate(fetchAllServiceBookingProvider);
+
+          if (kIsWeb) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => WebBookingConfirmationScreen(
+                  isComeFromBookingDetailConfirmation: true,
+                  bookingId: bookingId,
+                  isPackage: isFromPackage,
+                ),
+              ),
+            );
+          } else {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => BookingConfirmedScreen(
+                  bookingId: bookingId,
+                  isPackage: isFromPackage,
+                ),
+              ),
+            );
+          }
+          return bookingId;
+        }
         // First show the payment processing dialog
         showDialog(
           context: context,

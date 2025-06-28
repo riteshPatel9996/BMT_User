@@ -86,7 +86,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                 decoration: getBoxDecorationByMembership(),
                 child: Text(
                   widget.service.discountType == "FLAT"
-                      ? 'Flat ${widget.service.discountValue ?? 0}% off'
+                      ? 'Flat ${widget.service.discountValue ?? 0} off'
                       : '${widget.service.discountValue ?? 0}% Savings',
                   style: appTextTheme.titleSmall?.copyWith(
                       fontSize: 15.sp,
