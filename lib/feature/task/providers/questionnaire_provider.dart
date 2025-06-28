@@ -20,10 +20,10 @@ final initialQuestionProvider = FutureProvider.autoDispose.family<QuestionModel,
   );
 });
 
-final questionOptionsProvider = FutureProvider.autoDispose.family<List<OptionModel>, int>((ref, questionId) async {
+final questionOptionsProvider = FutureProvider.autoDispose.family<List<OptionModel>, (int,bool)>((ref, args) async {
   final repository = ref.watch(taskRepositoryProvider);
   final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
-  final result = await repository.getQuestionOptions(questionId,userId!);
+  final result = await repository.getQuestionOptions(args.$1,userId!,args.$2);
   return result.fold(
         (failure) => throw Exception(failure.message),
         (options) => options,

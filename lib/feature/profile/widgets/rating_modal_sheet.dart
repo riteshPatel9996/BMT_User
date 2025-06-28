@@ -13,10 +13,13 @@ import '../../../core/widgets/fractional_rating_star.dart';
 
 class RatingSuccessModelSheet extends StatefulWidget {
   final RatingModel rating;
+  final int bookingId;
 
   const RatingSuccessModelSheet({
     super.key,
     required this.rating,
+    required this.bookingId,
+
   });
 
   @override
@@ -53,6 +56,7 @@ class _RatingSuccessModelSheetState extends State<RatingSuccessModelSheet> {
             scrollController: ScrollController(),
             dragController: _dragController,
             rating: widget.rating,
+            bookingId: widget.bookingId,
           ),
         ),
       );
@@ -89,6 +93,7 @@ class _RatingSuccessModelSheetState extends State<RatingSuccessModelSheet> {
                 ),
               ),
               RatingSuccessDetails(
+                bookingId: widget.bookingId,
                   scrollController: scrollController,
                   dragController: _dragController,
                   rating: widget.rating),
@@ -105,12 +110,14 @@ class RatingSuccessDetails extends ConsumerStatefulWidget {
     required this.scrollController,
     required this.dragController,
     required this.rating,
+    required this.bookingId,
     super.key,
   });
 
   final ScrollController scrollController;
   final DraggableScrollableController dragController;
   final RatingModel rating;
+  final int bookingId;
 
   @override
   ConsumerState<RatingSuccessDetails> createState() =>
@@ -132,7 +139,7 @@ class _RatingSuccessDetailsState extends ConsumerState<RatingSuccessDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Booking #${widget.rating.bookingId}',
+            'Booking #${widget.bookingId}',
             style: appTextTheme.titleMedium,
           ),
           verticalSpaceRegular,

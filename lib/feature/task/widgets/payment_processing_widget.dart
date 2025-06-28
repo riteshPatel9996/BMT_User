@@ -104,7 +104,7 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
 
     // Check status immediately and then periodically
     _checkStatus();
-    _statusCheckTimer = Timer.periodic(const Duration(seconds: 10), (_) => _checkStatus());
+    _statusCheckTimer = Timer.periodic(const Duration(seconds: 5), (_) => _checkStatus());
     _timeoutTimer = Timer(const Duration(minutes: 5), _handleTimeout);
   }
 
@@ -270,7 +270,7 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
       _timeoutTimer?.cancel();
 
       // Set a new timer to navigate after 10 seconds
-      Future.delayed(const Duration(seconds: 10), () {
+      Future.delayed(const Duration(seconds: 5), () {
         if (mounted) {
           debugPrint('10 seconds passed, now handling completion');
           _handlePaymentCompletion();

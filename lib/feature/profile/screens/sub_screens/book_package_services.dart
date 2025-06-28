@@ -111,7 +111,6 @@ class _CategoryServiceListScreenState
                                   serviceId: service.id ?? -999,
                                   packageId: widget.packageId,
                                   packageBookingId: widget.packageBookingId,
-                                  isPackageServiceBooking: true,
                                 ),
                               ),
                             );

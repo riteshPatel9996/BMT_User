@@ -144,7 +144,6 @@ class TaskService {
                     serviceId: serviceIdToUse,
                     packageId: packageId,
                     packageBookingId: packageBookingId,
-                    isPackageServiceBooking: isPackageServiceBooking,
                   ),
                 ),
               ),
@@ -163,7 +162,6 @@ class TaskService {
                 serviceId: serviceIdToUse,
                 packageId: packageId,
                 packageBookingId: packageBookingId,
-                isPackageServiceBooking: isPackageServiceBooking,
               ),
             ),
           );
@@ -292,6 +290,9 @@ class TaskService {
         phone: phone,
         pricingBreakdown: bookingData.priceBreakdown!,
         questionOptionId: optionId,
+        addonIds: bookingData.addons.isNotEmpty 
+            ? bookingData.addons.map((addon) => addon.id!).where((id) => id != null).toList()
+            : null,
         packageBookingId: packageBookingId,
         packageId: packageId
     );

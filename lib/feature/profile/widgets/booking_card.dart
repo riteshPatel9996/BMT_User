@@ -7,22 +7,29 @@ import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/model/service_booking_model.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/booking_details_web.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import 'package:bookmytask/feature/task/screens/cart_screen.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/text_theme.dart';
 
-class BookingCard extends StatelessWidget {
+class BookingCard extends ConsumerWidget {
   final ServiceBookingModel booking;
+  final bool? isPlanExpiredOrCompleted;
 
   const BookingCard({
     super.key,
     required this.booking,
+    this.isPlanExpiredOrCompleted,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final double displayRating = (booking.ratings?.rating ?? 0).toDouble();
     final String formattedStatus = _formatStatus(booking.status ?? '');
@@ -61,8 +68,8 @@ class BookingCard extends StatelessWidget {
           const Divider(height: 0, color: Color(0xffCACACA)),
           verticalSpaceRegular,
           isDesktopView
-              ? _buildDesktopActionButtons(context, isCompleted, displayRating)
-              : _buildMobileActionButtons(context),
+              ? _buildDesktopActionButtons(context, isCompleted, displayRating, ref)
+              : _buildMobileActionButtons(context, ref),
         ],
       ),
     );
@@ -152,7 +159,7 @@ class BookingCard extends StatelessWidget {
   }
 
   Widget _buildDesktopActionButtons(
-      BuildContext context, bool isCompleted, double displayRating) {
+      BuildContext context, bool isCompleted, double displayRating, WidgetRef ref) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -164,16 +171,16 @@ class BookingCard extends StatelessWidget {
                 ratingModel: booking.ratings ?? RatingModel(),
               )
             : const SizedBox.shrink(),
-        _buildActionButtons(true, context),
+        _buildActionButtons(true, context, ref),
       ],
     );
   }
 
-  Widget _buildMobileActionButtons(BuildContext context) {
-    return _buildActionButtons(false, context);
+  Widget _buildMobileActionButtons(BuildContext context, WidgetRef ref) {
+    return _buildActionButtons(false, context, ref);
   }
 
-  Widget _buildActionButtons(bool isDesktop, BuildContext context) {
+  Widget _buildActionButtons(bool isDesktop, BuildContext context, WidgetRef ref) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
@@ -200,19 +207,63 @@ class BookingCard extends StatelessWidget {
               style: appTextTheme.headlineSmall?.copyWith(
                   fontSize: isDesktop ? 18 : 14, color: AppColors.primary)),
         ),
-        horizontalSpaceRegular,
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-                horizontal: 16, vertical: isDesktop ? 18 : 16.0),
+        if (isPlanExpiredOrCompleted != true) ...[
+          horizontalSpaceRegular,
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              padding: EdgeInsets.symmetric(
+                  horizontal: 16, vertical: isDesktop ? 18 : 16.0),
+            ),
+            onPressed: () async {
+              // Fetch the service to ensure we have the latest data
+              final result = await ref
+                  .watch(taskRepositoryProvider)
+                  .fetchServiceById(booking.serviceId!);
+
+              result.fold((error) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Error: ${error.message}')),
+                );
+              }, (service) async {
+                // Debug: Print service details
+                print('DEBUG: Service fetched - ID: ${service.id}, Name: ${service.name}, Type: ${service.type}');
+
+                // Update price breakdown for package service bookings with selected option
+                await ref.read(taskServiceProvider).updatePriceBreakdown(
+                  serviceId: service.id.toString(),
+                  optionId: booking.questionOptionId,
+                  isFromPackage: false,
+                  packageId: booking.packageId,
+                  isPackageServiceBooking: booking.packageId != null,
+                );
+
+                print('DEBUG: Navigating to CartPage with service: ${service.name}');
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CartPage(
+                      optionId: booking.questionOptionId,
+                      service: service,
+                      selectedAddons: null, // Allow addon selection
+                      canEditAddons: true, // Allow editing addons
+                      packageId: booking.packageId ?? (true ? service.id : null),
+                      isFromPackage: false,
+                      categoryId: 1,
+                      packageBookingId: booking.packageBookingId,
+                      isPackageServiceBooking: booking.packageId != null,
+                    ),
+                  ),
+                );
+              });
+            },
+            child: Text(
+              'Book again',
+              style: appTextTheme.headlineSmall
+                  ?.copyWith(fontSize: isDesktop ? 18 : 14, color: Colors.white),
+            ),
           ),
-          onPressed: () {},
-          child: Text(
-            'Book again',
-            style: appTextTheme.headlineSmall
-                ?.copyWith(fontSize: isDesktop ? 18 : 14, color: Colors.white),
-          ),
-        ),
+        ],
       ],
     );
   }

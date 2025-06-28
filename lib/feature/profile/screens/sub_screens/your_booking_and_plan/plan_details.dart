@@ -46,6 +46,29 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
     final userPackage = widget.userPackage;
     final bookingService =
         ref.watch(fetchAllServiceBookingProfileProvider(widget.userPackage.id));
+    
+    // Calculate plan status
+    final expiryDate = userPackage.expiryAt;
+    final isExpired = expiryDate != null && expiryDate.isBefore(DateTime.now());
+    final isCompleted = (userPackage.primaryTotal == userPackage.primaryUsed) ||
+                       (userPackage.secondaryTotal != null && 
+                        userPackage.secondaryUsed != null &&
+                        userPackage.secondaryTotal == userPackage.secondaryUsed);
+    
+    // Determine status text and color
+    String statusText;
+    Color statusColor;
+    if (isExpired) {
+      statusText = "Expired";
+      statusColor = Colors.red;
+    } else if (isCompleted) {
+      statusText = "Completed";
+      statusColor = Colors.green;
+    } else {
+      statusText = "Active";
+      statusColor = const Color(0xFF6A6A6A);
+    }
+    
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -78,9 +101,9 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                             ),
                             const Spacer(),
                             Text(
-                              "Active",
+                              statusText,
                               style: appTextTheme.titleSmall?.copyWith(
-                                color: const Color(0xFF6A6A6A),
+                                color: statusColor,
                               ),
                             ),
                           ],
@@ -103,7 +126,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 24),
                           decoration: BoxDecoration(
-                            color: const Color(0XFFF2F2F2),
+                            color:isExpired ? const Color(0xffFF9800):  const Color(0XFFF2F2F2),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Column(
@@ -113,34 +136,58 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    (widget.userPackage.pricingBreakdown
-                                                ?.total ??
-                                            0)
-                                        .toString(),
-                                    style: appTextTheme.headlineSmall?.copyWith(
-                                        color: const Color(0xff6A6A6A)),
-                                  ),
-                                  Text(
-                                    "Valid until ${AppUtils.simpleFormatDateWithYear(userPackage.expiryAt ?? DateTime.now())}",
-                                    style: appTextTheme.headlineSmall?.copyWith(
-                                        color: const Color(0xff6A6A6A)),
-                                  ),
+                                  if (!isExpired) ...[
+                                    Text(
+                                      (widget.userPackage.pricingBreakdown
+                                                  ?.total ??
+                                              0)
+                                          .toString(),
+                                      style: appTextTheme.headlineSmall?.copyWith(
+                                          color: const Color(0xff6A6A6A)),
+                                    ),
+                                  ],
+                                  if (isExpired) ...[
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Expired on ${AppUtils.simpleFormatDateWithYear(expiryDate)}",
+                                          style: appTextTheme.headlineSmall?.copyWith(
+                                              color: Colors.red),
+                                        ),
+                                        verticalSpaceRegular,
+                                        Text("You saved ₹xxxx with this package!", 
+                                            style: appTextTheme.bodyMedium?.copyWith(
+                                                color: Colors.white)),
+
+                                      ],
+                                    ),
+                                  ] else ...[
+                                    Text(
+                                      isCompleted
+                                          ? "Completed on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
+                                          : "Valid until ${AppUtils.simpleFormatDateWithYear(expiryDate)}",
+                                      style: appTextTheme.headlineSmall?.copyWith(
+                                          color: isCompleted ? Colors.green : const Color(0xff6A6A6A)),
+                                    ),
+                                  ],
                                 ],
                               ),
-                              verticalSpaceSmall,
-                              ProgressIndicatorBar(
-                                  isFromPackageDetail: true,
-                                  primaryTotal: userPackage.primaryTotal ?? 0,
-                                  primaryUsed: userPackage.primaryUsed ?? 0,
-                                  primaryUnit: userPackage.primaryUnit ?? "",
-                                  secondaryTotal:
-                                      widget.userPackage.secondaryTotal,
-                                  secondaryUnit:
-                                      widget.userPackage.secondaryUnit,
-                                  secondaryUsed:
-                                      widget.userPackage.secondaryUsed,
-                                  date: userPackage.expiryAt ?? DateTime.now()),
+                              if (!isExpired) ...[
+                                verticalSpaceSmall,
+                                ProgressIndicatorBar(
+                                    isFromPackageDetail: true,
+                                    primaryTotal: userPackage.primaryTotal ?? 0,
+                                    primaryUsed: userPackage.primaryUsed ?? 0,
+                                    primaryUnit: userPackage.primaryUnit ?? "",
+                                    secondaryTotal:
+                                        widget.userPackage.secondaryTotal,
+                                    secondaryUnit:
+                                        widget.userPackage.secondaryUnit,
+                                    secondaryUsed:
+                                        widget.userPackage.secondaryUsed,
+                                    date: userPackage.expiryAt ?? DateTime.now()),
+                              ],
                             ],
                           ),
                         ),
@@ -169,6 +216,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                                     padding: const EdgeInsets.only(bottom: 16),
                                     child: BookingCard(
                                       booking: booking,
+                                      isPlanExpiredOrCompleted: isExpired || isCompleted,
                                     ),
                                   );
                                 },
@@ -182,11 +230,11 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                 ),
               ),
             ),
-            widget.userPackage.primaryUsed! >=
+            (isExpired || (widget.userPackage.primaryUsed! >=
                         widget.userPackage.primaryTotal! &&
                     (widget.userPackage.secondaryTotal == null ||
                         widget.userPackage.secondaryUsed! >=
-                            widget.userPackage.secondaryTotal!)
+                            widget.userPackage.secondaryTotal!)))
                 ? AppUtils.ContainerActionButton(
                     context: context,
                     text: "Renew now to continue saving",
