@@ -869,8 +869,12 @@ class AdditionalAddonsVerification extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isPaymentPending = actions.any((action) =>
-        action.actionType == 'payment_required' && action.status == 'pending');
+    // Check if there's a payment action required
+    final hasPaymentAction = actions.any((action) =>
+        action.actionType == 'payment_required');
+        
+    // Check if there are any pending payments based on action status
+    final isPaymentPending = hasPaymentAction && actions.any((action) => action.status == 'pending');
 
     final hasOtpPending = actions.any((action) =>
         action.actionType == 'otp_verification_pending' &&
@@ -895,6 +899,7 @@ class AdditionalAddonsVerification extends ConsumerWidget {
           InkWell(
             onTap: isPaymentPending
                 ? () {
+                    // Navigate to PostAddonPaymentPage
                     Navigator.push(
                         context,
                         MaterialPageRoute(

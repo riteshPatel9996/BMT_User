@@ -56,6 +56,7 @@ class TaskService {
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {
+    debugPrint('Payment Error:cancel :::: ${response.error}');
     debugPrint('Payment Error: ${response.code} - ${response.message}');
     _showToast('Payment Failed: ${response.message}');
   }
@@ -66,12 +67,14 @@ class TaskService {
 
   void _openRazorpayCheckout({
     required String orderId,
+    String description = 'Task Booking Payment',
+    bool isAddon = false,
   }) {
     var options = {
       'key': Config.razorPayKeyId,
       'order_id': orderId,
       'name': 'BookMyTask',
-      'description': 'Task Booking Payment',
+      'description': description,
       'prefill': {
         'contact': '9876543210',
         'email': 'user@example.com',
@@ -83,13 +86,14 @@ class TaskService {
         'upi': true,
         'wallet': true,
       },
+      'retry': false,
     };
 
     try {
-      debugPrint('Opening Razorpay checkout with options: $options');
+      debugPrint('Opening Razorpay checkout ${isAddon ? 'for addon payment ' : ''}with options: $options');
       _razorpay.open(options);
     } catch (e) {
-      debugPrint('Error opening Razorpay: $e');
+      debugPrint('Error opening Razorpay${isAddon ? ' for addon payment' : ''}: $e');
       _showToast('Error opening payment gateway: $e');
     }
   }
@@ -304,12 +308,11 @@ class TaskService {
 
         final packageData = packageResult.fold(
           (failure) {
-            ref.invalidate(fetchAllServiceBookingProvider);
             _showToast('Package booking failed: ${failure.message}');
             return null;
           },
           (data) {
-            ref.read(bookingProvider.notifier).reset();
+            // Don't reset booking provider here - wait for payment success
             return data;
           },
         );
@@ -326,12 +329,11 @@ class TaskService {
 
         final result = bookingResult.fold(
           (failure) {
-            ref.invalidate(fetchAllServiceBookingProvider);
             _showToast('Booking failed: ${failure.message}');
             return null;
           },
           (data) {
-            ref.read(bookingProvider.notifier).reset();
+            // Don't reset booking provider here - wait for payment success
             bookingId = data['booking_id'];
             razorpayOrderId = data['razorpay_order_id'];
             return data;
@@ -347,6 +349,11 @@ class TaskService {
           builder: (context) => PaymentProcessingDialog(
             bookingId: bookingId!,
             isPackage: isFromPackage,
+            onPaymentCompleted: () {
+              // Reset providers only after successful payment
+              ref.read(bookingProvider.notifier).reset();
+              ref.invalidate(fetchAllServiceBookingProvider);
+            },
           ),
         );
         
@@ -429,5 +436,14 @@ class TaskService {
 
   void dispose() {
     _razorpay.clear();
+  }
+
+  // Use the consolidated function for addon payments
+  void processAddonPayment({required String orderId}) {
+    _openRazorpayCheckout(
+      orderId: orderId,
+      description: 'Add-on Payment',
+      isAddon: true,
+    );
   }
 }
