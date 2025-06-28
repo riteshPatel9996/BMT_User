@@ -471,9 +471,6 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                       Navigator.pop(context);
                       _isLoadingNotifier.value = true;
                       ref.read(taskServiceProvider).addTask(
-                        isMobileDevice,
-                        isMobile,
-                        isTablet,
                         widget.service, 
                         categoryId, 
                         context,
