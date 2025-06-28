@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';

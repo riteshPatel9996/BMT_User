@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_model_sheet.dart';
 import 'package:bookmytask/feature/profile/widgets/rating_modal_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class RatingSectionWidget extends StatelessWidget {
   final double displayRating;
@@ -15,13 +16,13 @@ class RatingSectionWidget extends StatelessWidget {
   bool? isDeskTop;
   final RatingModel? ratingModel;
 
-   RatingSectionWidget({
+  RatingSectionWidget({
     super.key,
     required this.displayRating,
     required this.bookingId,
     this.ratingModel,
     this.isPackage,
-    this.isDeskTop=false,
+    this.isDeskTop = false,
     this.packageBookingId,
   });
 
@@ -29,49 +30,70 @@ class RatingSectionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        if (displayRating == 0.0) {
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            builder: (context) => RatingModelSheet(
-              bookingId: bookingId,
-              isPackage: isPackage,
-            ),
-          );
+        final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+        final isMobileView = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+
+        if (isDesktopView || !isMobileView) {
+          if (displayRating == 0.0) {
+            showDialog(
+              context: context,
+              builder: (context) => RatingModelSheet(
+                bookingId: bookingId,
+                isPackage: isPackage,
+              ),
+            );
+          } else {
+            showDialog(
+              context: context,
+              builder: (context) => RatingSuccessModelSheet(
+                rating: ratingModel ?? RatingModel(),
+              ),
+            );
+          }
         } else {
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            builder: (context) => RatingSuccessModelSheet(
-              rating: ratingModel ?? RatingModel(),
-            ),
-          );
+          if (displayRating == 0.0) {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) => RatingModelSheet(
+                bookingId: bookingId,
+                isPackage: isPackage,
+              ),
+            );
+          } else {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) => RatingSuccessModelSheet(
+                rating: ratingModel ?? RatingModel(),
+              ),
+            );
+          }
         }
       },
       child: Column(
         children: [
-          isDeskTop==true ?const SizedBox.shrink() : verticalSpaceRegular,
+          isDeskTop == true ? const SizedBox.shrink() : verticalSpaceRegular,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Rate your experience',
                 style: appTextTheme.titleSmall?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: isDeskTop==true ? 18 :14
-                ),
+                    color: AppColors.primary,
+                    fontSize: isDeskTop == true ? 18 : 14),
               ),
               horizontalSpaceSmall,
               FractionalRatingStars(
                 rating: displayRating,
-                starSize: isDeskTop==true ? 28:20,
+                starSize: isDeskTop == true ? 28 : 20,
                 starColor: AppColors.primary,
               ),
             ],
           ),
-          isDeskTop==true ?const SizedBox.shrink() : verticalSpaceRegular,
+          isDeskTop == true ? const SizedBox.shrink() : verticalSpaceRegular,
         ],
       ),
     );

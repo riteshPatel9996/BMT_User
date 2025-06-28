@@ -5,23 +5,34 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:bookmytask/core/widgets/loader.dart';
+import 'package:bookmytask/feature/profile/provider/booking_otp_provider.dart';
+import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
+import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/booking_details.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
+import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../home/widgets/top_nav_bar_web.dart';
 import '../../widgets/contact_details_widget.dart';
 
-class BookingDetailsWeb extends StatelessWidget {
-  const BookingDetailsWeb({super.key});
-
+class BookingDetailsWeb extends ConsumerWidget {
+  const BookingDetailsWeb({super.key, required this.bookingId});
+  final int bookingId;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: LayoutBuilder(
@@ -38,6 +49,7 @@ class BookingDetailsWeb extends StatelessWidget {
                       const ProfileSubHeaderCommon(),
                       BookingDetailsBody(
                         maxWidth: constraints.maxWidth,
+                        bookingId: bookingId,
                       )
                     ],
                   ),
@@ -51,201 +63,237 @@ class BookingDetailsWeb extends StatelessWidget {
   }
 }
 
-class BookingDetailsBody extends StatefulWidget {
-  BookingDetailsBody({required this.maxWidth, this.bookingDetails, super.key});
-  final BookingModel? bookingDetails;
+class BookingDetailsBody extends ConsumerStatefulWidget {
+  BookingDetailsBody(
+      {required this.maxWidth, required this.bookingId, super.key});
   double maxWidth;
+  final int bookingId;
 
   @override
-  State<BookingDetailsBody> createState() => _BookingDetailsBodyState();
+  ConsumerState<BookingDetailsBody> createState() => _BookingDetailsBodyState();
 }
 
-class _BookingDetailsBodyState extends State<BookingDetailsBody> {
+class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
   @override
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final isSmallScreen = widget.maxWidth < 768;
     final isMediumScreen = widget.maxWidth < 1024;
-    final contentWidth =isSmallScreen ? widget.maxWidth : widget.maxWidth * 0.85;
+    final contentWidth =
+        isSmallScreen ? widget.maxWidth : widget.maxWidth * 0.85;
+    final bookingConfirmDetails =
+        ref.watch(bookingConfirmedProvider(widget.bookingId));
+    final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
+    final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
+
+    // Check if any of the main providers are loading
+    final isAnyLoading = bookingConfirmDetails.isLoading ||
+        startBooking.isLoading ||
+        endBooking.isLoading;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isSmallScreen ? 12 : 121.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          verticalSpaceSemiLarge,
-          // Header Section with Responsive Support Buttons
-          if (isSmallScreen)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Back Button and Booking Info
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Booking #21938",
-                          style: appTextTheme.titleMedium?.copyWith(
-                            color: const Color(0xFF6A1B9A),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "Booked",
-                          style: appTextTheme.bodyMedium?.copyWith(
-                            color: const Color(0xff6A6A6A),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                // Support Buttons in Wrap for Small Screens
-                const Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    SupportButton(icon: SvgPaths.whatsapp, text: "Whatsapp us"),
-                    SupportButton(icon: SvgPaths.call, text: "1800 3000 5149"),
-                    SupportButton(icon: SvgPaths.chat_bubble,text: "24 x 7 Chat Support"),
-                  ],
-                ),
-              ],
-            )
-          else
-            // Desktop Layout for Header
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Booking #21938",
-                          style: appTextTheme.titleMedium?.copyWith(
-                            color: const Color(0xFF6A1B9A),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "Booked",
-                          style: appTextTheme.bodyMedium?.copyWith(
-                            color: const Color(0xff6A6A6A),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                const Wrap(
-                  spacing: 8,
-                  children: [
-                    SupportButton(icon: SvgPaths.whatsapp, text: "Whatsapp us"),
-                    SupportButton(icon: SvgPaths.call, text: "1800 3000 5149"),
-                    SupportButton(icon: SvgPaths.chat_bubble,text: "24 x 7 Chat Support"),
-                  ],
-                ),
-              ],
-            ),
-          verticalSpaceMedium,
-
-          // Main Content with Responsive Layout
-          if (isSmallScreen)
-            SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 30),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildLeftSection(),
-                    const SizedBox(height: 24),
-                    _buildRightSection(),
-                  ],
-                ),
-              ),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.only(left: 30),
-              child: Row(
+        padding: EdgeInsets.symmetric(horizontal: isSmallScreen ? 12 : 121.0),
+        child: bookingConfirmDetails.when(
+            data: (bookingData) {
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    flex: 2,
-                    child: SingleChildScrollView(child: _buildLeftSection()),
-                  ),
-                  const SizedBox(width: 50),
-                  Expanded(
-                    flex: 3,
-                    child: SingleChildScrollView(child: _buildRightSection()),
-                  ),
+                  verticalSpaceSemiLarge,
+                  // Header Section with Responsive Support Buttons
+                  if (isSmallScreen)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Back Button and Booking Info
+                        Row(
+                          children: [
+                            IconButton(
+                              icon:
+                                  const Icon(Icons.arrow_back_ios_new_rounded),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Booking #${bookingData.id}",
+                                  style: appTextTheme.titleMedium?.copyWith(
+                                    color: const Color(0xFF6A1B9A),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  AppUtils.formatStatus(
+                                      bookingData.status ?? "Booked"),
+                                  style: appTextTheme.bodyMedium?.copyWith(
+                                    color: const Color(0xff6A6A6A),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        // Support Buttons in Wrap for Small Screens
+                        const Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            SupportButton(
+                                icon: SvgPaths.whatsapp, text: "Whatsapp us"),
+                            SupportButton(
+                                icon: SvgPaths.call, text: "1800 3000 5149"),
+                            SupportButton(
+                                icon: SvgPaths.chat_bubble,
+                                text: "24 x 7 Chat Support"),
+                          ],
+                        ),
+                      ],
+                    )
+                  else
+                    // Desktop Layout for Header
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Row(
+                          children: [
+                            IconButton(
+                              icon:
+                                  const Icon(Icons.arrow_back_ios_new_rounded),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Booking #${bookingData.id}",
+                                  style: appTextTheme.titleMedium?.copyWith(
+                                    color: const Color(0xFF6A1B9A),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  AppUtils.formatStatus(
+                                      bookingData.status ?? "Booked"),
+                                  style: appTextTheme.bodyMedium?.copyWith(
+                                    color: const Color(0xff6A6A6A),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        const Wrap(
+                          spacing: 8,
+                          children: [
+                            SupportButton(
+                                icon: SvgPaths.whatsapp, text: "Whatsapp us"),
+                            SupportButton(
+                                icon: SvgPaths.call, text: "1800 3000 5149"),
+                            SupportButton(
+                                icon: SvgPaths.chat_bubble,
+                                text: "24 x 7 Chat Support"),
+                          ],
+                        ),
+                      ],
+                    ),
+                  verticalSpaceMedium,
+
+                  // Main Content with Responsive Layout
+                  if (isSmallScreen)
+                    SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 30),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildLeftSection(bookingData),
+                            const SizedBox(height: 24),
+                            _buildRightSection(bookingData),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.only(left: 30),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: SingleChildScrollView(
+                                child: _buildLeftSection(bookingData)),
+                          ),
+                          const SizedBox(width: 50),
+                          Expanded(
+                            flex: 3,
+                            child: SingleChildScrollView(
+                                child: _buildRightSection(bookingData)),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
-              ),
-            ),
-        ],
-      ),
-    );
+              );
+            },
+            error: (error, stack) => Text(error.toString()),
+            loading: () => const Center(child: CircularProgressIndicator())));
   }
 
-  Widget _buildLeftSection() {
+  Widget _buildLeftSection(BookingModel bookingData) {
+    // Watch for pending addon actions
+    final pendingAddonActions =
+        ref.watch(pendingAddonActionsProvider(widget.bookingId));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildTaskDetailsCard(),
-        const SizedBox(height: 24),
+        _buildTaskDetailsCard(bookingData),
+        verticalSpaceMedium,
+        pendingAddonActions.when(
+          data: (actions) {
+            if (actions.isNotEmpty) {
+              return Column(
+                children: [
+                  verticalSpaceMedium,
+                  AdditionalAddonsVerification(
+                    actions: actions,
+                    bookingId: widget.bookingId,
+                  ),
+                ],
+              );
+            }
+            return const SizedBox.shrink();
+          },
+          loading: () => const SizedBox.shrink(),
+          error: (error, stack) => const SizedBox.shrink(),
+        ),
+        verticalSpaceMedium,
         const ClubCard(),
       ],
     );
   }
 
-  Widget _buildRightSection() {
+  Widget _buildRightSection(BookingModel bookingData) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BookedForSection(
-          bookingDetails: BookingModel(
-              id: 1,
-              name: "Abhishek Chaturvedi",
-              phone: "9381973928",
-              scheduleSlot: DateTime.now(),
-              address: AddressModel(
-                id: 1,
-                addressName: "Home",
-                houseFlatFloorNo: "Shop No B101",
-                buildingName: "Samartha Aishwarya",
-                area: "Andheri West",
-              ),
-              note:
-                  "Forem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos.",
-              pricingBreakdown: BreakDownPrice()),
-        ),
+        BookedForSection(bookingDetails: bookingData),
         const SizedBox(height: 24),
         BmtAssuranceSection(
           isComeFromBookingDetailConfirmation: true,
-          bookingDetails: widget.bookingDetails,
+          bookingDetails: bookingData,
         ),
       ],
     );
   }
 
-  Widget _buildTaskDetailsCard() {
+  Widget _buildTaskDetailsCard(BookingModel bookingData) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -260,7 +308,7 @@ class _BookingDetailsBodyState extends State<BookingDetailsBody> {
             children: [
               Text("Task details", style: appTextTheme.titleMedium),
               Text(
-                "Booking ID #24554",
+                "Booking ID #${bookingData.id}",
                 style: appTextTheme.headlineSmall?.copyWith(
                   color: const Color(0xff6A6A6A),
                 ),
@@ -273,20 +321,13 @@ class _BookingDetailsBodyState extends State<BookingDetailsBody> {
               Expanded(
                 child: _buildServiceItem(
                   icon: SvgPaths.plumbing,
-                  title: 'Electrician',
-                  subtitle: 'Inspection visit\n30 minutes',
+                  title: bookingData.service?.name ?? "",
+                  subtitle: bookingData.service?.description ?? "",
                 ),
               ),
               const SizedBox(width: 16),
-              Expanded(
-                child: _buildServiceItem(
-                  icon: SvgPaths.skillet,
-                  title: 'Carpenty',
-                  subtitle: 'Inspection visit\n30 minutes',
-                ),
-              ),
               Text(
-                "₹ 500",
+                "₹ ${bookingData.pricingBreakdown.subtotal}",
                 style:
                     appTextTheme.bodySmall?.copyWith(color: Color(0xff6A6A6A)),
               ),
@@ -335,14 +376,15 @@ class _BookingDetailsBodyState extends State<BookingDetailsBody> {
         ),
         Text(
           subtitle,
-          style: appTextTheme.bodySmall?.copyWith(color: Color(0xff6A6A6A)),
+          style:
+              appTextTheme.bodySmall?.copyWith(color: const Color(0xff6A6A6A)),
         ),
       ],
     );
   }
 }
 
-class BookedForSection extends StatelessWidget {
+class BookedForSection extends ConsumerStatefulWidget {
   const BookedForSection(
       {super.key,
       required this.bookingDetails,
@@ -351,7 +393,56 @@ class BookedForSection extends StatelessWidget {
   final bool isComeFromBookingDetailConfirmation;
 
   @override
+  ConsumerState<BookedForSection> createState() => _BookedForSectionState();
+}
+
+class _BookedForSectionState extends ConsumerState<BookedForSection> {
+  bool _isBookingCancelled(String? status) {
+    return status?.toLowerCase() == 'cancelled';
+  }
+
+  bool _isBookingCompleted(String? status) {
+    return status?.toLowerCase() == 'completed';
+  }
+
+  Future<void> handleRescheduleTask(BookingModel bookingDetails) async {
+    final currentScheduleTime = bookingDetails.scheduleSlot?.toLocal();
+
+    // Check if the current schedule time is less than 3 hours away
+    final now = DateTime.now();
+    final difference = currentScheduleTime!.difference(now);
+
+    if (difference.inHours < 3) {
+      // Show error message if less than 3 hours remaining
+      Fluttertoast.showToast(
+        msg:
+            'You cannot reschedule a task less than 3 hours before the service start time.',
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+      );
+      return;
+    }
+
+    ref.read(bookingProvider.notifier).updateTaskSchedule(currentScheduleTime);
+
+    await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => TaskScheduleModelSheet(
+        isRescheduling: true,
+        bookingId: bookingDetails.id,
+        currentScheduleTime: currentScheduleTime,
+      ),
+    );
+    ref.read(bookingProvider.notifier).reset();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
@@ -368,7 +459,8 @@ class BookedForSection extends StatelessWidget {
               color: Color(0xffCACACA),
             ),
             title: "Contact details",
-            content: "${bookingDetails.name} | ${bookingDetails.phone}",
+            content:
+                "${widget.bookingDetails.name} | ${widget.bookingDetails.phone}",
           ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -378,39 +470,26 @@ class BookedForSection extends StatelessWidget {
                 color: AppColors.thirdColor),
             title: "Address",
             content:
-                "${bookingDetails.address?.addressName} | ${bookingDetails.address?.houseFlatFloorNo}, ${bookingDetails.address?.buildingName}, ${bookingDetails.address?.area}, ${bookingDetails.address?.houseFlatFloorNo},",
+                "${widget.bookingDetails.address?.addressName} | ${widget.bookingDetails.address?.houseFlatFloorNo}, ${widget.bookingDetails.address?.buildingName}, ${widget.bookingDetails.address?.area}, ${widget.bookingDetails.address?.houseFlatFloorNo},",
           ),
           verticalSpaceRegular,
           const CommonDivider(),
           verticalSpaceRegular,
           _buildInfoRow(
-            icon: SvgPicture.asset(SvgPaths.calenderClock,
-                color: AppColors.thirdColor),
-            title: "Task scheduled for",
-            content: AppUtils.formatScheduleDateTime(
-                bookingDetails.scheduleSlot ?? DateTime.now()),
-            action: isComeFromBookingDetailConfirmation
-                ? null
-                : InkWell(
-                    onTap: () {},
-                    child: Row(
-                      children: [
-                        Text(
-                          "Reschedule task",
-                          style: appTextTheme.titleSmall,
-                        ),
-                        const SizedBox(
-                          width: 4,
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 15,
-                          color: AppColors.primary,
-                        )
-                      ],
-                    ),
-                  ),
-          ),
+              icon: SvgPicture.asset(SvgPaths.calenderClock,
+                  color: AppColors.thirdColor),
+              title: "Task scheduled for",
+              content: AppUtils.formatScheduleDateTime(
+                  widget.bookingDetails.scheduleSlot ?? DateTime.now()),
+              editOntap: !_isBookingCancelled(widget.bookingDetails.status) &&
+                  !_isBookingCompleted(widget.bookingDetails.status),
+              addNote: false,
+              onTap: _isBookingCancelled(widget.bookingDetails.status) &&
+                      _isBookingCompleted(widget.bookingDetails.status)
+                  ? null
+                  : () async {
+                      await handleRescheduleTask(widget.bookingDetails);
+                    }),
           verticalSpaceRegular,
           const CommonDivider(),
           verticalSpaceRegular,
@@ -420,7 +499,51 @@ class BookedForSection extends StatelessWidget {
                 color: const Color(0xffCACACA),
               ),
               title: "Note for the task man",
-              content: bookingDetails.note ?? ""),
+              content: widget.bookingDetails.note ?? "",
+              editOntap: !_isBookingCancelled(widget.bookingDetails.status) &&
+                  !_isBookingCompleted(widget.bookingDetails.status),
+              addNote: true,
+              onTap: _isBookingCancelled(widget.bookingDetails.status) &&
+                      _isBookingCompleted(widget.bookingDetails.status)
+                  ? null
+                  : () {
+                      final hasNote = widget.bookingDetails.note != null &&
+                          widget.bookingDetails.note!.isNotEmpty;
+                      final isMobileView =
+                          ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+                      if (isDesktopView == false || !isMobileView) {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => BookingNoteModelSheet(
+                            isUpdate: hasNote,
+                            currentNote: widget.bookingDetails.note,
+                            bookingId: widget.bookingDetails.id!,
+                            onNoteUpdated: () {
+                              ref.invalidate(bookingConfirmedProvider(
+                                  widget.bookingDetails.id!));
+                            },
+                          ),
+                        );
+                      } else {
+                        showDialog(
+                          context: context,
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.5),
+                          builder: (context) => BookingNoteModelSheet(
+                            isUpdate: hasNote,
+                            currentNote: widget.bookingDetails.note,
+                            bookingId: widget.bookingDetails.id!,
+                            onNoteUpdated: () {
+                              // Refresh the booking data after note update
+                              ref.invalidate(bookingConfirmedProvider(
+                                  widget.bookingDetails.id!));
+                            },
+                          ),
+                        );
+                      }
+                    })
         ],
       ),
     );
@@ -431,6 +554,9 @@ class BookedForSection extends StatelessWidget {
     required String title,
     required String content,
     Widget? action,
+    bool? editOntap,
+    bool addNote = false,
+    void Function()? onTap,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -462,8 +588,31 @@ class BookedForSection extends StatelessWidget {
                 style:
                     appTextTheme.bodySmall?.copyWith(color: Color(0xff6A6A6A)),
               ),
-              if (action != null) const SizedBox(height: 8),
-              if (action != null) action,
+              if (editOntap == true) ...[
+                verticalSpaceSmall,
+                InkWell(
+                  onTap: onTap,
+                  child: Row(
+                    children: [
+                      Text(
+                        addNote
+                            ? (content == "N/A" ? "Add note" : "Edit note")
+                            : "Reschedule task",
+                        style: appTextTheme.titleSmall?.copyWith(
+                          color: AppColors.primary,
+                          fontSize: 14,
+                        ),
+                      ),
+                      horizontalSpaceTiny,
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: AppColors.primary,
+                        size: 13,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -486,7 +635,8 @@ class CommonDivider extends StatelessWidget {
 class BmtAssuranceSection extends StatelessWidget {
   const BmtAssuranceSection(
       {super.key,
-      this.isComeFromBookingDetailConfirmation = false,this.bookingDetails});
+      this.isComeFromBookingDetailConfirmation = false,
+      this.bookingDetails});
   final bool isComeFromBookingDetailConfirmation;
   final BookingModel? bookingDetails;
 

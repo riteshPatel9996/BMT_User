@@ -64,7 +64,7 @@
       if (isHorizontal) {
         let el = e.target;
         while (el && el !== document.body) {
-          if (el.classList?.contains('prevent-history-swipe') || 
+          if (el.classList?.contains('prevent-history-swipe') ||
               el.classList?.contains('flutter-scroll')) {
             e.preventDefault();
             break;
@@ -73,7 +73,7 @@
         }
       }
     }, { passive: false });  // Changed to passive: false to allow preventDefault
-    
+
     // Additional touch handler for mobile devices
     window.addEventListener('touchmove', function(e) {
       // Only if horizontal swipe is detected
@@ -81,7 +81,7 @@
         // Find if the element or any parent has the prevent-history-swipe class
         let el = e.target;
         while (el && el !== document.body) {
-          if (el.classList?.contains('prevent-history-swipe') || 
+          if (el.classList?.contains('prevent-history-swipe') ||
               el.classList?.contains('flutter-scroll')) {
             // This prevents the browser from handling the swipe as navigation
             e.stopPropagation();
