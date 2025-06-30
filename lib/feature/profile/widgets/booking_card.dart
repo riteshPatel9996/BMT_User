@@ -34,6 +34,7 @@ class BookingCard extends ConsumerWidget {
     final double displayRating = (booking.ratings?.rating ?? 0).toDouble();
     final String formattedStatus = _formatStatus(booking.status ?? '');
     final bool isCompleted = booking.status == "completed";
+    final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -68,8 +69,8 @@ class BookingCard extends ConsumerWidget {
           const Divider(height: 0, color: Color(0xffCACACA)),
           verticalSpaceRegular,
           isDesktopView
-              ? _buildDesktopActionButtons(context, isCompleted, displayRating, ref)
-              : _buildMobileActionButtons(context, ref),
+              ? _buildDesktopActionButtons(context, isCompleted, displayRating, ref, isLoadingNotifier)
+              : _buildMobileActionButtons(context, ref, isLoadingNotifier),
         ],
       ),
     );
@@ -159,7 +160,7 @@ class BookingCard extends ConsumerWidget {
   }
 
   Widget _buildDesktopActionButtons(
-      BuildContext context, bool isCompleted, double displayRating, WidgetRef ref) {
+      BuildContext context, bool isCompleted, double displayRating, WidgetRef ref, ValueNotifier<bool> isLoadingNotifier) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -171,16 +172,16 @@ class BookingCard extends ConsumerWidget {
                 ratingModel: booking.ratings ?? RatingModel(),
               )
             : const SizedBox.shrink(),
-        _buildActionButtons(true, context, ref),
+        _buildActionButtons(true, context, ref, isLoadingNotifier),
       ],
     );
   }
 
-  Widget _buildMobileActionButtons(BuildContext context, WidgetRef ref) {
-    return _buildActionButtons(false, context, ref);
+  Widget _buildMobileActionButtons(BuildContext context, WidgetRef ref, ValueNotifier<bool> isLoadingNotifier) {
+    return _buildActionButtons(false, context, ref, isLoadingNotifier);
   }
 
-  Widget _buildActionButtons(bool isDesktop, BuildContext context, WidgetRef ref) {
+  Widget _buildActionButtons(bool isDesktop, BuildContext context, WidgetRef ref, ValueNotifier<bool> isLoadingNotifier) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
@@ -209,59 +210,63 @@ class BookingCard extends ConsumerWidget {
         ),
         if (isPlanExpiredOrCompleted != true) ...[
           horizontalSpaceRegular,
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              padding: EdgeInsets.symmetric(
-                  horizontal: 16, vertical: isDesktop ? 18 : 16.0),
-            ),
-            onPressed: () async {
-              // Fetch the service to ensure we have the latest data
-              final result = await ref
-                  .watch(taskRepositoryProvider)
-                  .fetchServiceById(booking.serviceId!);
-
-              result.fold((error) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Error: ${error.message}')),
-                );
-              }, (service) async {
-                // Debug: Print service details
-                print('DEBUG: Service fetched - ID: ${service.id}, Name: ${service.name}, Type: ${service.type}');
-
-                // Update price breakdown for package service bookings with selected option
-                await ref.read(taskServiceProvider).updatePriceBreakdown(
-                  serviceId: service.id.toString(),
-                  optionId: booking.questionOptionId,
-                  isFromPackage: false,
-                  packageId: booking.packageId,
-                  isPackageServiceBooking: booking.packageId != null,
-                );
-
-                print('DEBUG: Navigating to CartPage with service: ${service.name}');
-
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => CartPage(
-                      optionId: booking.questionOptionId,
-                      service: service,
-                      selectedAddons: null, // Allow addon selection
-                      canEditAddons: true, // Allow editing addons
-                      packageId: booking.packageId ?? (true ? service.id : null),
-                      isFromPackage: false,
-                      categoryId: 1,
+          ValueListenableBuilder<bool>(
+            valueListenable: isLoadingNotifier,
+            builder: (context, isLoading, child) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                      horizontal: 16, vertical: isDesktop ? 18 : 16.0),
+                ),
+                onPressed: isLoading ? null : () async {
+                  isLoadingNotifier.value = true;
+                  
+                  // Fetch the service to ensure we have the latest data
+                  final result = await ref
+                      .watch(taskRepositoryProvider)
+                      .fetchServiceById(booking.serviceId!);
+                
+                  result.fold((error) {
+                    isLoadingNotifier.value = false;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error: ${error.message}')),
+                    );
+                  }, (service) async {
+                    // Debug: Print service details
+                    print('DEBUG: Service fetched - ID: ${service.id}, Name: ${service.name}, Type: ${service.type}');
+                
+                    // Use taskService.addTask to handle the addon selection and navigation
+                    // This will automatically open the AddTaskModelSheet or navigate directly to CartPage
+                    ref.read(taskServiceProvider).addTask(
+                      service,
+                      booking.category?.id ?? 1,
+                      context,
+                      ref,
+                      packageId: booking.packageId,
                       packageBookingId: booking.packageBookingId,
                       isPackageServiceBooking: booking.packageId != null,
+                    );
+                    
+                    // Reset loading state after navigation
+                    isLoadingNotifier.value = false;
+                  });
+                },
+                child: isLoading 
+                  ? const SizedBox(
+                      height: 15,
+                      width: 15,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 1,
+                      ),
+                    )
+                  : Text(
+                      'Book again',
+                      style: appTextTheme.headlineSmall
+                          ?.copyWith(fontSize: isDesktop ? 18 : 14, color: Colors.white),
                     ),
-                  ),
-                );
-              });
-            },
-            child: Text(
-              'Book again',
-              style: appTextTheme.headlineSmall
-                  ?.copyWith(fontSize: isDesktop ? 18 : 14, color: Colors.white),
-            ),
+              );
+            }
           ),
         ],
       ],
