@@ -7,6 +7,7 @@ import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
 
 class UserDetailsModelSheet extends StatefulWidget {
   const UserDetailsModelSheet({super.key});
@@ -251,6 +252,54 @@ class UserData extends StatelessWidget {
   final FocusNode phoneFocusNode;
   final WidgetRef ref;
 
+  Future<void> _pickContact(BuildContext context) async {
+    try {
+      // Request permission
+      if (!await FlutterContacts.requestPermission(readonly: true)) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Contact permission denied')),
+          );
+        }
+        return;
+      }
+
+      // Open contact picker and get selected contact with full details
+      final contact = await FlutterContacts.openExternalPick();
+      
+      if (contact != null) {
+        // Update name field
+        if (contact.name.first.isNotEmpty || contact.name.last.isNotEmpty) {
+          final fullName = [
+            contact.name.first,
+            contact.name.last
+          ].where((name) => name.isNotEmpty).join(' ');
+          nameController.text = fullName;
+        }
+        
+        // Update phone field
+        if (contact.phones.isNotEmpty) {
+          String phoneNumber = contact.phones.first.number;
+          // Remove any non-digit characters except + for international format
+          phoneNumber = phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
+          
+          // Remove +91 prefix if it exists since the app already shows it statically
+          if (phoneNumber.startsWith('+91')) {
+            phoneNumber = phoneNumber.substring(3); // Remove first 3 characters (+91)
+          }
+          
+          phoneController.text = phoneNumber;
+        }
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error picking contact: $e')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -276,7 +325,10 @@ class UserData extends StatelessWidget {
         verticalSpaceSmall,
         CustomTextFieldWidget(
           suffixIcon:
-              InkWell(onTap: () {}, child: Icon(Icons.contact_page_outlined)),
+              InkWell(
+                onTap: () => _pickContact(context), 
+                child: const Icon(Icons.contact_page_outlined)
+              ),
           controller: phoneController,
           hintText: "Phone number",
           prefixIcon: Icons.phone_outlined,

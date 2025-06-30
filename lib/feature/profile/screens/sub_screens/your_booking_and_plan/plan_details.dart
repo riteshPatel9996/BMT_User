@@ -60,6 +60,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
     
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Expanded(
