@@ -254,7 +254,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 context,
                 MaterialPageRoute(
                     builder: (context) => PlanDetailsPage(
-                          userPackage: widget.planBooking,
+                          packageBookingId: widget.planBooking.id ?? 0,
                         )));
           },
           style: ElevatedButton.styleFrom(
@@ -291,11 +291,11 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                   padding: EdgeInsets.symmetric(
                       vertical: isDesktop ? 18 : 16.0, horizontal: 16),
                 ),
-                onPressed: (isExpired || isCompleted || isLoading) ? null : () => _handleBookAgain(),
+                onPressed: (isLoading) ? null : () => (isExpired || isCompleted) ? _handleRenewPackage() : _handleBookAgain(),
                 child: isLoading
                   ? const SizedBox(
-                  height: 15,
-                  width: 15,
+                      height: 15,
+                      width: 15,
                       child: CircularProgressIndicator(
                         color: Colors.white,
                         strokeWidth: 1,
@@ -363,7 +363,8 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 canEditAddons: true, // Allow editing addons
                 packageId:  widget.planBooking.package!.id ?? (true ? service.id : null),
                 isFromPackage: false,
-                categoryId: 1,
+                categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                           widget.planBooking.package!.categoryIds!.first : 1,
                 packageBookingId: widget.planBooking.id,
                 isPackageServiceBooking: true,
               ),
@@ -410,6 +411,93 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
     } catch (e) {
       _isLoadingNotifier.value = false;
       print('Error in _handleBookAgain: $e');
+    }
+  }
+
+  Future<void> _handleRenewPackage() async {
+    _isLoadingNotifier.value = true;
+    
+    final packageType = widget.planBooking.package?.packageType;
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
+    try {
+      if (packageType == 'LINKED_TO_SERVICE' || packageType == 'DIRECT') {
+        final result = await ref
+            .watch(taskRepositoryProvider)
+            .fetchServiceById(widget.planBooking.package!.serviceId!);
+
+        result.fold((error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error: ${error.message}')),
+          );
+          _isLoadingNotifier.value = false;
+        }, (service) async {
+          // Debug: Print service details
+          print('DEBUG: Service fetched - ID: ${service.id}, Name: ${service.name}, Type: ${service.type}');
+
+          // Update price breakdown for package service bookings with selected option
+          await ref.read(taskServiceProvider).updatePriceBreakdown(
+            serviceId: service.id.toString(),
+            optionId: widget.planBooking.selectedServiceOptionId,
+            isFromPackage: false,
+            packageId: widget.planBooking.package!.id,
+            isPackageServiceBooking: true,
+          );
+
+          print('DEBUG: Navigating to CartPage with service: ${service.name}');
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CartPage(
+                optionId: widget.planBooking.selectedServiceOptionId,
+                service: service,
+                selectedAddons: null, // Allow addon selection
+                canEditAddons: true, // Allow editing addons
+                packageId: widget.planBooking.package!.id ?? (true ? service.id : null),
+                isFromPackage: false,
+                categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                           widget.planBooking.package!.categoryIds!.first : 1,
+                packageBookingId: 0, // New booking, so no existing ID
+                isPackageServiceBooking: true,
+              ),
+            ),
+          );
+          
+          _isLoadingNotifier.value = false;
+        });
+      } else {
+        if (isDesktopView) {
+          showDialog(
+            context: context,
+            builder: (context) => SelectCategorySheet(
+              categoriesId: widget.planBooking.package!.categoryIds!,
+              packageBookingId: 0, // New booking, so no existing ID
+              packageId: widget.planBooking.package?.id ?? 0,
+            ),
+          );
+        } else {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) {
+              return SelectCategorySheet(
+                categoriesId: widget.planBooking.package!.categoryIds!,
+                packageBookingId: 0, // New booking, so no existing ID
+                packageId: widget.planBooking.package?.id ?? 0,
+              );
+            },
+          );
+        }
+        _isLoadingNotifier.value = false;
+      }
+    } catch (e) {
+      print('Error in _handleRenewPackage: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+      _isLoadingNotifier.value = false;
     }
   }
 }

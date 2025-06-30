@@ -86,3 +86,17 @@ FutureProvider.family.autoDispose<List<ServiceBookingModel> ,int? >((ref,package
         (r) => r,
   );
 });
+
+
+final fetchPackageBookingDetailProvider =
+FutureProvider.family.autoDispose<List<UserPackage> ,int? >((ref,packageId) async {
+  final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
+  final result =
+  await ref.watch(profileRepositoryProvider).fetchUserPackageBookingDetails(packageId,userId!);
+  return result.fold(
+        (f) {
+      throw Exception(f.message);
+    },
+        (r) => r,
+  );
+});
