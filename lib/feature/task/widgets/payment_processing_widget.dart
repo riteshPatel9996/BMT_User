@@ -108,7 +108,7 @@ class _PaymentProcessingDialogState
     // Check status immediately and then periodically
     _checkStatus();
     _statusCheckTimer =
-        Timer.periodic(const Duration(seconds: 50), (_) => _checkStatus());
+        Timer.periodic(const Duration(seconds: 10), (_) => _checkStatus());
     _timeoutTimer = Timer(const Duration(minutes: 10), _handleTimeout);
   }
 

@@ -1,5 +1,5 @@
 import 'package:bookmytask/core/utility/app_utiles.dart';
-import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
+import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details_web.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
@@ -195,7 +195,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             Navigator.push(
                 context,
                 MaterialPageRoute(
-                    builder: (context) => PlanDetailsPage(
+                    builder: (context) => PlanDetailsWebPage(
                           userPackage: widget.planBooking,
                         )));
           },

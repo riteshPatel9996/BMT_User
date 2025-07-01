@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -54,7 +55,7 @@ class _RatingModelSheetState extends State<RatingModelSheet> {
       return CommonWebModalSheet(
         child: SizedBox(
           width: MediaQuery.of(context).size.width * 0.35,
-          height: MediaQuery.of(context).size.height * 0.53,
+          height: MediaQuery.of(context).size.height * 0.48,
           child: RatingDetails(
             scrollController: ScrollController(),
             dragController: _dragController,
@@ -277,7 +278,7 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
         color: Colors.white,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: kIsWeb ? EdgeInsets.zero : const EdgeInsets.all(20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
