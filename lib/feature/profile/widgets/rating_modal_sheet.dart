@@ -128,7 +128,7 @@ class _RatingSuccessDetailsState extends ConsumerState<RatingSuccessDetails> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(left: 16, right: 16, top: 24, bottom: 8),
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 24, bottom: 8),
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.only(
             topLeft: Radius.circular(16), topRight: Radius.circular(16)),

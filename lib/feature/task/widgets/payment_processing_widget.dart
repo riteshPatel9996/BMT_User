@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/feature/payment/model/payment_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';

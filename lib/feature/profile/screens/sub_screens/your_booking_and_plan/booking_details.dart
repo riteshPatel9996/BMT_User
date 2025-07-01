@@ -24,7 +24,6 @@ import '../../../provider/booking_otp_provider.dart';
 import '../../../widgets/contact_details_widget.dart';
 import '../../../model/user_action_booking.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
@@ -676,7 +675,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
             // OTP container - show based on booking status
             bookingConfirmDetails.when(
               data: (data) {
-                // Only show OTP container if booking is not cancelled
+                // Only show OTP container if booking is not cancelled 
                 if (_isBookingCancelled(data.status)) {
                   return const SizedBox.shrink();
                 }
@@ -1031,16 +1030,14 @@ class _BookingNoteModelSheetState extends State<BookingNoteModelSheet> {
     if (isDesktopView || !isMobileView) {
       return CommonWebModalSheet(
         child: SizedBox(
-          child: IntrinsicWidth(
-            child: IntrinsicHeight(
-              child: BookingNoteContentWeb(
-                isUpdate: widget.isUpdate,
-                currentNote: widget.currentNote,
-                bookingId: widget.bookingId,
-                onNoteUpdated: widget.onNoteUpdated,
-                scrollController: ScrollController(),
-                isKeyboardVisible: _isKeyboardVisible,
-              ),
+          child: IntrinsicHeight(
+            child: BookingNoteContentWeb(
+              isUpdate: widget.isUpdate,
+              currentNote: widget.currentNote,
+              bookingId: widget.bookingId,
+              onNoteUpdated: widget.onNoteUpdated,
+              scrollController: ScrollController(),
+              isKeyboardVisible: _isKeyboardVisible,
             ),
           ),
         ),
@@ -1291,9 +1288,30 @@ class _BookingNoteContentWebState extends ConsumerState<BookingNoteContentWeb> {
     super.dispose();
   }
 
+  double getDialogWidth(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    final isTabView =
+        ResponsiveBreakpoints.of(context).between(MOBILE, DESKTOP);
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    // For very large screens (desktop)
+    if (isDesktopView) {
+      return 500; // Fixed width for large desktop screens
+    }
+    // For medium screens (tablet/small desktop)
+    else if (isTabView) {
+      return screenWidth * 0.5; // 50% of screen width
+    }
+    // For small screens (should not reach here as we use mobile view)
+    else {
+      return screenWidth * 0.9; // 90% of screen width
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: getDialogWidth(context),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         color: Colors.white,
@@ -1305,89 +1323,87 @@ class _BookingNoteContentWebState extends ConsumerState<BookingNoteContentWeb> {
               isUpdate: widget.isUpdate,
               noteController: _noteController,
               focusNode: _focusNode),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: ValueListenableBuilder<bool>(
-                  valueListenable: _isLoadingNotifier,
-                  builder: (context, isLoading, _) {
-                    return ElevatedButton(
-                      onPressed: isLoading
-                          ? null
-                          : () async {
-                              _isLoadingNotifier.value = true;
-                              try {
-                                final note = _noteController.text.trim();
-                                final userId = ref
-                                    .read(prefsProvider)
-                                    .getString(PrefKeys.userId);
-                                if (userId != null) {
-                                  await ref
-                                      .read(profileRepositoryProvider)
-                                      .updateNote(
-                                        userId: userId,
-                                        bookingId: widget.bookingId,
-                                        note: note,
-                                      );
-                                  widget.onNoteUpdated();
-                                  Fluttertoast.showToast(
-                                    msg: widget.isUpdate
-                                        ? 'Note updated successfully'
-                                        : 'Note added successfully',
-                                    toastLength: Toast.LENGTH_SHORT,
-                                    gravity: ToastGravity.BOTTOM,
-                                    backgroundColor: Colors.green,
-                                    textColor: Colors.white,
-                                  );
-
-                                  Navigator.pop(context);
-                                } else {
-                                  Fluttertoast.showToast(
-                                    msg:
-                                        'Unable to update note. Please try again.',
-                                    toastLength: Toast.LENGTH_SHORT,
-                                    gravity: ToastGravity.BOTTOM,
-                                    backgroundColor: Colors.red,
-                                    textColor: Colors.white,
-                                  );
-                                }
-                              } catch (e) {
+          verticalSpaceMedium,
+          SizedBox(
+            width: double.infinity,
+            child: ValueListenableBuilder<bool>(
+                valueListenable: _isLoadingNotifier,
+                builder: (context, isLoading, _) {
+                  return ElevatedButton(
+                    onPressed: isLoading
+                        ? null
+                        : () async {
+                            _isLoadingNotifier.value = true;
+                            try {
+                              final note = _noteController.text.trim();
+                              final userId = ref
+                                  .read(prefsProvider)
+                                  .getString(PrefKeys.userId);
+                              if (userId != null) {
+                                await ref
+                                    .read(profileRepositoryProvider)
+                                    .updateNote(
+                                      userId: userId,
+                                      bookingId: widget.bookingId,
+                                      note: note,
+                                    );
+                                widget.onNoteUpdated();
                                 Fluttertoast.showToast(
-                                  msg: 'Failed to update note: ${e.toString()}',
+                                  msg: widget.isUpdate
+                                      ? 'Note updated successfully'
+                                      : 'Note added successfully',
+                                  toastLength: Toast.LENGTH_SHORT,
+                                  gravity: ToastGravity.BOTTOM,
+                                  backgroundColor: Colors.green,
+                                  textColor: Colors.white,
+                                );
+
+                                Navigator.pop(context);
+                              } else {
+                                Fluttertoast.showToast(
+                                  msg:
+                                      'Unable to update note. Please try again.',
                                   toastLength: Toast.LENGTH_SHORT,
                                   gravity: ToastGravity.BOTTOM,
                                   backgroundColor: Colors.red,
                                   textColor: Colors.white,
                                 );
-                              } finally {
-                                _isLoadingNotifier.value = false;
                               }
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                            } catch (e) {
+                              Fluttertoast.showToast(
+                                msg: 'Failed to update note: ${e.toString()}',
+                                toastLength: Toast.LENGTH_SHORT,
+                                gravity: ToastGravity.BOTTOM,
+                                backgroundColor: Colors.red,
+                                textColor: Colors.white,
+                              );
+                            } finally {
+                              _isLoadingNotifier.value = false;
+                            }
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: isLoading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2.0,
-                              ),
-                            )
-                          : Text(
-                              widget.isUpdate ? "Update" : "Submit",
-                              style: appTextTheme.bodyMedium
-                                  ?.copyWith(color: Colors.white),
+                    ),
+                    child: isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.0,
                             ),
-                    );
-                  }),
-            ),
+                          )
+                        : Text(
+                            widget.isUpdate ? "Update" : "Submit",
+                            style: appTextTheme.bodyMedium
+                                ?.copyWith(color: Colors.white),
+                          ),
+                  );
+                }),
           ),
         ],
       ),
@@ -1410,8 +1426,11 @@ class UpdateBookingNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding:
+          kIsWeb && !isMobile ? EdgeInsets.zero : const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

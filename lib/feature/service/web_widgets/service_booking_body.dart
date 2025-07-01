@@ -543,24 +543,8 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
                     builder: (dialogContext) =>
                         Builder(builder: (builderContext) {
                           final isTablet =
-                              ResponsiveBreakpoints.of(builderContext)
-                                  .smallerThan(DESKTOP);
-                          return CommonWebModalSheet(
-                              child: SizedBox(
-                                  width: isTablet
-                                      ? MediaQuery.of(builderContext)
-                                              .size
-                                              .width *
-                                          0.8
-                                      : MediaQuery.of(builderContext)
-                                              .size
-                                              .width *
-                                          0.35,
-                                  height: MediaQuery.of(builderContext)
-                                          .size
-                                          .height *
-                                      0.5,
-                                  child: const TaskScheduleModelSheet()));
+                              ResponsiveBreakpoints.of(builderContext) .smallerThan(DESKTOP);
+                          return const TaskScheduleModelSheet();
                         }));
               }),
         ],

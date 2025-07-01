@@ -30,8 +30,10 @@ class RatingSectionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
-        final isMobileView = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+        final isDesktopView =
+            ResponsiveBreakpoints.of(context).largerThan(TABLET);
+        final isMobileView =
+            ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
         if (isDesktopView || !isMobileView) {
           if (displayRating == 0.0) {
@@ -48,6 +50,7 @@ class RatingSectionWidget extends StatelessWidget {
               builder: (context) => RatingSuccessModelSheet(
                 bookingId: bookingId,
                 rating: ratingModel ?? RatingModel(),
+                bookingId: bookingId,
               ),
             );
           }
@@ -70,6 +73,7 @@ class RatingSectionWidget extends StatelessWidget {
               builder: (context) => RatingSuccessModelSheet(
                 bookingId: bookingId,
                 rating: ratingModel ?? RatingModel(),
+                bookingId: bookingId,
               ),
             );
           }
