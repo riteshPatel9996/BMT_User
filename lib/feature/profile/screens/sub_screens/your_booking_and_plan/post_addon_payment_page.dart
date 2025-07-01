@@ -2,11 +2,15 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/feature/payment/model/payment_model.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
+import 'package:bookmytask/feature/task/widgets/payment_processing_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../../../task/repositories/task_repository.dart';
+import '../../../../task/service/task_service.dart';
 import '../../../provider/post_booking_addons_pricing.dart';
 
 class PostAddonPaymentPage extends ConsumerStatefulWidget {
@@ -24,6 +28,84 @@ class PostAddonPaymentPage extends ConsumerStatefulWidget {
 
 class _PostAddonPaymentPageState extends ConsumerState<PostAddonPaymentPage> {
   bool _isLoading = false;
+
+  void _showToast(String message) {
+    Fluttertoast.showToast(
+        msg: message,
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0);
+  }
+
+  Future<void> _initiateAddonPayment() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final result = await ref
+          .read(taskRepositoryProvider)
+          .initiateAddonPaymentApi(
+              bookingId: widget.bookingId);
+
+      result.fold(
+        (failure) {
+          // Handle failure
+          setState(() {
+            _isLoading = false;
+          });
+          ScaffoldMessenger.of(context)
+              .showSnackBar(
+            SnackBar(
+                content: Text(
+                    'Payment initiation failed: ${failure.message}')),
+          );
+        },
+        (data) {
+          setState(() {
+            _isLoading = false;
+          });
+          
+          final razorpayOrderId = data['razorpay_order_id'];
+          
+          if (razorpayOrderId != null) {
+            // First show the payment processing dialog
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (context) => PaymentProcessingDialog(
+                bookingId: widget.bookingId,
+                isPackage: false,
+                isAddon: true,
+                onPaymentCompleted: () {
+                  // Navigate back to booking details page after successful payment
+                  Navigator.of(context).pop();
+                },
+              ),
+            );
+            
+            // Use TaskService to handle Razorpay
+            Future.delayed(const Duration(milliseconds: 700), () {
+              ref.read(taskServiceProvider).processAddonPayment(
+                orderId: razorpayOrderId,
+              );
+            });
+          } else {
+            _showToast('Payment information not available');
+          }
+        },
+      );
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,55 +192,7 @@ class _PostAddonPaymentPageState extends ConsumerState<PostAddonPaymentPage> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: _isLoading
-                              ? null
-                              : () async {
-                                  setState(() {
-                                    _isLoading = true;
-                                  });
-
-                                  try {
-                                    final result = await ref
-                                        .read(taskRepositoryProvider)
-                                        .updateBooking(
-                                            bookingId: widget.bookingId);
-
-                                    result.fold(
-                                      (failure) {
-                                        // Handle failure
-                                        setState(() {
-                                          _isLoading = false;
-                                        });
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                              content: Text(
-                                                  'Payment failed: ${failure.message}')),
-                                        );
-                                      },
-                                      (success) {
-                                        // Handle success - only pop if success is true
-                                        setState(() {
-                                          _isLoading = false;
-                                        });
-                                        Navigator.pop(context);
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                              content: Text(
-                                                  'Payment completed successfully!')),
-                                        );
-                                      },
-                                    );
-                                  } catch (e) {
-                                    setState(() {
-                                      _isLoading = false;
-                                    });
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('Error: $e')),
-                                    );
-                                  }
-                                },
+                          onPressed: _isLoading ? null : _initiateAddonPayment,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(vertical: 16),

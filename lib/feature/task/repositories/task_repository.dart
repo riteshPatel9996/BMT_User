@@ -122,4 +122,9 @@ abstract class TaskRepository {
 
   Stream<UserPackage?> streamPackageStatus(int packageId);
 
+  Future<Either<Failure, Map<String, dynamic>>> initiateAddonPaymentApi({
+    required int bookingId,
+  });
+
+  Stream<Map<String, dynamic>?> streamAddonsStatus(int bookingId);
 }

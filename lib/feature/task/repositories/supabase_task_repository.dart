@@ -902,4 +902,38 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Exception occurred during addon payment initiation: $e', 500));
     }
   }
+
+  @override
+  Stream<Map<String, dynamic>?> streamAddonsStatus(int bookingId) {
+    // Use a polling approach to check payment status every 2 seconds
+    return Stream.periodic(const Duration(seconds: 2)).asyncMap((_) async {
+      try {
+        // Get all addon payments for this booking
+        final data = await supabaseDatabase
+            .from('payments')
+            .select()
+            .eq('ref_id', bookingId)
+            .eq('payment_for', 'post_booking_addons')
+            .order('created_at', ascending: false);
+        
+        if (data == null || (data is List && data.isEmpty)) {
+          return null;
+        }
+        // First check if there are any pending payments (status = 'created')
+        for (final payment in data) {
+          if (payment['status'] == 'created') {
+            debugPrint('Found pending addon payment with status: created for booking: $bookingId');
+            return payment;
+          }
+        }
+        // If no pending payments, return the latest captured payment
+        final paymentData = data.first;
+        debugPrint('All addon payments completed. Latest status: ${paymentData['status']} for booking: $bookingId');
+        return paymentData;
+      } catch (e) {
+        debugPrint('Error in streamAddonsStatus: $e');
+        return null;
+      }
+    });
+  }
 }
