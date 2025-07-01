@@ -235,10 +235,15 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                   verticalSpaceRegular,
                                   const CancellationPolicyWidget(),
                                   verticalSpaceRegular,
-                                  BillingSection(
-                                    breakDownPrice:
-                                        breakdownPrice ?? BreakDownPrice(),
-                                  ),
+
+                                  // Hide BillingSection if isPackageServiceBooking is true and pricing is 0
+                                  (widget.isPackageServiceBooking && 
+                                   (breakdownPrice?.toPay == null || (breakdownPrice?.toPay ?? 0) <= 0))
+                                      ? const SizedBox.shrink()
+                                      : BillingSection(
+                                          breakDownPrice:
+                                              breakdownPrice ?? BreakDownPrice(),
+                                        ),
                                   verticalSpaceRegular,
                                 ],
                               ),
@@ -250,6 +255,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                         bookingData: bookingData,
                         isLoadingNotifier: _isLoadingNotifier,
                         handleBookTask: _handleBookTask,
+                        isPackageServiceBooking: widget.isPackageServiceBooking,
                       ),
                     ],
                   ),
@@ -505,18 +511,20 @@ class TaskDetailsListtile extends ConsumerWidget {
                 ),
               ),
               Text(
-                '₹${service?.price?.toInt() ?? 250}',
+                service?.price != null && service!.price! > 0 
+                    ? '₹${service!.price!.toInt()}'
+                    : '',
                 style: appTextTheme.headlineSmall
                     ?.copyWith(color: AppColors.secondary, fontSize: 18),
               ),
-              horizontalSpaceSmall,
-              Icon(
-                Icons.delete_outline,
-                size: isMobile ? 20 : 22,
-                color: isMobile
-                    ? const Color(0xffD9D9D9)
-                    : const Color(0xff6A6A6A),
-              ),
+              // horizontalSpaceSmall,
+              // Icon(
+              //   Icons.delete_outline,
+              //   size: isMobile ? 20 : 22,
+              //   color: isMobile
+              //       ? const Color(0xffD9D9D9)
+              //       : const Color(0xff6A6A6A),
+              // ),
             ],
           ),
           isMobile ? verticalSpaceRegular : verticalSpaceMedium,
@@ -536,13 +544,19 @@ class PaymentButton extends StatelessWidget {
       {super.key,
       required this.bookingData,
       required this.isLoadingNotifier,
-      required this.handleBookTask});
+      required this.handleBookTask,
+      this.isPackageServiceBooking = false});
   final BookingData bookingData;
   final ValueNotifier<bool> isLoadingNotifier;
   final Function()? handleBookTask;
+  final bool isPackageServiceBooking;
 
   @override
   Widget build(BuildContext context) {
+    final shouldHidePaymentRow = isPackageServiceBooking && 
+                                (bookingData.priceBreakdown?.toPay == null || 
+                                 (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
+
     return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16),
@@ -559,67 +573,65 @@ class PaymentButton extends StatelessWidget {
           ],
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const PaymentScreen()));
-              },
-              child: Row(
-                children: [
-                  SvgPicture.asset(SvgPaths.visaColor),
-                  horizontalSpaceSmall,
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            shouldHidePaymentRow
+                ? const SizedBox.shrink()
+                : Row(
                     children: [
-                      Text(
-                        "Pay ₹${bookingData.priceBreakdown?.toPay ?? '0'} using",
-                        style: appTextTheme.headlineSmall
-                            ?.copyWith(fontSize: 16, color: Colors.black),
-                      ),
-                      Row(
+                      SvgPicture.asset(SvgPaths.visaColor),
+                      horizontalSpaceSmall,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("DBS Debit",
+                          Text(
+                            "Pay ₹${bookingData.priceBreakdown?.toPay ?? '0'} using",
+                            style: appTextTheme.headlineSmall
+                                ?.copyWith(fontSize: 16, color: Colors.black),
+                          ),
+                          Row(
+                            children: [
+                              Text("DBS Debit",
+                                  style: appTextTheme.displaySmall?.copyWith(
+                                      fontSize: 14, color: AppColors.secondary)),
+                              const Icon(
+                                Icons.keyboard_arrow_up,
+                              )
+                            ],
+                          ),
+                          Text("**** 3448",
                               style: appTextTheme.displaySmall?.copyWith(
-                                  fontSize: 14, color: AppColors.secondary)),
-                          const Icon(
-                            Icons.keyboard_arrow_up,
-                          )
+                                  fontSize: 14, color: AppColors.secondary))
                         ],
                       ),
-                      Text("**** 3448",
-                          style: appTextTheme.displaySmall?.copyWith(
-                              fontSize: 14, color: AppColors.secondary))
                     ],
                   ),
-                ],
-              ),
-            ),
-            const Spacer(),
-            ValueListenableBuilder<bool>(
-                valueListenable: isLoadingNotifier,
-                builder: (context, isLoading, _) {
-                  return ElevatedButton(
-                      onPressed: isLoading ? null : handleBookTask,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 40.0),
-                        child: isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2.0,
+            // !shouldHidePaymentRow?  const SizedBox.shrink() :  const Spacer()  ,
+            Flexible(
+              fit:shouldHidePaymentRow? FlexFit.tight: FlexFit.loose,
+              child: ValueListenableBuilder<bool>(
+                  valueListenable: isLoadingNotifier,
+                  builder: (context, isLoading, _) {
+                    return ElevatedButton(
+                        onPressed: isLoading ? null : handleBookTask,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 40.0),
+                          child: isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.0,
+                                  ),
+                                )
+                              : Text(
+                                  "Book task",
+                                  style: appTextTheme.bodyMedium,
                                 ),
-                              )
-                            : Text(
-                                "Book task",
-                                style: appTextTheme.bodyMedium,
-                              ),
-                      ));
-                }),
+                        ));
+                  }),
+            ),
           ],
         ));
   }

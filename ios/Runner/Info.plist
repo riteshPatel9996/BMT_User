@@ -57,5 +57,7 @@
 	<string>We need access to your camera to take profile pictures</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>This app does not use microphone features, but contains third-party libraries that require this permission to be declared.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>This app needs access to contacts to allow you to select from your contact list.</string>
 </dict>
 </plist>

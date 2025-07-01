@@ -15,8 +15,12 @@ class RatingSuccessModelSheet extends StatefulWidget {
   final RatingModel rating;
   final int bookingId;
 
-  const RatingSuccessModelSheet(
-      {super.key, required this.rating, required this.bookingId});
+  const RatingSuccessModelSheet({
+    super.key,
+    required this.rating,
+    required this.bookingId,
+
+  });
 
   @override
   State<RatingSuccessModelSheet> createState() =>
@@ -89,11 +93,10 @@ class _RatingSuccessModelSheetState extends State<RatingSuccessModelSheet> {
                 ),
               ),
               RatingSuccessDetails(
-                scrollController: scrollController,
-                dragController: _dragController,
-                rating: widget.rating,
                 bookingId: widget.bookingId,
-              ),
+                  scrollController: scrollController,
+                  dragController: _dragController,
+                  rating: widget.rating),
             ],
           );
         },

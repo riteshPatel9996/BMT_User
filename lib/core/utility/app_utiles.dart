@@ -177,6 +177,7 @@ String formatDate(DateTime dateTime) {
     required String text,
     required BuildContext context,
     required Function() onPressed,
+    bool isLoading = false,
   }) {
     return Container(
         width: double.infinity,
@@ -193,13 +194,22 @@ String formatDate(DateTime dateTime) {
           ],
         ),
         child: ElevatedButton(
-            onPressed: () {
+            onPressed: isLoading ? null : () {
               onPressed();
             },
-            child: Text(
-              text,
-              style: appTextTheme.bodyMedium,
-            )));
+            child: isLoading 
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2.0,
+                  ),
+                )
+              : Text(
+                  text,
+                  style: appTextTheme.bodyMedium,
+                )));
   }
 
   static void showCustomDialog({

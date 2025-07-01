@@ -48,6 +48,7 @@ class RatingSectionWidget extends StatelessWidget {
             showDialog(
               context: context,
               builder: (context) => RatingSuccessModelSheet(
+                bookingId: bookingId,
                 rating: ratingModel ?? RatingModel(),
                 bookingId: bookingId,
               ),
@@ -70,6 +71,7 @@ class RatingSectionWidget extends StatelessWidget {
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
               builder: (context) => RatingSuccessModelSheet(
+                bookingId: bookingId,
                 rating: ratingModel ?? RatingModel(),
                 bookingId: bookingId,
               ),
