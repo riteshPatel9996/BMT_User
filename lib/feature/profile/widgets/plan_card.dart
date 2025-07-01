@@ -3,6 +3,7 @@ import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
@@ -291,7 +292,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                   padding: EdgeInsets.symmetric(
                       vertical: isDesktop ? 18 : 16.0, horizontal: 16),
                 ),
-                onPressed: (isLoading) ? null : () => (isExpired || isCompleted) ? (){} : _handleBookAgain(),
+                onPressed: (isLoading) ? null : () => _handleBookAgain(isExpired || isCompleted),
                 child: isLoading
                   ? const SizedBox(
                       height: 15,
@@ -320,7 +321,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
     );
   }
 
-  Future<void> _handleBookAgain() async {
+  Future<void> _handleBookAgain([bool isRenew = false]) async {
     _isLoadingNotifier.value = true;
     
     final packageType = widget.planBooking.package?.packageType;
@@ -342,71 +343,126 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
           // Debug: Print service details
           print('DEBUG: Service fetched - ID: ${service.id}, Name: ${service.name}, Type: ${service.type}');
 
-          // Update price breakdown for package service bookings with selected option
+          // For renewal, we need to book the package directly
+          if (isRenew) {
+            await ref.read(taskServiceProvider).updatePriceBreakdown(
+              serviceId: service.id.toString(),
+              optionId: optionId,
+              isFromPackage: true,
+              packageId: widget.planBooking.package!.id,
+              isPackageServiceBooking: false,
+            );
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => CartPage(
+                  optionId: optionId,
+                  service: service,
+                  selectedAddons: null,
+                  canEditAddons: false,
+                  packageId: widget.planBooking.package!.id ?? (true ? service.id : null),
+                  isFromPackage: true,
+                  categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                            widget.planBooking.package!.categoryIds!.first : 1,
+                  packageBookingId: null,
+                  isPackageServiceBooking: false,
+                ),
+              ),
+            );
+          } else {
+            // Regular service booking from a package
+            await ref.read(taskServiceProvider).updatePriceBreakdown(
+              serviceId: service.id.toString(),
+              optionId: optionId,
+              isFromPackage: false,
+              packageId: widget.planBooking.package!.id,
+              isPackageServiceBooking: true,
+            );
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => CartPage(
+                  optionId: optionId,
+                  service: service,
+                  selectedAddons: null,
+                  canEditAddons: true,
+                  packageId: widget.planBooking.package!.id ?? (true ? service.id : null),
+                  isFromPackage: false,
+                  categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                            widget.planBooking.package!.categoryIds!.first : 1,
+                  packageBookingId: widget.planBooking.id,
+                  isPackageServiceBooking: true,
+                ),
+              ),
+            );
+          }
+          
+          _isLoadingNotifier.value = false;
+        });
+      } else {
+        // For multi-service packages
+        if (isRenew) {
+          // For renewal, book the package directly
+          final service = ServiceModel(
+            id: widget.planBooking.package!.id,
+            name: widget.planBooking.package!.name,
+            type: "PACKAGE",
+          );
+          
           await ref.read(taskServiceProvider).updatePriceBreakdown(
             serviceId: service.id.toString(),
-            optionId: optionId,
-            isFromPackage: false,
+            optionId: null,
+            isFromPackage: true,
             packageId: widget.planBooking.package!.id,
-            isPackageServiceBooking: true,
+            isPackageServiceBooking: false,
           );
-
-          print('DEBUG: Navigating to CartPage with service: ${service.name}');
 
           Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => CartPage(
-                optionId: optionId,
                 service: service,
-                selectedAddons: null, // Allow addon selection
-                canEditAddons: true, // Allow editing addons
-                packageId:  widget.planBooking.package!.id ?? (true ? service.id : null),
-                isFromPackage: false,
+                selectedAddons: null,
+                canEditAddons: false,
+                packageId: widget.planBooking.package!.id,
+                isFromPackage: true,
                 categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
-                           widget.planBooking.package!.categoryIds!.first : 1,
-                packageBookingId: widget.planBooking.id,
-                isPackageServiceBooking: true,
+                          widget.planBooking.package!.categoryIds!.first : 1,
+                packageBookingId: null,
+                isPackageServiceBooking: false,
               ),
             ),
           );
-          
           _isLoadingNotifier.value = false;
-          // ref.read(taskServiceProvider).addTask(
-          //       service,
-          //       1, // categoryId
-          //       context,
-          //       ref,
-          //       packageId: widget.planBooking.package!.id,
-          //       packageBookingId: widget.planBooking.id,
-          //       isPackageServiceBooking: true,
-          //     );
-        });
-      } else {
-        if (isDesktopView) {
-          showDialog(
-            context: context,
-            builder: (context) => SelectCategorySheet(
-              categoriesId: widget.planBooking.package!.categoryIds!,
-              packageBookingId: widget.planBooking.id ?? 0,
-              packageId: widget.planBooking.package?.id ?? 0,
-            ),
-          );
         } else {
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            builder: (context) {
-              return SelectCategorySheet(
+          // Regular service selection from package
+          if (isDesktopView) {
+            showDialog(
+              context: context,
+              builder: (context) => SelectCategorySheet(
                 categoriesId: widget.planBooking.package!.categoryIds!,
                 packageBookingId: widget.planBooking.id ?? 0,
                 packageId: widget.planBooking.package?.id ?? 0,
-              );
-            },
-          );
+              ),
+            );
+          } else {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) {
+                return SelectCategorySheet(
+                  categoriesId: widget.planBooking.package!.categoryIds!,
+                  packageBookingId: widget.planBooking.id ?? 0,
+                  packageId: widget.planBooking.package?.id ?? 0,
+                );
+              },
+            );
+          }
+          _isLoadingNotifier.value = false;
         }
-        _isLoadingNotifier.value = false;
       }
     } catch (e) {
       _isLoadingNotifier.value = false;

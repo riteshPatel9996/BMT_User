@@ -83,7 +83,10 @@ FutureProvider.family.autoDispose<List<ServiceBookingModel> ,int? >((ref,package
         (f) {
       throw Exception(f.message);
     },
-        (r) => r,
+        (r) {
+      // Filter out bookings with status 'payment_failed'
+      return r.where((booking) => booking.status != 'payment_failed').toList();
+    },
   );
 });
 

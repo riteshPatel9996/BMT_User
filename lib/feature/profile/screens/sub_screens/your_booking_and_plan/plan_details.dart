@@ -3,7 +3,11 @@ import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/model/service_booking_model.dart';
 import 'package:bookmytask/feature/profile/shimmer/plan_detail_shimmer.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import 'package:bookmytask/feature/task/screens/cart_screen.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,6 +34,7 @@ class PlanDetailsPage extends ConsumerStatefulWidget {
 
 class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
   Future<void> _refreshBookings() async {
     // First refresh the package booking details
@@ -50,7 +55,100 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _isLoadingNotifier.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleRenewPackage(UserPackage userPackage) async {
+    if (_isLoadingNotifier.value) return;
+    _isLoadingNotifier.value = true;
+
+    try {
+      final packageType = userPackage.package?.packageType;
+      final optionId = userPackage.selectedServiceOptionId;
+      
+      if (packageType == 'LINKED_TO_SERVICE' || packageType == 'DIRECT') {
+        // For linked or direct packages, fetch the associated service
+        final result = await ref
+            .read(taskRepositoryProvider)
+            .fetchServiceById(userPackage.package!.serviceId!);
+
+        result.fold((error) {
+          _isLoadingNotifier.value = false;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error: ${error.message}')),
+          );
+        }, (service) async {
+          // For renewal, we need to book the package directly
+          await ref.read(taskServiceProvider).updatePriceBreakdown(
+            serviceId: service.id.toString(),
+            optionId: optionId,
+            isFromPackage: true,
+            packageId: userPackage.package!.id,
+            isPackageServiceBooking: false,
+          );
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CartPage(
+                optionId: optionId,
+                service: service,
+                selectedAddons: null,
+                canEditAddons: false,
+                packageId: userPackage.package!.id ?? (true ? service.id : null),
+                isFromPackage: true, // Important: This is a package booking
+                categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                          userPackage.package!.categoryIds!.first : 1,
+                packageBookingId: null, // No parent package booking for renewal
+                isPackageServiceBooking: false,
+              ),
+            ),
+          );
+          
+          _isLoadingNotifier.value = false;
+        });
+      } else {
+        // For multi-service packages, create a ServiceModel from package data
+        final service = ServiceModel(
+          id: userPackage.package!.id,
+          name: userPackage.package!.name,
+          type: "PACKAGE",
+        );
+        
+        await ref.read(taskServiceProvider).updatePriceBreakdown(
+          serviceId: service.id.toString(),
+          optionId: null,
+          isFromPackage: true,
+          packageId: userPackage.package!.id,
+          isPackageServiceBooking: false,
+        );
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CartPage(
+              service: service,
+              selectedAddons: null,
+              canEditAddons: false, // Don't allow editing addons for package renewal
+              packageId: userPackage.package!.id ?? (true ? service.id : null),
+              isFromPackage: true,
+              categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                        userPackage.package!.categoryIds!.first : 1,
+              packageBookingId: null,
+              isPackageServiceBooking: false,
+            ),
+          ),
+        );
+        _isLoadingNotifier.value = false;
+      }
+    } catch (e) {
+      _isLoadingNotifier.value = false;
+      print('Error in _handleRenewPackage: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error renewing package: $e')),
+      );
+    }
   }
 
   @override
@@ -279,10 +377,16 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                                    userPackage.secondaryTotal == userPackage.secondaryUsed);
                 
                 return (isExpired || isCompleted)
-                    ? AppUtils.ContainerActionButton(
-                        context: context,
-                        text: "Renew now to continue saving",
-                        onPressed: () {})
+                    ? ValueListenableBuilder<bool>(
+                        valueListenable: _isLoadingNotifier,
+                        builder: (context, isLoading, _) {
+                          return AppUtils.ContainerActionButton(
+                              context: context,
+                              text: "Renew now to continue saving",
+                              isLoading: isLoading,
+                              onPressed: () => _handleRenewPackage(userPackage));
+                        }
+                      )
                     : const SizedBox.shrink();
               },
               error: (_, __) => const SizedBox.shrink(),
