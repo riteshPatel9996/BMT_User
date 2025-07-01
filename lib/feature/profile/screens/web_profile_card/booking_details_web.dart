@@ -249,6 +249,8 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     // Watch for pending addon actions
     final pendingAddonActions =
         ref.watch(pendingAddonActionsProvider(widget.bookingId));
+    final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
+    final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -274,9 +276,87 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
           error: (error, stack) => const SizedBox.shrink(),
         ),
         verticalSpaceMedium,
+        // OTP Container - show based on booking status
+        if (!_isBookingCancelled(bookingData.status))
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+            ),
+            child: startBooking.when(
+              data: (startOtp) {
+                return endBooking.when(
+                  data: (endOtp) {
+                    String title = "OTP to start the service";
+                    String otpValue = "Waiting...";
+                    Color otpColor = AppColors.primary;
+
+                    if (startOtp != null) {
+                      if (startOtp.status != 'used') {
+                        title = "OTP to start the service";
+                        otpValue = startOtp.otp;
+                      } else {
+                        if (endOtp != null) {
+                          if (endOtp.status != 'used') {
+                            title = "OTP to end the service";
+                            otpValue = endOtp.otp;
+                          } else {
+                            title = "Service completed";
+                            otpValue = "✓ Done";
+                            otpColor = Colors.green;
+                          }
+                        } else {
+                          title = "Waiting for end OTP";
+                          otpValue = "Pending...";
+                        }
+                      }
+                    }
+
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          title,
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          otpValue,
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: otpColor,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                  error: (er, st) => Text(
+                    er.toString(),
+                    style: appTextTheme.bodySmall?.copyWith(color: Colors.red),
+                  ),
+                  loading: () => const SizedBox.shrink(),
+                );
+              },
+              error: (er, st) => Text(
+                er.toString(),
+                style: appTextTheme.bodySmall?.copyWith(color: Colors.red),
+              ),
+              loading: () => const SizedBox.shrink(),
+            ),
+          ),
+        verticalSpaceMedium,
         const ClubCard(),
       ],
     );
+  }
+
+  bool _isBookingCancelled(String? status) {
+    return status?.toLowerCase() == 'cancelled';
   }
 
   Widget _buildRightSection(BookingModel bookingData) {
@@ -334,25 +414,6 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
             ],
           ),
           const SizedBox(height: 16),
-          InkWell(
-            onTap: () {},
-            child: Row(
-              children: [
-                Text(
-                  "Edit Add-ons",
-                  style: appTextTheme.titleSmall,
-                ),
-                const SizedBox(
-                  width: 4,
-                ),
-                const Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 15,
-                  color: AppColors.primary,
-                )
-              ],
-            ),
-          ),
         ],
       ),
     );

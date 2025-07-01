@@ -16,16 +16,14 @@ Future<void> main() async {
     url: Config.databaseUrl,
     anonKey: Config.anonKey,
   );
-  
+
   getIt.registerSingleton<AppRouter>(AppRouter());
   WidgetsFlutterBinding.ensureInitialized();
-  SharedPreferences prefs = await SharedPreferences.getInstance();
+  SharedPreferences prefs =  await SharedPreferences.getInstance();
   runApp(ProviderScope(
       overrides: [prefsProvider.overrideWithValue(prefs)],
       child: const MyApp()));
 }
-
-
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});

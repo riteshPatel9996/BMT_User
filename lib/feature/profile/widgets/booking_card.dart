@@ -180,11 +180,7 @@ class BookingCard extends StatelessWidget {
         OutlinedButton(
           onPressed: () {
             isDesktop
-                ? Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            BookingDetailsWeb(bookingId: booking.id!)))
+                ? Navigator.push(context,MaterialPageRoute(builder: (context) =>BookingDetailsWeb(bookingId: booking.id!)))
                 : context.router
                     .push(BookingDetailsRoute(bookingId: booking.id!));
           },

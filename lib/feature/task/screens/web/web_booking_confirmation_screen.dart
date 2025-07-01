@@ -33,7 +33,8 @@ class WebBookingConfirmationScreen extends ConsumerStatefulWidget {
       _WebBookingConfirmationScreenState();
 }
 
-class _WebBookingConfirmationScreenState extends ConsumerState<WebBookingConfirmationScreen> {
+class _WebBookingConfirmationScreenState
+    extends ConsumerState<WebBookingConfirmationScreen> {
   @override
   Widget build(BuildContext context) {
     final bookingConfirmDetails =
@@ -170,7 +171,7 @@ class _WebBookingConfirmationScreenState extends ConsumerState<WebBookingConfirm
                     verticalSpaceMedium,
                     BookedForSection(
                       bookingDetails: bookingDetails!,
-                      isComeFromBookingDetailConfirmation: true,
+                      isComeFromBookingDetailConfirmation:widget.isComeFromBookingDetailConfirmation,
                     ),
                     verticalSpaceMedium,
                     Row(
@@ -854,7 +855,6 @@ class ServiceProcessScreen extends StatelessWidget {
               ),
             ],
           );
-          
         },
       ),
     );

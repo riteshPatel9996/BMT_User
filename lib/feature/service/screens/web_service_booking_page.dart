@@ -4,6 +4,7 @@ import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/annotations.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
@@ -98,11 +99,24 @@ class _BookingPageShimmerState extends State<BookingPageShimmer>
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: EdgeInsets.only(
+              left: isMobile
+                  ? 16
+                  : isTablet
+                      ? 32
+                      : 121,
+              right: isMobile
+                  ? 16
+                  : isTablet
+                      ? 32
+                      : 121,
+              top: 121),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
