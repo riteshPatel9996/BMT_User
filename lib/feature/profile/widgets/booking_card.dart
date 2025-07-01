@@ -7,26 +7,34 @@ import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/model/service_booking_model.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/booking_details_web.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import 'package:bookmytask/feature/task/screens/cart_screen.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/text_theme.dart';
 
-class BookingCard extends StatelessWidget {
+class BookingCard extends ConsumerWidget {
   final ServiceBookingModel booking;
+  final bool? isPlanExpiredOrCompleted;
 
   const BookingCard({
     super.key,
     required this.booking,
+    this.isPlanExpiredOrCompleted,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final double displayRating = (booking.ratings?.rating ?? 0).toDouble();
     final String formattedStatus = _formatStatus(booking.status ?? '');
     final bool isCompleted = booking.status == "completed";
+    final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -61,8 +69,8 @@ class BookingCard extends StatelessWidget {
           const Divider(height: 0, color: Color(0xffCACACA)),
           verticalSpaceRegular,
           isDesktopView
-              ? _buildDesktopActionButtons(context, isCompleted, displayRating)
-              : _buildMobileActionButtons(context),
+              ? _buildDesktopActionButtons(context, isCompleted, displayRating, ref, isLoadingNotifier)
+              : _buildMobileActionButtons(context, ref, isLoadingNotifier),
         ],
       ),
     );
@@ -152,7 +160,7 @@ class BookingCard extends StatelessWidget {
   }
 
   Widget _buildDesktopActionButtons(
-      BuildContext context, bool isCompleted, double displayRating) {
+      BuildContext context, bool isCompleted, double displayRating, WidgetRef ref, ValueNotifier<bool> isLoadingNotifier) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -164,16 +172,16 @@ class BookingCard extends StatelessWidget {
                 ratingModel: booking.ratings ?? RatingModel(),
               )
             : const SizedBox.shrink(),
-        _buildActionButtons(true, context),
+        _buildActionButtons(true, context, ref, isLoadingNotifier),
       ],
     );
   }
 
-  Widget _buildMobileActionButtons(BuildContext context) {
-    return _buildActionButtons(false, context);
+  Widget _buildMobileActionButtons(BuildContext context, WidgetRef ref, ValueNotifier<bool> isLoadingNotifier) {
+    return _buildActionButtons(false, context, ref, isLoadingNotifier);
   }
 
-  Widget _buildActionButtons(bool isDesktop, BuildContext context) {
+  Widget _buildActionButtons(bool isDesktop, BuildContext context, WidgetRef ref, ValueNotifier<bool> isLoadingNotifier) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
@@ -196,19 +204,67 @@ class BookingCard extends StatelessWidget {
               style: appTextTheme.headlineSmall?.copyWith(
                   fontSize: isDesktop ? 18 : 14, color: AppColors.primary)),
         ),
-        horizontalSpaceRegular,
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-                horizontal: 16, vertical: isDesktop ? 18 : 16.0),
+        if (isPlanExpiredOrCompleted != true) ...[
+          horizontalSpaceRegular,
+          ValueListenableBuilder<bool>(
+            valueListenable: isLoadingNotifier,
+            builder: (context, isLoading, child) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(
+                      horizontal: 16, vertical: isDesktop ? 18 : 16.0),
+                ),
+                onPressed: isLoading ? null : () async {
+                  isLoadingNotifier.value = true;
+                  
+                  // Fetch the service to ensure we have the latest data
+                  final result = await ref
+                      .watch(taskRepositoryProvider)
+                      .fetchServiceById(booking.serviceId!);
+                
+                  result.fold((error) {
+                    isLoadingNotifier.value = false;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error: ${error.message}')),
+                    );
+                  }, (service) async {
+                    // Debug: Print service details
+                    print('DEBUG: Service fetched - ID: ${service.id}, Name: ${service.name}, Type: ${service.type}');
+                
+                    // Use taskService.addTask to handle the addon selection and navigation
+                    // This will automatically open the AddTaskModelSheet or navigate directly to CartPage
+                    ref.read(taskServiceProvider).addTask(
+                      service,
+                      booking.category?.id ?? 1,
+                      context,
+                      ref,
+                      packageId: booking.packageId,
+                      packageBookingId: booking.packageBookingId,
+                      isPackageServiceBooking: booking.packageId != null,
+                    );
+                    
+                    // Reset loading state after navigation
+                    isLoadingNotifier.value = false;
+                  });
+                },
+                child: isLoading 
+                  ? const SizedBox(
+                      height: 15,
+                      width: 15,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 1,
+                      ),
+                    )
+                  : Text(
+                      'Book again',
+                      style: appTextTheme.headlineSmall
+                          ?.copyWith(fontSize: isDesktop ? 18 : 14, color: Colors.white),
+                    ),
+              );
+            }
           ),
-          onPressed: () {},
-          child: Text(
-            'Book again',
-            style: appTextTheme.headlineSmall
-                ?.copyWith(fontSize: isDesktop ? 18 : 14, color: Colors.white),
-          ),
-        ),
+        ],
       ],
     );
   }

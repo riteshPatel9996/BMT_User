@@ -25,6 +25,9 @@ abstract class ProfileRepository {
   Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(
       String userId);
 
+  Future<Either<Failure, List<UserPackage>>> fetchUserPackageBookingDetails(int? packageId,
+      String userId);
+
   Future<Either<Failure, List<ServiceBookingModel>>> fetchServicesBookings(int? packageId,
       String userId);
 

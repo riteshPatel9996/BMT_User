@@ -91,6 +91,21 @@ class SupabaseProfileRepository implements ProfileRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, List<UserPackage>>> fetchUserPackageBookingDetails(int? packageId,
+      String userId) async {
+    try {
+      final response = await supabase
+          .rpc('get_user_package_booking', params: {'_user_id': userId, '_package_booking_id': packageId})
+          .select();
+      final bookings = response.map<UserPackage>((e) => UserPackage.fromJson(e)).toList();
+      bookings.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+
+      return Right(bookings);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
 
 
   @override

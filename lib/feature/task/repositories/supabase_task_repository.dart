@@ -125,13 +125,13 @@ class TaskRepositoryImpl implements TaskRepository {
 
   @override
   Future<Either<Failure, List<OptionModel>>> getQuestionOptions(
-      int questionId, String userId) async {
+      int questionId, String userId, bool isPackage) async {
     print("QUESTION ID::::::: $questionId");
     try {
       final response = await supabaseDatabase.rpc('get_options_with_pricing',
           params: {
             '_user_id': userId,
-            '_is_package': false,
+            '_is_package': isPackage,
             '_question_id': questionId
           }).eq('soft_deleted', false);
 

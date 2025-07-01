@@ -695,13 +695,13 @@ class TaskDetailsCard extends StatelessWidget {
                             color: const Color(0xFF6A6A6A),
                           ),
                         ),
-                        Text(
+                        isPackage? const SizedBox.shrink() :  Text(
                           ' | ',
                           style: appTextTheme.headlineSmall?.copyWith(
                             color: const Color(0xFF6A6A6A),
                           ),
                         ),
-                        Text(
+                        isPackage? const SizedBox.shrink() :   Text(
                           isPackage
                               ? '${packageDetails?.package?.averageServiceDuration.toString() ?? ""} hour'
                               : '${bookingDetails?.service?.finalPrice ?? 1} hour',

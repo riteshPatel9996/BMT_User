@@ -24,7 +24,6 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
     required this.service,
     this.packageId,
     this.packageBookingId,
-    this.isPackageServiceBooking = false,
     super.key,
   });
   final int serviceId;
@@ -33,7 +32,6 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
   final int categoryId;
   final int? packageId;
   final int? packageBookingId;
-  final bool isPackageServiceBooking;
 
   @override
   ConsumerState<DynamicQuestionnaireWidget> createState() =>
@@ -112,11 +110,11 @@ class _DynamicQuestionnaireWidgetState
                   selectedAddons: [], // Empty addons for question-based services
                   canEditAddons:
                       false, // Question-based services don't have editable addons
-                  packageId: widget.packageId ?? (isPackage ? widget.service.id : null),
+                  packageId: widget.packageId ??
+                      (isPackage ? widget.service.id : null),
                   isFromPackage: isPackage,
                   categoryId: widget.categoryId,
                   packageBookingId: widget.packageBookingId,
-                  isPackageServiceBooking: widget.isPackageServiceBooking,
                 ),
               ),
             );
@@ -193,8 +191,8 @@ class _DynamicQuestionnaireWidgetState
   }
 
   Widget _buildQuestionContent(QuestionModel question) {
-    final optionsAsync =
-        ref.watch(questionOptionsProvider(question.id ?? -999));
+    final optionsAsync = ref.watch(questionOptionsProvider(
+        (question.id ?? -999, widget.service.type == "PACKAGE")));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,7 +227,7 @@ class _DynamicQuestionnaireWidgetState
                 ),
                 ElevatedButton(
                   onPressed: () =>
-                      ref.refresh(questionOptionsProvider(question.id ?? -999)),
+                      ref.refresh(questionOptionsProvider((question.id ?? -999,widget.service.type=="SERVICE"))),
                   child: const Text('Retry'),
                 ),
               ],

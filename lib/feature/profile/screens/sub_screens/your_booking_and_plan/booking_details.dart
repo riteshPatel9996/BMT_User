@@ -93,6 +93,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Expanded(

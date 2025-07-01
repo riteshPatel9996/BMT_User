@@ -36,6 +36,7 @@ class _YourBookingPlaneState extends State<YourBookingPlanePage>
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: SymmetricPadding(
           vertical: 24,
           horizontal: 16,

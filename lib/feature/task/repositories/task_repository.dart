@@ -37,7 +37,7 @@ abstract class TaskRepository {
   //     int categoryId, int tagId);
   Future<Either<Failure, int>> getServiceIdByPackageId(int packageId);
   Future<Either<Failure, QuestionModel>> getInitialQuestion(int serviceId);
-  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(int questionId,String userId);
+  Future<Either<Failure, List<OptionModel>>> getQuestionOptions(int questionId,String userId, bool isPackage);
   Future<Either<Failure, List<QuestionModel>>> getNextQuestions(
       int serviceId,
       int parentQuestionId,
