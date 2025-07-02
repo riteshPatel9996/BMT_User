@@ -146,7 +146,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
           ),
           verticalSpaceRegular,
         ],
-        if (!isDesktopView) ...[
+        if (!isDesktopView && isCompleted) ...[
           const Divider(height: 0, color: Color(0xffCACACA)),
           _buildRatingSection(displayRating, false),
         ],
@@ -156,7 +156,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             ? Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildRatingSection(displayRating, true),
+                  isCompleted ? _buildRatingSection(displayRating, true) : const SizedBox.shrink(),
                   _buildActionButtons(isDesktopView, isExpired, isCompleted)
                 ],
               )
