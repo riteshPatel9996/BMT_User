@@ -256,6 +256,8 @@ class TaskService {
     int? packageBookingId,
     required BuildContext context,
   }) async {
+    final navigator = Navigator.of(context);
+
     final bookingData = ref.read(bookingProvider);
     final userDetails = ref.read(fetchCurrentUserProvider).value;
     final addresses = ref.read(addressProvider).value;
@@ -345,7 +347,6 @@ class TaskService {
       }
 
       if (bookingId != null) {
-
         bool isZeroPriceBooking = false;
         final toPay = bookingData.priceBreakdown?.toPay;
         if (toPay == null) {
@@ -357,14 +358,13 @@ class TaskService {
           final toPayNum = double.tryParse(toPayStr);
           isZeroPriceBooking = toPayNum != null && toPayNum <= 0;
         }
+        
         if (isZeroPriceBooking) {
-          // SKIP payment dialog and Razorpay
           ref.read(bookingProvider.notifier).reset();
           ref.invalidate(fetchAllServiceBookingProvider);
 
           if (kIsWeb) {
-            Navigator.pushReplacement(
-              context,
+            navigator.pushReplacement(
               MaterialPageRoute(
                 builder: (context) => WebBookingConfirmationScreen(
                   isComeFromBookingDetailConfirmation: true,
@@ -374,8 +374,7 @@ class TaskService {
               ),
             );
           } else {
-            Navigator.pushReplacement(
-              context,
+            navigator.pushReplacement(
               MaterialPageRoute(
                 builder: (context) => BookingConfirmedScreen(
                   bookingId: bookingId,
@@ -386,24 +385,37 @@ class TaskService {
           }
           return bookingId;
         }
-        // First show the payment processing dialog
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) => PaymentProcessingDialog(
-            bookingId: bookingId!,
-            isPackage: isFromPackage,
-            onPaymentCompleted: () {
-              // Reset providers only after successful payment
-              ref.read(bookingProvider.notifier).reset();
-              ref.invalidate(fetchAllServiceBookingProvider);
-            },
-          ),
-        );
+
+        // Show payment processing dialog
+        if (context.mounted) {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            useSafeArea: true,
+            builder: (dialogContext) => PaymentProcessingDialog(
+              bookingId: bookingId!,
+              isPackage: isFromPackage,
+              onPaymentCompleted: () {
+                ref.read(bookingProvider.notifier).reset();
+                ref.invalidate(fetchAllServiceBookingProvider);
+              },
+              onRetryPayment: () async {
+                await bookTask(
+                  categoryId: categoryId,
+                  serviceId: serviceId,
+                  optionId: optionId,
+                  isFromPackage: isFromPackage,
+                  packageId: packageId,
+                  packageBookingId: packageBookingId,
+                  context: context,
+                );
+              },
+            ),
+          );
+        }
         
         // Open Razorpay for payment if we have order ID
         if (razorpayOrderId != null) {
-          // Short delay to ensure dialog is visible before opening Razorpay
           Future.delayed(Duration(milliseconds: 700), () {
             debugPrint('Opening Razorpay payment gateway');
             _openRazorpayCheckout(orderId: razorpayOrderId!);
