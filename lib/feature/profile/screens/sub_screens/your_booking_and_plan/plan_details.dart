@@ -98,8 +98,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                 canEditAddons: false,
                 packageId: userPackage.package!.id ?? (true ? service.id : null),
                 isFromPackage: true, // Important: This is a package booking
-                categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
-                          userPackage.package!.categoryIds!.first : 1,
+                categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? userPackage.package!.categoryIds!.first : 1,
                 packageBookingId: null, // No parent package booking for renewal
                 isPackageServiceBooking: false,
               ),

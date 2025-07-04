@@ -10,6 +10,7 @@ import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
+import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/payment_processing_widget.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
@@ -26,18 +27,18 @@ import '../screens/web/web_booking_confirmation_screen.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
   final service = TaskService(ref: ref);
-  
+
   ref.onDispose(() {
     service.dispose();
   });
-  
+
   return service;
 });
 
 class TaskService {
   final Ref ref;
   late Razorpay _razorpay;
-  
+
   TaskService({required this.ref}) {
     _razorpay = Razorpay();
     _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
@@ -92,20 +93,25 @@ class TaskService {
     };
 
     try {
-      debugPrint('Opening Razorpay checkout ${isAddon ? 'for addon payment ' : ''}with options: $options');
+      debugPrint(
+          'Opening Razorpay checkout ${isAddon ? 'for addon payment ' : ''}with options: $options');
       _razorpay.open(options);
     } catch (e) {
-      debugPrint('Error opening Razorpay${isAddon ? ' for addon payment' : ''}: $e');
+      debugPrint(
+          'Error opening Razorpay${isAddon ? ' for addon payment' : ''}: $e');
       _showToast('Error opening payment gateway: $e');
     }
   }
 
-  Future<void> addTask(ServiceModel service, int categoryId,
-      BuildContext context, WidgetRef widgetRef, {
-      int? packageId,
-      int? packageBookingId,
-      bool isPackageServiceBooking = false,
-      }) async {
+  Future<void> addTask(
+    ServiceModel service,
+    int categoryId,
+    BuildContext context,
+    WidgetRef widgetRef, {
+    int? packageId,
+    int? packageBookingId,
+    bool isPackageServiceBooking = false,
+  }) async {
     // Use service-specific loading state
     if (service.id == null) {
       // Handle case where service ID is null
@@ -201,7 +207,7 @@ class TaskService {
             builder: (context) => CommonWebModalSheet(
               child: IntrinsicWidth(
                 child: IntrinsicHeight(
-                  child: AddTaskModelSheet(
+                  child: AddTaskWebModelSheet(
                     service: service,
                     isYourTaskList: false,
                     categoryId: categoryId,
@@ -290,24 +296,27 @@ class TaskService {
         phone: phone,
         pricingBreakdown: bookingData.priceBreakdown!,
         questionOptionId: optionId,
-        addonIds: bookingData.addons.isNotEmpty 
-            ? bookingData.addons.map((addon) => addon.id!).where((id) => id != null).toList()
+        addonIds: bookingData.addons.isNotEmpty
+            ? bookingData.addons
+                .map((addon) => addon.id!)
+                .where((id) => id != null)
+                .toList()
             : null,
         packageBookingId: packageBookingId,
-        packageId: packageId
-    );
+        packageId: packageId);
 
     try {
       int? bookingId;
       String? razorpayOrderId;
-      
+
       if (isFromPackage && packageId != null) {
         // For packages, call bookPackageApi
-        final packageResult = await ref.read(taskRepositoryProvider).bookPackageApi(
-              packageId: packageId,
-              selectedServiceOptionId: optionId,
-              pricingBreakdown: bookingData.priceBreakdown!,
-            );
+        final packageResult =
+            await ref.read(taskRepositoryProvider).bookPackageApi(
+                  packageId: packageId,
+                  selectedServiceOptionId: optionId,
+                  pricingBreakdown: bookingData.priceBreakdown!,
+                );
 
         final packageData = packageResult.fold(
           (failure) {
@@ -319,7 +328,7 @@ class TaskService {
             return data;
           },
         );
-        
+
         if (packageData != null) {
           bookingId = packageData['booking_id'];
           razorpayOrderId = packageData['razorpay_order_id'];
@@ -345,7 +354,6 @@ class TaskService {
       }
 
       if (bookingId != null) {
-
         bool isZeroPriceBooking = false;
         final toPay = bookingData.priceBreakdown?.toPay;
         if (toPay == null) {
@@ -367,7 +375,7 @@ class TaskService {
               context,
               MaterialPageRoute(
                 builder: (context) => WebBookingConfirmationScreen(
-                  isComeFromBookingDetailConfirmation: true,
+                  isComeFromBookingDetailConfirmation: false,
                   bookingId: bookingId,
                   isPackage: isFromPackage,
                 ),
@@ -400,7 +408,7 @@ class TaskService {
             },
           ),
         );
-        
+
         // Open Razorpay for payment if we have order ID
         if (razorpayOrderId != null) {
           // Short delay to ensure dialog is visible before opening Razorpay

@@ -14,6 +14,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
+import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:bookmytask/feature/task/widgets/booking_confimation_section.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/task/widgets/club_card_task.dart';
@@ -141,11 +142,13 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     final breakdownPrice = bookingData.priceBreakdown;
     final hasNote = bookingData.notes != null && bookingData.notes!.isNotEmpty;
     final isLoading = ref.watch(isLoadingProvider);
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    final isTablet = ResponsiveBreakpoints.of(context).between(MOBILE, DESKTOP);
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: kIsWeb
+        child: isDesktop
             ? WebCartPage(
                 canEditAddons: widget.canEditAddons,
                 isLoading: isLoading,
@@ -153,7 +156,9 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                 categoryId: widget.categoryId,
                 isFromPackage: widget.isFromPackage,
                 optionId: widget.optionId,
-                packageId: widget.packageId)
+                packageId: widget.packageId,
+                packageBookingId: widget.packageBookingId,
+              )
             : isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : Column(
@@ -237,12 +242,14 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                   verticalSpaceRegular,
 
                                   // Hide BillingSection if isPackageServiceBooking is true and pricing is 0
-                                  (widget.isPackageServiceBooking && 
-                                   (breakdownPrice?.toPay == null || (breakdownPrice?.toPay ?? 0) <= 0))
+                                  (widget.isPackageServiceBooking &&
+                                          (breakdownPrice?.toPay == null ||
+                                              (breakdownPrice?.toPay ?? 0) <=
+                                                  0))
                                       ? const SizedBox.shrink()
                                       : BillingSection(
-                                          breakDownPrice:
-                                              breakdownPrice ?? BreakDownPrice(),
+                                          breakDownPrice: breakdownPrice ??
+                                              BreakDownPrice(),
                                         ),
                                   verticalSpaceRegular,
                                 ],
@@ -445,7 +452,7 @@ class TaskDetailsListtile extends ConsumerWidget {
                                   builder: (context) => CommonWebModalSheet(
                                     child: IntrinsicWidth(
                                       child: IntrinsicHeight(
-                                        child: AddTaskModelSheet(
+                                        child: AddTaskWebModelSheet(
                                           service: service,
                                           isYourTaskList: true,
                                           currentAddons: bookingData.addons,
@@ -511,7 +518,7 @@ class TaskDetailsListtile extends ConsumerWidget {
                 ),
               ),
               Text(
-                service?.price != null && service!.price! > 0 
+                service?.price != null && service!.price! > 0
                     ? '₹${service!.price!.toInt()}'
                     : '',
                 style: appTextTheme.headlineSmall
@@ -553,9 +560,9 @@ class PaymentButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shouldHidePaymentRow = isPackageServiceBooking && 
-                                (bookingData.priceBreakdown?.toPay == null || 
-                                 (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
+    final shouldHidePaymentRow = isPackageServiceBooking &&
+        (bookingData.priceBreakdown?.toPay == null ||
+            (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
 
     return Container(
         width: double.infinity,
@@ -593,7 +600,8 @@ class PaymentButton extends StatelessWidget {
                             children: [
                               Text("DBS Debit",
                                   style: appTextTheme.displaySmall?.copyWith(
-                                      fontSize: 14, color: AppColors.secondary)),
+                                      fontSize: 14,
+                                      color: AppColors.secondary)),
                               const Icon(
                                 Icons.keyboard_arrow_up,
                               )
@@ -608,7 +616,7 @@ class PaymentButton extends StatelessWidget {
                   ),
             // !shouldHidePaymentRow?  const SizedBox.shrink() :  const Spacer()  ,
             Flexible(
-              fit:shouldHidePaymentRow? FlexFit.tight: FlexFit.loose,
+              fit: shouldHidePaymentRow ? FlexFit.tight : FlexFit.loose,
               child: ValueListenableBuilder<bool>(
                   valueListenable: isLoadingNotifier,
                   builder: (context, isLoading, _) {

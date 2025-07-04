@@ -18,7 +18,6 @@ class BookingConfirmationScreenWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
-
     return WebBookingConfirmationScreen(
       bookingId: bookingId,
       isPackage: isPackage,

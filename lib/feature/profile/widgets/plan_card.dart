@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
+import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details_web.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
@@ -116,11 +117,13 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
   Widget _buildPlanDetails(bool isDesktopView, double displayRating) {
     final expiryDate = widget.planBooking.expiryAt;
     final isExpired = expiryDate != null && expiryDate.isBefore(DateTime.now());
-    final isCompleted = (widget.planBooking.primaryTotal == widget.planBooking.primaryUsed) ||
-                       (widget.planBooking.secondaryTotal != null && 
-                        widget.planBooking.secondaryUsed != null &&
-                        widget.planBooking.secondaryTotal == widget.planBooking.secondaryUsed);
-    
+    final isCompleted =
+        (widget.planBooking.primaryTotal == widget.planBooking.primaryUsed) ||
+            (widget.planBooking.secondaryTotal != null &&
+                widget.planBooking.secondaryUsed != null &&
+                widget.planBooking.secondaryTotal ==
+                    widget.planBooking.secondaryUsed);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -165,9 +168,10 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
     );
   }
 
-  Widget _buildCategoryAndValidity(bool isDesktopView, bool isExpired, bool isCompleted) {
+  Widget _buildCategoryAndValidity(
+      bool isDesktopView, bool isExpired, bool isCompleted) {
     final expiryDate = widget.planBooking.expiryAt;
-    
+
     if (isDesktopView) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -187,14 +191,18 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             ),
           ],
           Text(
-            isExpired 
+            isExpired
                 ? "Expired on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
                 : isCompleted
                     ? "Completed on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
                     : "Valid until ${AppUtils.simpleFormatDateWithYear(expiryDate)}",
             style: appTextTheme.headlineSmall?.copyWith(
               fontSize: 16,
-              color: isCompleted ? Colors.green : isExpired ? Colors.red : const Color(0xFF6A6A6A),
+              color: isCompleted
+                  ? Colors.green
+                  : isExpired
+                      ? Colors.red
+                      : const Color(0xFF6A6A6A),
             ),
           ),
         ],
@@ -221,13 +229,17 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
           if (expiryDate != null) ...[
             verticalSpaceTiny,
             Text(
-              isExpired 
+              isExpired
                   ? "Expired on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
                   : isCompleted
                       ? "Completed on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
                       : "Valid until ${AppUtils.simpleFormatDateWithYear(expiryDate)}",
               style: appTextTheme.headlineSmall?.copyWith(
-                color: isCompleted ? Colors.green : isExpired ? Colors.red : const Color(0xFF6A6A6A),
+                color: isCompleted
+                    ? Colors.green
+                    : isExpired
+                        ? Colors.red
+                        : const Color(0xFF6A6A6A),
               ),
             ),
           ],
@@ -251,12 +263,21 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
       children: [
         OutlinedButton(
           onPressed: () {
-            Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => PlanDetailsPage(
-                          packageBookingId: widget.planBooking.id ?? 0,
-                        )));
+            if (isDesktop) {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => PlanDetailsWebPage(
+                            userPackage: widget.planBooking,
+                          )));
+            } else {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => PlanDetailsPage(
+                            packageBookingId: widget.planBooking.id ?? 0,
+                          )));
+            }
           },
           style: ElevatedButton.styleFrom(
             side: const BorderSide(color: AppColors.primary),
@@ -279,43 +300,44 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             borderRadius: BorderRadius.circular(10),
           ),
           child: ValueListenableBuilder<bool>(
-            valueListenable: _isLoadingNotifier,
-            builder: (context, isLoading, _) {
-              return ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  padding: EdgeInsets.symmetric(
-                      vertical: isDesktop ? 18 : 16.0, horizontal: 16),
-                ),
-                onPressed: (isLoading) ? null : () => _handleBookAgain(isExpired || isCompleted),
-                child: isLoading
-                  ? const SizedBox(
-                      height: 15,
-                      width: 15,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 1,
-                      ),
-                    )
-                  : Text(
-                      (isExpired || isCompleted) 
-                          ? "Renew"
-                          : widget.planBooking.primaryUsed == 0 
-                              ? "Book now" 
-                              : 'Book again',
-                      style: appTextTheme.headlineSmall?.copyWith(
-                        fontSize: isDesktop ? 18 : 14,
-                        color: Colors.white,
-                      ),
+              valueListenable: _isLoadingNotifier,
+              builder: (context, isLoading, _) {
+                return ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
-              );
-            }
-          ),
+                    padding: EdgeInsets.symmetric(
+                        vertical: isDesktop ? 18 : 16.0, horizontal: 16),
+                  ),
+                  onPressed: (isLoading)
+                      ? null
+                      : () => _handleBookAgain(isExpired || isCompleted),
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 15,
+                          width: 15,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 1,
+                          ),
+                        )
+                      : Text(
+                          (isExpired || isCompleted)
+                              ? "Renew"
+                              : widget.planBooking.primaryUsed == 0
+                                  ? "Book now"
+                                  : 'Book again',
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            fontSize: isDesktop ? 18 : 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                );
+              }),
         ),
       ],
     );
@@ -323,7 +345,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
 
   Future<void> _handleBookAgain([bool isRenew = false]) async {
     _isLoadingNotifier.value = true;
-    
+
     final packageType = widget.planBooking.package?.packageType;
     final optionId = widget.planBooking.selectedServiceOptionId;
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
@@ -341,17 +363,18 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
           );
         }, (service) async {
           // Debug: Print service details
-          print('DEBUG: Service fetched - ID: ${service.id}, Name: ${service.name}, Type: ${service.type}');
+          print(
+              'DEBUG: Service fetched - ID: ${service.id}, Name: ${service.name}, Type: ${service.type}');
 
           // For renewal, we need to book the package directly
           if (isRenew) {
             await ref.read(taskServiceProvider).updatePriceBreakdown(
-              serviceId: service.id.toString(),
-              optionId: optionId,
-              isFromPackage: true,
-              packageId: widget.planBooking.package!.id,
-              isPackageServiceBooking: false,
-            );
+                  serviceId: service.id.toString(),
+                  optionId: optionId,
+                  isFromPackage: true,
+                  packageId: widget.planBooking.package!.id,
+                  isPackageServiceBooking: false,
+                );
 
             Navigator.push(
               context,
@@ -361,10 +384,14 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                   service: service,
                   selectedAddons: null,
                   canEditAddons: false,
-                  packageId: widget.planBooking.package!.id ?? (true ? service.id : null),
+                  packageId: widget.planBooking.package!.id ??
+                      (true ? service.id : null),
                   isFromPackage: true,
-                  categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
-                            widget.planBooking.package!.categoryIds!.first : 1,
+                  categoryId:
+                      widget.planBooking.package!.categoryIds?.isNotEmpty ==
+                              true
+                          ? widget.planBooking.package!.categoryIds!.first
+                          : 1,
                   packageBookingId: null,
                   isPackageServiceBooking: false,
                 ),
@@ -373,12 +400,12 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
           } else {
             // Regular service booking from a package
             await ref.read(taskServiceProvider).updatePriceBreakdown(
-              serviceId: service.id.toString(),
-              optionId: optionId,
-              isFromPackage: false,
-              packageId: widget.planBooking.package!.id,
-              isPackageServiceBooking: true,
-            );
+                  serviceId: service.id.toString(),
+                  optionId: optionId,
+                  isFromPackage: false,
+                  packageId: widget.planBooking.package!.id,
+                  isPackageServiceBooking: true,
+                );
 
             Navigator.push(
               context,
@@ -388,17 +415,21 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                   service: service,
                   selectedAddons: null,
                   canEditAddons: true,
-                  packageId: widget.planBooking.package!.id ?? (true ? service.id : null),
+                  packageId: widget.planBooking.package!.id ??
+                      (true ? service.id : null),
                   isFromPackage: false,
-                  categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
-                            widget.planBooking.package!.categoryIds!.first : 1,
+                  categoryId:
+                      widget.planBooking.package!.categoryIds?.isNotEmpty ==
+                              true
+                          ? widget.planBooking.package!.categoryIds!.first
+                          : 1,
                   packageBookingId: widget.planBooking.id,
                   isPackageServiceBooking: true,
                 ),
               ),
             );
           }
-          
+
           _isLoadingNotifier.value = false;
         });
       } else {
@@ -410,14 +441,14 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             name: widget.planBooking.package!.name,
             type: "PACKAGE",
           );
-          
+
           await ref.read(taskServiceProvider).updatePriceBreakdown(
-            serviceId: service.id.toString(),
-            optionId: null,
-            isFromPackage: true,
-            packageId: widget.planBooking.package!.id,
-            isPackageServiceBooking: false,
-          );
+                serviceId: service.id.toString(),
+                optionId: null,
+                isFromPackage: true,
+                packageId: widget.planBooking.package!.id,
+                isPackageServiceBooking: false,
+              );
 
           Navigator.push(
             context,
@@ -428,8 +459,10 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 canEditAddons: false,
                 packageId: widget.planBooking.package!.id,
                 isFromPackage: true,
-                categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
-                          widget.planBooking.package!.categoryIds!.first : 1,
+                categoryId:
+                    widget.planBooking.package!.categoryIds?.isNotEmpty == true
+                        ? widget.planBooking.package!.categoryIds!.first
+                        : 1,
                 packageBookingId: null,
                 isPackageServiceBooking: false,
               ),
