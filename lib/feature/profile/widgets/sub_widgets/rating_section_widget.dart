@@ -50,7 +50,6 @@ class RatingSectionWidget extends StatelessWidget {
               builder: (context) => RatingSuccessModelSheet(
                 bookingId: bookingId,
                 rating: ratingModel ?? RatingModel(),
-                bookingId: bookingId,
               ),
             );
           }
@@ -73,7 +72,6 @@ class RatingSectionWidget extends StatelessWidget {
               builder: (context) => RatingSuccessModelSheet(
                 bookingId: bookingId,
                 rating: ratingModel ?? RatingModel(),
-                bookingId: bookingId,
               ),
             );
           }

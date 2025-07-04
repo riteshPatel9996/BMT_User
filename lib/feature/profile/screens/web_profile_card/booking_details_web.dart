@@ -542,11 +542,13 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
               title: "Task scheduled for",
               content: AppUtils.formatScheduleDateTime(
                   widget.bookingDetails.scheduleSlot ?? DateTime.now()),
-              editOntap: !_isBookingCancelled(widget.bookingDetails.status) &&
-                  !_isBookingCompleted(widget.bookingDetails.status),
+              editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
+                      !_isBookingCompleted(widget.bookingDetails.status)) &&
+                  widget.isComeFromBookingDetailConfirmation == false),
               addNote: false,
-              onTap: _isBookingCancelled(widget.bookingDetails.status) &&
-                      _isBookingCompleted(widget.bookingDetails.status)
+              onTap: ((_isBookingCancelled(widget.bookingDetails.status) &&
+                          _isBookingCompleted(widget.bookingDetails.status)) ||
+                      widget.isComeFromBookingDetailConfirmation)
                   ? null
                   : () async {
                       await handleRescheduleTask(widget.bookingDetails);
@@ -560,9 +562,13 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                 color: const Color(0xffCACACA),
               ),
               title: "Note for the task man",
-              content: widget.bookingDetails.note ?? "",
-              editOntap: !_isBookingCancelled(widget.bookingDetails.status) &&
-                  !_isBookingCompleted(widget.bookingDetails.status),
+              content: widget.bookingDetails.note != null &&
+                      widget.bookingDetails.note!.isNotEmpty
+                  ? widget.bookingDetails.note!
+                  : "N/A",
+              editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
+                      !_isBookingCompleted(widget.bookingDetails.status)) &&
+                  widget.isComeFromBookingDetailConfirmation == false),
               addNote: true,
               onTap: _isBookingCancelled(widget.bookingDetails.status) &&
                       _isBookingCompleted(widget.bookingDetails.status)
@@ -590,8 +596,6 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                       } else {
                         showDialog(
                           context: context,
-                          barrierDismissible: true,
-                          barrierColor: Colors.black.withOpacity(0.5),
                           builder: (context) => BookingNoteModelSheet(
                             isUpdate: hasNote,
                             currentNote: widget.bookingDetails.note,
@@ -896,11 +900,15 @@ class SupportButton extends StatelessWidget {
               height: 20,
             ),
             const SizedBox(width: 8),
-            Text(
-              text,
-              style: appTextTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-                color: AppColors.primary,
+            Expanded(
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: appTextTheme.bodyMedium?.copyWith(
+                  fontSize: 14,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           ],

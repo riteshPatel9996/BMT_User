@@ -41,35 +41,42 @@ class _WebBookingConfirmationScreenState
         ref.watch(bookingConfirmedProvider(widget.bookingId ?? 0));
     final packageBookingConfirmDetails =
         ref.watch(packageBookingConfirmedProvider(widget.bookingId ?? 0));
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
 
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: widget.isPackage
-            ? packageBookingConfirmDetails.when(
-                data: (details) {
-                  return bookingBody(
-                      isComeFromBookingDetailConfirmation:
-                          widget.isComeFromBookingDetailConfirmation,
-                      context: context,
-                      isPackage: true,
-                      packageDetails: details);
-                },
-                error: (er, st) => Text(er.toString()),
-                loading: () => const Center(child: CircularProgressIndicator()))
-            : bookingConfirmDetails.when(
-                data: (details) {
-                  return bookingBody(
-                      context: context,
-                      isComeFromBookingDetailConfirmation:
-                          widget.isComeFromBookingDetailConfirmation,
-                      isPackage: false,
-                      bookingDetails: details);
-                },
-                error: (er, st) => Text(er.toString()),
-                loading: () =>
-                    const Center(child: CircularProgressIndicator())),
-      ),
-    );
+    return isDesktop
+        ? Scaffold(
+            body: SingleChildScrollView(
+              child: widget.isPackage
+                  ? packageBookingConfirmDetails.when(
+                      data: (details) {
+                        return bookingBody(
+                            isComeFromBookingDetailConfirmation:
+                                widget.isComeFromBookingDetailConfirmation,
+                            context: context,
+                            isPackage: true,
+                            packageDetails: details);
+                      },
+                      error: (er, st) => Text(er.toString()),
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()))
+                  : bookingConfirmDetails.when(
+                      data: (details) {
+                        return bookingBody(
+                            context: context,
+                            isComeFromBookingDetailConfirmation:
+                                widget.isComeFromBookingDetailConfirmation,
+                            isPackage: false,
+                            bookingDetails: details);
+                      },
+                      error: (er, st) => Text(er.toString()),
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator())),
+            ),
+          )
+        : BookingConfirmationContent(
+            bookingId: widget.bookingId,
+            isPackage: widget.isPackage,
+          );
   }
 
   Widget bookingBody({
@@ -171,7 +178,8 @@ class _WebBookingConfirmationScreenState
                     verticalSpaceMedium,
                     BookedForSection(
                       bookingDetails: bookingDetails!,
-                      isComeFromBookingDetailConfirmation:widget.isComeFromBookingDetailConfirmation,
+                      isComeFromBookingDetailConfirmation:
+                          widget.isComeFromBookingDetailConfirmation,
                     ),
                     verticalSpaceMedium,
                     Row(

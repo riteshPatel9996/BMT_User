@@ -28,10 +28,8 @@ class ServiceWebPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ServiceBody(
-                          categoryName: categoryName,
-                          categoryId:categoryId),
-                      WebFooterSection()
+                      ServiceBody(categoryName: categoryName,categoryId:categoryId),
+                      const WebFooterSection()
                     ],
                   ),
                 ),
