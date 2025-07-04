@@ -3,13 +3,19 @@ import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/model/service_booking_model.dart';
 import 'package:bookmytask/feature/profile/shimmer/plan_detail_shimmer.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
+import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
+import 'package:bookmytask/feature/task/models/addons_model.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
@@ -79,31 +85,110 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
             SnackBar(content: Text('Error: ${error.message}')),
           );
         }, (service) async {
-          // For renewal, we need to book the package directly
-          await ref.read(taskServiceProvider).updatePriceBreakdown(
-            serviceId: service.id.toString(),
-            optionId: optionId,
-            isFromPackage: true,
-            packageId: userPackage.package!.id,
-            isPackageServiceBooking: false,
-          );
+          // Check if service has addons
+          final hasAddons = !(await ref.read(taskServiceProvider).shouldSkipAddOnsStep(service));
+          
+          if (hasAddons) {
+            // Show AddTaskModelSheet first
+            List<AddOnModel>? addons;
+            if (kIsWeb) {
+              addons = await showDialog<List<AddOnModel>>(
+                context: context,
+                builder: (context) => CommonWebModalSheet(
+                  child: IntrinsicWidth(
+                    child: IntrinsicHeight(
+                      child: AddTaskModelSheet(
+                        service: service,
+                        isYourTaskList: false,
+                        categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                                  userPackage.package!.categoryIds!.first : 1,
+                        packageId: userPackage.package!.id,
+                        packageBookingId: null,
+                        isPackageServiceBooking: false,
+                        optionId: optionId,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            } else {
+              addons = await showModalBottomSheet<List<AddOnModel>>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) => AddTaskModelSheet(
+                  service: service,
+                  isYourTaskList: false,
+                  categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                            userPackage.package!.categoryIds!.first : 1,
+                  packageId: userPackage.package!.id,
+                  packageBookingId: null,
+                  isPackageServiceBooking: false,
+                  optionId: optionId,
+                ),
+              );
+            }
 
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => CartPage(
+            if (addons != null) {
+              // For renewal, we need to book the package directly
+              await ref.read(taskServiceProvider).updatePriceBreakdown(
+                serviceId: service.id.toString(),
                 optionId: optionId,
-                service: service,
-                selectedAddons: null,
-                canEditAddons: false,
-                packageId: userPackage.package!.id ?? (true ? service.id : null),
-                isFromPackage: true, // Important: This is a package booking
-                categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? userPackage.package!.categoryIds!.first : 1,
-                packageBookingId: null, // No parent package booking for renewal
+                isFromPackage: true,
+                packageId: userPackage.package!.id,
                 isPackageServiceBooking: false,
-              ),
-            ),
-          );
+              );
+
+              if (mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CartPage(
+                      optionId: optionId,
+                      service: service,
+                      selectedAddons: addons,
+                      canEditAddons: true,
+                      packageId: userPackage.package!.id ?? (true ? service.id : null),
+                      isFromPackage: true,
+                      categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                                userPackage.package!.categoryIds!.first : 1,
+                      packageBookingId: null,
+                      isPackageServiceBooking: false,
+                    ),
+                  ),
+                );
+              }
+            }
+          } else {
+            // No addons, proceed with normal flow
+            await ref.read(taskServiceProvider).updatePriceBreakdown(
+              serviceId: service.id.toString(),
+              optionId: optionId,
+              isFromPackage: true,
+              packageId: userPackage.package!.id,
+              isPackageServiceBooking: false,
+            );
+
+            if (mounted) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CartPage(
+                    optionId: optionId,
+                    service: service,
+                    selectedAddons: [],
+                    canEditAddons: false,
+                    packageId: userPackage.package!.id ?? (true ? service.id : null),
+                    isFromPackage: true,
+                    categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                              userPackage.package!.categoryIds!.first : 1,
+                    packageBookingId: null,
+                    isPackageServiceBooking: false,
+                  ),
+                ),
+              );
+            }
+          }
           
           _isLoadingNotifier.value = false;
         });
@@ -123,22 +208,24 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
           isPackageServiceBooking: false,
         );
 
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => CartPage(
-              service: service,
-              selectedAddons: null,
-              canEditAddons: false, // Don't allow editing addons for package renewal
-              packageId: userPackage.package!.id ?? (true ? service.id : null),
-              isFromPackage: true,
-              categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
-                        userPackage.package!.categoryIds!.first : 1,
-              packageBookingId: null,
-              isPackageServiceBooking: false,
+        if (mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CartPage(
+                service: service,
+                selectedAddons: null,
+                canEditAddons: false,
+                packageId: userPackage.package!.id ?? (true ? service.id : null),
+                isFromPackage: true,
+                categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                          userPackage.package!.categoryIds!.first : 1,
+                packageBookingId: null,
+                isPackageServiceBooking: false,
+              ),
             ),
-          ),
-        );
+          );
+        }
         _isLoadingNotifier.value = false;
       }
     } catch (e) {
@@ -386,7 +473,16 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                               onPressed: () => _handleRenewPackage(userPackage));
                         }
                       )
-                    : const SizedBox.shrink();
+                    : ValueListenableBuilder<bool>(
+                    valueListenable: _isLoadingNotifier,
+                    builder: (context, isLoading, _) {
+                      return AppUtils.ContainerActionButton(
+                          context: context,
+                          text: "Book now",
+                          isLoading: isLoading,
+                          onPressed: () => _handleBookNow(userPackage));
+                    }
+                );
               },
               error: (_, __) => const SizedBox.shrink(),
               loading: () => const SizedBox.shrink(),
@@ -395,5 +491,168 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _handleBookNow(UserPackage userPackage) async {
+    if (_isLoadingNotifier.value) return;
+    _isLoadingNotifier.value = true;
+    
+    final packageType = userPackage.package?.packageType;
+    final optionId = userPackage.selectedServiceOptionId;
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
+    try {
+      if (packageType == 'LINKED_TO_SERVICE' || packageType == 'DIRECT') {
+        final result = await ref
+            .watch(taskRepositoryProvider)
+            .fetchServiceById(userPackage.package!.serviceId!);
+
+        result.fold((error) {
+          _isLoadingNotifier.value = false;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error: ${error.message}')),
+          );
+        }, (service) async {
+          // Check if service has addons
+          final hasAddons = !(await ref.read(taskServiceProvider).shouldSkipAddOnsStep(service));
+          
+          if (hasAddons) {
+            // Show AddTaskModelSheet first
+            List<AddOnModel>? addons;
+            if (kIsWeb) {
+              addons = await showDialog<List<AddOnModel>>(
+                context: context,
+                builder: (context) => CommonWebModalSheet(
+                  child: IntrinsicWidth(
+                    child: IntrinsicHeight(
+                      child: AddTaskModelSheet(
+                        service: service,
+                        isYourTaskList: false,
+                        categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                                  userPackage.package!.categoryIds!.first : 1,
+                        packageId: userPackage.package!.id,
+                        packageBookingId: userPackage.id,
+                        isPackageServiceBooking: true,
+                        optionId: optionId,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            } else {
+              addons = await showModalBottomSheet<List<AddOnModel>>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) => AddTaskModelSheet(
+                  service: service,
+                  isYourTaskList: false,
+                  categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                            userPackage.package!.categoryIds!.first : 1,
+                  packageId: userPackage.package!.id,
+                  packageBookingId: userPackage.id,
+                  isPackageServiceBooking: true,
+                  optionId: optionId,
+                ),
+              );
+            }
+
+            if (addons != null) {
+              // Regular service booking from a package
+              await ref.read(taskServiceProvider).updatePriceBreakdown(
+                serviceId: service.id.toString(),
+                optionId: optionId,
+                isFromPackage: false,
+                packageId: userPackage.package!.id,
+                isPackageServiceBooking: true,
+              );
+
+              if (mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CartPage(
+                      optionId: optionId,
+                      service: service,
+                      selectedAddons: addons,
+                      canEditAddons: true,
+                      packageId: userPackage.package!.id ?? (true ? service.id : null),
+                      isFromPackage: false,
+                      categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                                userPackage.package!.categoryIds!.first : 1,
+                      packageBookingId: userPackage.id,
+                      isPackageServiceBooking: true,
+                    ),
+                  ),
+                );
+              }
+            }
+          } else {
+            // No addons, proceed with normal flow
+            await ref.read(taskServiceProvider).updatePriceBreakdown(
+              serviceId: service.id.toString(),
+              optionId: optionId,
+              isFromPackage: false,
+              packageId: userPackage.package!.id,
+              isPackageServiceBooking: true,
+            );
+
+            if (mounted) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CartPage(
+                    optionId: optionId,
+                    service: service,
+                    selectedAddons: [],
+                    canEditAddons: false,
+                    packageId: userPackage.package!.id ?? (true ? service.id : null),
+                    isFromPackage: false,
+                    categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
+                              userPackage.package!.categoryIds!.first : 1,
+                    packageBookingId: userPackage.id,
+                    isPackageServiceBooking: true,
+                  ),
+                ),
+              );
+            }
+          }
+          
+          _isLoadingNotifier.value = false;
+        });
+      } else {
+        // For multi-service packages
+        if (isDesktopView) {
+          showDialog(
+            context: context,
+            builder: (context) => SelectCategorySheet(
+              categoriesId: userPackage.package!.categoryIds!,
+              packageBookingId: userPackage.id ?? 0,
+              packageId: userPackage.package?.id ?? 0,
+            ),
+          );
+        } else {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) {
+              return SelectCategorySheet(
+                categoriesId: userPackage.package!.categoryIds!,
+                packageBookingId: userPackage.id ?? 0,
+                packageId: userPackage.package?.id ?? 0,
+              );
+            },
+          );
+        }
+        _isLoadingNotifier.value = false;
+      }
+    } catch (e) {
+      _isLoadingNotifier.value = false;
+      print('Error in _handleBookNow: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error booking service: $e')),
+      );
+    }
   }
 }

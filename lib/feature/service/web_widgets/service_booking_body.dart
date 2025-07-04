@@ -3,7 +3,6 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
-import 'package:bookmytask/feature/task/screens/booking_confirmation_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';

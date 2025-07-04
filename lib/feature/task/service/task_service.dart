@@ -24,21 +24,22 @@ import '../providers/fetch_booking_confirmed.dart';
 import '../screens/Booking_confirmed_screen.dart';
 import '../screens/cart_screen.dart';
 import '../screens/web/web_booking_confirmation_screen.dart';
+import '../models/addons_model.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
   final service = TaskService(ref: ref);
-
+  
   ref.onDispose(() {
     service.dispose();
   });
-
+  
   return service;
 });
 
 class TaskService {
   final Ref ref;
   late Razorpay _razorpay;
-
+  
   TaskService({required this.ref}) {
     _razorpay = Razorpay();
     _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
@@ -93,25 +94,30 @@ class TaskService {
     };
 
     try {
-      debugPrint(
-          'Opening Razorpay checkout ${isAddon ? 'for addon payment ' : ''}with options: $options');
+      debugPrint('Opening Razorpay checkout ${isAddon ? 'for addon payment ' : ''}with options: $options');
       _razorpay.open(options);
     } catch (e) {
-      debugPrint(
-          'Error opening Razorpay${isAddon ? ' for addon payment' : ''}: $e');
+      debugPrint('Error opening Razorpay${isAddon ? ' for addon payment' : ''}: $e');
       _showToast('Error opening payment gateway: $e');
     }
   }
 
-  Future<void> addTask(
-    ServiceModel service,
-    int categoryId,
-    BuildContext context,
-    WidgetRef widgetRef, {
-    int? packageId,
-    int? packageBookingId,
-    bool isPackageServiceBooking = false,
-  }) async {
+  Future<void> addTask(ServiceModel service, int categoryId,
+      BuildContext context, WidgetRef widgetRef, {
+      int? packageId,
+      int? packageBookingId,
+      bool isPackageServiceBooking = false,
+      int? optionId,
+      }) async {
+    // Validate packageId for package service booking
+    if (isPackageServiceBooking && packageId == null) {
+      _showToast('Package ID is required for package service booking');
+      return;
+    }
+    // For normal package booking, use service.id as packageId
+    if (service.type == "PACKAGE" && !isPackageServiceBooking) {
+      packageId = service.id;
+    }
     // Use service-specific loading state
     if (service.id == null) {
       // Handle case where service ID is null
@@ -119,124 +125,141 @@ class TaskService {
     }
     ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, true);
 
-    if (service.pricingType == "QUESTION_BASED" ||
-        (service.type == "PACKAGE" &&
-            service.packageSubtype == "LINKED_TO_SERVICE")) {
-      ref.read(bookingProvider.notifier).reset();
+    try {
+      // For question-based services without optionId, show questions first
+      if ((service.pricingType == "QUESTION_BASED" ||
+          (service.type == "PACKAGE" &&
+              service.packageSubtype == "LINKED_TO_SERVICE")) &&
+          optionId == null &&
+          !isPackageServiceBooking) {
+        ref.read(bookingProvider.notifier).reset();
 
-      try {
-        int serviceIdToUse = service.id!;
-        String serviceNameToUse = service.name ?? '-';
-        // If it's a package, fetch the actual service ID from the package
-        if (service.type == "PACKAGE" &&
-            service.packageSubtype == "LINKED_TO_SERVICE") {
-          serviceIdToUse = await ref
-              .read(fetchServiceIdForPackageProvider(service.id!).future);
-        }
+        try {
+          int serviceIdToUse = service.id!;
+          String serviceNameToUse = service.name ?? '-';
+          // If it's a package, fetch the actual service ID from the package
+          if (service.type == "PACKAGE" &&
+              service.packageSubtype == "LINKED_TO_SERVICE") {
+            serviceIdToUse = await ref
+                .read(fetchServiceIdForPackageProvider(service.id!).future);
+          }
 
-        ref
-            .read(serviceLoadingProvider.notifier)
-            .setLoading(service.id!, false);
-        if (kIsWeb) {
-          showDialog(
-            context: context,
-            builder: (context) => CommonWebModalSheet(
-              child: IntrinsicWidth(
-                child: IntrinsicHeight(
-                  child: DynamicQuestionnaireWidget(
-                    service: service,
-                    categoryId: categoryId,
-                    serviceName: serviceNameToUse,
-                    serviceId: serviceIdToUse,
-                    packageId: packageId,
-                    packageBookingId: packageBookingId,
+          ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+
+          // Show questions sheet - it will handle navigation
+          if (kIsWeb) {
+            showDialog(
+              context: context,
+              builder: (context) => CommonWebModalSheet(
+                child: IntrinsicWidth(
+                  child: IntrinsicHeight(
+                    child: DynamicQuestionnaireWidget(
+                      service: service,
+                      categoryId: categoryId,
+                      serviceName: serviceNameToUse,
+                      serviceId: serviceIdToUse,
+                      packageId: packageId,
+                      packageBookingId: packageBookingId,
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        } else {
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            builder: (context) => CommonBottomSheet(
-              child: DynamicQuestionnaireWidget(
-                service: service,
-                categoryId: categoryId,
-                serviceName: serviceNameToUse,
-                serviceId: serviceIdToUse,
-                packageId: packageId,
-                packageBookingId: packageBookingId,
+            );
+          } else {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) => CommonBottomSheet(
+                child: DynamicQuestionnaireWidget(
+                  service: service,
+                  categoryId: categoryId,
+                  serviceName: serviceNameToUse,
+                  serviceId: serviceIdToUse,
+                  packageId: packageId,
+                  packageBookingId: packageBookingId,
+                ),
               ),
-            ),
+            );
+          }
+        } catch (e) {
+          ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error loading package details: $e')),
           );
         }
-      } catch (e) {
-        ref
-            .read(serviceLoadingProvider.notifier)
-            .setLoading(service.id!, false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading package details: $e')),
-        );
-      }
-    } else {
-      final shouldSkip = await shouldSkipAddOnsStep(service);
-      if (shouldSkip) {
-        final isPackage = service.type == "PACKAGE";
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => CartPage(
-              service: service,
-              selectedAddons: [],
-              canEditAddons: false,
-              packageId: packageId ?? (isPackage ? service.id : null),
-              isFromPackage: isPackage,
-              categoryId: categoryId,
-              packageBookingId: packageBookingId,
-              isPackageServiceBooking: isPackageServiceBooking,
-              optionId: null,
-            ),
-          ),
-        );
       } else {
-        if (kIsWeb) {
-          showDialog(
-            context: context,
-            builder: (context) => CommonWebModalSheet(
-              child: IntrinsicWidth(
-                child: IntrinsicHeight(
-                  child: AddTaskWebModelSheet(
-                    service: service,
-                    isYourTaskList: false,
-                    categoryId: categoryId,
-                    packageId: packageId,
-                    packageBookingId: packageBookingId,
-                    isPackageServiceBooking: isPackageServiceBooking,
+        // For non-question based services or services with optionId, check addons first
+        final hasAddons = !(await shouldSkipAddOnsStep(service));
+
+        if (hasAddons) {
+          // Show AddTaskModelSheet - it will handle navigation to cart
+          if (kIsWeb) {
+            showDialog(
+              context: context,
+              builder: (context) => CommonWebModalSheet(
+                child: IntrinsicWidth(
+                  child: IntrinsicHeight(
+                    child: AddTaskModelSheet(
+                      service: service,
+                      isYourTaskList: false,
+                      categoryId: categoryId,
+                      packageId: packageId,
+                      packageBookingId: packageBookingId,
+                      isPackageServiceBooking: isPackageServiceBooking,
+                      optionId: optionId,
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        } else {
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            builder: (context) {
-              return AddTaskModelSheet(
+            );
+          } else {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) => AddTaskModelSheet(
                 service: service,
                 isYourTaskList: false,
                 categoryId: categoryId,
                 packageId: packageId,
                 packageBookingId: packageBookingId,
                 isPackageServiceBooking: isPackageServiceBooking,
-              );
-            },
+                optionId: optionId,
+              ),
+            );
+          }
+        } else {
+          // Only navigate to cart if there are no addons
+          await updatePriceBreakdown(
+            serviceId: service.id.toString(),
+            optionId: optionId,
+            isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
+            packageId: packageId,
+            isPackageServiceBooking: isPackageServiceBooking,
+          );
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CartPage(
+                service: service,
+                optionId: optionId,
+                selectedAddons: [],
+                canEditAddons: hasAddons,
+                packageId: packageId,
+                isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
+                categoryId: categoryId,
+                packageBookingId: packageBookingId,
+                isPackageServiceBooking: isPackageServiceBooking,
+              ),
+            ),
           );
         }
       }
+    } catch (e) {
+      print('Error in addTask: $e');
+    } finally {
       ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
     }
   }
@@ -262,6 +285,8 @@ class TaskService {
     int? packageBookingId,
     required BuildContext context,
   }) async {
+    final navigator = Navigator.of(context);
+
     final bookingData = ref.read(bookingProvider);
     final userDetails = ref.read(fetchCurrentUserProvider).value;
     final addresses = ref.read(addressProvider).value;
@@ -296,27 +321,24 @@ class TaskService {
         phone: phone,
         pricingBreakdown: bookingData.priceBreakdown!,
         questionOptionId: optionId,
-        addonIds: bookingData.addons.isNotEmpty
-            ? bookingData.addons
-                .map((addon) => addon.id!)
-                .where((id) => id != null)
-                .toList()
+        addonIds: bookingData.addons.isNotEmpty 
+            ? bookingData.addons.map((addon) => addon.id!).where((id) => id != null).toList()
             : null,
         packageBookingId: packageBookingId,
-        packageId: packageId);
+        packageId: packageId
+    );
 
     try {
       int? bookingId;
       String? razorpayOrderId;
-
+      
       if (isFromPackage && packageId != null) {
         // For packages, call bookPackageApi
-        final packageResult =
-            await ref.read(taskRepositoryProvider).bookPackageApi(
-                  packageId: packageId,
-                  selectedServiceOptionId: optionId,
-                  pricingBreakdown: bookingData.priceBreakdown!,
-                );
+        final packageResult = await ref.read(taskRepositoryProvider).bookPackageApi(
+              packageId: packageId,
+              selectedServiceOptionId: optionId,
+              pricingBreakdown: bookingData.priceBreakdown!,
+            );
 
         final packageData = packageResult.fold(
           (failure) {
@@ -328,7 +350,7 @@ class TaskService {
             return data;
           },
         );
-
+        
         if (packageData != null) {
           bookingId = packageData['booking_id'];
           razorpayOrderId = packageData['razorpay_order_id'];
@@ -354,6 +376,7 @@ class TaskService {
       }
 
       if (bookingId != null) {
+
         bool isZeroPriceBooking = false;
         final toPay = bookingData.priceBreakdown?.toPay;
         if (toPay == null) {
@@ -366,7 +389,6 @@ class TaskService {
           isZeroPriceBooking = toPayNum != null && toPayNum <= 0;
         }
         if (isZeroPriceBooking) {
-          // SKIP payment dialog and Razorpay
           ref.read(bookingProvider.notifier).reset();
           ref.invalidate(fetchAllServiceBookingProvider);
 
@@ -382,8 +404,7 @@ class TaskService {
               ),
             );
           } else {
-            Navigator.pushReplacement(
-              context,
+            navigator.pushReplacement(
               MaterialPageRoute(
                 builder: (context) => BookingConfirmedScreen(
                   bookingId: bookingId,
@@ -394,24 +415,37 @@ class TaskService {
           }
           return bookingId;
         }
-        // First show the payment processing dialog
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) => PaymentProcessingDialog(
-            bookingId: bookingId!,
-            isPackage: isFromPackage,
-            onPaymentCompleted: () {
-              // Reset providers only after successful payment
-              ref.read(bookingProvider.notifier).reset();
-              ref.invalidate(fetchAllServiceBookingProvider);
-            },
-          ),
-        );
 
+        // Show payment processing dialog
+        if (context.mounted) {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            useSafeArea: true,
+            builder: (dialogContext) => PaymentProcessingDialog(
+              bookingId: bookingId!,
+              isPackage: isFromPackage,
+              onPaymentCompleted: () {
+                ref.read(bookingProvider.notifier).reset();
+                ref.invalidate(fetchAllServiceBookingProvider);
+              },
+              onRetryPayment: () async {
+                await bookTask(
+                  categoryId: categoryId,
+                  serviceId: serviceId,
+                  optionId: optionId,
+                  isFromPackage: isFromPackage,
+                  packageId: packageId,
+                  packageBookingId: packageBookingId,
+                  context: context,
+                );
+              },
+            ),
+          );
+        }
+        
         // Open Razorpay for payment if we have order ID
         if (razorpayOrderId != null) {
-          // Short delay to ensure dialog is visible before opening Razorpay
           Future.delayed(Duration(milliseconds: 700), () {
             debugPrint('Opening Razorpay payment gateway');
             _openRazorpayCheckout(orderId: razorpayOrderId!);
@@ -442,13 +476,17 @@ class TaskService {
       BreakDownPrice breakdown;
       if (isFromPackage && packageId != null) {
         breakdown = await ref.read(breakdownPriceProvider((
-          serviceId ?? '',
+          packageId.toString(), // Use packageId as serviceId for normal package booking
           addonIds.isEmpty ? [] : addonIds,
           optionId?.toString(),
           "PACKAGE",
           packageId.toString()
         )).future);
       } else if (isPackageServiceBooking == true) {
+        print('Using PACKAGE_BOOKING type');
+        if (packageId == null) {
+          throw Exception('packageId is required for package service booking');
+        }
         breakdown = await ref.read(breakdownPriceProvider((
           serviceId ?? '',
           addonIds.isEmpty ? [] : addonIds,

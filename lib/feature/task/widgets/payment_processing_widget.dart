@@ -17,6 +17,7 @@ class PaymentProcessingDialog extends ConsumerStatefulWidget {
   final bool isPackage;
   final bool isAddon;
   final Function()? onPaymentCompleted;
+  final Function()? onRetryPayment;
 
   const PaymentProcessingDialog({
     super.key,
@@ -24,6 +25,7 @@ class PaymentProcessingDialog extends ConsumerStatefulWidget {
     required this.isPackage,
     this.isAddon = false,
     this.onPaymentCompleted,
+    this.onRetryPayment,
   });
 
   @override
@@ -383,8 +385,6 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
                   ),
                 ],
                 const SizedBox(height: 24),
-                _buildProgressIndicator(currentColor),
-                const SizedBox(height: 24),
                 _buildActionButton(currentColor),
               ],
             ),
@@ -477,70 +477,53 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
     );
   }
 
-  Widget _buildProgressIndicator(Color color) {
-    if (_paymentState == PaymentState.completed || _paymentState == PaymentState.failed) {
-      return const SizedBox.shrink();
-    }
-
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Container(
-                height: 4,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Container(
-                height: 4,
-                decoration: BoxDecoration(
-                  color: _paymentState == PaymentState.processing ? color : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Container(
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Step ${_paymentState == PaymentState.processing ? '2' : '1'} of 3',
-          style: appTextTheme.bodySmall?.copyWith(color: Colors.grey),
-        ),
-      ],
-    );
-  }
-
   Widget _buildActionButton(Color color) {
-    // Only show button for failed state, otherwise return empty
+    // Show both Retry and Close buttons for failed state
     if (_paymentState == PaymentState.failed) {
-      return SizedBox(
-        width: double.infinity,
-        child: ElevatedButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: color,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      return Column(
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                if (mounted) {
+                  // Store the callback before popping
+                  final retryCallback = widget.onRetryPayment;
+                  Navigator.of(context).pop();
+                  // Execute callback after popping
+                  if (retryCallback != null) {
+                    retryCallback();
+                  }
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: color,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Retry Payment'),
+            ),
           ),
-          child: const Text('Close'),
-        ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () {
+                if (mounted) {
+                  Navigator.of(context).pop();
+                }
+              },
+              style: OutlinedButton.styleFrom(
+                foregroundColor: color,
+                side: BorderSide(color: color),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Close'),
+            ),
+          ),
+        ],
       );
     }
     return const SizedBox.shrink();

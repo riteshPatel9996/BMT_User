@@ -8,10 +8,13 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../providers/booking_notifier.dart';
 import '../../repositories/task_repository.dart';
 import '../../providers/fetch_booking_confirmed.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'dart:math';
 
 class TaskScheduleModelSheet extends StatefulWidget {
   const TaskScheduleModelSheet({
@@ -42,13 +45,21 @@ class _TaskScheduleModelSheetState extends State<TaskScheduleModelSheet> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
+    if (isDesktopView) {
       return CommonWebModalSheet(
-          child: TaskScheduleContentWeb(
-              isRescheduling: widget.isRescheduling,
-              bookingId: widget.bookingId,
-              currentScheduleTime: widget.currentScheduleTime,
-              scrollController: _scrollController));
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width * 0.35,
+          height: MediaQuery.of(context).size.height * 0.65,
+          child: TaskScheduleWebContent(
+            isRescheduling: widget.isRescheduling,
+            bookingId: widget.bookingId,
+            currentScheduleTime: widget.currentScheduleTime,
+            scrollController: _scrollController,
+          ),
+        ),
+      );
     }
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -599,8 +610,9 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
   }
 }
 
-class TaskScheduleContentWeb extends ConsumerStatefulWidget {
-  const TaskScheduleContentWeb({
+// New Web-specific widget
+class TaskScheduleWebContent extends ConsumerStatefulWidget {
+  const TaskScheduleWebContent({
     required this.scrollController,
     this.isRescheduling = false,
     this.bookingId,
@@ -614,21 +626,20 @@ class TaskScheduleContentWeb extends ConsumerStatefulWidget {
   final DateTime? currentScheduleTime;
 
   @override
-  ConsumerState<TaskScheduleContentWeb> createState() =>
-      _TaskScheduleContentWebState();
+  ConsumerState<TaskScheduleWebContent> createState() =>
+      _TaskScheduleWebContentState();
 }
 
-class _TaskScheduleContentWebState
-    extends ConsumerState<TaskScheduleContentWeb> {
+class _TaskScheduleWebContentState
+    extends ConsumerState<TaskScheduleWebContent> {
   late final DateTime now = DateTime.now();
   late final List<String> timeSlots = _generateTimeSlots();
   late final List<DateTime> dates = _generateDates();
-
   late int selectedDateIndex;
   late int selectedTimeIndex;
   late List<bool> timeSlotEnabled;
-
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  int? _animatingDateIndex;
 
   @override
   void initState() {
@@ -660,47 +671,35 @@ class _TaskScheduleContentWebState
     timeSlotEnabled = _updateTimeSlotStates();
   }
 
-  String _formatTimeForMatching(int hour, int minute) {
-    int displayHour = hour;
-    final String period = hour >= 12 ? 'PM' : 'AM';
-
-    if (hour > 12) {
-      displayHour = hour - 12;
-    } else if (hour == 0) {
-      displayHour = 12;
-    }
-
-    final formattedHour = displayHour.toString().padLeft(2, '0');
-    final formattedMinute = minute.toString().padLeft(2, '0');
-
-    return '$formattedHour:$formattedMinute $period';
-  }
-
-  List<DateTime> _generateDates() {
-    return List.generate(
-      28, // Show dates for 4 weeks
-      (index) => DateTime(now.year, now.month, now.day + index),
-    );
-  }
-
   List<String> _generateTimeSlots() {
     List<String> slots = [];
-    // Start at 9:00 AM (9 hours)
+    // Start at 9:00 AM
     DateTime time = DateTime(2025, 1, 1, 9, 0);
-    // End at 8:00 PM (20 hours)
+    // End at 8:00 PM
     final endTime = DateTime(2025, 1, 1, 20, 0);
 
     while (time.isBefore(endTime) || time.isAtSameMomentAs(endTime)) {
-      // Add time in 12-hour format with leading zeros
       final hour = time.hour > 12 ? time.hour - 12 : time.hour;
       final period = time.hour >= 12 ? 'PM' : 'AM';
-      final formattedHour = hour.toString().padLeft(2, '0');
+      final formattedHour = hour.toString();
       final formattedMinute = time.minute.toString().padLeft(2, '0');
 
       slots.add('$formattedHour:$formattedMinute $period');
       time = time.add(const Duration(minutes: 30));
     }
     return slots;
+  }
+
+  List<DateTime> _generateDates() {
+    return List.generate(
+      28, // Show dates for 4 weeks like mobile version
+      (index) => DateTime(now.year, now.month, now.day + index),
+    );
+  }
+
+  String _getDayName(int weekday) {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return days[weekday - 1];
   }
 
   List<bool> _updateTimeSlotStates() {
@@ -742,10 +741,35 @@ class _TaskScheduleContentWebState
     return enabled;
   }
 
+  String _formatTimeForMatching(int hour, int minute) {
+    int displayHour = hour;
+    final String period = hour >= 12 ? 'PM' : 'AM';
+
+    if (hour > 12) {
+      displayHour = hour - 12;
+    } else if (hour == 0) {
+      displayHour = 12;
+    }
+
+    final formattedHour = displayHour.toString().padLeft(2, '0');
+    final formattedMinute = minute.toString().padLeft(2, '0');
+
+    return '$formattedHour:$formattedMinute $period';
+  }
+
   void _onDateSelected(int index) {
     setState(() {
+      _animatingDateIndex = index;
       selectedDateIndex = index;
       timeSlotEnabled = _updateTimeSlotStates();
+    });
+    
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        setState(() {
+          _animatingDateIndex = null;
+        });
+      }
     });
   }
 
@@ -762,8 +786,6 @@ class _TaskScheduleContentWebState
 
     final selectedTime = timeSlots[selectedTimeIndex];
     final selectedDate = dates[selectedDateIndex];
-
-    // Parse the selected time - Fix parsing logic for "02:00 PM" format
     final timeParts = selectedTime.split(' '); // Split into "02:00" and "PM"
     final timeComponents =
         timeParts[0].split(':'); // Split "02:00" into "02" and "00"
@@ -788,7 +810,6 @@ class _TaskScheduleContentWebState
       minute,
     );
 
-    // If in reschedule mode, handle reschedule API call
     if (widget.isRescheduling) {
       _isLoadingNotifier.value = true;
 
@@ -799,8 +820,6 @@ class _TaskScheduleContentWebState
           _showErrorMessage('New schedule time must be in the future');
           return;
         }
-
-        // Check if the current schedule time is less than 3 hours away
         if (widget.currentScheduleTime != null) {
           final difference =
               widget.currentScheduleTime!.difference(currentTime);
@@ -880,226 +899,218 @@ class _TaskScheduleContentWebState
     );
   }
 
-  String _getDayName(int weekday) {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return days[weekday - 1];
-  }
-
-  String _getFormattedMonth(DateTime date) {
-    return DateFormat('MMMM yyyy').format(date);
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: Colors.white,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: ListView(
-              controller: widget.scrollController,
-              padding: const EdgeInsets.all(16.0),
-              children: [
-                SymmetricPadding(
-                  vertical: 8,
-                  horizontal: 0,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Select your preferred date',
-                        style: appTextTheme.titleMedium?.copyWith(
-                          color: AppColors.primary,
-                        ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Select your preferred date',
+          style: appTextTheme.displayMedium?.copyWith(
+            color: AppColors.primary,
+            fontSize: 24
+          ),
+        ),
+        verticalSpaceMedium,
+        // Date selector
+        SizedBox(
+          height: 85,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: dates.length,
+            itemBuilder: (context, index) {
+              final date = dates[index];
+              final isSelected = index == selectedDateIndex;
+              final isAnimating = _animatingDateIndex == index;
+              
+              return Container(
+                width: 71,
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 5,
+                  vertical: 5,
+                ),
+                child: InkWell(
+                  onTap: () => _onDateSelected(index),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.primary
+                            : const Color(0xFFEBEBEB),
+                        width: 1,
                       ),
-                      verticalSpaceMedium,
-                      // Date selector
-                      SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.11,
-                        child: ListView.builder(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: dates.length,
-                          itemBuilder: (context, index) {
-                            final date = dates[index];
-                            final isSelected = index == selectedDateIndex;
-                            final screenWidth =
-                                MediaQuery.of(context).size.width;
-                            // Calculate square size based on screen dimensions
-                            final itemSize = (screenWidth * 0.1)
-                                .clamp(75.0, 95.0); // 20% of screen width
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 5, vertical: 8),
-                              child: Tooltip(
-                                message: _getFormattedMonth(date),
-                                child: InkWell(
-                                  onTap: () => _onDateSelected(index),
-                                  child: Container(
-                                    width: itemSize, // Square width
-                                    height:
-                                        itemSize, // Square height - exactly same as width
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: isSelected
-                                            ? AppColors.primary
-                                            : const Color(0xFFEBEBEB),
-                                      ),
-                                      color: isSelected
-                                          ? AppColors.primary
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          '${date.day}',
-                                          style: appTextTheme.titleMedium
-                                              ?.copyWith(
-                                            color: isSelected
-                                                ? Colors.white
-                                                : AppColors.secondary,
-                                          ),
-                                        ),
-                                        SizedBox(height: itemSize * 0.1),
-                                        Text(
-                                          _getDayName(date.weekday),
-                                          style:
-                                              appTextTheme.titleSmall?.copyWith(
-                                            color: isSelected
-                                                ? Colors.white
-                                                : const Color(0xffCACACA),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      verticalSpaceMedium,
-                      const Divider(color: AppColors.secondary),
-                      verticalSpaceMedium,
-                      Text(
-                        'Select task start time',
-                        style: appTextTheme.titleMedium?.copyWith(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      verticalSpaceMedium,
-                      Container(
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height * 0.4,
-                        ),
-                        child: GridView.builder(
-                          shrinkWrap: true,
-                          physics: const BouncingScrollPhysics(),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 4,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 8,
-                            childAspectRatio: 2,
+                      color: isSelected ? AppColors.primary : Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        if (isSelected)
+                          BoxShadow(
+                            color: AppColors.primary.withOpacity(0.2),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
                           ),
-                          itemCount: timeSlots.length,
-                          itemBuilder: (context, index) {
-                            final isEnabled = timeSlotEnabled[index];
-                            final isSelected = index == selectedTimeIndex;
-                            return InkWell(
-                              onTap: isEnabled
-                                  ? () => _onTimeSelected(index)
-                                  : null,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? AppColors.primary
-                                        : const Color(0xFFEBEBEB),
-                                  ),
-                                  color: !isEnabled
-                                      ? Colors.grey.withOpacity(0.3)
-                                      : isSelected
-                                          ? AppColors.primary.withOpacity(0.1)
-                                          : Colors.white,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    timeSlots[index],
-                                    style: appTextTheme.titleSmall?.copyWith(
-                                      color: !isEnabled
-                                          ? Colors.grey.withOpacity(0.7)
-                                          : isSelected
-                                              ? AppColors.primary
-                                              : Colors.black54,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '${date.day}',
+                          style: appTextTheme.titleMedium?.copyWith(
+                            fontSize: 24,
+                            color: isSelected
+                                ? Colors.white
+                                : AppColors.secondary,
+                          ),
                         ),
-                      ),
-                      // Add padding at the bottom to ensure content doesn't get hidden behind the button
-                      const SizedBox(height: 80),
-                    ],
+                        verticalSpaceSmall,
+                        Text(
+                          _getDayName(date.weekday),
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: isSelected
+                                ? Colors.white
+                                : const Color(0xffCACACA),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ],
-            ),
+              )
+              .animate(
+                onPlay: (controller) => controller.loop(count: 1),
+              )
+              .scaleXY(
+                begin: 1,
+                end: 1.02,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+              )
+              .then()
+              .scaleXY(
+                begin: 1.02,
+                end: 1,
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeInCubic,
+              )
+              .animate(
+                target: isAnimating ? 1 : 0,
+              )
+              .moveY(
+                begin: 0,
+                end: -4,
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeOutCubic,
+              )
+              .then()
+              .moveY(
+                begin: -4,
+                end: 0,
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeInCubic,
+              );
+            },
           ),
-          // Fixed bottom button
-          SymmetricPadding(
-            vertical: 24,
-            child: SizedBox(
-              width: double.infinity,
-              child: ValueListenableBuilder<bool>(
-                  valueListenable: _isLoadingNotifier,
-                  builder: (context, isLoading, _) {
-                    return ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+        ),
+        verticalSpaceMedium,
+        const Divider(
+          height: 0,
+          color: Color(0xFFEBEBEB),
+        ),
+        verticalSpaceMedium,
+        Text(
+          'Select task start time',
+          style: appTextTheme.displayMedium
+              ?.copyWith(color: AppColors.primary, fontSize: 24),
+        ),
+        verticalSpaceMedium,
+        Expanded(
+          child: SingleChildScrollView(
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 5,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 12,
+                childAspectRatio: 2.5,
+              ),
+              itemCount: timeSlots.length,
+              itemBuilder: (context, index) {
+                final isEnabled = timeSlotEnabled[index];
+                final isSelected = index == selectedTimeIndex;
+                return InkWell(
+                  onTap: isEnabled ? () => _onTimeSelected(index) : null,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.primary
+                            : const Color(0xFFEBEBEB),
+                        width: 1,
                       ),
-                      onPressed: (selectedTimeIndex >= 0 && !isLoading)
-                          ? _onProceed
-                          : null,
-                      child: isLoading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2.0,
-                              ),
-                            )
-                          : Text(
-                              widget.isRescheduling
-                                  ? 'Reschedule Task'
-                                  : 'Proceed',
-                              style: appTextTheme.bodyMedium?.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                    );
-                  }),
+                      color: !isEnabled
+                          ? const Color(0xFFF5F5F5)
+                          : isSelected
+                              ? AppColors.primary.withOpacity(0.1)
+                              : Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                        child: Text(timeSlots[index],
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                              color: !isEnabled
+                                  ? Colors.grey.withOpacity(0.7)
+                                  : isSelected
+                                      ? AppColors.primary
+                                      : AppColors.secondary,
+                            ))),
+                  ),
+                );
+              },
             ),
           ),
-        ],
-      ),
+        ),
+        verticalSpaceMedium,
+        SizedBox(
+          width: double.infinity,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _isLoadingNotifier,
+            builder: (context, isLoading, _) {
+              return ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                onPressed:
+                    (selectedTimeIndex >= 0 && !isLoading) ? _onProceed : null,
+                child: isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.0,
+                        ),
+                      )
+                    : Text(
+                        widget.isRescheduling ? 'Reschedule Task' : 'Proceed',
+                        style: appTextTheme.displayMedium
+                            ?.copyWith(color: Colors.white, fontSize: 24),
+                      ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
