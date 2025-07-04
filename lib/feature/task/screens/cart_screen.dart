@@ -579,29 +579,29 @@ class PaymentButton extends StatelessWidget {
                 ? const SizedBox.shrink()
                 : Row(
                     children: [
-                      SvgPicture.asset(SvgPaths.visaColor),
+                      // SvgPicture.asset(SvgPaths.visaColor),
                       horizontalSpaceSmall,
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Pay ₹${bookingData.priceBreakdown?.toPay ?? '0'} using",
+                            "Pay ₹${bookingData.priceBreakdown?.toPay ?? '0'}",
                             style: appTextTheme.headlineSmall
                                 ?.copyWith(fontSize: 16, color: Colors.black),
                           ),
-                          Row(
-                            children: [
-                              Text("DBS Debit",
-                                  style: appTextTheme.displaySmall?.copyWith(
-                                      fontSize: 14, color: AppColors.secondary)),
-                              const Icon(
-                                Icons.keyboard_arrow_up,
-                              )
-                            ],
-                          ),
-                          Text("**** 3448",
-                              style: appTextTheme.displaySmall?.copyWith(
-                                  fontSize: 14, color: AppColors.secondary))
+                          // Row(
+                          //   children: [
+                          //     Text("DBS Debit",
+                          //         style: appTextTheme.displaySmall?.copyWith(
+                          //             fontSize: 14, color: AppColors.secondary)),
+                          //     const Icon(
+                          //       Icons.keyboard_arrow_up,
+                          //     )
+                          //   ],
+                          // ),
+                          // Text("**** 3448",
+                          //     style: appTextTheme.displaySmall?.copyWith(
+                          //         fontSize: 14, color: AppColors.secondary))
                         ],
                       ),
                     ],

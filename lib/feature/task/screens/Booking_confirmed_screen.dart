@@ -171,6 +171,8 @@ class _BookingConfirmedScreenState
             bookingDetails: bookingDetails,
           ),
           verticalSpaceMedium,
+          const ClubCard(),
+          verticalSpaceMedium,
           widget.isPackage
               ? const SizedBox.shrink()
               : Container(
