@@ -21,7 +21,8 @@ class WebCartPage extends StatelessWidget {
       required this.isFromPackage,
       required this.optionId,
       required this.packageId,
-      required this.canEditAddons});
+      required this.canEditAddons,
+      this.packageBookingId});
   final bool isLoading;
   final ServiceModel service;
   final int categoryId;
@@ -29,6 +30,7 @@ class WebCartPage extends StatelessWidget {
   final bool isFromPackage;
   final int? packageId;
   final bool canEditAddons;
+  final int? packageBookingId;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +53,8 @@ class WebCartPage extends StatelessWidget {
                           isFromPackage: isFromPackage,
                           optionId: optionId,
                           packageId: packageId,
-                          canEditAddons: canEditAddons),
+                          canEditAddons: canEditAddons,
+                          packageBookingId: packageBookingId),
                       verticalSpaceLarge100,
                       verticalSpaceLarge200,
                       const AppPromotion(),

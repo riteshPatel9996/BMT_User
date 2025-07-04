@@ -14,6 +14,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
+import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:bookmytask/feature/task/widgets/booking_confimation_section.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/task/widgets/club_card_task.dart';
@@ -141,11 +142,13 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     final breakdownPrice = bookingData.priceBreakdown;
     final hasNote = bookingData.notes != null && bookingData.notes!.isNotEmpty;
     final isLoading = ref.watch(isLoadingProvider);
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    final isTablet = ResponsiveBreakpoints.of(context).between(MOBILE, DESKTOP);
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: kIsWeb
+        child: isDesktop
             ? WebCartPage(
                 canEditAddons: widget.canEditAddons,
                 isLoading: isLoading,
@@ -153,7 +156,9 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                 categoryId: widget.categoryId,
                 isFromPackage: widget.isFromPackage,
                 optionId: widget.optionId,
-                packageId: widget.packageId)
+                packageId: widget.packageId,
+                packageBookingId: widget.packageBookingId,
+              )
             : isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : Column(
@@ -445,7 +450,7 @@ class TaskDetailsListtile extends ConsumerWidget {
                                   builder: (context) => CommonWebModalSheet(
                                     child: IntrinsicWidth(
                                       child: IntrinsicHeight(
-                                        child: AddTaskModelSheet(
+                                        child: AddTaskWebModelSheet(
                                           service: service,
                                           isYourTaskList: true,
                                           currentAddons: bookingData.addons,

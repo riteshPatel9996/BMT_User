@@ -348,7 +348,6 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                                 .totalMembershipDiscountAvailed
                                             : data.pricingBreakdown
                                                 .totalNonMembershipDiscountAvailed;
-
                                         if (discountAmount != null &&
                                             discountAmount > 0) {
                                           if (isMembershipDiscount) {
@@ -508,12 +507,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                              data.pricingBreakdown.discounts
-                                                          ?.any((discount) =>
-                                                              discount
-                                                                  .isMembershipDiscount ==
-                                                              true) ??
-                                                      false
+                                              data.pricingBreakdown.discounts?.any((discount) =>discount.isMembershipDiscount ==true) ??false
                                                   ? 'BMT Club discount'
                                                   : 'General discount',
                                               style: appTextTheme.titleSmall),
@@ -675,7 +669,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
             // OTP container - show based on booking status
             bookingConfirmDetails.when(
               data: (data) {
-                // Only show OTP container if booking is not cancelled 
+                // Only show OTP container if booking is not cancelled
                 if (_isBookingCancelled(data.status)) {
                   return const SizedBox.shrink();
                 }
@@ -870,11 +864,12 @@ class AdditionalAddonsVerification extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Check if there's a payment action required
-    final hasPaymentAction = actions.any((action) =>
-        action.actionType == 'payment_required');
-        
+    final hasPaymentAction =
+        actions.any((action) => action.actionType == 'payment_required');
+
     // Check if there are any pending payments based on action status
-    final isPaymentPending = hasPaymentAction && actions.any((action) => action.status == 'pending');
+    final isPaymentPending =
+        hasPaymentAction && actions.any((action) => action.status == 'pending');
 
     final hasOtpPending = actions.any((action) =>
         action.actionType == 'otp_verification_pending' &&

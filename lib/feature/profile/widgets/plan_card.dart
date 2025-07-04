@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
+import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details_web.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
@@ -19,7 +20,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../model/rating_model.dart';
-
 
 class PlanBookingCard extends ConsumerStatefulWidget {
   const PlanBookingCard({required this.planBooking, super.key});
@@ -256,12 +256,21 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
       children: [
         OutlinedButton(
           onPressed: () {
-            Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => PlanDetailsPage(
-                          packageBookingId: widget.planBooking.id ?? 0,
-                        )));
+            if (isDesktop) {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => PlanDetailsWebPage(
+                            userPackage: widget.planBooking,
+                          )));
+            } else {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => PlanDetailsPage(
+                            packageBookingId: widget.planBooking.id ?? 0,
+                          )));
+            }
           },
           style: ElevatedButton.styleFrom(
             side: const BorderSide(color: AppColors.primary),
@@ -360,7 +369,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                       child: AddTaskModelSheet(
                         service: service,
                         isYourTaskList: false,
-                        categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                        categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ?
                                   widget.planBooking.package!.categoryIds!.first : 1,
                         packageId: widget.planBooking.package!.id,
                         packageBookingId: isRenew ? null : widget.planBooking.id,
@@ -379,7 +388,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 builder: (context) => AddTaskModelSheet(
                   service: service,
                   isYourTaskList: false,
-                  categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                  categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ?
                             widget.planBooking.package!.categoryIds!.first : 1,
                   packageId: widget.planBooking.package!.id,
                   packageBookingId: isRenew ? null : widget.planBooking.id,
@@ -411,7 +420,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                         canEditAddons: true,
                         packageId: widget.planBooking.package!.id ?? (true ? service.id : null),
                         isFromPackage: true,
-                        categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                        categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ?
                                   widget.planBooking.package!.categoryIds!.first : 1,
                         packageBookingId: null,
                         isPackageServiceBooking: false,
@@ -440,7 +449,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                         canEditAddons: true,
                         packageId: widget.planBooking.package!.id ?? (true ? service.id : null),
                         isFromPackage: false,
-                        categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                        categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ?
                                   widget.planBooking.package!.categoryIds!.first : 1,
                         packageBookingId: widget.planBooking.id,
                         isPackageServiceBooking: true,
@@ -472,7 +481,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                       canEditAddons: false,
                       packageId: widget.planBooking.package!.id ?? (true ? service.id : null),
                       isFromPackage: true,
-                      categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                      categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ?
                                 widget.planBooking.package!.categoryIds!.first : 1,
                       packageBookingId: null,
                       isPackageServiceBooking: false,
@@ -500,7 +509,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                       canEditAddons: false,
                       packageId: widget.planBooking.package!.id ?? (true ? service.id : null),
                       isFromPackage: false,
-                      categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                      categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ?
                                 widget.planBooking.package!.categoryIds!.first : 1,
                       packageBookingId: widget.planBooking.id,
                       isPackageServiceBooking: true,
@@ -524,12 +533,12 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
           );
           
           await ref.read(taskServiceProvider).updatePriceBreakdown(
-            serviceId: service.id.toString(),
-            optionId: null,
-            isFromPackage: true,
-            packageId: widget.planBooking.package!.id,
-            isPackageServiceBooking: false,
-          );
+                serviceId: service.id.toString(),
+                optionId: null,
+                isFromPackage: true,
+                packageId: widget.planBooking.package!.id,
+                isPackageServiceBooking: false,
+              );
 
           if (mounted) {
             Navigator.push(
@@ -541,7 +550,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                   canEditAddons: false,
                   packageId: widget.planBooking.package!.id,
                   isFromPackage: true,
-                  categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ? 
+                  categoryId: widget.planBooking.package!.categoryIds?.isNotEmpty == true ?
                             widget.planBooking.package!.categoryIds!.first : 1,
                   packageBookingId: null,
                   isPackageServiceBooking: false,

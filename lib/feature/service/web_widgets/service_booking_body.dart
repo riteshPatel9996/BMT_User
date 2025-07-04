@@ -34,13 +34,15 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
       required this.isFromPackage,
       this.optionId,
       this.packageId,
-      required this.canEditAddons});
+      required this.canEditAddons,
+      this.packageBookingId});
   final ServiceModel service;
   final int categoryId;
   final int? optionId;
   final bool isFromPackage;
   final int? packageId;
   final bool canEditAddons;
+  final int? packageBookingId;
 
   @override
   ConsumerState<ServiceBookingBody> createState() => _ServiceBookingBodyState();
@@ -98,7 +100,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.service.type != "PACKAGE") verticalStepTracker(),
+        if (isFromPackage == false) verticalStepTracker(),
         horizontalSpaceRegular,
         Expanded(
             child: DetailsForBooking(
@@ -107,6 +109,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           optionId,
           isFromPackage,
           packageId,
+          widget.packageBookingId,
         )),
         horizontalSpaceMedium,
         Expanded(child: serviceBookingInfo(isMobile, service, canEditAddons)),
@@ -427,13 +430,14 @@ class TaskInfoCard extends StatelessWidget {
 
 class DetailsForBooking extends ConsumerStatefulWidget {
   const DetailsForBooking(this.categoryId, this.service, this.optionId,
-      this.isFromPackage, this.packageId,
+      this.isFromPackage, this.packageId, this.packageBookingId,
       {super.key});
   final int categoryId;
   final ServiceModel? service;
   final int? optionId;
   final bool isFromPackage;
   final int? packageId;
+  final int? packageBookingId;
 
   @override
   ConsumerState<DetailsForBooking> createState() => _DetailsForBookingState();
@@ -449,6 +453,7 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
           optionId: widget.optionId,
           isFromPackage: widget.isFromPackage,
           packageId: widget.packageId,
+          packageBookingId: widget.packageBookingId,
         );
     ref.read(isLoadingBookingProvider.notifier).state = false;
     if (bookingId != null) {
@@ -469,7 +474,7 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
     final isLoading = ref.watch(isLoadingBookingProvider);
     return Column(
       children: [
-        if (widget.service?.type != "PACKAGE") ...[
+        if (widget.isFromPackage == false) ...[
           TaskInfoCard(
               icon: Icons.person_outline_outlined,
               title: "Booking for",
@@ -542,7 +547,8 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
                     builder: (dialogContext) =>
                         Builder(builder: (builderContext) {
                           final isTablet =
-                              ResponsiveBreakpoints.of(builderContext) .smallerThan(DESKTOP);
+                              ResponsiveBreakpoints.of(builderContext)
+                                  .smallerThan(DESKTOP);
                           return const TaskScheduleModelSheet();
                         }));
               }),
@@ -552,26 +558,25 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
           icon: Icons.account_balance_wallet_rounded,
           isPay: true,
           widget: GestureDetector(
-            onTap: bookingData.taskSchedule != null ||
-                    widget.service?.type == "PACKAGE"
+            onTap: bookingData.taskSchedule != null || widget.isFromPackage
                 ? _handleBookTask
                 : null,
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: bookingData.taskSchedule != null ||
-                      widget.service?.type == "PACKAGE"
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      gradient: const LinearGradient(
-                        colors: [Color(0xff61007D), Color(0xffB000E3)],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ))
-                  : BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: AppColors.thirdColor,
-                    ),
+              decoration:
+                  bookingData.taskSchedule != null || widget.isFromPackage
+                      ? BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xff61007D), Color(0xffB000E3)],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ))
+                      : BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: AppColors.thirdColor,
+                        ),
               child: Center(
                   child: isLoading
                       ? const SizedBox(

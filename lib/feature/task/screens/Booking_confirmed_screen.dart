@@ -31,6 +31,28 @@ class BookingConfirmedScreen extends ConsumerStatefulWidget {
 
 class _BookingConfirmedScreenState
     extends ConsumerState<BookingConfirmedScreen> {
+  @override
+  Widget build(BuildContext context) {
+    return BookingConfirmationContent(
+      bookingId: widget.bookingId,
+      isPackage: widget.isPackage,
+    );
+  }
+}
+
+class BookingConfirmationContent extends ConsumerStatefulWidget {
+  const BookingConfirmationContent(
+      {super.key, required this.bookingId, required this.isPackage});
+  final int? bookingId;
+  final bool isPackage;
+
+  @override
+  ConsumerState<BookingConfirmationContent> createState() =>
+      _BookingConfirmationContentState();
+}
+
+class _BookingConfirmationContentState
+    extends ConsumerState<BookingConfirmationContent> {
   bool _isExpanded = false;
 
   @override
@@ -39,7 +61,6 @@ class _BookingConfirmedScreenState
         ref.watch(bookingConfirmedProvider(widget.bookingId ?? 0));
     final packageBookingConfirmDetails =
         ref.watch(packageBookingConfirmedProvider(widget.bookingId ?? 0));
-
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -54,8 +75,7 @@ class _BookingConfirmedScreenState
                             packageDetails: details);
                       },
                       error: (er, st) => Text(er.toString()),
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()))
+                      loading: () =>const Center(child: CircularProgressIndicator()))
                   : bookingConfirmDetails.when(
                       data: (details) {
                         return bookingBody(
@@ -697,20 +717,24 @@ class TaskDetailsCard extends StatelessWidget {
                             color: const Color(0xFF6A6A6A),
                           ),
                         ),
-                        isPackage? const SizedBox.shrink() :  Text(
-                          ' | ',
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            color: const Color(0xFF6A6A6A),
-                          ),
-                        ),
-                        isPackage? const SizedBox.shrink() :   Text(
-                          isPackage
-                              ? '${packageDetails?.package?.averageServiceDuration.toString() ?? ""} hour'
-                              : '${bookingDetails?.service?.finalPrice ?? 1} hour',
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            color: const Color(0xFF6A6A6A),
-                          ),
-                        ),
+                        isPackage
+                            ? const SizedBox.shrink()
+                            : Text(
+                                ' | ',
+                                style: appTextTheme.headlineSmall?.copyWith(
+                                  color: const Color(0xFF6A6A6A),
+                                ),
+                              ),
+                        isPackage
+                            ? const SizedBox.shrink()
+                            : Text(
+                                isPackage
+                                    ? '${packageDetails?.package?.averageServiceDuration.toString() ?? ""} hour'
+                                    : '${bookingDetails?.service?.finalPrice ?? 1} hour',
+                                style: appTextTheme.headlineSmall?.copyWith(
+                                  color: const Color(0xFF6A6A6A),
+                                ),
+                              ),
                       ],
                     ),
                   ],

@@ -10,6 +10,7 @@ import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
+import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/payment_processing_widget.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
@@ -128,8 +129,8 @@ class TaskService {
       // For question-based services without optionId, show questions first
       if ((service.pricingType == "QUESTION_BASED" ||
           (service.type == "PACKAGE" &&
-              service.packageSubtype == "LINKED_TO_SERVICE")) && 
-          optionId == null && 
+              service.packageSubtype == "LINKED_TO_SERVICE")) &&
+          optionId == null &&
           !isPackageServiceBooking) {
         ref.read(bookingProvider.notifier).reset();
 
@@ -144,7 +145,7 @@ class TaskService {
           }
 
           ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
-          
+
           // Show questions sheet - it will handle navigation
           if (kIsWeb) {
             showDialog(
@@ -190,7 +191,7 @@ class TaskService {
       } else {
         // For non-question based services or services with optionId, check addons first
         final hasAddons = !(await shouldSkipAddOnsStep(service));
-        
+
         if (hasAddons) {
           // Show AddTaskModelSheet - it will handle navigation to cart
           if (kIsWeb) {
@@ -375,6 +376,7 @@ class TaskService {
       }
 
       if (bookingId != null) {
+
         bool isZeroPriceBooking = false;
         final toPay = bookingData.priceBreakdown?.toPay;
         if (toPay == null) {
@@ -386,16 +388,16 @@ class TaskService {
           final toPayNum = double.tryParse(toPayStr);
           isZeroPriceBooking = toPayNum != null && toPayNum <= 0;
         }
-        
         if (isZeroPriceBooking) {
           ref.read(bookingProvider.notifier).reset();
           ref.invalidate(fetchAllServiceBookingProvider);
 
           if (kIsWeb) {
-            navigator.pushReplacement(
+            Navigator.pushReplacement(
+              context,
               MaterialPageRoute(
                 builder: (context) => WebBookingConfirmationScreen(
-                  isComeFromBookingDetailConfirmation: true,
+                  isComeFromBookingDetailConfirmation: false,
                   bookingId: bookingId,
                   isPackage: isFromPackage,
                 ),
@@ -468,21 +470,11 @@ class TaskService {
     required int? packageId,
   }) async {
     try {
-      print('updatePriceBreakdown params:');
-      print('serviceId: $serviceId');
-      print('optionId: $optionId');
-      print('isFromPackage: $isFromPackage');
-      print('isPackageServiceBooking: $isPackageServiceBooking');
-      print('packageId: $packageId');
-
       final bookingData = ref.read(bookingProvider);
       final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
 
-      print('addonIds: $addonIds');
-
       BreakDownPrice breakdown;
       if (isFromPackage && packageId != null) {
-        print('Using PACKAGE type');
         breakdown = await ref.read(breakdownPriceProvider((
           packageId.toString(), // Use packageId as serviceId for normal package booking
           addonIds.isEmpty ? [] : addonIds,
@@ -503,7 +495,6 @@ class TaskService {
           packageId.toString()
         )).future);
       } else {
-        print('Using SERVICE type');
         breakdown = await ref.read(breakdownPriceProvider((
           serviceId ?? '',
           addonIds.isEmpty ? [] : addonIds,
