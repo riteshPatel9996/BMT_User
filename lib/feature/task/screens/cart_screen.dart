@@ -242,14 +242,12 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                   verticalSpaceRegular,
 
                                   // Hide BillingSection if isPackageServiceBooking is true and pricing is 0
-                                  (widget.isPackageServiceBooking &&
-                                          (breakdownPrice?.toPay == null ||
-                                              (breakdownPrice?.toPay ?? 0) <=
-                                                  0))
+                                  (widget.isPackageServiceBooking && 
+                                   (breakdownPrice?.toPay == null || (breakdownPrice?.toPay ?? 0) <= 0))
                                       ? const SizedBox.shrink()
                                       : BillingSection(
-                                          breakDownPrice: breakdownPrice ??
-                                              BreakDownPrice(),
+                                          breakDownPrice:
+                                              breakdownPrice ?? BreakDownPrice(),
                                         ),
                                   verticalSpaceRegular,
                                 ],
@@ -518,7 +516,7 @@ class TaskDetailsListtile extends ConsumerWidget {
                 ),
               ),
               Text(
-                service?.price != null && service!.price! > 0
+                service?.price != null && service!.price! > 0 
                     ? '₹${service!.price!.toInt()}'
                     : '',
                 style: appTextTheme.headlineSmall
@@ -560,9 +558,9 @@ class PaymentButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shouldHidePaymentRow = isPackageServiceBooking &&
-        (bookingData.priceBreakdown?.toPay == null ||
-            (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
+    final shouldHidePaymentRow = isPackageServiceBooking && 
+                                (bookingData.priceBreakdown?.toPay == null || 
+                                 (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
 
     return Container(
         width: double.infinity,
@@ -586,37 +584,36 @@ class PaymentButton extends StatelessWidget {
                 ? const SizedBox.shrink()
                 : Row(
                     children: [
-                      SvgPicture.asset(SvgPaths.visaColor),
+                      // SvgPicture.asset(SvgPaths.visaColor),
                       horizontalSpaceSmall,
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Pay ₹${bookingData.priceBreakdown?.toPay ?? '0'} using",
+                            "Pay ₹${bookingData.priceBreakdown?.toPay ?? '0'}",
                             style: appTextTheme.headlineSmall
                                 ?.copyWith(fontSize: 16, color: Colors.black),
                           ),
-                          Row(
-                            children: [
-                              Text("DBS Debit",
-                                  style: appTextTheme.displaySmall?.copyWith(
-                                      fontSize: 14,
-                                      color: AppColors.secondary)),
-                              const Icon(
-                                Icons.keyboard_arrow_up,
-                              )
-                            ],
-                          ),
-                          Text("**** 3448",
-                              style: appTextTheme.displaySmall?.copyWith(
-                                  fontSize: 14, color: AppColors.secondary))
+                          // Row(
+                          //   children: [
+                          //     Text("DBS Debit",
+                          //         style: appTextTheme.displaySmall?.copyWith(
+                          //             fontSize: 14, color: AppColors.secondary)),
+                          //     const Icon(
+                          //       Icons.keyboard_arrow_up,
+                          //     )
+                          //   ],
+                          // ),
+                          // Text("**** 3448",
+                          //     style: appTextTheme.displaySmall?.copyWith(
+                          //         fontSize: 14, color: AppColors.secondary))
                         ],
                       ),
                     ],
                   ),
             // !shouldHidePaymentRow?  const SizedBox.shrink() :  const Spacer()  ,
             Flexible(
-              fit: shouldHidePaymentRow ? FlexFit.tight : FlexFit.loose,
+              fit:shouldHidePaymentRow? FlexFit.tight: FlexFit.loose,
               child: ValueListenableBuilder<bool>(
                   valueListenable: isLoadingNotifier,
                   builder: (context, isLoading, _) {

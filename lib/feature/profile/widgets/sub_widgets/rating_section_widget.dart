@@ -84,7 +84,7 @@ class RatingSectionWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Rate your experience',
+                (displayRating == 0.0)? 'Rate your experience' :"You’ve rated",
                 style: appTextTheme.titleSmall?.copyWith(
                     color: AppColors.primary,
                     fontSize: isDeskTop == true ? 18 : 14),

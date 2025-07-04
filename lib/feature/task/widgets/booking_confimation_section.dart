@@ -14,6 +14,7 @@ import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class BookingConfirmationSection extends ConsumerWidget {
   const BookingConfirmationSection({super.key});
@@ -50,6 +51,7 @@ class BookingConfirmationSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final bookingData = ref.watch(bookingProvider);
 
     return Column(
@@ -143,11 +145,24 @@ class BookingConfirmationSection extends ConsumerWidget {
                       ),
                     ],
                   ), () {
-                showModalBottomSheet(
+                // showModalBottomSheet(
+                //     context: context,
+                //     isScrollControlled: true,
+                //     backgroundColor: Colors.transparent,
+                //     builder: (context) => const TaskScheduleModelSheet());
+
+                if (isDesktopView) {
+                  showDialog(
                     context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) => const TaskScheduleModelSheet());
+                    builder: (context) => const TaskScheduleModelSheet()
+                  );
+                } else {
+                  showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => const TaskScheduleModelSheet());
+                }
               }),
             ],
           ),

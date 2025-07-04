@@ -8,6 +8,7 @@ import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../providers/fetch_addons_provider.dart';
 import '../models/addons_model.dart';
+import '../service/task_service.dart';
 
 class AddTaskModelSheet extends StatelessWidget {
   const AddTaskModelSheet(
@@ -18,6 +19,7 @@ class AddTaskModelSheet extends StatelessWidget {
       this.packageId,
       this.packageBookingId,
       this.isPackageServiceBooking = false,
+      this.optionId,
       super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
@@ -26,6 +28,7 @@ class AddTaskModelSheet extends StatelessWidget {
   final int? packageId;
   final int? packageBookingId;
   final bool isPackageServiceBooking;
+  final int? optionId;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +43,7 @@ class AddTaskModelSheet extends StatelessWidget {
           packageId: packageId,
           packageBookingId: packageBookingId,
           isPackageServiceBooking: isPackageServiceBooking,
+          optionId: optionId,
         ),
       );
     }
@@ -91,6 +95,7 @@ class AddTaskModelSheet extends StatelessWidget {
                     packageId: packageId,
                     packageBookingId: packageBookingId,
                     isPackageServiceBooking: isPackageServiceBooking,
+                    optionId: optionId,
                   ),
                 ),
               ],
@@ -112,6 +117,7 @@ class AddTaskDetails extends ConsumerStatefulWidget {
       this.packageId,
       this.packageBookingId,
       this.isPackageServiceBooking = false,
+      this.optionId,
       super.key});
   final bool isYourTaskList;
   final ServiceModel? service;
@@ -121,6 +127,7 @@ class AddTaskDetails extends ConsumerStatefulWidget {
   final int? packageId;
   final int? packageBookingId;
   final bool isPackageServiceBooking;
+  final int? optionId;
 
   @override
   ConsumerState<AddTaskDetails> createState() => _AddTaskDetailsState();
@@ -374,45 +381,51 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
 
   // Handle button action for both confirm and add task modes
   Future<void> _handleButtonAction() async {
-    _isLoadingNotifier.value = true;
+    print('\n_handleButtonAction params:');
+    print('service.id: ${widget.service?.id}');
+    print('service.type: ${widget.service?.type}');
+    print('packageId: ${widget.packageId}');
+    print('packageBookingId: ${widget.packageBookingId}');
+    print('isPackageServiceBooking: ${widget.isPackageServiceBooking}');
+    print('optionId: ${widget.optionId}');
 
+    _isLoadingNotifier.value = true;
     try {
       if (widget.isYourTaskList) {
-        // For YourTaskList, return the selected addons for processing
+        // For YourTaskList mode, just return the selected addons
         _isLoadingNotifier.value = false;
-        Navigator.pop(context, tempSelectedAddons); // Return selected addons
+        Navigator.pop(context, tempSelectedAddons);
       } else {
-        // Close the modal sheet first
-        Navigator.pop(context);
+        // For regular mode, update price breakdown and navigate to cart
+        await ref.read(taskServiceProvider).updatePriceBreakdown(
+          serviceId: widget.service?.id.toString(),
+          optionId: widget.optionId,
+          isFromPackage: !widget.isPackageServiceBooking && widget.service?.type == "PACKAGE",
+          packageId: widget.packageId,
+          isPackageServiceBooking: widget.isPackageServiceBooking,
+        );
 
-        // Reset loading state before navigation
-        _isLoadingNotifier.value = false;
-
-        // Check if this is a package type
-        final isPackage = widget.service?.type == "PACKAGE";
-
-        // Navigate to YourTaskList with selected addons
-        if (context.mounted) {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => CartPage(
-                        service: widget.service,
-                        selectedAddons: tempSelectedAddons,
-                        canEditAddons: true, // Addons are available for editing
-                        packageId: widget.packageId ?? (isPackage ? widget.service?.id : null),
-                        isFromPackage: isPackage,
-                        categoryId: widget.categoryId,
-                        packageBookingId: widget.packageBookingId,
-                        isPackageServiceBooking: widget.isPackageServiceBooking,
-                      )));
-        }
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CartPage(
+              optionId: widget.optionId,
+              service: widget.service,
+              selectedAddons: tempSelectedAddons,
+              canEditAddons: true,
+              packageId: widget.packageId,
+              isFromPackage: !widget.isPackageServiceBooking && widget.service?.type == "PACKAGE",
+              categoryId: widget.categoryId,
+              packageBookingId: widget.packageBookingId,
+              isPackageServiceBooking: widget.isPackageServiceBooking,
+            ),
+          ),
+        );
       }
     } catch (e) {
       print('Error handling button action: $e');
       _isLoadingNotifier.value = false;
-
-      // If in YourTaskList mode, still return addons even on error
       if (widget.isYourTaskList) {
         Navigator.pop(context, tempSelectedAddons);
       }
