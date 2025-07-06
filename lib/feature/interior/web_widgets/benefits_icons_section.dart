@@ -72,7 +72,8 @@ class BenefitsIconsSection extends StatelessWidget {
         child: Row(
           children: [
             Transform.scale(
-              scale: 0.85,              child: SvgPicture.asset(
+              scale: 0.85,
+              child: SvgPicture.asset(
                 icon,
                 height: 60,
                 width: 60,
@@ -86,16 +87,13 @@ class BenefitsIconsSection extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: appTextTheme.bodyMedium?.copyWith(
-                    fontSize: 18,
-                    color: AppColors.secondary
-                  ),
+                  style: appTextTheme.bodyMedium
+                      ?.copyWith(fontSize: 18, color: AppColors.secondary),
                 ),
                 Text(
                   subtitle,
-                  style: appTextTheme.bodyMedium?.copyWith(
-                      fontSize: 18,
-                      color: AppColors.secondary                ),
+                  style: appTextTheme.bodyMedium
+                      ?.copyWith(fontSize: 18, color: AppColors.secondary),
                 ),
               ],
             ),

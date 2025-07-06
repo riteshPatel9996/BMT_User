@@ -30,7 +30,7 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: BmtClubRoute.page),
         AutoRoute(page: YourBookingPlaneRoute.page),
         AutoRoute(page: BookingDetailsRoute.page),
-        AutoRoute(page: PlanDetailsRoute.page),
+        AutoRoute(page: PlanDetailsWebRoute.page),
         AutoRoute(page: AboutRoute.page),
         AutoRoute(page: HelloBMTRoute.page),
         AutoRoute(page: BMTGoalsRoute.page),

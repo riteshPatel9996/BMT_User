@@ -7,6 +7,7 @@ import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/screens/package_booking_service_list_Page.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
@@ -130,7 +131,7 @@ class _DynamicQuestionnaireWidgetState
                   builder: (context) => CommonWebModalSheet(
                     child: IntrinsicWidth(
                       child: IntrinsicHeight(
-                        child: AddTaskModelSheet(
+                        child: AddTaskWebModelSheet(
                           service: widget.service,
                           isYourTaskList: false,
                           categoryId: widget.categoryId,

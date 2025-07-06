@@ -158,6 +158,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                 optionId: widget.optionId,
                 packageId: widget.packageId,
                 packageBookingId: widget.packageBookingId,
+                isPackageServiceBooking: widget.isPackageServiceBooking,
               )
             : isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -242,8 +243,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                   verticalSpaceRegular,
 
                                   // Hide BillingSection if isPackageServiceBooking is true and pricing is 0
-                                  (widget.isPackageServiceBooking && 
-                                   (breakdownPrice?.toPay == null || (breakdownPrice?.toPay ?? 0) <= 0))
+                                  (widget.isPackageServiceBooking && (breakdownPrice?.toPay == null || (breakdownPrice?.toPay ?? 0) <= 0))
                                       ? const SizedBox.shrink()
                                       : BillingSection(
                                           breakDownPrice:
