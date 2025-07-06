@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
@@ -35,7 +36,8 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
       this.optionId,
       this.packageId,
       required this.canEditAddons,
-      this.packageBookingId});
+      this.packageBookingId,
+      required this.isPackageServiceBooking});
   final ServiceModel service;
   final int categoryId;
   final int? optionId;
@@ -43,6 +45,7 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
   final int? packageId;
   final bool canEditAddons;
   final int? packageBookingId;
+  final bool isPackageServiceBooking;
 
   @override
   ConsumerState<ServiceBookingBody> createState() => _ServiceBookingBodyState();
@@ -76,7 +79,8 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                   widget.optionId,
                   widget.isFromPackage,
                   widget.packageId,
-                  widget.canEditAddons),
+                  widget.canEditAddons,
+                  widget.isPackageServiceBooking),
           verticalSpaceLarge,
         ],
       ),
@@ -96,7 +100,8 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
       int? optionId,
       bool isFromPackage,
       int? packageId,
-      bool canEditAddons) {
+      bool canEditAddons,
+      bool isPackageServiceBooking) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -110,6 +115,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           isFromPackage,
           packageId,
           widget.packageBookingId,
+          isPackageServiceBooking,
         )),
         horizontalSpaceMedium,
         Expanded(child: serviceBookingInfo(isMobile, service, canEditAddons)),
@@ -325,7 +331,11 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
         //   ),
         // ),
         verticalSpaceMedium,
-        const BillingSectionWeb(),
+        (widget.isPackageServiceBooking &&
+                (bookingData.priceBreakdown?.toPay == null ||
+                    (bookingData.priceBreakdown?.toPay ?? 0) <= 0))
+            ? const SizedBox()
+            : const BillingSectionWeb(),
       ],
     );
   }
@@ -429,8 +439,14 @@ class TaskInfoCard extends StatelessWidget {
 }
 
 class DetailsForBooking extends ConsumerStatefulWidget {
-  const DetailsForBooking(this.categoryId, this.service, this.optionId,
-      this.isFromPackage, this.packageId, this.packageBookingId,
+  const DetailsForBooking(
+      this.categoryId,
+      this.service,
+      this.optionId,
+      this.isFromPackage,
+      this.packageId,
+      this.packageBookingId,
+      this.isPackageServiceBooking,
       {super.key});
   final int categoryId;
   final ServiceModel? service;
@@ -438,6 +454,7 @@ class DetailsForBooking extends ConsumerStatefulWidget {
   final bool isFromPackage;
   final int? packageId;
   final int? packageBookingId;
+  final bool isPackageServiceBooking;
 
   @override
   ConsumerState<DetailsForBooking> createState() => _DetailsForBookingState();
@@ -554,52 +571,82 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
               }),
         ],
         verticalSpaceRegular,
-        TaskInfoCard(
-          icon: Icons.account_balance_wallet_rounded,
-          isPay: true,
-          widget: GestureDetector(
-            onTap: bookingData.taskSchedule != null || widget.isFromPackage
-                ? _handleBookTask
-                : null,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration:
-                  bookingData.taskSchedule != null || widget.isFromPackage
-                      ? BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          gradient: const LinearGradient(
-                            colors: [Color(0xff61007D), Color(0xffB000E3)],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ))
-                      : BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: AppColors.thirdColor,
-                        ),
-              child: Center(
-                  child: isLoading
-                      ? const SizedBox(
-                          width: 25,
-                          height: 25,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          "Pay ₹${bookingData.priceBreakdown?.toPay?.toStringAsFixed(0) ?? '0'}",
-                          style: appTextTheme.labelMedium
-                              ?.copyWith(color: Colors.white),
-                        )),
-            ),
-          ),
-          onTap: () {},
+        PaymentRow(
+          isLoading: isLoading,
+          isFromPackage: widget.isFromPackage,
+          bookingData: bookingData,
+          onTap: bookingData.taskSchedule != null || widget.isFromPackage
+              ? _handleBookTask
+              : null,
+          isPackageServiceBooking: widget.isPackageServiceBooking,
         ),
         verticalSpaceMediumLarge,
         const ServiceAgreementList(),
         verticalSpaceMedium,
         const CancellationPolicyWidget(),
       ],
+    );
+  }
+}
+
+class PaymentRow extends StatelessWidget {
+  const PaymentRow(
+      {super.key,
+      required this.isLoading,
+      required this.isFromPackage,
+      required this.bookingData,
+      required this.onTap,
+      required this.isPackageServiceBooking});
+  final bool isLoading;
+  final bool isFromPackage;
+  final BookingData bookingData;
+  final Function()? onTap;
+  final bool isPackageServiceBooking;
+
+  @override
+  Widget build(BuildContext context) {
+    final shouldHidePaymentRow = isPackageServiceBooking &&
+        (bookingData.priceBreakdown?.toPay == null ||
+            (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
+    return TaskInfoCard(
+      icon: Icons.account_balance_wallet_rounded,
+      isPay: true,
+      widget: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: bookingData.taskSchedule != null || isFromPackage
+              ? BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xff61007D), Color(0xffB000E3)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ))
+              : BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.thirdColor,
+                ),
+          child: Center(
+              child: isLoading
+                  ? const SizedBox(
+                      width: 25,
+                      height: 25,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      shouldHidePaymentRow
+                          ? "Book Now"
+                          : "Pay ₹${bookingData.priceBreakdown?.toPay?.toStringAsFixed(0) ?? '0'}",
+                      style: appTextTheme.labelMedium
+                          ?.copyWith(color: Colors.white),
+                    )),
+        ),
+      ),
+      onTap: () {},
     );
   }
 }

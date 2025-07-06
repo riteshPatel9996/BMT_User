@@ -10,9 +10,11 @@ import 'package:bookmytask/feature/task/web_widgets/inclusive_exclusive_widget.d
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/service_policy_widget.dart';
 import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import '../../../../core/widgets/bmt_assurance_web_common.dart';
 import '../../widgets/join_register_button.dart';
 
@@ -74,28 +76,11 @@ class WebTaskDetailsPage extends ConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 32, vertical: 16),
-                        side: const BorderSide(color: AppColors.primary),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        "Book now",
-                        style: appTextTheme.bodyMedium?.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
                     const SizedBox(width: 16),
                     ElevatedButton(
                       onPressed: () {
-                        // Add task functionality
+                        Fluttertoast.showToast(msg: "Add task");
+                        print("Add task");
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,

@@ -37,43 +37,60 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                 TaskCategoryAppBar(widget.categoryName),
-                // Category Filter Bar
-                const TaskCategoryFilterWidget(),
-                Expanded(
-                  child: ScrollConfiguration(
-                    behavior: ScrollConfiguration.of(context)
-                        .copyWith(overscroll: false),
-                    child: SingleChildScrollView(
-                      physics: const ClampingScrollPhysics(),
-                      padding: const EdgeInsets.only(bottom: 80),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          verticalSpaceRegular,
-                          const TaskCategoryBanner(),
-                          verticalSpaceRegular,
-                          const SymmetricPadding.horizontal(child: BmTaskAssuranceCard()),
-                          verticalSpaceRegular,
-                           ServicesList(categoryId: widget.categoryId,tagId: tagIdToPass),
-                          AnotherServicesListings(width: MediaQuery.of(context).size.width),
-                          const DemandTaskWidget(),
-                        ],
-                      ),
+      body: ServicesListWidget(tagIdToPass: tagIdToPass, categoryName: widget.categoryName, categoryId: widget.categoryId),
+    );
+  }
+}
+
+class ServicesListWidget extends StatelessWidget {
+  const ServicesListWidget({
+    super.key,
+    required this.tagIdToPass,
+    required this.categoryName,
+    required this.categoryId,
+  });
+
+  final int? tagIdToPass;
+  final String categoryName;
+  final int categoryId;
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Stack(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+               TaskCategoryAppBar(categoryName),
+              // Category Filter Bar
+              const TaskCategoryFilterWidget(),
+              Expanded(
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(overscroll: false),
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.only(bottom: 80),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        verticalSpaceRegular,
+                        const TaskCategoryBanner(),
+                        verticalSpaceRegular,
+                        const SymmetricPadding.horizontal(child: BmTaskAssuranceCard()),
+                        verticalSpaceRegular,
+                         ServicesList(categoryId: categoryId,tagId: tagIdToPass),
+                        AnotherServicesListings(width: MediaQuery.of(context).size.width),
+                        const DemandTaskWidget(),
+                      ],
                     ),
                   ),
                 ),
-              ],
-            ),
-            const _BookMyTaskBenfietsCard(),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const _BookMyTaskBenfietsCard(),
+        ],
       ),
     );
   }

@@ -13,6 +13,7 @@ import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
@@ -24,6 +25,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../home/widgets/top_nav_bar_web.dart';
 import '../../widgets/contact_details_widget.dart';
+import 'package:bookmytask/feature/task/widgets/service_policy_web_dialog.dart';
 
 class BookingDetailsWeb extends ConsumerWidget {
   const BookingDetailsWeb({super.key, required this.bookingId});
@@ -701,9 +703,11 @@ class BmtAssuranceSection extends StatelessWidget {
   const BmtAssuranceSection(
       {super.key,
       this.isComeFromBookingDetailConfirmation = false,
-      this.bookingDetails});
+      this.bookingDetails,
+      this.userPackage});
   final bool isComeFromBookingDetailConfirmation;
   final BookingModel? bookingDetails;
+  final UserPackage? userPackage;
 
   @override
   Widget build(BuildContext context) {
@@ -776,6 +780,8 @@ class BmtAssuranceSection extends StatelessWidget {
         ),
         BmtAssuranceWidget(
           data: bookingDetails,
+          packageData: userPackage,
+          isPackage: userPackage != null,
           isWeb: true,
           isComeFromBookingDetailConfirmation:
               isComeFromBookingDetailConfirmation,
@@ -797,11 +803,19 @@ class BmtAssuranceSection extends StatelessWidget {
         const SizedBox(
           height: 24,
         ),
-        Text(
-          "Learn more",
-          style: appTextTheme.headlineSmall?.copyWith(
-              color: const Color(0xff6A6A6A),
-              decoration: TextDecoration.underline),
+        GestureDetector(
+          onTap: () {
+            showDialog(
+              context: context,
+              builder: (context) => const ServicePolicyWebDialog(),
+            );
+          },
+          child: Text(
+            "Learn more",
+            style: appTextTheme.headlineSmall?.copyWith(
+                color: const Color(0xff6A6A6A),
+                decoration: TextDecoration.underline),
+          ),
         ),
         const SizedBox(
           height: 24,
@@ -885,34 +899,33 @@ class SupportButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: const BoxConstraints(minWidth: 120),
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
       decoration: BoxDecoration(
         color: const Color(0xffF2F2F2),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SvgPicture.asset(
-              icon,
-              width: 20,
-              height: 20,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                text,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: appTextTheme.bodyMedium?.copyWith(
-                  fontSize: 14,
-                  color: AppColors.primary,
-                ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgPicture.asset(
+            icon,
+            width: 20,
+            height: 20,
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: appTextTheme.bodyMedium?.copyWith(
+                fontSize: 14,
+                color: AppColors.primary,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
