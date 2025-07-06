@@ -58,7 +58,7 @@ class _ServicesListState extends ConsumerState<ServicesList> {
                 );
               },
               onAddTaskTap: () async {
-                 ref.read(taskServiceProvider).addTask( service, widget.categoryId, context, ref);
+                ref.read(taskServiceProvider).addTask(service, widget.categoryId, context, ref);
               },
               service: service,
             );

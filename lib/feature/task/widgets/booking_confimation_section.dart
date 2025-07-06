@@ -52,6 +52,7 @@ class BookingConfirmationSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final bookingData = ref.watch(bookingProvider);
 
     return Column(
@@ -151,7 +152,7 @@ class BookingConfirmationSection extends ConsumerWidget {
                 //     backgroundColor: Colors.transparent,
                 //     builder: (context) => const TaskScheduleModelSheet());
 
-                if (isDesktopView) {
+                if (isDesktopView || isTablet) {
                   showDialog(
                     context: context,
                     builder: (context) => const TaskScheduleModelSheet()

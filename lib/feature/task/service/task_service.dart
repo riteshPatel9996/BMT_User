@@ -9,6 +9,7 @@ import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
+import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
@@ -113,6 +114,7 @@ class TaskService {
     int? packageBookingId,
     bool isPackageServiceBooking = false,
     int? optionId,
+    bool isFromTaskDetails = false,
   }) async {
     // Validate packageId for package service booking
     if (isPackageServiceBooking && packageId == null) {
@@ -238,33 +240,52 @@ class TaskService {
             );
           }
         } else {
-          // Only navigate to cart if there are no addons
+          // For services without addons
           await updatePriceBreakdown(
             serviceId: service.id.toString(),
             optionId: optionId,
-            isFromPackage:
-                service.type == "PACKAGE" && !isPackageServiceBooking,
+            isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
             packageId: packageId,
             isPackageServiceBooking: isPackageServiceBooking,
           );
 
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => CartPage(
-                service: service,
-                optionId: optionId,
-                selectedAddons: [],
-                canEditAddons: hasAddons,
-                packageId: packageId,
-                isFromPackage:
-                    service.type == "PACKAGE" && !isPackageServiceBooking,
-                categoryId: categoryId,
-                packageBookingId: packageBookingId,
-                isPackageServiceBooking: isPackageServiceBooking,
+          if (isFromTaskDetails) {
+            // If from task details, use pushReplacement to replace the task details screen
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => CartPage(
+                  service: service,
+                  optionId: optionId,
+                  selectedAddons: [],
+                  canEditAddons: hasAddons,
+                  packageId: packageId,
+                  isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
+                  categoryId: categoryId,
+                  packageBookingId: packageBookingId,
+                  isPackageServiceBooking: isPackageServiceBooking,
+                ),
               ),
-            ),
-          );
+            );
+          } else {
+            // If from services list, use push to keep the services list in history
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => CartPage(
+                  service: service,
+                  optionId: optionId,
+                  selectedAddons: [],
+                  canEditAddons: hasAddons,
+                  packageId: packageId,
+                  isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
+                  categoryId: categoryId,
+                  packageBookingId: packageBookingId,
+                  isPackageServiceBooking: isPackageServiceBooking,
+                ),
+              ),
+            );
+          }
         }
       }
     } catch (e) {

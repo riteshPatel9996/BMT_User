@@ -468,9 +468,8 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
               onPressed: isLoading
                   ? null
                   : () async {
-                      Navigator.pop(context);
                       _isLoadingNotifier.value = true;
-                      ref.read(taskServiceProvider).addTask(
+                      await ref.read(taskServiceProvider).addTask(
                         widget.service, 
                         categoryId, 
                         context,
@@ -478,6 +477,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                         packageId: widget.packageId,
                         packageBookingId: widget.packageBookingId,
                         isPackageServiceBooking: widget.isPackageServiceBooking,
+                        isFromTaskDetails: true,
                       );
                       _isLoadingNotifier.value = false;
                     },
