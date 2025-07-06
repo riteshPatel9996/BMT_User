@@ -15,16 +15,39 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/widgets/bmt_assurance_web_common.dart';
 import '../../widgets/join_register_button.dart';
+import '../../service/task_service.dart';
 
-class WebTaskDetailsPage extends ConsumerWidget {
-  const WebTaskDetailsPage(
-      {super.key, required this.service, required this.categoryId});
+class WebTaskDetailsPage extends ConsumerStatefulWidget {
+  const WebTaskDetailsPage({
+    super.key, 
+    required this.service, 
+    required this.categoryId,
+    this.packageId,
+    this.packageBookingId,
+    this.isPackageServiceBooking = false,
+  });
 
   final ServiceModel service;
   final int categoryId;
+  final int? packageId;
+  final int? packageBookingId;
+  final bool isPackageServiceBooking;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WebTaskDetailsPage> createState() => _WebTaskDetailsPageState();
+}
+
+class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _isLoadingNotifier.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -50,8 +73,7 @@ class WebTaskDetailsPage extends ConsumerWidget {
                         children: [
                           _buildServiceBody(ref),
                           verticalSpaceLarge,
-                          const SizedBox(
-                              height: 80), // Space for bottom buttons
+                          const SizedBox(height: 80),
                         ],
                       ),
                     ),
@@ -65,55 +87,60 @@ class WebTaskDetailsPage extends ConsumerWidget {
               right: 0,
               bottom: -70,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: const Color(0xff6A6A6A))),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 32, vertical: 16),
-                        side: const BorderSide(color: AppColors.primary),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _isLoadingNotifier,
+                    builder: (context, isLoading, _) {
+                      return ElevatedButton(
+                        onPressed: isLoading
+                            ? null
+                            : () async {
+                                Navigator.pop(context);
+                                _isLoadingNotifier.value = true;
+                                await ref.read(taskServiceProvider).addTask(
+                                  widget.service,
+                                  widget.categoryId,
+                                  context,
+                                  ref,
+                                  packageId: widget.packageId,
+                                  packageBookingId: widget.packageBookingId,
+                                  isPackageServiceBooking: widget.isPackageServiceBooking,
+                                );
+                                _isLoadingNotifier.value = false;
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 32, vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        "Book now",
-                        style: appTextTheme.bodyMedium?.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        // Add task functionality
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 32, vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        "Add task",
-                        style: appTextTheme.bodyMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.0,
+                                ),
+                              )
+                            : Text(
+                                "Add task",
+                                style: appTextTheme.bodyMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -146,14 +173,14 @@ class WebTaskDetailsPage extends ConsumerWidget {
 
   Widget _buildServiceBody(WidgetRef ref) {
     final procedureStepsAsync =
-        ref.watch(procedureStepsProvider(service.id ?? 0));
+        ref.watch(procedureStepsProvider(widget.service.id ?? 0));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildHeader(),
-        verticalSpaceMedium,
-        ServiceInclusionGroupWidget(serviceId: service.id ?? 0),
+        ServiceInclusionGroupWidget(
+            serviceName: widget.service.name ?? "",
+            serviceId: widget.service.id ?? 0),
         verticalSpaceRegular,
         const JoinRegisterButtons(),
         verticalSpaceLarge,
@@ -166,7 +193,7 @@ class WebTaskDetailsPage extends ConsumerWidget {
             borderRadius: BorderRadius.circular(10),
             color: const Color(0xfff2f2f2),
           ),
-          child: TaskNotesCard(serviceId: service.id ?? 0),
+          child: TaskNotesCard(serviceId: widget.service.id ?? 0),
         ),
         verticalSpaceLarge,
         Container(
@@ -266,45 +293,12 @@ class WebTaskDetailsPage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                "Frequently Asked Questions",
-                style: appTextTheme.titleMedium
-                    ?.copyWith(color: const Color(0xff6A6A6A)),
-              ),
-              verticalSpaceMedium,
-              TaskFaqWidget(serviceId: service.id ?? 0)
+              TaskFaqWidget(serviceId: widget.service.id ?? 0)
             ],
           ),
         ),
-        verticalSpaceLarge,
+        verticalSpaceSemiLarge,
         const ServicePolicyWidget(),
-      ],
-    );
-  }
-
-  Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          service.name ?? 'Service',
-          style: appTextTheme.titleMedium,
-        ),
-        verticalSpaceMedium,
-        Text(
-          'Need help with your tasks? Just BookMyTask!\n'
-          'Our licensed professionals handle any job, big or small, at a fixed hourly rate.',
-          style: appTextTheme.headlineSmall?.copyWith(
-            color: AppColors.secondary,
-          ),
-        ),
-        verticalSpaceRegular,
-        Text(
-          'Pay only for the time spent on your project—total control over your expenses!',
-          style: appTextTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
-        ),
       ],
     );
   }

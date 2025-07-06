@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ServiceInclusionGroupWidget extends ConsumerStatefulWidget {
-  const ServiceInclusionGroupWidget({required this.serviceId, super.key});
+  const ServiceInclusionGroupWidget({
+    required this.serviceName,
+    required this.serviceId, super.key});
   final int serviceId;
+  final String serviceName;
 
   @override
   ConsumerState<ServiceInclusionGroupWidget> createState() => _ServiceInclusionGroupWidgetState();
@@ -61,7 +64,7 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
             Column(
               children: [
                 //Header
-                serviceDetailHeader(),
+                serviceDetailHeader(widget.serviceName),
 
                 ...groupedServices.entries.map((entry) {
                   final items = entry.value;
@@ -267,7 +270,7 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
     );
   }
 
-  Widget serviceDetailHeader() {
+  Widget serviceDetailHeader(String serviceName) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -277,7 +280,7 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Electrical Service', style: appTextTheme.titleMedium),
+              Text(serviceName, style: appTextTheme.titleMedium),
               verticalSpaceMedium,
               Text(
                 'Need electrical work? Just BookMyTask!\nOur licensed electricians handle any job, big or \nsmall, at a fixed hourly rate.',
