@@ -75,7 +75,8 @@ class _BookingConfirmationContentState
                             packageDetails: details);
                       },
                       error: (er, st) => Text(er.toString()),
-                      loading: () =>const Center(child: CircularProgressIndicator()))
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()))
                   : bookingConfirmDetails.when(
                       data: (details) {
                         return bookingBody(
@@ -97,15 +98,8 @@ class _BookingConfirmationContentState
     BookingModel? bookingDetails,
     UserPackage? packageDetails,
   }) {
-    final isMembershipDiscountService = bookingDetails
-            ?.pricingBreakdown.discounts
-            ?.any((discount) => discount.isMembershipDiscount == true) ??
-        false;
-    final isMembershipDiscountPackage = packageDetails
-            ?.pricingBreakdown?.discounts
-            ?.any((discount) => discount.isMembershipDiscount == true) ??
-        false;
-
+    final isMembershipDiscountService = bookingDetails?.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ??false;
+    final isMembershipDiscountPackage = packageDetails?.pricingBreakdown?.discounts?.any((discount) => discount.isMembershipDiscount == true) ??false;    
     return SymmetricPadding(
       vertical: 16,
       child: Column(
@@ -114,8 +108,7 @@ class _BookingConfirmationContentState
           Row(children: [
             InkWell(
                 onTap: () {
-                  context.router
-                      .replaceAll([BottomNavBarRoute(currentIndex: 0)]);
+                  context.router.replaceAll([BottomNavBarRoute(currentIndex: 0)]);
                 },
                 child: const Icon(Icons.keyboard_arrow_left)),
             Text(
@@ -255,6 +248,7 @@ class _BookingConfirmationContentState
           verticalSpaceMedium,
           const BmTaskAssuranceCard(),
           verticalSpaceMedium,
+          
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),

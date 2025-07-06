@@ -28,18 +28,18 @@ import '../models/addons_model.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
   final service = TaskService(ref: ref);
-  
+
   ref.onDispose(() {
     service.dispose();
   });
-  
+
   return service;
 });
 
 class TaskService {
   final Ref ref;
   late Razorpay _razorpay;
-  
+
   TaskService({required this.ref}) {
     _razorpay = Razorpay();
     _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
@@ -94,21 +94,26 @@ class TaskService {
     };
 
     try {
-      debugPrint('Opening Razorpay checkout ${isAddon ? 'for addon payment ' : ''}with options: $options');
+      debugPrint(
+          'Opening Razorpay checkout ${isAddon ? 'for addon payment ' : ''}with options: $options');
       _razorpay.open(options);
     } catch (e) {
-      debugPrint('Error opening Razorpay${isAddon ? ' for addon payment' : ''}: $e');
+      debugPrint(
+          'Error opening Razorpay${isAddon ? ' for addon payment' : ''}: $e');
       _showToast('Error opening payment gateway: $e');
     }
   }
 
-  Future<void> addTask(ServiceModel service, int categoryId,
-      BuildContext context, WidgetRef widgetRef, {
-      int? packageId,
-      int? packageBookingId,
-      bool isPackageServiceBooking = false,
-      int? optionId,
-      }) async {
+  Future<void> addTask(
+    ServiceModel service,
+    int categoryId,
+    BuildContext context,
+    WidgetRef widgetRef, {
+    int? packageId,
+    int? packageBookingId,
+    bool isPackageServiceBooking = false,
+    int? optionId,
+  }) async {
     // Validate packageId for package service booking
     if (isPackageServiceBooking && packageId == null) {
       _showToast('Package ID is required for package service booking');
@@ -128,8 +133,8 @@ class TaskService {
     try {
       // For question-based services without optionId, show questions first
       if ((service.pricingType == "QUESTION_BASED" ||
-          (service.type == "PACKAGE" &&
-              service.packageSubtype == "LINKED_TO_SERVICE")) &&
+              (service.type == "PACKAGE" &&
+                  service.packageSubtype == "LINKED_TO_SERVICE")) &&
           optionId == null &&
           !isPackageServiceBooking) {
         ref.read(bookingProvider.notifier).reset();
@@ -144,7 +149,9 @@ class TaskService {
                 .read(fetchServiceIdForPackageProvider(service.id!).future);
           }
 
-          ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+          ref
+              .read(serviceLoadingProvider.notifier)
+              .setLoading(service.id!, false);
 
           // Show questions sheet - it will handle navigation
           if (kIsWeb) {
@@ -183,7 +190,9 @@ class TaskService {
             );
           }
         } catch (e) {
-          ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+          ref
+              .read(serviceLoadingProvider.notifier)
+              .setLoading(service.id!, false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Error loading package details: $e')),
           );
@@ -200,14 +209,13 @@ class TaskService {
               builder: (context) => CommonWebModalSheet(
                 child: IntrinsicWidth(
                   child: IntrinsicHeight(
-                    child: AddTaskModelSheet(
+                    child: AddTaskWebModelSheet(
                       service: service,
                       isYourTaskList: false,
                       categoryId: categoryId,
                       packageId: packageId,
                       packageBookingId: packageBookingId,
                       isPackageServiceBooking: isPackageServiceBooking,
-                      optionId: optionId,
                     ),
                   ),
                 ),
@@ -234,7 +242,8 @@ class TaskService {
           await updatePriceBreakdown(
             serviceId: service.id.toString(),
             optionId: optionId,
-            isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
+            isFromPackage:
+                service.type == "PACKAGE" && !isPackageServiceBooking,
             packageId: packageId,
             isPackageServiceBooking: isPackageServiceBooking,
           );
@@ -248,7 +257,8 @@ class TaskService {
                 selectedAddons: [],
                 canEditAddons: hasAddons,
                 packageId: packageId,
-                isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
+                isFromPackage:
+                    service.type == "PACKAGE" && !isPackageServiceBooking,
                 categoryId: categoryId,
                 packageBookingId: packageBookingId,
                 isPackageServiceBooking: isPackageServiceBooking,
@@ -321,24 +331,27 @@ class TaskService {
         phone: phone,
         pricingBreakdown: bookingData.priceBreakdown!,
         questionOptionId: optionId,
-        addonIds: bookingData.addons.isNotEmpty 
-            ? bookingData.addons.map((addon) => addon.id!).where((id) => id != null).toList()
+        addonIds: bookingData.addons.isNotEmpty
+            ? bookingData.addons
+                .map((addon) => addon.id!)
+                .where((id) => id != null)
+                .toList()
             : null,
         packageBookingId: packageBookingId,
-        packageId: packageId
-    );
+        packageId: packageId);
 
     try {
       int? bookingId;
       String? razorpayOrderId;
-      
+
       if (isFromPackage && packageId != null) {
         // For packages, call bookPackageApi
-        final packageResult = await ref.read(taskRepositoryProvider).bookPackageApi(
-              packageId: packageId,
-              selectedServiceOptionId: optionId,
-              pricingBreakdown: bookingData.priceBreakdown!,
-            );
+        final packageResult =
+            await ref.read(taskRepositoryProvider).bookPackageApi(
+                  packageId: packageId,
+                  selectedServiceOptionId: optionId,
+                  pricingBreakdown: bookingData.priceBreakdown!,
+                );
 
         final packageData = packageResult.fold(
           (failure) {
@@ -350,7 +363,7 @@ class TaskService {
             return data;
           },
         );
-        
+
         if (packageData != null) {
           bookingId = packageData['booking_id'];
           razorpayOrderId = packageData['razorpay_order_id'];
@@ -376,7 +389,6 @@ class TaskService {
       }
 
       if (bookingId != null) {
-
         bool isZeroPriceBooking = false;
         final toPay = bookingData.priceBreakdown?.toPay;
         if (toPay == null) {
@@ -443,7 +455,7 @@ class TaskService {
             ),
           );
         }
-        
+
         // Open Razorpay for payment if we have order ID
         if (razorpayOrderId != null) {
           Future.delayed(Duration(milliseconds: 700), () {
@@ -476,7 +488,8 @@ class TaskService {
       BreakDownPrice breakdown;
       if (isFromPackage && packageId != null) {
         breakdown = await ref.read(breakdownPriceProvider((
-          packageId.toString(), // Use packageId as serviceId for normal package booking
+          packageId
+              .toString(), // Use packageId as serviceId for normal package booking
           addonIds.isEmpty ? [] : addonIds,
           optionId?.toString(),
           "PACKAGE",

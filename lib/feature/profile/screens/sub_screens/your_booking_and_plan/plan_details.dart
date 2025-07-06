@@ -180,8 +180,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                     canEditAddons: false,
                     packageId: userPackage.package!.id ?? (true ? service.id : null),
                     isFromPackage: true,
-                    categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? 
-                              userPackage.package!.categoryIds!.first : 1,
+                    categoryId: userPackage.package!.categoryIds?.isNotEmpty == true ? userPackage.package!.categoryIds!.first : 1,
                     packageBookingId: null,
                     isPackageServiceBooking: false,
                   ),

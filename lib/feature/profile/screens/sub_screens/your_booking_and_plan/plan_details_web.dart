@@ -101,8 +101,9 @@ class _PlanDetailsWebPageState extends ConsumerState<PlanDetailsWebPage> {
                   optionId: optionId,
                   packageId: userPackage.package!.id,
                   canEditAddons: false,
-                  packageBookingId:
-                      null, // No parent package booking for renewal
+                  packageBookingId: null,
+                  isPackageServiceBooking:
+                      false, // No parent package booking for renewal
                 ),
               ),
             );
@@ -141,7 +142,7 @@ class _PlanDetailsWebPageState extends ConsumerState<PlanDetailsWebPage> {
                 packageId: userPackage.package!.id,
                 canEditAddons:
                     false, // Don't allow editing addons for package renewal
-                packageBookingId: null,
+                packageBookingId: null, isPackageServiceBooking: false,
               ),
             ),
           );

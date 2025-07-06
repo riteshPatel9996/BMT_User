@@ -58,8 +58,8 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () {
-                        ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
-                      context.router.push( TaskCategoriesRoute(categoryName: categories[index].name,categoryId: categories[index].id));
+                      ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
+                      context.router.push(TaskCategoriesRoute(categoryName: categories[index].name,categoryId: categories[index].id));
                       },
                       behavior: HitTestBehavior.opaque,
                       child: ServiceItemCard(category: categories[index],),
@@ -70,7 +70,6 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
             } else {
               final cardHeight = isMobileDevice ? 112.0 : 144.0;
               final listHeight = cardHeight;
-
               return Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
