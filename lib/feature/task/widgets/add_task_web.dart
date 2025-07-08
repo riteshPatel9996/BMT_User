@@ -32,7 +32,7 @@ class AddTaskWebModelSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Flexible(
+    return IntrinsicHeight(
       child: AddTaskWebDetails(
         isYourTaskList: isYourTaskList,
         service: service,
@@ -160,158 +160,144 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
             ),
           ),
           verticalSpaceMedium,
-          // Scrollable content section
-          Expanded(
-            child: addOnsAsync.when(
-              data: (addOns) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF2F2F2),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if ((widget.service?.discountValue ?? 0) > 0)
-                            Text(
-                                "Prebook and save ${widget.service?.discountValue}%",
-                                style: appTextTheme.titleMedium),
-                          verticalSpaceSmall,
-                          if (kIsWeb)
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: addOns.map((addon) {
-                                  final isSelected = tempSelectedAddons.any(
-                                      (selectedAddon) =>
-                                          selectedAddon.id == addon.id);
-                                  final membershipType = addon.membershipType;
-                                  final buttonStyling =
-                                      getButtonStylingByMembershipType(
-                                          membershipType);
-                                  final buttonColor =
-                                      buttonStyling['buttonColor'];
-                                  final buttonGradient =
-                                      buttonStyling['buttonGradient'];
-                                  return AddOnsListTile(
-                                    addon: addon,
-                                    isSelected: isSelected,
-                                    tempSelectedAddons: tempSelectedAddons,
-                                    buttonColor: buttonColor,
-                                    buttonGradient: buttonGradient,
-                                    membershipType: membershipType,
-                                    onTap: addon.preBookingFinalPrice
-                                                ?.toInt() ==
-                                            0
-                                        ? null // Free add-ons can't be toggled (they're always selected)
-                                        : () {
-                                            setState(() {
-                                              if (isSelected) {
-                                                tempSelectedAddons.removeWhere(
-                                                    (a) => a.id == addon.id);
-                                              } else {
-                                                tempSelectedAddons.add(addon);
-                                              }
-                                            });
-                                          },
-                                  );
-                                }).toList(),
-                              ),
-                            )
-                          else
-                            ...addOns.map((addon) {
-                              final isSelected = tempSelectedAddons.any(
-                                  (selectedAddon) =>
-                                      selectedAddon.id == addon.id);
-                              final membershipType = addon.membershipType;
-                              final buttonStyling =
-                                  getButtonStylingByMembershipType(
-                                      membershipType);
-                              final buttonColor = buttonStyling['buttonColor'];
-                              final buttonGradient =
-                                  buttonStyling['buttonGradient'];
-                              return AddOnsListTile(
-                                addon: addon,
-                                isSelected: isSelected,
-                                tempSelectedAddons: tempSelectedAddons,
-                                buttonColor: buttonColor,
-                                buttonGradient: buttonGradient,
-                                membershipType: membershipType,
-                                onTap: addon.preBookingFinalPrice?.toInt() == 0
-                                    ? null // Free add-ons can't be toggled (they're always selected)
-                                    : () {
-                                        setState(() {
-                                          if (isSelected) {
-                                            tempSelectedAddons.removeWhere(
-                                                (a) => a.id == addon.id);
-                                          } else {
-                                            tempSelectedAddons.add(addon);
-                                          }
-                                        });
-                                      },
-                              );
-                            }),
-                        ],
-                      ),
+          Flexible(
+            fit: FlexFit.loose,
+            child: SingleChildScrollView(
+              child: addOnsAsync.when(
+                data: (addOns) {
+                  if (addOns.isEmpty) {
+                    return const Center(child: Text('No add-ons available'));
+                  }
+                  return Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF2F2F2),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    // Add bottom padding to ensure content doesn't get cut off
-                    const SizedBox(height: 20),
-                  ],
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stack) => Center(
-                child: Text(
-                  "Error loading addons: ${error.toString()}",
-                  style: const TextStyle(color: Colors.red),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if ((widget.service?.discountValue ?? 0) > 0)
+                          Text(
+                            "Prebook and save ${widget.service?.discountValue}%",
+                            style: appTextTheme.titleMedium,
+                          ),
+                        verticalSpaceSmall,
+                        if (kIsWeb)
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: addOns.map((addon) {
+                                final isSelected = tempSelectedAddons
+                                    .any((selectedAddon) => selectedAddon.id == addon.id);
+                                final membershipType = addon.membershipType;
+                                final buttonStyling = getButtonStylingByMembershipType(
+                                    membershipType);
+                                final buttonColor = buttonStyling['buttonColor'];
+                                final buttonGradient = buttonStyling['buttonGradient'];
+                                return AddOnsListTile(
+                                  addon: addon,
+                                  isSelected: isSelected,
+                                  tempSelectedAddons: tempSelectedAddons,
+                                  buttonColor: buttonColor,
+                                  buttonGradient: buttonGradient,
+                                  membershipType: membershipType,
+                                  onTap: addon.preBookingFinalPrice?.toInt() == 0
+                                      ? null
+                                      : () {
+                                          setState(() {
+                                            if (isSelected) {
+                                              tempSelectedAddons.removeWhere(
+                                                  (a) => a.id == addon.id);
+                                            } else {
+                                              tempSelectedAddons.add(addon);
+                                            }
+                                          });
+                                        },
+                                );
+                              }).toList(),
+                            ),
+                          )
+                        else
+                          ...addOns.map((addon) {
+                            final isSelected = tempSelectedAddons
+                                .any((selectedAddon) => selectedAddon.id == addon.id);
+                            final membershipType = addon.membershipType;
+                            final buttonStyling =
+                                getButtonStylingByMembershipType(membershipType);
+                            final buttonColor = buttonStyling['buttonColor'];
+                            final buttonGradient = buttonStyling['buttonGradient'];
+                            return AddOnsListTile(
+                              addon: addon,
+                              isSelected: isSelected,
+                              tempSelectedAddons: tempSelectedAddons,
+                              buttonColor: buttonColor,
+                              buttonGradient: buttonGradient,
+                              membershipType: membershipType,
+                              onTap: addon.preBookingFinalPrice?.toInt() == 0
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        if (isSelected) {
+                                          tempSelectedAddons
+                                              .removeWhere((a) => a.id == addon.id);
+                                        } else {
+                                          tempSelectedAddons.add(addon);
+                                        }
+                                      });
+                                    },
+                            );
+                          }),
+                      ],
+                    ),
+                  );
+                },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stack) => Center(
+                  child: Text(
+                    "Error loading addons: ${error.toString()}",
+                    style: const TextStyle(color: Colors.red),
+                  ),
                 ),
               ),
             ),
           ),
-
-          // Bottom Add Task Button - fixed at bottom
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: ValueListenableBuilder<bool>(
-                  valueListenable: _isLoadingNotifier,
-                  builder: (context, isLoading, _) {
-                    return ElevatedButton(
-                      onPressed: isLoading ? null : _handleButtonAction,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+          verticalSpaceMedium,
+          SizedBox(
+            width: double.infinity,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _isLoadingNotifier,
+              builder: (context, isLoading, _) {
+                return ElevatedButton(
+                  onPressed: isLoading ? null : _handleButtonAction,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2.0,
+                          ),
+                        )
+                      : Text(
+                          widget.isYourTaskList == true ? "Confirm" : "Add task",
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: Colors.white,
+                            fontSize: kIsWeb ? 24 : 18,
+                            fontWeight:
+                                kIsWeb ? FontWeight.w400 : FontWeight.w500,
+                          ),
                         ),
-                      ),
-                      child: isLoading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2.0,
-                              ),
-                            )
-                          : Text(
-                              widget.isYourTaskList == true
-                                  ? "Confirm"
-                                  : "Add task",
-                              style: appTextTheme.bodyMedium?.copyWith(
-                                  color: Colors.white,
-                                  fontSize: kIsWeb ? 24 : 18,
-                                  fontWeight: kIsWeb
-                                      ? FontWeight.w400
-                                      : FontWeight.w500),
-                            ),
-                    );
-                  }),
+                );
+              },
             ),
           ),
         ],

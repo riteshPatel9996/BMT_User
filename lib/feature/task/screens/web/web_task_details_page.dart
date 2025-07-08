@@ -19,8 +19,8 @@ import '../../service/task_service.dart';
 
 class WebTaskDetailsPage extends ConsumerStatefulWidget {
   const WebTaskDetailsPage({
-    super.key, 
-    required this.service, 
+    super.key,
+    required this.service,
     required this.categoryId,
     this.packageId,
     this.packageBookingId,
@@ -52,119 +52,195 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.transparent,
       child: Container(
         width: MediaQuery.of(context).size.width * 0.8,
-        height: MediaQuery.of(context).size.height * 0.7,
+        height: MediaQuery.of(context).size.height * 0.8,
         constraints: const BoxConstraints(maxWidth: 1000),
-        child: Stack(
-          clipBehavior: Clip.none,
+        child: Column(
+          // clipBehavior: Clip.none,
           children: [
-            Container(
-              padding: const EdgeInsets.only(left: 24, right: 24, top: 24),
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      constraints: const BoxConstraints(maxWidth: 1200),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildServiceBody(ref),
-                          verticalSpaceLarge,
-                          const SizedBox(height: 80),
-                        ],
-                      ),
-                    ),
-                    verticalSpaceMedium
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: -70,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xff6A6A6A))),
+            GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
                 child: Align(
                   alignment: Alignment.topRight,
-                  child: ValueListenableBuilder<bool>(
-                    valueListenable: _isLoadingNotifier,
-                    builder: (context, isLoading, _) {
-                      return ElevatedButton(
-                        onPressed: isLoading
-                            ? null
-                            : () async {
-                                Navigator.pop(context);
-                                _isLoadingNotifier.value = true;
-                                await ref.read(taskServiceProvider).addTask(
-                                  widget.service,
-                                  widget.categoryId,
-                                  context,
-                                  ref,
-                                  packageId: widget.packageId,
-                                  packageBookingId: widget.packageBookingId,
-                                  isPackageServiceBooking: widget.isPackageServiceBooking,
-                                );
-                                _isLoadingNotifier.value = false;
-                              },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 32, vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
                         ),
-                        child: isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2.0,
+                      ],
+                    ),
+                    child: const Icon(Icons.close, size: 20),
                                 ),
-                              )
-                            : Text(
-                                "Add task",
-                                style: appTextTheme.bodyMedium?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                      );
-                    },
-                  ),
                 ),
-              ),
             ),
-            Positioned(
-              right: 0,
-              top: -55,
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).pop(),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
+            verticalSpaceRegular,
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.white,
+                ),
+                padding: const EdgeInsets.only(left: 24, right: 24, top: 24),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        constraints: const BoxConstraints(maxWidth: 1200),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildServiceBody(ref),
+                            verticalSpaceLarge,
+                            const SizedBox(height: 80),
+                          ],
+                        ),
                       ),
+                      verticalSpaceMedium
                     ],
                   ),
-                  child: const Icon(Icons.close, size: 20),
                 ),
               ),
             ),
+            verticalSpaceMedium,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xff6A6A6A))),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _isLoadingNotifier,
+                  builder: (context, isLoading, _) {
+                    return ElevatedButton(
+                      onPressed: isLoading
+                          ? null
+                          : () async {
+                              _isLoadingNotifier.value = true;
+                              try {
+                                  await ref.read(taskServiceProvider).addTask(
+                                        widget.service,
+                                        widget.categoryId,
+                                        context,
+                                        ref,
+                                        packageId: widget.packageId,
+                                        packageBookingId: widget.packageBookingId,
+                                        isPackageServiceBooking: widget.isPackageServiceBooking,
+                                        isFromTaskDetails: true,
+                                      );
+                              } finally {
+                                _isLoadingNotifier.value = false;
+                              }
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 32, vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: isLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.0,
+                              ),
+                            )
+                          : Text(
+                              "Add task",
+                              style: appTextTheme.bodyMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            // Positioned(
+            //   left: 0,
+            //   right: 0,
+            //   bottom: 0,
+            //   child: Container(
+            //     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //     decoration: BoxDecoration(
+            //         color: Colors.white,
+            //         borderRadius: BorderRadius.circular(8),
+            //         border: Border.all(color: const Color(0xff6A6A6A))),
+            //     child: GestureDetector(
+            //       onTap: () => print("Container tapped"),
+            //       child: Align(
+            //         alignment: Alignment.topRight,
+            //         child: ValueListenableBuilder<bool>(
+            //           valueListenable: _isLoadingNotifier,
+            //           builder: (context, isLoading, _) {
+            //             return ElevatedButton(
+            //               onPressed: () => print("Button tapped"),
+            //               style: ElevatedButton.styleFrom(
+            //                 backgroundColor: AppColors.primary,
+            //                 padding: const EdgeInsets.symmetric(
+            //                     horizontal: 32, vertical: 16),
+            //                 shape: RoundedRectangleBorder(
+            //                   borderRadius: BorderRadius.circular(8),
+            //                 ),
+            //               ),
+            //               child: isLoading
+            //                   ? const SizedBox(
+            //                       height: 20,
+            //                       width: 20,
+            //                       child: CircularProgressIndicator(
+            //                         color: Colors.white,
+            //                         strokeWidth: 2.0,
+            //                       ),
+            //                     )
+            //                   : Text(
+            //                       "Add task",
+            //                       style: appTextTheme.bodyMedium?.copyWith(
+            //                         color: Colors.white,
+            //                         fontWeight: FontWeight.w500,
+            //                       ),
+            //                     ),
+            //             );
+            //           },
+            //         ),
+            //       ),
+            //     ),
+            //   ),
+            // ),
+            // Positioned(
+            //   right: 0,
+            //   top: -55,
+            //   child: GestureDetector(
+            //     onTap: () => Navigator.of(context).pop(),
+            //     child: Container(
+            //       padding: const EdgeInsets.all(8),
+            //       decoration: BoxDecoration(
+            //         color: Colors.white,
+            //         shape: BoxShape.circle,
+            //         boxShadow: [
+            //           BoxShadow(
+            //             color: Colors.black.withOpacity(0.1),
+            //             blurRadius: 4,
+            //           ),
+            //         ],
+            //       ),
+            //       child: const Icon(Icons.close, size: 20),
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       ),
@@ -292,9 +368,7 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TaskFaqWidget(serviceId: widget.service.id ?? 0)
-            ],
+            children: [TaskFaqWidget(serviceId: widget.service.id ?? 0)],
           ),
         ),
         verticalSpaceSemiLarge,

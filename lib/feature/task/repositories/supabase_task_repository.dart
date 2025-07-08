@@ -607,24 +607,54 @@ class TaskRepositoryImpl implements TaskRepository {
 
   //OTP verification and addons after booking=============================================================
 
+  // @override
+  // Stream<BookingOtp?> streamBookingOtp({
+  //   required int bookingId,
+  //   required String action,
+  //   String? status,
+  // }) {
+  //   return supabaseDatabase
+  //       .from('booking_otp')
+  //       .stream(primaryKey: ['id']).map((rows) {
+  //     final filtered = rows
+  //         .where((row) =>
+  //             row['booking_id'] == bookingId &&
+  //             row['action'] == action &&
+  //             (status == null || row['status'] == status))
+  //         .toList();
+  //     if (filtered.isEmpty) return null;
+  //     return BookingOtp.fromJson(filtered.first);
+  //   });
+  // }
+
   @override
   Stream<BookingOtp?> streamBookingOtp({
     required int bookingId,
     required String action,
     String? status,
   }) {
-    return supabaseDatabase
-        .from('booking_otp')
-        .stream(primaryKey: ['id']).map((rows) {
-      final filtered = rows
-          .where((row) =>
-              row['booking_id'] == bookingId &&
-              row['action'] == action &&
-              (status == null || row['status'] == status))
-          .toList();
-      if (filtered.isEmpty) return null;
-      return BookingOtp.fromJson(filtered.first);
-    });
+    return Stream.periodic(const Duration(seconds: 2)).asyncMap((_) async {
+      try {
+        final response = await supabaseDatabase
+            .from('booking_otp')
+            .select()
+            .eq('booking_id', bookingId)
+            .eq('action', action)
+            .eq('status', status ?? 'active')
+            .order('created_at', ascending: false)
+            .limit(1)
+            .single();
+        if (response == null) {
+          print('🟡 No OTP found for booking: $bookingId');
+          return null;
+        }
+        final otp = BookingOtp.fromJson(response);
+        return otp;
+      } catch (e) {
+        print('🔴 Error fetching OTP: $e');
+        return null;
+      }
+    }).distinct();
   }
 
   @override
