@@ -80,10 +80,6 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final isSmallScreen = widget.maxWidth < 768;
-    final isMediumScreen = widget.maxWidth < 1024;
-    final contentWidth =
-        isSmallScreen ? widget.maxWidth : widget.maxWidth * 0.85;
     final bookingConfirmDetails =
         ref.watch(bookingConfirmedProvider(widget.bookingId));
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
@@ -95,7 +91,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
         endBooking.isLoading;
 
     return Padding(
-        padding: EdgeInsets.symmetric(horizontal: isSmallScreen ? 12 : 121.0),
+        padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 121.0),
         child: bookingConfirmDetails.when(
             data: (bookingData) {
               return Column(
@@ -103,7 +99,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
                 children: [
                   verticalSpaceSemiLarge,
                   // Header Section with Responsive Support Buttons
-                  if (isSmallScreen)
+                  if (isMobile) ...[
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -153,60 +149,11 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
                           ],
                         ),
                       ],
-                    )
-                  else
-                    // Desktop Layout for Header
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Row(
-                          children: [
-                            IconButton(
-                              icon:
-                                  const Icon(Icons.arrow_back_ios_new_rounded),
-                              onPressed: () => Navigator.pop(context),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Booking #${bookingData.id}",
-                                  style: appTextTheme.titleMedium?.copyWith(
-                                    color: const Color(0xFF6A1B9A),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  AppUtils.formatStatus(
-                                      bookingData.status ?? "Booked"),
-                                  style: appTextTheme.bodyMedium?.copyWith(
-                                    color: const Color(0xff6A6A6A),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
-                        const Wrap(
-                          spacing: 8,
-                          children: [
-                            SupportButton(
-                                icon: SvgPaths.whatsapp, text: "Whatsapp us"),
-                            SupportButton(
-                                icon: SvgPaths.call, text: "1800 3000 5149"),
-                            SupportButton(
-                                icon: SvgPaths.chat_bubble,
-                                text: "24 x 7 Chat Support"),
-                          ],
-                        ),
-                      ],
                     ),
                   verticalSpaceMedium,
-
+],
                   // Main Content with Responsive Layout
-                  if (isSmallScreen)
+                  if (isMobile)
                     SingleChildScrollView(
                       child: Padding(
                         padding: const EdgeInsets.only(left: 30),
@@ -257,6 +204,36 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Row(
+          children: [
+            IconButton(
+              icon:
+              const Icon(Icons.arrow_back_ios_new_rounded),
+              onPressed: () => Navigator.pop(context),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Booking #${bookingData.id}",
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: const Color(0xFF6A1B9A),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  AppUtils.formatStatus(
+                      bookingData.status ?? "Booked"),
+                  style: appTextTheme.bodyMedium?.copyWith(
+                    color: const Color(0xff6A6A6A),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        verticalSpaceSemiLarge,
         _buildTaskDetailsCard(bookingData),
         verticalSpaceMedium,
         pendingAddonActions.when(
@@ -365,6 +342,19 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Wrap(
+          spacing: 8,
+          children: [
+            SupportButton(
+                icon: SvgPaths.whatsapp, text: "Whatsapp us"),
+            SupportButton(
+                icon: SvgPaths.call, text: "1800 3000 5149"),
+            SupportButton(
+                icon: SvgPaths.chat_bubble,
+                text: "24 x 7 Chat Support"),
+          ],
+        ),
+        verticalSpaceSemiLarge,
         BookedForSection(bookingDetails: bookingData),
         const SizedBox(height: 24),
         BmtAssuranceSection(
@@ -399,19 +389,55 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
           ),
           const SizedBox(height: 16),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: _buildServiceItem(
-                  icon: SvgPaths.plumbing,
-                  title: bookingData.service?.name ?? "",
-                  subtitle: bookingData.service?.description ?? "",
-                ),
+              const Icon(
+                Icons.electrical_services_rounded,
+                color: Color(0xffD9D9D9),
+                size: 32,
               ),
-              const SizedBox(width: 16),
-              Text(
-                "₹ ${bookingData.pricingBreakdown.subtotal}",
-                style:
-                    appTextTheme.bodySmall?.copyWith(color: Color(0xff6A6A6A)),
+              horizontalSpaceSmall,
+              Column(
+                crossAxisAlignment:
+                CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    bookingData.service?.name ??
+                        'Electrical Service',
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(
+                        color: AppColors.primary,
+                        fontSize: 18),
+                  ),
+                  verticalSpaceTiny,
+                  Row(
+                    children: [
+                      Text(
+                        bookingData.service?.type ??
+                            'Inspection visit',
+                        style: appTextTheme.headlineSmall
+                            ?.copyWith(
+                          color: const Color(0xFF6A6A6A),
+                        ),
+                      ),
+                      Text(
+                        ' | ',
+                        style: appTextTheme.headlineSmall
+                            ?.copyWith(
+                          color: const Color(0xFF6A6A6A),
+                        ),
+                      ),
+                      Text(
+                        '${bookingData.service?.price ?? 1} hour',
+                        style: appTextTheme.headlineSmall
+                            ?.copyWith(
+                          color: const Color(0xFF6A6A6A),
+                        ),
+                      ),
+                    ],
+                  ),
+                  verticalSpaceTiny,
+                ],
               ),
             ],
           ),
@@ -421,30 +447,6 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     );
   }
 
-  Widget _buildServiceItem(
-      {required String icon, required String title, required String subtitle}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SvgPicture.asset(
-          icon,
-          width: 24,
-          height: 24,
-          color: const Color(0xffFF9800),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          title,
-          style: appTextTheme.titleSmall?.copyWith(color: Colors.black),
-        ),
-        Text(
-          subtitle,
-          style:
-              appTextTheme.bodySmall?.copyWith(color: const Color(0xff6A6A6A)),
-        ),
-      ],
-    );
-  }
 }
 
 class BookedForSection extends ConsumerStatefulWidget {

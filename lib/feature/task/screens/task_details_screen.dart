@@ -532,42 +532,52 @@ class TaskNotesCard extends ConsumerWidget {
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: notes.map((note) {
-                  return HtmlWidget(
-                    note.note ?? '',
-                    customStylesBuilder: (element) {
-                      if (element.localName == 'strong' ||
-                          element.localName == 'b') {
-                        return {
-                          'color':
-                              '#${AppColors.primary.value.toRadixString(16).substring(2)}'
-                        };
-                      }
-                      if (element.localName == 'h3') {
-                        return {
-                          'color':
-                              '#${AppColors.primary.value.toRadixString(16).substring(2)}',
-                          'font-size': '18px',
-                          'font-weight': 'bold',
-                          'margin-bottom': '16px',
-                        };
-                      }
-                      return {
-                        'color':
-                            '#${AppColors.secondary.value.toRadixString(16).substring(2)}',
-                        'font-size': '14px',
-                      };
-                    },
-                    textStyle: appTextTheme.displaySmall?.copyWith(
-                      fontSize: 14,
-                      color: AppColors.secondary,
-                    ),
-                    onTapUrl: (url) {
-                      // Handle URL taps if needed
-                      return true;
-                    },
-                  );
-                }).toList(),
+                children: [
+                  Text('Please Note',
+                      style: appTextTheme.titleMedium?.copyWith(
+                        color: AppColors.primary,
+                      )),
+                  verticalSpaceRegular,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: notes.map((note) {
+                      return HtmlWidget(
+                        note.note ?? '',
+                        customStylesBuilder: (element) {
+                          if (element.localName == 'strong' ||
+                              element.localName == 'b') {
+                            return {
+                              'color':
+                                  '#${AppColors.primary.value.toRadixString(16).substring(2)}'
+                            };
+                          }
+                          if (element.localName == 'h3') {
+                            return {
+                              'color':
+                                  '#${AppColors.primary.value.toRadixString(16).substring(2)}',
+                              'font-size': '18px',
+                              'font-weight': 'bold',
+                              'margin-bottom': '16px',
+                            };
+                          }
+                          return {
+                            'color':
+                                '#${AppColors.secondary.value.toRadixString(16).substring(2)}',
+                            'font-size': '14px',
+                          };
+                        },
+                        textStyle: appTextTheme.displaySmall?.copyWith(
+                          fontSize: 14,
+                          color: AppColors.secondary,
+                        ),
+                        onTapUrl: (url) {
+                          // Handle URL taps if needed
+                          return true;
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
               );
             },
             loading: () => const Center(

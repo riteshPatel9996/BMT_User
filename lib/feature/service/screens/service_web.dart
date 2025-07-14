@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
@@ -10,10 +11,14 @@ import '../../home/widgets/top_nav_bar_web.dart';
 
 @RoutePage()
 class ServiceWebPage extends StatelessWidget {
-  ServiceWebPage(
-      {super.key, required this.categoryName, required this.categoryId});
-  int categoryId;
-  String categoryName;
+  ServiceWebPage({
+      super.key, 
+      @PathParam('categoryName') required this.categoryName, 
+      @PathParam('categoryId') required this.categoryId});
+  
+  final int categoryId;
+  final String categoryName;
+  
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
@@ -33,7 +38,7 @@ class ServiceWebPage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            ServiceBody(categoryName: categoryName,categoryId: categoryId),
+                            ServiceBody(categoryName: categoryName, categoryId: categoryId),
                             const WebFooterSection()
                           ],
                         ),
