@@ -11,7 +11,6 @@ import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:shimmer/shimmer.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
@@ -29,6 +28,7 @@ class ServiceBody extends ConsumerStatefulWidget {
 
 class _ServiceBodyState extends ConsumerState<ServiceBody> {
   final Map<int, bool> _loadingStates = {};
+  
   @override
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
@@ -173,31 +173,35 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                 ],
               ),
               verticalSpaceMedium,
-              servicesAsync.when(
-                data: (services) {
-                  if (services.isEmpty) {
-                    return const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(32.0),
-                        child: Text('No services found for this category'),
-                      ),
-                    );
-                  }
-                  return ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: services.length,
-                    itemBuilder: (context, index) {
-                      final service = services[index];
-                      return _buildServiceCardWithTitle(service);
-                    },
-                    separatorBuilder: (context, index) => verticalSpaceMedium,
-                  );
-                },
-                error: (error, stackTrace) => Center(
-                  child: Text('Error: ${error.toString()}'),
+              // Make services list scrollable while keeping tags static
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.8, // 70% of screen height
                 ),
-                loading: () => const ServiceCardShimmer(),
+                child: servicesAsync.when(
+                  data: (services) {
+                    if (services.isEmpty) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(32.0),
+                          child: Text('No services found for this category'),
+                        ),
+                      );
+                    }
+                    return ListView.separated(
+                      itemCount: services.length,
+                      itemBuilder: (context, index) {
+                        final service = services[index];
+                        return _buildServiceCardWithTitle(service);
+                      },
+                      separatorBuilder: (context, index) => verticalSpaceMedium,
+                    );
+                  },
+                  error: (error, stackTrace) => Center(
+                    child: Text('Error: ${error.toString()}'),
+                  ),
+                  loading: () => const ServiceCardShimmer(),
+                ),
               ),
             ],
           ),
@@ -614,12 +618,10 @@ class _ServiceCardShimmerState extends State<ServiceCardShimmer>
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildShimmerCard(),
-        const SizedBox(height: 16),
-        _buildShimmerCard(),
-      ],
+    return ListView.separated(
+      itemCount: 3, // Show 3 shimmer cards
+      itemBuilder: (context, index) => _buildShimmerCard(),
+      separatorBuilder: (context, index) => const SizedBox(height: 16),
     );
   }
 
