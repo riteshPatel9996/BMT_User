@@ -89,7 +89,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             verticalSpaceMediumLarge,
                             Padding(
                               padding: EdgeInsets.symmetric(
-                                horizontal: isMobile ? 20 : 267,
+                                horizontal: isMobile ? 20  :isTablet? 40: 267,
                               ),
                               child: const SearchBarHome(),
                             ),

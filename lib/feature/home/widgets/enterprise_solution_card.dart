@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class EnterpriseSolutionCard extends ConsumerWidget {
   const EnterpriseSolutionCard({super.key});
@@ -21,13 +22,13 @@ class EnterpriseSolutionCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isMobileDevice = ref.watch(checkDeviceProvider);
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth <= 600;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isMobileDevice ? 16 : 0),
-      child: isMobile ? _buildMobileLayout() : _buildDesktopLayout(context),
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 0),
+      child: isMobile || isTablet ? _buildMobileLayout() : _buildDesktopLayout(context),
     );
   }
 
@@ -171,8 +172,10 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                       onPressed: () {},
                       child: Text(
                         'Start your growth journey now!',
-                        style: appTextTheme.bodyMedium
-                            ?.copyWith(fontSize: 18),
+                        style: appTextTheme.labelMedium
+                            ?.copyWith(
+                            color: Colors.white,
+                            fontSize: 18),
                       ))
                 ],
               ),

@@ -8,6 +8,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class InteriorDesignServices extends ConsumerWidget {
   final double width;
@@ -19,7 +20,8 @@ class InteriorDesignServices extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isMobileDevice = ref.watch(checkDeviceProvider);
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final isMobileLayout = constraints.maxWidth < 800;
@@ -36,9 +38,9 @@ class InteriorDesignServices extends ConsumerWidget {
             ),
             child: Column(
               children: [
-                isMobileLayout
-                    ? _buildMobileLayout(context, isMobileDevice)
-                    : _buildDesktopLayout(context, isMobileDevice)
+                isMobileLayout || isTablet
+                    ? _buildMobileLayout(context, isMobile)
+                    : _buildDesktopLayout(context, isMobile)
               ],
             ),
           ),
@@ -120,7 +122,7 @@ class InteriorDesignServices extends ConsumerWidget {
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
-                    vertical: 12,
+                    vertical: 16,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -254,6 +256,7 @@ class InteriorDesignServices extends ConsumerWidget {
           Expanded(
             child: Text(text,
                 style: appTextTheme.headlineSmall?.copyWith(
+                    fontSize: isMobileDevice ?14 :16,
                     color: AppColors.secondary)),
           ),
         ],
@@ -263,7 +266,7 @@ class InteriorDesignServices extends ConsumerWidget {
 
   Widget _buildDesktopLayout(BuildContext context, bool isMobileDevice) {
     return Container(
-      height: 600,
+      height: MediaQuery.of(context).size.height*.75,
       decoration: BoxDecoration(
           color: const Color(0xffF2F2F2), borderRadius: BorderRadius.circular(12)),
       child: Row(
@@ -291,15 +294,15 @@ class InteriorDesignServices extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  verticalSpaceMedium,
+                  verticalSpaceRegular,
                   Text('Interior Design Services',
                       style: appTextTheme.titleLarge),
-                  verticalSpaceMoreThanRegular,
+                  verticalSpaceSmall,
                   Text(
                     'Starting at just ₹1000 / sq. ft',
                     style: appTextTheme.displayMedium?.copyWith(color: const Color(0xff6A6A6A)),
                   ),
-                  verticalSpaceMedium,
+                  verticalSpaceMoreThanRegular,
                   Text(
                       'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus eget',
                       style: appTextTheme.headlineSmall?.copyWith(
@@ -309,7 +312,7 @@ class InteriorDesignServices extends ConsumerWidget {
                   Expanded(
                     child: ListView.separated(
                       shrinkWrap: true,
-                      itemCount: 4,
+                      itemCount: 8,
                       itemBuilder: (context, index) {
                         return _buildDesignerItem(
                             'Verified designers from our inhouse...',
@@ -317,6 +320,7 @@ class InteriorDesignServices extends ConsumerWidget {
                       },
                       separatorBuilder: (BuildContext context, int index) {
                         return const Divider(
+                          height: 0,
                           color: AppColors.greyColor2,
                           thickness: 1,
                         );
@@ -335,7 +339,7 @@ class InteriorDesignServices extends ConsumerWidget {
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
-                        vertical: 16,
+                        vertical: 12,
                       ),
                       child:  Text(
                         'Explore our offerings',
