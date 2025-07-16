@@ -455,12 +455,18 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
           ],
           TextSpan(
             text: '₹${service.finalPrice?.toStringAsFixed(2)}',
+            style: appTextTheme.bodyMedium?.copyWith(
+            color: AppColors.primary,
+    )
           ),
           // Duration part
           TextSpan(
             text: service.unitType != null && service.unitQuantity != null
                 ? " / ${service.unitQuantity} ${service.unitQuantity == 1 ? service.unitType!.toLowerCase().replaceAll(RegExp(r's$'), '') : service.unitType!.toLowerCase()}"
                 : "",
+              style: appTextTheme.bodyMedium?.copyWith(
+                color: AppColors.primary,
+              )
           )
         ],
       ),
@@ -474,6 +480,10 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
         children: [
           TextSpan(
             text: 'Starting from ₹${service.startingPrice ?? 0}',
+              style: appTextTheme.bodyMedium?.copyWith(
+                color: AppColors.primary,
+              )
+
           ),
           // Duration part
         ],

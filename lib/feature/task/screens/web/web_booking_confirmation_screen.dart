@@ -202,17 +202,17 @@ class _WebBookingConfirmationScreenState
                     verticalSpaceMedium,
                     Row(
                       children: [
-                        const Expanded(
+                         Expanded(
                           child: SupportButton(
                               icon: SvgPaths.whatsapp, text: "Whatsapp us"),
                         ),
                         horizontalSpaceSuperTiny,
-                        const Expanded(
+                         Expanded(
                           child: SupportButton(
                               icon: SvgPaths.call, text: "1800 3000 5149"),
                         ),
                         horizontalSpaceSuperTiny,
-                        const Expanded(
+                         Expanded(
                           child: SupportButton(
                               icon: SvgPaths.chat_bubble,
                               text: "24 x 7 Chat Support"),

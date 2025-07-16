@@ -4,6 +4,7 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/constants/paths.dart';

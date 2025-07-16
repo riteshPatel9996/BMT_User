@@ -17,6 +17,14 @@ class ServiceInclusionGroupWidget extends ConsumerStatefulWidget {
 }
 
 class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGroupWidget> {
+  final Map<String, bool> _expandedItems = {};
+
+  void _toggleExpanded(String itemId) {
+    setState(() {
+      _expandedItems[itemId] = !(_expandedItems[itemId] ?? false);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final inclusionExclusionAsync = ref.watch(inclusionExclusionProvider(widget.serviceId));
@@ -51,8 +59,8 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
                       decoration: const BoxDecoration(
                         color: AppColors.primary,
                         borderRadius: BorderRadius.only(
-                          topRight: Radius.circular(20),
-                          topLeft: Radius.circular(20),
+                          topRight: Radius.circular(8),
+                          topLeft: Radius.circular(8),
                         ),
                       ),
                     )
@@ -69,6 +77,8 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
                 ...groupedServices.entries.map((entry) {
                   final items = entry.value;
                   final firstItem = items.first;
+                  final itemId = firstItem.itemId ?? '';
+                  final isExpanded = _expandedItems[itemId] ?? false;
 
                   bool standardInclusion = false;
                   bool clubInclusion = false;
@@ -90,161 +100,210 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
                     }
                   }
 
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: Colors.transparent,
-                      border: Border(
-                        bottom: BorderSide(
-                          color: Colors.grey.shade200,
-                          width: 1,
+                  return Column(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          border: Border(
+                            bottom: BorderSide(
+                              color: Colors.grey.shade200,
+                              width: 1,
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 16.0, horizontal: 16.0),
+                                child: Row(
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () => _toggleExpanded(itemId),
+                                      child: Icon(
+                                        isExpanded 
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        size: 20,
+                                        color: Colors.grey.shade700,
+                                      ),
+                                    ),
+                                    horizontalSpaceSmall,
+                                    Expanded(
+                                      child: GestureDetector(
+                                        onTap: () => _toggleExpanded(itemId),
+                                        child: Text(
+                                          firstItem.name ?? 'Unknown Service',
+                                          style:
+                                          appTextTheme.titleSmall?.copyWith(
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 16,
+                                            color: Colors.black87,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            // Standard column
+                            Expanded(
+                              flex: 1,
+                              child: Container(
+                                alignment: Alignment.center,
+                                padding:
+                                const EdgeInsets.symmetric(vertical: 16.0),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      standardInclusion
+                                          ? Icons.check
+                                          : Icons.close,
+                                      color: standardInclusion
+                                          ? AppColors.primary
+                                          : Colors.black,
+                                      size: 20,
+                                    ),
+                                    if (standardNote != null &&
+                                        standardNote.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        standardNote,
+                                        style:
+                                        appTextTheme.displaySmall?.copyWith(
+                                          fontSize: 10,
+                                          color: AppColors.secondary,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            // Club column
+                            Expanded(
+                              flex: 1,
+                              child: Container(
+                                alignment: Alignment.center,
+                                padding:
+                                const EdgeInsets.symmetric(vertical: 16.0),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      clubInclusion ? Icons.check : Icons.close,
+                                      color: clubInclusion
+                                          ? Colors.amber
+                                          : Colors.white70,
+                                      size: 20,
+                                    ),
+                                    if (clubNote != null &&
+                                        clubNote.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        clubNote,
+                                        style:
+                                        appTextTheme.displaySmall?.copyWith(
+                                          fontSize: 10,
+                                          color: Colors.white70,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            // Enterprise column
+                            Expanded(
+                              flex: 1,
+                              child: Container(
+                                alignment: Alignment.center,
+                                padding:
+                                const EdgeInsets.symmetric(vertical: 16.0),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      enterpriseInclusion
+                                          ? Icons.check
+                                          : Icons.close,
+                                      color: enterpriseInclusion
+                                          ? AppColors.primary
+                                          : Colors.black,
+                                      size: 20,
+                                    ),
+                                    if (enterpriseNote != null &&
+                                        enterpriseNote.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        enterpriseNote,
+                                        style:
+                                        appTextTheme.displaySmall?.copyWith(
+                                          fontSize: 10,
+                                          color: AppColors.secondary,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          flex: 3,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 16.0, horizontal: 16.0),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.keyboard_arrow_down,
-                                  size: 20,
-                                  color: Colors.grey.shade700,
-                                ),
-                                horizontalSpaceSmall,
-                                Expanded(
+                      // Description section (expandable)
+                      if (isExpanded) ...[
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade50,
+                            border: Border(
+                              bottom: BorderSide(
+                                color: Colors.grey.shade200,
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16.0, vertical: 12.0),
                                   child: Text(
-                                    firstItem.name ?? 'Unknown Service',
-                                    style:
-                                    appTextTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 16,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // Standard column
-                        Expanded(
-                          flex: 1,
-                          child: Container(
-                            alignment: Alignment.center,
-                            padding:
-                            const EdgeInsets.symmetric(vertical: 16.0),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  standardInclusion
-                                      ? Icons.check
-                                      : Icons.close,
-                                  color: standardInclusion
-                                      ? AppColors.primary
-                                      : Colors.black,
-                                  size: 20,
-                                ),
-                                if (standardNote != null &&
-                                    standardNote.isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    standardNote,
-                                    style:
-                                    appTextTheme.displaySmall?.copyWith(
-                                      fontSize: 10,
+                                    firstItem.description ?? 'No description available',
+                                    style: appTextTheme.displaySmall?.copyWith(
                                       color: AppColors.secondary,
+                                      height: 1.4,
+                                      fontSize: 14,
                                     ),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // Club column
-                        Expanded(
-                          flex: 1,
-                          child: Container(
-                            alignment: Alignment.center,
-                            padding:
-                            const EdgeInsets.symmetric(vertical: 16.0),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  clubInclusion ? Icons.check : Icons.close,
-                                  color: clubInclusion
-                                      ? Colors.amber
-                                      : Colors.white70,
-                                  size: 20,
                                 ),
-                                if (clubNote != null &&
-                                    clubNote.isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    clubNote,
-                                    style:
-                                    appTextTheme.displaySmall?.copyWith(
-                                      fontSize: 10,
-                                      color: Colors.white70,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // Enterprise column
-                        Expanded(
-                          flex: 1,
-                          child: Container(
-                            alignment: Alignment.center,
-                            padding:
-                            const EdgeInsets.symmetric(vertical: 16.0),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  enterpriseInclusion
-                                      ? Icons.check
-                                      : Icons.close,
-                                  color: enterpriseInclusion
-                                      ? AppColors.primary
-                                      : Colors.black,
-                                  size: 20,
-                                ),
-                                if (enterpriseNote != null &&
-                                    enterpriseNote.isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    enterpriseNote,
-                                    style:
-                                    appTextTheme.displaySmall?.copyWith(
-                                      fontSize: 10,
-                                      color: AppColors.secondary,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ],
-                            ),
+                              ),
+                              // Empty spaces for other columns to maintain alignment
+                              const Expanded(flex: 1, child: SizedBox()),
+                              const Expanded(flex: 1, child: SizedBox()),
+                              const Expanded(flex: 1, child: SizedBox()),
+                            ],
                           ),
                         ),
                       ],
-                    ),
+                    ],
                   );
                 }),
               ],

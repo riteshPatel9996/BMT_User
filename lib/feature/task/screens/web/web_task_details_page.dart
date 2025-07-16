@@ -5,6 +5,8 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
+import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
+import 'package:bookmytask/feature/task/providers/fetch_faq_provider.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
 import 'package:bookmytask/feature/task/web_widgets/inclusive_exclusive_widget.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
@@ -98,17 +100,14 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _buildServiceBody(ref),
-                            verticalSpaceLarge,
-                            const SizedBox(height: 80),
-                          ],
-                        ),
+                            verticalSpaceMedium
+                        ],
                       ),
-                      verticalSpaceMedium
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ),
+            ),),
             verticalSpaceMedium,
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -241,6 +240,7 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
             //     ),
             //   ),
             // ),
+
           ],
         ),
       ),
@@ -248,8 +248,9 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
   }
 
   Widget _buildServiceBody(WidgetRef ref) {
-    final procedureStepsAsync =
-        ref.watch(procedureStepsProvider(widget.service.id ?? 0));
+    final procedureStepsAsync = ref.watch(procedureStepsProvider(widget.service.id ?? 0));
+    final serviceNoteAsync = ref.watch(serviceNotesProvider(widget.service.id ?? 0));
+    final faqAsync = ref.watch(faqProvider(widget.service.id ?? 0));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,46 +264,59 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
         BmtAssuranceSectionWeb(
           titleFontSize: 24,
         ),
-        verticalSpaceLarge,
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: const Color(0xfff2f2f2),
-          ),
-          child: TaskNotesCard(serviceId: widget.service.id ?? 0),
+        // Conditionally show service notes section
+        serviceNoteAsync.when(
+          data: (notes) {
+            if (notes.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                verticalSpaceLarge,
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xfff2f2f2),
+                  ),
+                  child: TaskNotesCard(serviceId: widget.service.id ?? 0),
+                ),
+              ],
+            );
+          },
+          loading: () => const SizedBox.shrink(),
+          error: (error, stack) => const SizedBox.shrink(),
         ),
-        verticalSpaceLarge,
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: const Color(0xfff2f2f2),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Text(
-                "Service procedure",
-                style: appTextTheme.titleMedium,
-              ),
-              horizontalSpaceExtraLarge,
-              Expanded(
-                child: Column(
-                  children: [
-                    procedureStepsAsync.when(
-                      data: (steps) {
-                        if (steps.isEmpty) {
-                          return const Center(
-                            child: Text("No procedure steps available"),
-                          );
-                        }
-
-                        final sortedSteps = List.of(steps);
-                        sortedSteps.sort((a, b) =>
-                            (a.stepOrder ?? 0).compareTo(b.stepOrder ?? 0));
-
-                        return Column(
+        // Conditionally show service procedure section
+        procedureStepsAsync.when(
+          data: (steps) {
+            if (steps.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            
+            final sortedSteps = List.of(steps);
+            sortedSteps.sort((a, b) =>
+                (a.stepOrder ?? 0).compareTo(b.stepOrder ?? 0));
+            
+            return Column(
+              children: [
+                verticalSpaceLarge,
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xfff2f2f2),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Service procedure",
+                        style: appTextTheme.titleMedium,
+                      ),
+                      horizontalSpaceExtraLarge,
+                      Expanded(
+                        child: Column(
                           children: List.generate(sortedSteps.length, (index) {
                             final step = sortedSteps[index];
 
@@ -338,38 +352,42 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
                               isLast: index == sortedSteps.length - 1,
                             );
                           }),
-                        );
-                      },
-                      loading: () => const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
                         ),
-                      ),
-                      error: (error, stack) => Center(
-                        child: Text(
-                          "Error loading procedure steps: ${error.toString()}",
-                          style: appTextTheme.headlineSmall
-                              ?.copyWith(color: Colors.red),
-                        ),
-                      ),
-                    ),
-                  ],
+                      )
+                    ],
+                  ),
                 ),
-              )
-            ],
-          ),
+              ],
+            );
+          },
+          loading: () => const SizedBox.shrink(),
+          error: (error, stack) => const SizedBox.shrink(),
         ),
-        verticalSpaceLarge,
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: const Color(0xfff2f2f2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [TaskFaqWidget(serviceId: widget.service.id ?? 0)],
-          ),
+        // Conditionally show FAQ section
+        faqAsync.when(
+          data: (faqs) {
+            if (faqs.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                verticalSpaceLarge,
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xfff2f2f2),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [TaskFaqWidget(serviceId: widget.service.id ?? 0)],
+                  ),
+                ),
+              ],
+            );
+          },
+          loading: () => const SizedBox.shrink(),
+          error: (error, stack) => const SizedBox.shrink(),
         ),
         verticalSpaceSemiLarge,
         const ServicePolicyWidget(),

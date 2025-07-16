@@ -15,14 +15,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class ClubCard extends StatelessWidget {
   const ClubCard({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding:  EdgeInsets.all(isMobile ? 16 :24 ),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -44,7 +47,7 @@ class ClubCard extends StatelessWidget {
           Text(
             "Welcome to the club!\nEnjoy 32+ exclusive benefits, all yours to enjoy",
             style: appTextTheme.bodyMedium
-                ?.copyWith(color: Colors.white, fontSize: 14),
+                ?.copyWith(color: Colors.white, fontSize:isMobile? 14 :18),
           ),
           verticalSpaceRegular,
           SingleChildScrollView(
@@ -78,7 +81,7 @@ class ClubCard extends StatelessWidget {
                 "Explore benefits",
                 style: appTextTheme.bodyMedium?.copyWith(
                     color: Colors.white,
-                    fontSize: 16,
+                    fontSize: isMobile? 16 :18,
                     decoration: TextDecoration.underline),
               ),
               horizontalSpaceTiny,
@@ -130,7 +133,7 @@ class PaymentSectionWidget extends StatelessWidget {
         : (data?.pricingBreakdown.total?.toString() ?? '0');
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding:  EdgeInsets.all(isWeb == true?28: 16),
       decoration: BoxDecoration(
         color: isWeb == true ? Colors.white : const Color(0XFFF2F2F2),
         border: Border.all(
@@ -236,7 +239,7 @@ class PaymentSectionWidget extends StatelessWidget {
             color: Color(0xff6A6A6A),
           ),
           verticalSpaceRegular,
-          
+
           _PaymentBreakdownSection(
             isPackage: isPackage,
             data: data,
@@ -311,9 +314,8 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
                   horizontalSpaceSmall,
                   Text(
                     widget.isComeFromBookingDetailConfirmation
-                        ? 'Grand total'
-                        : 'Total',
-                    style: appTextTheme.titleSmall?.copyWith(
+                        ? "To Pay" :'Grand total',
+                    style: appTextTheme.bodySmall?.copyWith(
                       color: Colors.black,
                       fontWeight: FontWeight.w500,
                     ),
@@ -323,10 +325,8 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
               const Spacer(),
               Text(
                 "₹${widget.totalAmount}",
-                style: appTextTheme.titleSmall?.copyWith(
-                  color: Colors.black,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: appTextTheme.bodySmall
+        ?.copyWith(color: AppColors.secondary, fontSize: 16),
               ),
               horizontalSpaceTiny,
               Icon(

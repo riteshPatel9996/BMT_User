@@ -83,6 +83,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
   Widget _buildAssuranceRow({
     required String icon,
     required String text1,
+    bool isRichText = false,
   }) {
     return Row(
       children: [
@@ -91,11 +92,30 @@ class BmTaskAssuranceCard extends StatelessWidget {
         ),
         horizontalSpaceSmall,
         Expanded(
-          child: Text(
-            text1,
-            style: appTextTheme.displaySmall
-                ?.copyWith(color: AppColors.secondary, fontSize: 12),
-          ),
+          child: isRichText
+              ? RichText(
+                  text: TextSpan(
+                    style: appTextTheme.displaySmall
+                        ?.copyWith(color: AppColors.secondary, fontSize: 12),
+                    children: [
+                      const TextSpan(text: 'Verified by '),
+                      TextSpan(
+                        text: 'Securitas',
+                        style: appTextTheme.displaySmall
+                            ?.copyWith(
+                              color: AppColors.secondary, 
+                              fontSize: 12,
+                              decoration: TextDecoration.underline,
+                            ),
+                      ),
+                    ],
+                  ),
+                )
+              : Text(
+                  text1,
+                  style: appTextTheme.displaySmall
+                      ?.copyWith(color: AppColors.secondary, fontSize: 12),
+                ),
         ),
       ],
     );
@@ -167,6 +187,7 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
                     _buildAssuranceRow(
                       icon: SvgPaths.verifiedBySecurity,
                       text1: 'Verified by Securitas',
+                      isRichText: true,
                     ),
                     verticalSpaceSmall,
                     _buildAssuranceRow(
@@ -197,6 +218,7 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
   Widget _buildAssuranceRow({
     required String icon,
     required String text1,
+    bool isRichText = false,
   }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -210,9 +232,28 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
         ),
         horizontalSpaceTiny,
         Flexible(
-          child: Text(text1,
-              style: appTextTheme.displaySmall
-                  ?.copyWith(fontSize: 14, color: AppColors.secondary)),
+          child: isRichText
+              ? RichText(
+                  text: TextSpan(
+                    style: appTextTheme.displaySmall
+                        ?.copyWith(fontSize: 14, color: AppColors.secondary),
+                    children: [
+                      const TextSpan(text: 'Verified by '),
+                      TextSpan(
+                        text: 'Securitas',
+                        style: appTextTheme.displaySmall
+                            ?.copyWith(
+                              fontSize: 14, 
+                              color: AppColors.secondary,
+                              decoration: TextDecoration.underline,
+                            ),
+                      ),
+                    ],
+                  ),
+                )
+              : Text(text1,
+                  style: appTextTheme.displaySmall
+                      ?.copyWith(fontSize: 14, color: AppColors.secondary)),
         ),
       ],
     );

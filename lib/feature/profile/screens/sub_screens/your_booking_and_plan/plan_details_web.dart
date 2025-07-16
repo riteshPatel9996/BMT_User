@@ -42,6 +42,7 @@ class PlanDetailsWebPage extends ConsumerWidget {
                     children: [
                       verticalSpaceSemiLarge,
                       const ProfileSubHeaderCommon(),
+                      verticalSpaceSemiLarge,
                       PlanDetailsBodyPage(
                           userPackage:userPackage
                       )
@@ -90,30 +91,30 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final userPackage = widget.userPackage;
     final bookingService =
         ref.watch(fetchAllServiceBookingProfileProvider(widget.userPackage.id));
     // Responsive breakpoints
-    final isSmallScreen = MediaQuery.of(context).size.width < 768;
 
     return SingleChildScrollView(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: isSmallScreen ? 16 : 121.0,
-          vertical: 24,
+          horizontal: isMobile || isTablet ? 16 : 121.0,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Main Content with Responsive Layout
-            if (isSmallScreen)
+            if (isMobile || isTablet)
             // Mobile Layout - Single Column
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildLeftSection(userPackage, isSmallScreen),
+                  _buildLeftSection(userPackage, isMobile || isTablet),
                   const SizedBox(height: 24),
                   _buildRightSection(bookingService),
                 ],
@@ -123,16 +124,23 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 24,
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  ),
                   Expanded(
                     flex: 2,
                     child: SingleChildScrollView(
                       child: _buildLeftSection(
-                          userPackage, isSmallScreen),
+                          userPackage, isMobile || isTablet),
                     ),
                   ),
                   const SizedBox(width: 50),
                   Expanded(
-                    flex: 3,
+                    flex: 2,
                     child: SingleChildScrollView(
                       child: _buildRightSection(bookingService),
                     ),
@@ -156,43 +164,33 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Package Details
-        Row(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            InkWell(
-                onTap: (){
-                  Navigator.pop(context);
-                },
-                child: Icon(Icons.arrow_back_ios)),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    userPackage.package?.name ?? "Quarterly maintenance package",
-                    style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
-                  ),
-                  verticalSpaceRegular,
-                  Text(
-                    userPackage.package?.categoryNames?.join(' / ') ?? '',
-                    style: appTextTheme.displaySmall
-                        ?.copyWith(color: const Color(0xff6A6A6A)),
-                  ),
-                ],
-              ),
-            )
+            Text(
+              userPackage.package?.name ?? "Quarterly maintenance package",
+              style: appTextTheme.titleMedium?.copyWith(
+                  fontSize: 24,
+                  color: AppColors.primary),
+            ),
+            verticalSpaceSmall,
+            Text(
+              userPackage.package?.categoryNames?.join(' / ') ?? '',
+              style: appTextTheme.titleSmall
+                  ?.copyWith(
+                  fontSize: 18,
+                  color: const Color(0xff6A6A6A)),
+            ),
           ],
-        )
-  ,
-        verticalSpaceMedium,
-
+        ),
+        verticalSpaceSemiLarge,
         // Progress Container with status-based styling
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           decoration: BoxDecoration(
             color:
                 isExpired ? const Color(0xffFF9800) : const Color(0XFFF2F2F2),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,13 +198,20 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (!isExpired) ...[
-                    Text(
-                      "₹${userPackage.pricingBreakdown?.total ?? 0}",
-                      style: appTextTheme.headlineSmall
-                          ?.copyWith(color: const Color(0xff6A6A6A)),
-                    ),
-                  ],
+                  Text("Booking #${userPackage.id}",style: appTextTheme.bodyMedium?.copyWith(
+                    color: AppColors.primary
+                  ),),
+                  Text("₹ ${userPackage.pricingBreakdown?.toPay}",style: appTextTheme.bodyMedium?.copyWith(
+                      color: AppColors.secondary
+                  ),),
+                ],
+              ),
+              verticalSpaceRegular,
+              const Divider(height: 0,color: Color(0xffCACACA),),
+              verticalSpaceRegular,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
                   if (isExpired) ...[
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,7 +232,8 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
                       isCompleted
                           ? "Completed on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
                           : "Valid until ${AppUtils.simpleFormatDateWithYear(expiryDate)}",
-                      style: appTextTheme.headlineSmall?.copyWith(
+                      style: appTextTheme.displaySmall?.copyWith(
+                        fontSize: 16,
                           color: isCompleted
                               ? Colors.green
                               : const Color(0xff6A6A6A)),
@@ -238,6 +244,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
               if (!isExpired) ...[
                 verticalSpaceSmall,
                 ProgressIndicatorBar(
+                  isDesktop: true,
                   isFromPackageDetail: true,
                   primaryTotal: userPackage.primaryTotal ?? 0,
                   primaryUsed: userPackage.primaryUsed ?? 0,
@@ -316,23 +323,29 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Wrap(
-          spacing: 8,
+        Wrap(
+          spacing: 16,
           children: [
             SupportButton(
-                icon: SvgPaths.whatsapp, text: "Whatsapp us"),
+                bookingDetailsWeb: true,
+                icon: SvgPaths.whatsapp,
+                text: "Whatsapp us"),
             SupportButton(
-                icon: SvgPaths.call, text: "1800 3000 5149"),
+                bookingDetailsWeb: true,
+                icon: SvgPaths.call,
+                text: "1800 3000 5149"),
             SupportButton(
+                bookingDetailsWeb: true,
                 icon: SvgPaths.chat_bubble,
                 text: "24 x 7 Chat Support"),
           ],
         ),
+        verticalSpaceSemiLarge,
         Text(
           "Bookings made",
           style: appTextTheme.titleMedium?.copyWith(
             color: AppColors.primary,
-            fontWeight: FontWeight.w600,
+            fontSize: 24
           ),
         ),
         verticalSpaceMedium,

@@ -81,7 +81,7 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
 
   List<Widget> _getAssuranceItems() {
     final assuranceData = [
-      {'text': '30 days service\nwarranty*', 'icon': SvgPaths.calendar},
+      {'text': '30 days service\nwarranty*', 'icon': SvgPaths.eventAvailableIcon},
       {'text': 'Transparent\npricing', 'icon': SvgPaths.rupeeIcon},
       {'text': 'Secure booking\nprocess', 'icon': SvgPaths.secureBookingProcessIcon},
       {'text': '100% task\nsatisfaction', 'icon': SvgPaths.familyStarIcon},
@@ -109,9 +109,9 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
   Widget _buildDivider() {
     return Row(
       children: [
-        horizontalSpaceRegular,
+        horizontalSpaceSmall,
         const VerticalDivider(color: Color(0xff6A6A6A)),
-        horizontalSpaceRegular
+        horizontalSpaceSmall
       ],
     );
   }
@@ -120,6 +120,7 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
     return Flexible(
       flex: 2,
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           SvgPicture.asset(
@@ -128,11 +129,13 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
             height: 24,
             width: 24,
           ),
-          horizontalSpaceRegular,
+          verticalSpaceRegular,
           Text(
             text,
             textAlign: TextAlign.center,
-            style: appTextTheme.labelMedium?.copyWith(color: AppColors.secondary),
+            style: appTextTheme.labelMedium?.copyWith(
+                fontSize: 14,
+                color: AppColors.secondary),
           ),
         ],
       ),
