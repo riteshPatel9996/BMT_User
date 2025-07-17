@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/home/screens/bottom_nav_bar.dart';
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
@@ -17,6 +16,7 @@ import 'package:bookmytask/feature/home/widgets/terminology_and_exercise_widget.
 import 'package:bookmytask/feature/home/widgets/today_disocunted_services.dart';
 import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';
 import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
+import 'package:bookmytask/feature/home/widgets/animated_text_carousel.dart';
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,8 +134,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                             Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 16),
-                              child: _buildMiddleText(isMobile,
-                                  isTablet: isTablet),
+                              child: AnimatedTextCarousel(
+                                isMobileDevice: isMobile,
+                                isTablet: isTablet,
+                              ),
                             ),
                             verticalSpaceLarge120,
                             const TodayDiscountedServices(),
@@ -281,7 +283,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                           verticalSpaceLarge,
                           const TodayDiscountedServices(),
                           verticalSpaceLarge,
-                          _buildMiddleText(isMobile),
+                          AnimatedTextCarousel(
+                              isMobileDevice: isMobile,
+                              isTablet: isTablet),
                           verticalSpaceLarge,
                           ScrollingServices(
                               width: MediaQuery.of(context).size.width),
@@ -313,40 +317,6 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
             ),
           );
-  }
-
-  Column _buildMiddleText(bool isMobileDevice, {bool isTablet = false}) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          "Experience the change with our ",
-          textAlign: TextAlign.center,
-          style: appTextTheme.titleLarge?.copyWith(
-              foreground: Paint()
-                ..shader = isTablet
-                    ? linearGradientTextColor
-                    : linearGradientTextColorWeb,
-              fontSize: isMobileDevice
-                  ? 24
-                  : isTablet
-                      ? 35
-                      : 48),
-        ),
-        Text(
-          "trained professionals verified by securitas",
-          textAlign: TextAlign.center,
-          style: appTextTheme.titleLarge?.copyWith(
-              fontSize: isMobileDevice
-                  ? 24
-                  : isTablet
-                      ? 35
-                      : 48,
-              color: AppColors.orangeColor),
-        ),
-      ],
-    );
   }
 
   @override

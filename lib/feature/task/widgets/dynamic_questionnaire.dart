@@ -376,6 +376,7 @@ class _DynamicQuestionnaireWidgetState
                 verticalSpaceMoreThanRegular,
                 if (history.isNotEmpty) ...[
                   Container(
+                    width: kIsWeb ? MediaQuery.of(context).size.width * 0.3 : null,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
@@ -969,7 +970,7 @@ class _DynamicQuestionnaireWidgetState
         onPressed: () => _handleBooking(),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical:kIsWeb ? 16:10),
         ),
         child: Text(
           'Add Task',

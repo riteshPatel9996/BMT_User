@@ -50,41 +50,50 @@ class CommonWebModalSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      backgroundColor: Colors.white,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            padding:
-                isMobile ? const EdgeInsets.all(8) : const EdgeInsets.all(32),
-            child: child,
-          ),
-          Positioned(
-            right: 0,
-            top: -40,
-            child: InkWell(
-              onTap: () => Navigator.of(context).pop(),
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 4,
-                    ),
-                  ],
+    return GestureDetector(
+      onTap: () => Navigator.of(context).pop(),
+      child: Container(
+        color: Colors.transparent,
+        child: GestureDetector(
+          onTap: () {}, // Prevent closing when tapping inside the dialog
+          child: Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            backgroundColor: Colors.white,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  padding:
+                      isMobile ? const EdgeInsets.all(8) : const EdgeInsets.all(32),
+                  child: child,
                 ),
-                child: const Icon(Icons.close, size: 24),
-              ),
+                Positioned(
+                  right: 0,
+                  top: -40,
+                  child: InkWell(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.close, size: 24),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
