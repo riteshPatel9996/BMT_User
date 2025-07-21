@@ -1,4 +1,3 @@
-import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter/material.dart';
@@ -20,9 +19,11 @@ class AnimatedTextCarousel extends StatefulWidget {
 class _AnimatedTextCarouselState extends State<AnimatedTextCarousel>
     with TickerProviderStateMixin {
   int _currentIndex = 0;
-  int _subtitleCharIndex = 0;
-  late AnimationController _subtitleController;
-  late Animation<double> _subtitleAnimation;
+  bool _isExiting = false;
+  late AnimationController _enterController;
+  late AnimationController _exitController;
+  late Animation<Offset> _enterAnimation;
+  late Animation<Offset> _exitAnimation;
 
   final List<Map<String, String>> _texts = [
     {
@@ -50,147 +51,146 @@ class _AnimatedTextCarouselState extends State<AnimatedTextCarousel>
   @override
   void initState() {
     super.initState();
-    _subtitleController = AnimationController(
-      duration: const Duration(milliseconds: 100),
+    _enterController = AnimationController(
+      duration: const Duration(milliseconds: 800),
       vsync: this,
     );
-    _subtitleAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
+    _exitController = AnimationController(
+      duration: const Duration(milliseconds: 700),
+      vsync: this,
+    );
+    
+    _enterAnimation = Tween<Offset>(
+      begin: const Offset(0, 1), // Start from bottom
+      end: Offset.zero, // End at normal position
     ).animate(CurvedAnimation(
-      parent: _subtitleController,
-      curve: Curves.easeInOut,
+      parent: _enterController,
+      curve: Curves.easeOutQuart,
     ));
+    
+    _exitAnimation = Tween<Offset>(
+      begin: Offset.zero, // Start at normal position
+      end: const Offset(0, -1), // Exit to top
+    ).animate(CurvedAnimation(
+      parent: _exitController,
+      curve: Curves.easeInQuart,
+    ));
+    
     _startAnimation();
   }
 
   void _startAnimation() {
-    _subtitleCharIndex = 0;
-    _animateSubtitle();
-  }
-
-  void _animateSubtitle() {
-    if (_subtitleCharIndex < _texts[_currentIndex]['subtitle']!.length) {
-      _subtitleController.reset();
-      _subtitleController.forward();
-
-      Future.delayed(const Duration(milliseconds: 120), () {
-        if (mounted) {
-          setState(() {
-            _subtitleCharIndex++;
-          });
-          _animateSubtitle();
-        }
-      });
-    } else {
-      // All characters animated, wait and move to next
-      Future.delayed(const Duration(seconds: 3), () {
-        if (mounted) {
-          setState(() {
-            _currentIndex = (_currentIndex + 1) % _texts.length;
-          });
-          _startAnimation();
-        }
-      });
-    }
+    _enterController.forward();
+    
+    // Wait for 4 seconds before moving to next text
+    Future.delayed(const Duration(seconds: 4), () {
+      if (mounted) {
+        // First, make current text exit upward
+        setState(() {
+          _isExiting = true;
+        });
+        
+        _exitController.forward().then((_) {
+          if (mounted) {
+            // After exit animation completes, change the text
+            setState(() {
+              _currentIndex = (_currentIndex + 1) % _texts.length;
+              _isExiting = false;
+            });
+            _exitController.reset();
+            _enterController.reset();
+            // Start the new text animation
+            _startAnimation();
+          }
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
-    _subtitleController.dispose();
+    _enterController.dispose();
+    _exitController.dispose();
     super.dispose();
-  }
-
-  String _getSubtitleText() {
-    return _texts[_currentIndex]['subtitle']!.substring(0, _subtitleCharIndex);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        // Animated title with typewriter effect
-        AnimatedTextKit(
-          key: ValueKey(_currentIndex),
-          animatedTexts: [
-            TypewriterAnimatedText(
-              _texts[_currentIndex]['title']!,
-              textStyle: appTextTheme.titleLarge?.copyWith(
-                foreground: Paint()
-                  ..shader = widget.isTablet
-                      ? linearGradientTextColor
-                      : linearGradientTextColorWeb,
-                fontSize: widget.isMobileDevice
-                    ? 24
-                    : widget.isTablet
-                    ? 35
-                    : 48,
-                fontWeight: FontWeight.w700,
-              ),
-              speed: const Duration(milliseconds: 80),
-              cursor: '',
+    return _isExiting
+        ? SlideTransition(
+            position: _exitAnimation,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  _texts[_currentIndex]['title']!,
+                  textAlign: TextAlign.center,
+                  style: appTextTheme.titleLarge?.copyWith(
+                    foreground: Paint()
+                      ..shader = widget.isTablet
+                          ? linearGradientTextColor
+                          : linearGradientTextColorWeb,
+                    fontSize: widget.isMobileDevice
+                        ? 24
+                        : widget.isTablet
+                        ? 35
+                        : 48,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _texts[_currentIndex]['subtitle']!,
+                  textAlign: TextAlign.center,
+                  style: appTextTheme.titleLarge?.copyWith(
+                    fontSize: widget.isMobileDevice
+                        ? 24
+                        : widget.isTablet
+                        ? 35
+                        : 48,
+                    color: AppColors.orangeColor,
+                  ),
+                ),
+              ],
             ),
-          ],
-          totalRepeatCount: 1,
-          displayFullTextOnTap: false,
-        ),
-        const SizedBox(height: 8),
-        // Custom character-by-character fade animation for subtitle
-        AnimatedBuilder(
-          animation: _subtitleAnimation,
-          builder: (context, child) {
-            return Text(
-              _getSubtitleText(),
-              textAlign: TextAlign.center,
-              style: appTextTheme.titleLarge?.copyWith(
-                fontSize: widget.isMobileDevice
-                    ? 24
-                    : widget.isTablet
-                    ? 35
-                    : 48,
-                color: AppColors.orangeColor,
-                fontWeight: FontWeight.w600,
-              ),
-            );
-          },
-        ),
-      ],
-    );
+          )
+        : SlideTransition(
+            position: _enterAnimation,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  _texts[_currentIndex]['title']!,
+                  textAlign: TextAlign.center,
+                  style: appTextTheme.titleLarge?.copyWith(
+                    foreground: Paint()
+                      ..shader = widget.isTablet
+                          ? linearGradientTextColor
+                          : linearGradientTextColorWeb,
+                    fontSize: widget.isMobileDevice
+                        ? 24
+                        : widget.isTablet
+                        ? 35
+                        : 48,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _texts[_currentIndex]['subtitle']!,
+                  textAlign: TextAlign.center,
+                  style: appTextTheme.titleLarge?.copyWith(
+                    fontSize: widget.isMobileDevice
+                        ? 24
+                        : widget.isTablet
+                        ? 35
+                        : 48,
+                    color: AppColors.orangeColor,
+                  ),
+                ),
+              ],
+            ),
+          );
   }
 }
 
-// Column _buildMiddleText(bool isMobileDevice, {bool isTablet = false}) {
-//     return Column(
-//       mainAxisAlignment: MainAxisAlignment.center,
-//       crossAxisAlignment: CrossAxisAlignment.center,
-//       children: [
-//         Text(
-//           "Experience the change with our ",
-//           textAlign: TextAlign.center,
-//           style: appTextTheme.titleLarge?.copyWith(
-//               foreground: Paint()
-//                 ..shader = isTablet
-//                     ? linearGradientTextColor
-//                     : linearGradientTextColorWeb,
-//               fontSize: isMobileDevice
-//                   ? 24
-//                   : isTablet
-//                       ? 35
-//                       : 48),
-//         ),
-//         Text(
-//           "trained professionals verified by securitas",
-//           textAlign: TextAlign.center,
-//           style: appTextTheme.titleLarge?.copyWith(
-//               fontSize: isMobileDevice
-//                   ? 24
-//                   : isTablet
-//                       ? 35
-//                       : 48,
-//               color: AppColors.orangeColor),
-//         ),
-//       ],
-//     );
-//   }

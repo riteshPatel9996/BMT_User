@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../task/models/booking_model.dart';
+import '../../task/models/faq_model.dart';
 import '../model/service_booking_model.dart';
 import '../model/rating_model.dart';
 
@@ -148,4 +149,51 @@ class SupabaseProfileRepository implements ProfileRepository {
       throw Failure(e.toString(), 0);
     }
   }
+
+  @override
+  Future<Either<Failure, List<FaqModel>>> fetchFAQsByKey(String key) async {
+    try {
+      final response = await supabase
+          .from('app_faq')
+          .select('*')
+          .eq('key', key)
+          .order('id', ascending: true);
+
+      final faqs = response.map<FaqModel>((e) => FaqModel.fromJson(e)).toList();
+      return Right(faqs);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<FaqModel>>> fetchFAQsByKeyWithSearch(String key, String searchQuery) async {
+    try {
+      // If search query is empty, just fetch all FAQs for the key
+      if (searchQuery.isEmpty) {
+        final response = await supabase
+            .from('app_faq')
+            .select('*')
+            .eq('key', key)
+            .order('id', ascending: true);
+
+        final faqs = response.map<FaqModel>((e) => FaqModel.fromJson(e)).toList();
+        return Right(faqs);
+      }
+
+      // If search query is not empty, search in both question and answer fields
+      final response = await supabase
+          .from('app_faq')
+          .select('*')
+          .eq('key', key)
+          .or('question.ilike.%$searchQuery%,answer.ilike.%$searchQuery%')
+          .order('id', ascending: true);
+
+      final faqs = response.map<FaqModel>((e) => FaqModel.fromJson(e)).toList();
+      return Right(faqs);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
 }

@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/provider/supabase_database_provider.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/repository/supabase_profile_repository.dart';
+import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/exceptions/failure.dart';
@@ -34,4 +35,8 @@ abstract class ProfileRepository {
   Future<void> addRating(RatingModel rating);
 
   Future<void> updateNote({ required int bookingId,required String userId,required String note});
+
+  Future<Either<Failure, List<FaqModel>>> fetchFAQsByKey(String key);
+
+  Future<Either<Failure, List<FaqModel>>> fetchFAQsByKeyWithSearch(String key, String searchQuery);
 }

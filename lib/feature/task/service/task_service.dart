@@ -84,7 +84,7 @@ class TaskService {
         'contact': '9876543210',
         'email': 'user@example.com',
       },
-      'theme': {'color': '#3399cc'},
+      'theme': {'color': '#61007D'},
       'method': {
         'netbanking': true,
         'card': true,

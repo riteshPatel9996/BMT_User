@@ -31,6 +31,7 @@ import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
 import '../widgets/add_task.dart';
 import '../widgets/billing_section_widget.dart';
+import '../widgets/selected_addons_display.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
 
@@ -412,7 +413,7 @@ class TaskDetailsListtile extends ConsumerWidget {
                       style: appTextTheme.titleSmall
                           ?.copyWith(color: AppColors.primary, fontSize: 18),
                     ),
-                    isMobile ? verticalSpaceTiny : verticalSpaceSmall,
+                 verticalSpaceTiny ,
                     Row(
                       children: [
                         Text(
@@ -423,7 +424,7 @@ class TaskDetailsListtile extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          ' | ',
+                          '  |  ',
                           style: appTextTheme.headlineSmall?.copyWith(
                             fontSize: isMobile ? 14 : 16,
                             color: const Color(0xFF6A6A6A),
@@ -438,9 +439,37 @@ class TaskDetailsListtile extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    isMobile ? verticalSpaceTiny : verticalSpaceSmall,
-                    canEditAddons
-                        ? InkWell(
+                  ],
+                ),
+              ),
+              Text(
+                service?.price != null && service!.price! > 0 
+                    ? '₹${service!.price!.toInt()}'
+                    : '',
+                style: appTextTheme.headlineSmall
+                    ?.copyWith(color: AppColors.secondary, fontSize: 18),
+              ),
+            ],
+          ),
+          isMobile ? verticalSpaceTiny : verticalSpaceSmall,
+          canEditAddons
+              ? Row(
+                children: [
+                  const Icon(
+                    Icons.electrical_services_rounded,
+                    color: Colors.transparent,
+                  ),
+                  horizontalSpaceSmall,
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SelectedAddonsDisplay(
+                            showTitle: true,
+                            title: "Selected Add-ons",
+                            showPrice: true,
+                          ),
+                          InkWell(
                             onTap: () async {
                               final bookingData = ref.read(bookingProvider);
                               List<AddOnModel>? result;
@@ -510,28 +539,13 @@ class TaskDetailsListtile extends ConsumerWidget {
                                 ),
                               ],
                             ),
-                          )
-                        : const SizedBox.shrink(),
-                  ],
-                ),
-              ),
-              Text(
-                service?.price != null && service!.price! > 0 
-                    ? '₹${service!.price!.toInt()}'
-                    : '',
-                style: appTextTheme.headlineSmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 18),
-              ),
-              // horizontalSpaceSmall,
-              // Icon(
-              //   Icons.delete_outline,
-              //   size: isMobile ? 20 : 22,
-              //   color: isMobile
-              //       ? const Color(0xffD9D9D9)
-              //       : const Color(0xff6A6A6A),
-              // ),
-            ],
-          ),
+                          ),
+                        ],
+                      ),
+                  ),
+                ],
+              )
+              : const SizedBox.shrink(),
           isMobile ? verticalSpaceRegular : verticalSpaceMedium,
           Text(
             "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",

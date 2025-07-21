@@ -6,6 +6,7 @@ class FaqModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final bool? softDelete;
+  final String? key;
 
   FaqModel({
     this.id,
@@ -15,6 +16,7 @@ class FaqModel {
     this.createdAt,
     this.updatedAt,
     this.softDelete,
+    this.key,
   });
 
   factory FaqModel.fromJson(Map<String, dynamic> json) {
@@ -30,6 +32,7 @@ class FaqModel {
           ? DateTime.parse(json['updated_at'])
           : null,
       softDelete: json['soft_delete'],
+      key: json['key'],
     );
   }
 
@@ -42,6 +45,7 @@ class FaqModel {
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
       'soft_delete': softDelete,
+      'key': key,
     };
   }
 }

@@ -598,24 +598,6 @@ class TaskNotesCard extends ConsumerWidget {
   }
 }
 
-class FaqCard extends StatelessWidget {
-  const FaqCard({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xffF2F2F2),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const FaqWidget(),
-      ),
-    );
-  }
-}
 
 class ServiceProcedureCard extends ConsumerWidget {
   ServiceProcedureCard({required this.serviceId, super.key});
@@ -701,6 +683,26 @@ class ServiceProcedureCard extends ConsumerWidget {
           "Error loading procedure steps: ${error.toString()}",
           style: appTextTheme.headlineSmall?.copyWith(color: Colors.red),
         ),
+      ),
+    );
+  }
+}
+
+
+class FaqCard extends StatelessWidget {
+  const FaqCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xffF2F2F2),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const FaqWidget(),
       ),
     );
   }
