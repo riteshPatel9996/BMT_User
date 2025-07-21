@@ -3,6 +3,7 @@ import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:super_tooltip/super_tooltip.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
@@ -307,13 +308,6 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
 
   // Handle button action for both confirm and add task modes
   Future<void> _handleButtonAction() async {
-    print('\n_handleButtonAction params:');
-    print('service.id: ${widget.service?.id}');
-    print('service.type: ${widget.service?.type}');
-    print('packageId: ${widget.packageId}');
-    print('packageBookingId: ${widget.packageBookingId}');
-    print('isPackageServiceBooking: ${widget.isPackageServiceBooking}');
-    print('optionId: ${widget.optionId}');
 
     _isLoadingNotifier.value = true;
     try {
@@ -388,6 +382,8 @@ class AddOnsListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tooltipController = SuperTooltipController();
+    
     return Padding(
       padding: const EdgeInsets.only(right: kIsWeb ? 16 : 0),
       child: Column(
@@ -413,10 +409,44 @@ class AddOnsListTile extends StatelessWidget {
                             style: appTextTheme.titleSmall,
                           ),
                           horizontalSpaceTiny,
-                          const Icon(
-                            Icons.info_outline,
-                            color: AppColors.secondary,
-                            size: 16,
+                          GestureDetector(
+                            onTap: () async {
+                              await tooltipController.showTooltip();
+                            },
+                            child: SuperTooltip(
+                              controller: tooltipController,
+                              showBarrier: true,
+                              barrierColor: Colors.transparent,
+                              backgroundColor: const Color(0xFFEBEBEB),
+                              popupDirection: TooltipDirection.down,
+                              arrowLength: 20,
+                              arrowBaseWidth: 40,
+                              borderColor: const Color(0xFFEBEBEB),
+                              arrowTipDistance: 15,
+                              borderRadius: 10,
+                              hasShadow: false,
+                              shadowColor: const Color(0xFFEBEBEB),
+                              shadowBlurRadius: 10,
+                              content: Container(
+                                width: 300,
+                                child: Text(
+                                  addon.name?.toLowerCase().contains('spares procurement') == true
+                                      ? "To save you the trouble, our Taskman will fetch the required spare parts for you from any nearby store (30 Mins) 🛠️✨ A small convenience fee applies for the same. Please note: The cost of the spare is not included in the booking fee. You'll receive the original purchase bill from the store."
+                                      : "Some tasks, like working at heights or moving heavy materials, require an extra pair of hands 🧑‍🔧👷‍♂️! For these bigger jobs, an additional helper will accompany our Lead Taskman to ensure things get done faster and more efficiently.",
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    height: 1.5,
+                                    color: Color(0xFF6A6A6A),
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.info_outline,
+                                color: AppColors.secondary,
+                                size: 16,
+                              ),
+                            ),
                           )
                         ],
                       ),
