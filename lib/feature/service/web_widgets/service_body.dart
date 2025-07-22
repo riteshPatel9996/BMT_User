@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/provider/check_device_provider.dart';
+import 'package:bookmytask/feature/home/providers/search_provider.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/service/web_widgets/club_category_card.dart';
@@ -120,6 +121,7 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
 
   Widget _buildServiceSection(int categoryId, String categoryName) {
     final selectedTagId = ref.watch(selectedTagProvider);
+    final selectedSearchResult = ref.watch(selectedSearchResultProvider);
 
     // Pass null for "All" tag, otherwise pass the actual tag ID
     final tagIdToPass = (selectedTagId == null || selectedTagId == allTagId)
@@ -188,13 +190,50 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                         ),
                       );
                     }
-                    return ListView.separated(
-                      itemCount: services.length,
-                      itemBuilder: (context, index) {
-                        final service = services[index];
-                        return _buildServiceCardWithTitle(service);
-                      },
-                      separatorBuilder: (context, index) => verticalSpaceMedium,
+
+                    // Filter services based on selectedSearchResult
+                    List<ServiceModel> filteredServices = services;
+                    bool isFiltered = false;
+                    if (selectedSearchResult != null) {
+                      final searchType = selectedSearchResult['type'] as String?;
+                      final searchId = selectedSearchResult['id'] as int?;
+                      
+                      if (searchType != null && searchId != null) {
+                        filteredServices = services.where((service) {
+                          if (searchType == 'service') {
+                            return service.id == searchId;
+                          } else if (searchType == 'package') {
+                            return service.id == searchId;
+                          }
+                          return false;
+                        }).toList();
+                        isFiltered = true;
+                      }
+                    }
+
+                    if (filteredServices.isEmpty) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(32.0),
+                          child: Text('No matching service found'),
+                        ),
+                      );
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: ListView.separated(
+                            itemCount: filteredServices.length,
+                            itemBuilder: (context, index) {
+                              final service = filteredServices[index];
+                              return _buildServiceCardWithTitle(service);
+                            },
+                            separatorBuilder: (context, index) => verticalSpaceMedium,
+                          ),
+                        ),
+                      ],
                     );
                   },
                   error: (error, stackTrace) => Center(

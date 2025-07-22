@@ -136,13 +136,8 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
 
   Future<void> _addMarker(LatLng position) async {
     try {
-      final BitmapDescriptor icon = await BitmapDescriptor.asset(
-        const ImageConfiguration(size: Size(25, 20)),
-        AppPaths.locationIcon,
-      ).catchError((error) {
-        debugPrint('Error loading marker icon: $error');
-        return BitmapDescriptor.defaultMarker;
-      });
+      // Create a custom dark purple marker
+      final BitmapDescriptor icon = BitmapDescriptor.defaultMarkerWithHue(270.0); // Dark purple hue
 
       if (mounted) {
         setState(() {

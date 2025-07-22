@@ -5,6 +5,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 import 'package:bookmytask/feature/home/providers/selected_category_provider.dart';
+import 'package:bookmytask/feature/home/service/search_service.dart';
 import 'package:bookmytask/feature/home/widgets/service_item_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,8 +59,10 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () {
-                      ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
-                      context.router.push(TaskCategoriesRoute(categoryName: categories[index].name,categoryId: categories[index].id));
+                        ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
+                        // Use SearchService to clear search state
+                        ref.read(searchServiceProvider).clearSearchState();
+                        context.router.push(TaskCategoriesRoute(categoryName: categories[index].name,categoryId: categories[index].id));
                       },
                       behavior: HitTestBehavior.opaque,
                       child: ServiceItemCard(category: categories[index],),
@@ -102,6 +105,8 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                                 cursor: SystemMouseCursors.click,
                                 child: HoverableServiceCard(
                                   onTap: () {
+                                    // Use SearchService to clear search state
+                                    ref.read(searchServiceProvider).clearSearchState();
                                     context.router.push(ServiceWebRoute(
                                         categoryName: categories[index].name,
                                         categoryId: categories[index].id));

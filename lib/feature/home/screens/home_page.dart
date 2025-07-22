@@ -11,7 +11,7 @@ import 'package:bookmytask/feature/home/widgets/featured_task_card.dart';
 import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
 import 'package:bookmytask/feature/home/widgets/membership_card.dart';
 import 'package:bookmytask/feature/home/widgets/scrolling_services.dart';
-import 'package:bookmytask/feature/home/widgets/search_bar_home_web.dart';
+import 'package:bookmytask/feature/home/widgets/search_bar_home.dart';
 import 'package:bookmytask/feature/home/widgets/terminology_and_exercise_widget.dart';
 import 'package:bookmytask/feature/home/widgets/today_disocunted_services.dart';
 import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';

@@ -51,13 +51,7 @@ class _GoogleMapPickerWidgetState extends State<GoogleMapPickerWidget> {
   }
 
   Future<void> _addMarker(LatLng position) async {
-    BitmapDescriptor icon = await BitmapDescriptor.fromAssetImage(
-      const ImageConfiguration(
-        size: Size(48, 48),
-        devicePixelRatio: 2.5,
-      ),
-      AppPaths.locationIcon,
-    );
+    BitmapDescriptor icon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRose);
 
     setState(() {
       markers.clear();
