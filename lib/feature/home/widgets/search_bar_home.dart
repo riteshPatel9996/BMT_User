@@ -267,6 +267,7 @@ class _SearchResultsList extends ConsumerWidget {
             result: result,
             isLast: index == searchResults.length - 1,
             onSearchComplete: onSearchComplete,
+            searchQuery: searchQuery,
           );
         },
       ),
@@ -278,11 +279,13 @@ class _SearchResultItem extends ConsumerWidget {
   final Map<String, dynamic> result;
   final bool isLast;
   final VoidCallback onSearchComplete;
+  final String searchQuery;
 
   const _SearchResultItem({
     required this.result,
     required this.isLast,
     required this.onSearchComplete,
+    required this.searchQuery,
   });
 
   @override
@@ -315,6 +318,7 @@ class _SearchResultItem extends ConsumerWidget {
           onSearchComplete: onSearchComplete,
         );
       },
+      searchQuery: searchQuery,
     );
   }
 }
@@ -323,11 +327,13 @@ class _SearchResultTile extends StatefulWidget {
   final String name;
   final bool isLast;
   final VoidCallback onTap;
+  final String searchQuery;
 
   const _SearchResultTile({
     required this.name,
     required this.isLast,
     required this.onTap,
+    required this.searchQuery,
   });
 
   @override
@@ -361,13 +367,7 @@ class _SearchResultTileState extends State<_SearchResultTile> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    widget.name,
-                    style: appTextTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color:AppColors.secondary,
-                    ),
-                  ),
+                  child: _buildHighlightedText(),
                 ),
                 const Icon(
                   Icons.arrow_forward_ios,
@@ -378,6 +378,58 @@ class _SearchResultTileState extends State<_SearchResultTile> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildHighlightedText() {
+    // If no search query, return normal text
+    if (widget.searchQuery.isEmpty) {
+      return _buildNormalText();
+    }
+
+    // Find the match (case insensitive)
+    final query = widget.searchQuery.toLowerCase();
+    final name = widget.name.toLowerCase();
+    final matchIndex = name.indexOf(query);
+
+    // If no match found, return normal text
+    if (matchIndex == -1) {
+      return _buildNormalText();
+    }
+
+    // Split text into parts and highlight the match
+    final beforeMatch = widget.name.substring(0, matchIndex);
+    final match = widget.name.substring(matchIndex, matchIndex + query.length);
+    final afterMatch = widget.name.substring(matchIndex + query.length);
+
+    return RichText(
+      text: TextSpan(
+        children: [
+          if (beforeMatch.isNotEmpty) _buildTextSpan(beforeMatch, AppColors.secondary),
+          _buildTextSpan(match, Colors.black),
+          if (afterMatch.isNotEmpty) _buildTextSpan(afterMatch, AppColors.secondary),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNormalText() {
+    return Text(
+      widget.name,
+      style: appTextTheme.bodyMedium?.copyWith(
+        fontWeight: FontWeight.w500,
+        color: AppColors.secondary,
+      ),
+    );
+  }
+
+  TextSpan _buildTextSpan(String text, Color color) {
+    return TextSpan(
+      text: text,
+      style: appTextTheme.bodyMedium?.copyWith(
+        fontWeight: FontWeight.w500,
+        color: color,
       ),
     );
   }
