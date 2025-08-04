@@ -329,12 +329,13 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   void _initializeVideoPlayers() async {
-    _testimonialVideoController = VideoPlayerController.network(
-      'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
+    // Use local asset video for both web and mobile
+    _testimonialVideoController = VideoPlayerController.asset(
+      'assets/video/video.mp4',
     );
 
-    _expertiseVideoController = VideoPlayerController.network(
-      'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
+    _expertiseVideoController = VideoPlayerController.asset(
+      'assets/video/video.mp4',
     );
 
     // Initialize both controllers
@@ -349,6 +350,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       autoPlay: true,
       looping: true,
       showControls: false,
+      aspectRatio: null, // Allow container to control aspect ratio
     );
 
     _expertiseChewieController = ChewieController(
@@ -356,6 +358,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       autoPlay: true,
       looping: true,
       showControls: false,
+      aspectRatio: null, // Allow container to control aspect ratio
     );
 
     // Configure video controllers after Chewie controllers are created

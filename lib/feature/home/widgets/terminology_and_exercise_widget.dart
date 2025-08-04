@@ -191,24 +191,20 @@ class _RunningVideoCardState extends ConsumerState<RunningVideoCard> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: widget.isMobile
-                  ? Container(
-                      width: width,
-                      height: height,
-                      child: FittedBox(
-                        fit: BoxFit.fill,
-                        child: SizedBox(
-                          width: 16,
-                          height: 9,
-                          child: Chewie(
-                            controller: widget.chewieController,
-                          ),
-                        ),
-                      ),
-                    )
-                  : Chewie(
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: OverflowBox(
+                  maxWidth: width * 2,
+                  maxHeight: height * 2,
+                  child: Transform.scale(
+                    scale: 2.0,
+                    child: Chewie(
                       controller: widget.chewieController,
                     ),
+                  ),
+                ),
+              ),
             ),
           ),
           Positioned(
@@ -345,24 +341,20 @@ class _RunningVideoCardWithRatingState
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: widget.isMobile
-                  ? Container(
-                      width: width,
-                      height: height,
-                      child: FittedBox(
-                        fit: BoxFit.fill,
-                        child: SizedBox(
-                          width: 16,
-                          height: 9,
-                          child: Chewie(
-                            controller: widget.chewieController,
-                          ),
-                        ),
-                      ),
-                    )
-                  : Chewie(
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: OverflowBox(
+                  maxWidth: width * 2,
+                  maxHeight: height * 2,
+                  child: Transform.scale(
+                    scale: 2.0,
+                    child: Chewie(
                       controller: widget.chewieController,
                     ),
+                  ),
+                ),
+              ),
             ),
           ),
           Positioned(
