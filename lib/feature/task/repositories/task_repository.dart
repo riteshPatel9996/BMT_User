@@ -127,4 +127,8 @@ abstract class TaskRepository {
   });
 
   Stream<Map<String, dynamic>?> streamAddonsStatus(int bookingId);
+
+  Future<Either<Failure, List<AddOnModel>>> getAddonsApi({
+    required int serviceId,
+  });
 }

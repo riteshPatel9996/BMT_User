@@ -138,6 +138,8 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   // Temporary list to hold selected addons until "Add task" or "Confirm" is clicked
   List<AddOnModel> tempSelectedAddons = [];
+  // Map to store addon-specific data (count, selected options, etc.)
+  Map<int, dynamic> addonSelections = {};
 
   // Function to get button styling based on membership type
   Map<String, dynamic> getButtonStylingByMembershipType(
@@ -197,6 +199,92 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
     }
   }
 
+  // Check if an addon is selected based on its type
+  bool isAddonSelected(AddOnModel addon) {
+    switch (addon.addonType) {
+      case AddonType.direct:
+        return tempSelectedAddons.any((a) => a.id == addon.id);
+      case AddonType.typeBased:
+        final selection = addonSelections[addon.id];
+        return selection != null && selection['selectedOptionId'] != null;
+      case AddonType.optionBased:
+        // Auto-selected based on question option
+        return true;
+      case AddonType.countBased:
+        final selection = addonSelections[addon.id];
+        return selection != null && selection['count'] > 0;
+      case AddonType.multipleServices:
+        final selection = addonSelections[addon.id];
+        return selection != null &&
+            selection['selectedServiceIds'] != null &&
+            (selection['selectedServiceIds'] as List).isNotEmpty;
+      default:
+        return tempSelectedAddons.any((a) => a.id == addon.id);
+    }
+  }
+
+  // Handle addon selection based on type
+  void handleAddonSelection(AddOnModel addon, {dynamic data}) {
+    setState(() {
+      final addonType = addon.addonType;
+      if (addonType == null) {
+        // Default to direct pricing for null addon types
+        if (tempSelectedAddons.any((a) => a.id == addon.id)) {
+          tempSelectedAddons.removeWhere((a) => a.id == addon.id);
+        } else {
+          tempSelectedAddons.add(addon);
+        }
+        return;
+      }
+
+      switch (addonType) {
+        case AddonType.direct:
+          if (tempSelectedAddons.any((a) => a.id == addon.id)) {
+            tempSelectedAddons.removeWhere((a) => a.id == addon.id);
+          } else {
+            tempSelectedAddons.add(addon);
+          }
+          break;
+        case AddonType.typeBased:
+          if (data != null && data['selectedOptionId'] != null) {
+            addonSelections[addon.id!] = data;
+            // Add to selected addons if not already there
+            if (!tempSelectedAddons.any((a) => a.id == addon.id)) {
+              tempSelectedAddons.add(addon);
+            }
+          }
+          break;
+        case AddonType.optionBased:
+          // Auto-selected, no action needed
+          break;
+        case AddonType.countBased:
+          if (data != null && data['count'] != null) {
+            addonSelections[addon.id!] = data;
+            if (data['count'] > 0) {
+              if (!tempSelectedAddons.any((a) => a.id == addon.id)) {
+                tempSelectedAddons.add(addon);
+              }
+            } else {
+              tempSelectedAddons.removeWhere((a) => a.id == addon.id);
+            }
+          }
+          break;
+        case AddonType.multipleServices:
+          if (data != null && data['selectedServiceIds'] != null) {
+            addonSelections[addon.id!] = data;
+            if ((data['selectedServiceIds'] as List).isNotEmpty) {
+              if (!tempSelectedAddons.any((a) => a.id == addon.id)) {
+                tempSelectedAddons.add(addon);
+              }
+            } else {
+              tempSelectedAddons.removeWhere((a) => a.id == addon.id);
+            }
+          }
+          break;
+      }
+    });
+  }
+
   @override
   void dispose() {
     _isLoadingNotifier.dispose();
@@ -247,74 +335,13 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
                                 scrollDirection: Axis.horizontal,
                                 child: Row(
                                   children: addOns.map((addon) {
-                                    final isSelected = tempSelectedAddons.any(
-                                        (selectedAddon) =>
-                                            selectedAddon.id == addon.id);
-                                    final membershipType = addon.membershipType;
-                                    final buttonStyling =
-                                        getButtonStylingByMembershipType(
-                                            membershipType);
-                                    final buttonColor =
-                                        buttonStyling['buttonColor'];
-                                    final buttonGradient =
-                                        buttonStyling['buttonGradient'];
-                                    return AddOnsListTile(
-                                      addon: addon,
-                                      isSelected: isSelected,
-                                      tempSelectedAddons: tempSelectedAddons,
-                                      buttonColor: buttonColor,
-                                      buttonGradient: buttonGradient,
-                                      membershipType: membershipType,
-                                      onTap: addon.preBookingFinalPrice?.toInt() ==
-                                              0
-                                          ? null // Free add-ons can't be toggled (they're always selected)
-                                          : () {
-                                              setState(() {
-                                                if (isSelected) {
-                                                  tempSelectedAddons.removeWhere(
-                                                      (a) => a.id == addon.id);
-                                                } else {
-                                                  tempSelectedAddons.add(addon);
-                                                }
-                                              });
-                                            },
-                                    );
+                                    return _buildAddonWidget(addon);
                                   }).toList(),
                                 ),
                               )
                             else
-                              ...addOns.map((addon) {
-                                final isSelected = tempSelectedAddons.any(
-                                    (selectedAddon) =>
-                                        selectedAddon.id == addon.id);
-                                final membershipType = addon.membershipType;
-                                final buttonStyling =
-                                    getButtonStylingByMembershipType(
-                                        membershipType);
-                                final buttonColor = buttonStyling['buttonColor'];
-                                final buttonGradient =
-                                    buttonStyling['buttonGradient'];
-                                return AddOnsListTile(
-                                  addon: addon,
-                                  isSelected: isSelected,
-                                  tempSelectedAddons: tempSelectedAddons,
-                                  buttonColor: buttonColor,
-                                  buttonGradient: buttonGradient,
-                                  membershipType: membershipType,
-                                  onTap: addon.preBookingFinalPrice?.toInt() == 0
-                                      ? null // Free add-ons can't be toggled (they're always selected)
-                                      : () {
-                                          setState(() {
-                                            if (isSelected) {
-                                              tempSelectedAddons.removeWhere(
-                                                  (a) => a.id == addon.id);
-                                            } else {
-                                              tempSelectedAddons.add(addon);
-                                            }
-                                          });
-                                        },
-                                );
-                              }),
+                              ...addOns
+                                  .map((addon) => _buildAddonWidget(addon)),
                           ],
                         ),
                       ),
@@ -333,7 +360,7 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
               ),
             ),
           ),
-          
+
           // Bottom Add Task Button - fixed at bottom
           Padding(
             padding: const EdgeInsets.only(bottom: 16.0),
@@ -380,6 +407,479 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
     );
   }
 
+  Widget _buildAddonWidget(AddOnModel addon) {
+    final isSelected = isAddonSelected(addon);
+    final membershipType = addon.membershipType;
+    final buttonStyling = getButtonStylingByMembershipType(membershipType);
+
+    final addonType = addon.addonType;
+    if (addonType == null) {
+      // Default to direct pricing for null addon types
+      return _buildDirectAddonWidget(addon, isSelected, buttonStyling);
+    }
+
+    switch (addonType) {
+      case AddonType.direct:
+        return _buildDirectAddonWidget(addon, isSelected, buttonStyling);
+
+      case AddonType.typeBased:
+        return _buildTypeBasedAddonWidget(addon, isSelected, buttonStyling);
+
+      case AddonType.optionBased:
+        return _buildOptionBasedAddonWidget(addon, buttonStyling);
+
+      case AddonType.countBased:
+        return _buildCountBasedAddonWidget(addon, buttonStyling);
+
+      case AddonType.multipleServices:
+        return _buildMultipleServicesAddonWidget(
+            addon, isSelected, buttonStyling);
+    }
+  }
+
+  Widget _buildDirectAddonWidget(
+      AddOnModel addon, bool isSelected, Map<String, dynamic> buttonStyling) {
+    return AddOnsListTile(
+      addon: addon,
+      isSelected: isSelected,
+      tempSelectedAddons: tempSelectedAddons,
+      buttonColor: buttonStyling['buttonColor'],
+      buttonGradient: buttonStyling['buttonGradient'],
+      membershipType: addon.membershipType,
+      onTap: addon.preBookingFinalPrice?.toInt() == 0
+          ? null
+          : () => handleAddonSelection(addon),
+    );
+  }
+
+  Widget _buildTypeBasedAddonWidget(
+      AddOnModel addon, bool isSelected, Map<String, dynamic> buttonStyling) {
+    final buttonColor = buttonStyling['buttonColor'];
+    final buttonGradient = buttonStyling['buttonGradient'];
+    final selectedOptionId = addonSelections[addon.id]?['selectedOptionId'];
+
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: Colors.white,
+        border: Border.all(width: 1, color: const Color(0xffCACACA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with name and price
+          Text(
+            addon.name ?? "Type Based Addon",
+            style: appTextTheme.titleSmall,
+          ),
+          verticalSpaceRegular,
+          // Options list (always show for type-based)
+          if (addon.pricingDetails != null) ...[
+            const Divider(height: 1),
+            ...addon.pricingDetails!
+                .where((detail) => detail.optionName != null)
+                .map((detail) {
+              final isOptionSelected = selectedOptionId == detail.optionName;
+              return GestureDetector(
+                onTap: () {
+                  handleAddonSelection(addon,
+                      data: {'selectedOptionId': detail.optionName});
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isOptionSelected
+                                ? AppColors.primary
+                                : Colors.grey[400]!,
+                            width: 2,
+                          ),
+                          color: Colors.white,
+                        ),
+                        child: isOptionSelected
+                            ? Container(
+                                margin: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : null,
+                      ),
+                      horizontalSpaceLessThenRegular,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              detail.optionName ?? "Option",
+                              style: appTextTheme.bodySmall
+                                  ?.copyWith(color: AppColors.primary),
+                            ),
+                            verticalSpaceTiny,
+                            Text(
+                              "₹${detail.preBookingFinalPrice?.toInt() ?? 0}",
+                              style: appTextTheme.displaySmall?.copyWith(
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Custom Radio Button
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOptionBasedAddonWidget(
+      AddOnModel addon, Map<String, dynamic> buttonStyling) {
+    final buttonColor = buttonStyling['buttonColor'];
+    final buttonGradient = buttonStyling['buttonGradient'];
+    final selectedOptionId = addonSelections[addon.id]?['selectedOptionId'];
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: Colors.white,
+        border: Border.all(width: 1, color: const Color(0xffCACACA)),
+      ),
+      child: Column(
+        children: [
+          // Options list (always show for option-based)
+          if (addon.pricingDetails != null) ...[
+            ...addon.pricingDetails!
+                .where((detail) =>
+                    detail.questionOptionId != null &&
+                    detail.questionOptionId == widget.optionId)
+                .map((detail) {
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            addon.name ?? "Option Based Addon",
+                            style: appTextTheme.titleSmall,
+                          ),
+                          verticalSpaceTiny,
+                          Row(
+                            children: [
+                              Text(
+                                "₹${detail.price?.toInt() ?? 0}",
+                                style: appTextTheme.displaySmall?.copyWith(
+                                  decoration: TextDecoration.lineThrough,
+                                  color: AppColors.secondary,
+                                ),
+                              ),
+                              horizontalSpaceTiny,
+                              Text(
+                                "₹${detail.preBookingFinalPrice?.toInt() ?? 0}",
+                                style: appTextTheme.displaySmall?.copyWith(
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: buttonColor,
+                        gradient: buttonGradient,
+                      ),
+                      child: Text(
+                        "Selected",
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          fontSize: 14,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCountBasedAddonWidget(
+      AddOnModel addon, Map<String, dynamic> buttonStyling) {
+    final currentCount = addonSelections[addon.id]?['count'] ?? 0;
+    final buttonColor = buttonStyling['buttonColor'];
+    final buttonGradient = buttonStyling['buttonGradient'];
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: Colors.white,
+        border: Border.all(width: 1, color: const Color(0xffCACACA)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  addon.name ?? "Count Based Addon",
+                  style: appTextTheme.titleSmall,
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    // Minus button
+                    Container(
+                      decoration: BoxDecoration(
+                        color: currentCount > 0
+                            ? AppColors.primary
+                            : Colors.grey[300],
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: IconButton(
+                        onPressed: currentCount > 0
+                            ? () => handleAddonSelection(addon,
+                                data: {'count': currentCount - 1})
+                            : null,
+                        icon: Icon(
+                          Icons.remove,
+                          color: currentCount > 0
+                              ? Colors.white
+                              : Colors.grey[600],
+                          size: 20,
+                        ),
+                        padding: const EdgeInsets.all(4),
+                        constraints: const BoxConstraints(
+                          minWidth: 30,
+                          minHeight: 30,
+                        ),
+                      ),
+                    ),
+
+                    horizontalSpaceSmall,
+
+                    // Count display
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.primary),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Center(
+                          child: Text(
+                            currentCount.toString(),
+                            style: appTextTheme.bodyMedium?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    horizontalSpaceSmall,
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: IconButton(
+                        onPressed: () => handleAddonSelection(addon,
+                            data: {'count': currentCount + 1}),
+                        icon: const Icon(
+                          Icons.add,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        padding: const EdgeInsets.all(4),
+                        constraints: const BoxConstraints(
+                          minWidth: 30,
+                          minHeight: 30,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              ],
+            ),
+            verticalSpaceTiny,
+            Row(
+              children: [
+                Text(
+                  "₹${addon.price?.toInt() ?? 0}",
+                  style: appTextTheme.headlineSmall?.copyWith(
+                    decoration: TextDecoration.lineThrough,
+                    color: AppColors.secondary,
+                    fontSize: 14,
+                  ),
+                ),
+                horizontalSpaceSmall,
+                Text(
+                  "₹${addon.preBookingFinalPrice?.toInt() ?? 0}",
+                  style: appTextTheme.headlineSmall?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 14,
+                  ),
+                ),
+                if (addon.unitLabel != null) ...[
+                  verticalSpaceTiny,
+                  Text(
+                    "/${addon.unitLabel}",
+                    style: appTextTheme.displaySmall?.copyWith(
+                      color: AppColors.secondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ]
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMultipleServicesAddonWidget(
+      AddOnModel addon, bool isSelected, Map<String, dynamic> buttonStyling) {
+    final buttonColor = buttonStyling['buttonColor'];
+    final buttonGradient = buttonStyling['buttonGradient'];
+    final selectedServiceIds =
+        addonSelections[addon.id]?['selectedServiceIds'] ?? <int>[];
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: Colors.white,
+        border: Border.all(width: 1, color: const Color(0xffCACACA)),
+      ),
+      child: Column(
+        children: [
+          // Header with name only
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    addon.name ?? "Multiple Services Addon",
+                    style: appTextTheme.titleSmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Services list (always show for multiple services)
+          if (addon.pricingDetails != null) ...[
+            const Divider(height: 1),
+            ...addon.pricingDetails!.map((detail) {
+              final isServiceSelected =
+                  selectedServiceIds.contains(detail.serviceId);
+              return GestureDetector(
+                onTap: () {
+                  List<int> newSelectedIds = List.from(selectedServiceIds);
+                  if (isServiceSelected) {
+                    if (detail.serviceId != null) {
+                      newSelectedIds.remove(detail.serviceId!);
+                    }
+                  } else {
+                    if (detail.serviceId != null) {
+                      newSelectedIds.add(detail.serviceId!);
+                    }
+                  }
+                  handleAddonSelection(addon,
+                      data: {'selectedServiceIds': newSelectedIds});
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              detail.serviceName ?? "Service",
+                              style: appTextTheme.bodySmall
+                                  ?.copyWith(color: AppColors.primary),
+                            ),
+                            verticalSpaceTiny,
+                            Text(
+                              "₹${detail.preBookingFinalPrice?.toInt() ?? 0}",
+                              style: appTextTheme.displaySmall?.copyWith(
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Custom Checkbox
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(3),
+                          border: Border.all(
+                            color: isServiceSelected
+                                ? AppColors.primary
+                                : Colors.grey[400]!,
+                            width: 2,
+                          ),
+                          color: isServiceSelected
+                              ? AppColors.primary
+                              : Colors.white,
+                        ),
+                        child: isServiceSelected
+                            ? const Icon(
+                                Icons.check,
+                                size: 14,
+                                color: Colors.white,
+                              )
+                            : null,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ],
+        ],
+      ),
+    );
+  }
+
   // Handle button action for both confirm and add task modes
   Future<void> _handleButtonAction() async {
     print('\n_handleButtonAction params:');
@@ -399,12 +899,13 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
       } else {
         // For regular mode, update price breakdown and navigate to cart
         await ref.read(taskServiceProvider).updatePriceBreakdown(
-          serviceId: widget.service?.id.toString(),
-          optionId: widget.optionId,
-          isFromPackage: !widget.isPackageServiceBooking && widget.service?.type == "PACKAGE",
-          packageId: widget.packageId,
-          isPackageServiceBooking: widget.isPackageServiceBooking,
-        );
+              serviceId: widget.service?.id.toString(),
+              optionId: widget.optionId,
+              isFromPackage: !widget.isPackageServiceBooking &&
+                  widget.service?.type == "PACKAGE",
+              packageId: widget.packageId,
+              isPackageServiceBooking: widget.isPackageServiceBooking,
+            );
 
         if (!mounted) return;
         Navigator.pushReplacement(
@@ -416,7 +917,8 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
               selectedAddons: tempSelectedAddons,
               canEditAddons: true,
               packageId: widget.packageId,
-              isFromPackage: !widget.isPackageServiceBooking && widget.service?.type == "PACKAGE",
+              isFromPackage: !widget.isPackageServiceBooking &&
+                  widget.service?.type == "PACKAGE",
               categoryId: widget.categoryId,
               packageBookingId: widget.packageBookingId,
               isPackageServiceBooking: widget.isPackageServiceBooking,
@@ -462,7 +964,7 @@ class AddOnsListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tooltipController = SuperTooltipController();
-    
+
     return Padding(
       padding: const EdgeInsets.only(right: kIsWeb ? 16 : 0),
       child: Column(
@@ -511,7 +1013,9 @@ class AddOnsListTile extends StatelessWidget {
                                 content: Container(
                                   width: 300,
                                   child: Text(
-                                    addon.name?.toLowerCase().contains('spares procurement') == true
+                                    addon.name?.toLowerCase().contains(
+                                                'spares procurement') ==
+                                            true
                                         ? "To save you the trouble, our Taskman will fetch the required spare parts for you from any nearby store (30 Mins) 🛠️✨ A small convenience fee applies for the same. Please note: The cost of the spare is not included in the booking fee. You'll receive the original purchase bill from the store."
                                         : "Some tasks, like working at heights or moving heavy materials, require an extra pair of hands 🧑‍🔧👷‍♂️! For these bigger jobs, an additional helper will accompany our Lead Taskman to ensure things get done faster and more efficiently.",
                                     style: const TextStyle(
@@ -531,7 +1035,6 @@ class AddOnsListTile extends StatelessWidget {
                             ),
                           ],
                         ),
-
                         verticalSpaceRegular,
                         Row(
                           children: [
@@ -582,7 +1085,7 @@ class AddOnsListTile extends StatelessWidget {
                             color: membershipType == MembershipType.general &&
                                         isSelected ||
                                     addon.preBookingFinalPrice?.toInt() == 0
-                                ? AppColors.primary
+                                ?  Colors.white
                                 : Colors.white,
                           ),
                         ),

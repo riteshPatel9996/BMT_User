@@ -966,4 +966,42 @@ class TaskRepositoryImpl implements TaskRepository {
       }
     });
   }
+  //api for getting addons
+  @override
+  Future<Either<Failure, List<AddOnModel>>> getAddonsApi({
+    required int serviceId,
+  }) async {
+    try {
+      final response = await httpService.post(
+        url: '/get_addons',
+        data: {
+          'service_id': serviceId,
+        },
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            // Adjust the key based on your actual API response structure
+            final List<dynamic> dataList = success.data['addons'] ?? [];
+            debugPrint('Parsed addons count: ${dataList.length}');
+
+            final addons = dataList.map((item) => AddOnModel.fromMap(item as Map<String, dynamic>)).toList();
+
+            return Right(addons);
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred while fetching addons: $e', 500));
+    }
+  }
+
 }
