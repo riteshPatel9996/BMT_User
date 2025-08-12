@@ -28,6 +28,7 @@ import 'package:bookmytask/feature/home/widgets/interior_design_services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
+import '../../task/widgets/cart_icon_with_count.dart';
 
 
 const double kTabletBreakpoint = 768.0;
@@ -406,12 +407,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           const Spacer(),
           Row(
             children: [
-              SvgPicture.asset(
-                SvgPaths.checklists,
-                height: 24,
-                width: 24,
-                color: AppColors.secondary,
-              ),
+              const CartIconWithCount(),
               horizontalSpaceMedium,
               InkWell(
                 onTap: () {
