@@ -31,7 +31,35 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+
+            <!-- AppsFlyer Deep Linking Intent Filters -->
+            <!-- URI Scheme for deep linking -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bookmytask" />
+            </intent-filter>
+
+            <!-- Android App Links (replace with your actual OneLink domain) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="bookmytask-referral.onelink.me"
+                    android:scheme="https" />
+            </intent-filter>
         </activity>
+
+        <!-- AppsFlyer Configuration -->
+        <meta-data
+            android:name="appsflyer_dev_key"
+            android:value="YERQZepbtDkTqzQBERGgJS" />
+        <meta-data
+            android:name="appsflyer_debug"
+            android:value="true" />
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
