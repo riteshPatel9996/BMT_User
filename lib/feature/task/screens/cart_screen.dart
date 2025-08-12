@@ -49,7 +49,7 @@ class CartPage extends ConsumerStatefulWidget {
 
 class _YourTaskListState extends ConsumerState<CartPage> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
-  bool _payNow = true; 
+  bool _payNow = true;
 
   @override
   void initState() {
@@ -161,19 +161,45 @@ class _YourTaskListState extends ConsumerState<CartPage> {
 
     if (cartItems.isEmpty) {
       return Scaffold(
+        backgroundColor: Colors.white,
         body: SafeArea(
-          child: Center(
+          child: SymmetricPadding(
+            vertical: 22,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  'Your cart is empty',
-                  style: appTextTheme.titleMedium,
+                header(context),
+                Container(
+                  width: 200,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[50],
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Icon(
+                    Icons.shopping_cart_outlined,
+                    size: 80,
+                    color: Colors.grey[400],
+                  ),
                 ),
-                verticalSpaceMedium,
-                ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text('Go Back'),
+                verticalSpaceLarge,
+                Text(
+                  "Your cart is empty",
+                  style: appTextTheme.headlineMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                verticalSpaceSmall,
+
+                // Subtitle message
+                Text(
+                  "Looks like you haven't added any services yet.\nStart exploring and add your first service to get started!",
+                  style: appTextTheme.bodyMedium?.copyWith(
+                    color: Colors.grey[600],
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
               ],
             ),
@@ -204,7 +230,48 @@ class _YourTaskListState extends ConsumerState<CartPage> {
               )
             : isLoading
                 ? const Center(child: CircularProgressIndicator())
-                : Column(
+                :    (cartItems.isEmpty)?
+        Column(
+          children: [
+            header(context),
+            Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                color: Colors.grey[50],
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Icon(
+                Icons.shopping_cart_outlined,
+                size: 80,
+                color: Colors.grey[400],
+              ),
+            ),
+            verticalSpaceLarge,
+            Text(
+              "Your cart is empty",
+              style: appTextTheme.headlineMedium?.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            verticalSpaceSmall,
+
+            // Subtitle message
+            Text(
+              "Looks like you haven't added any services yet.\nStart exploring and add your first service to get started!",
+              style: appTextTheme.bodyMedium?.copyWith(
+                color: Colors.grey[600],
+                height: 1.5,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        )
+
+            :
+    Column(
                     children: [
                       Expanded(
                         child: ScrollConfiguration(
@@ -217,34 +284,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    children: [
-                                      InkWell(
-                                          onTap: () {
-                                            Navigator.pop(context);
-                                          },
-                                          child: const Icon(
-                                            Icons.keyboard_arrow_left,
-                                            color: AppColors.secondary,
-                                          )),
-                                      horizontalSpaceTiny,
-                                      Text(
-                                        "Your task list",
-                                        style: appTextTheme.titleSmall,
-                                      ),
-                                      const Spacer(),
-                                      InkWell(
-                                        onTap: () {
-                                          context.router.push(BottomNavBarRoute(
-                                              currentIndex: 2));
-                                        },
-                                        child: const Icon(
-                                          Icons.person_outline_outlined,
-                                          color: Color.fromARGB(255, 0, 0, 0),
-                                        ),
-                                      )
-                                    ],
-                                  ),
+                                  header(context),
                                   verticalSpaceRegular,
 
                                   // Display multiple cart items in a single card
@@ -347,7 +387,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                         isLoadingNotifier: _isLoadingNotifier,
                         handleBookTask: _handleBookTask,
                         isPackageServiceBooking: false,
-                        payNow: _payNow, 
+                        payNow: _payNow,
                         onPayNowChanged: (value) {
                           setState(() {
                             _payNow = value;
@@ -357,6 +397,36 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                     ],
                   ),
       ),
+    );
+  }
+  Widget header(BuildContext context){
+    return Row(
+      children: [
+        InkWell(
+            onTap: () {
+              Navigator.pop(context);
+            },
+            child: const Icon(
+              Icons.keyboard_arrow_left,
+              color: AppColors.secondary,
+            )),
+        horizontalSpaceTiny,
+        Text(
+          "Your task list",
+          style: appTextTheme.titleSmall,
+        ),
+        const Spacer(),
+        InkWell(
+          onTap: () {
+            context.router.push(BottomNavBarRoute(
+                currentIndex: 2));
+          },
+          child: const Icon(
+            Icons.person_outline_outlined,
+            color: Color.fromARGB(255, 0, 0, 0),
+          ),
+        )
+      ],
     );
   }
 }
