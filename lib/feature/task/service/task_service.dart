@@ -437,6 +437,8 @@ class TaskService {
                   try {
                     ref.read(bookingProvider.notifier).reset();
                     ref.invalidate(fetchAllServiceBookingProvider);
+                    // Clear the cart after successful booking
+                    ref.read(cartProvider.notifier).clearCart();
                   } catch (e) {
                     debugPrint('Error resetting state after navigation: $e');
                   }
@@ -456,6 +458,8 @@ class TaskService {
                   try {
                     ref.read(bookingProvider.notifier).reset();
                     ref.invalidate(fetchAllServiceBookingProvider);
+                    // Clear the cart after successful booking
+                    ref.read(cartProvider.notifier).clearCart();
                   } catch (e) {
                     debugPrint('Error resetting state after navigation: $e');
                   }
@@ -527,6 +531,8 @@ class TaskService {
                 try {
                   ref.read(bookingProvider.notifier).reset();
                   ref.invalidate(fetchAllServiceBookingProvider);
+                  // Clear the cart after successful booking
+                  ref.read(cartProvider.notifier).clearCart();
                 } catch (e) {
                   debugPrint('Error resetting state after navigation: $e');
                 }
@@ -546,6 +552,8 @@ class TaskService {
                 try {
                   ref.read(bookingProvider.notifier).reset();
                   ref.invalidate(fetchAllServiceBookingProvider);
+                  // Clear the cart after successful booking
+                  ref.read(cartProvider.notifier).clearCart();
                 } catch (e) {
                   debugPrint('Error resetting state after navigation: $e');
                 }
@@ -572,6 +580,8 @@ class TaskService {
               onPaymentCompleted: () {
                 ref.read(bookingProvider.notifier).reset();
                 ref.invalidate(fetchAllServiceBookingProvider);
+                // Clear the cart after successful payment completion
+                ref.read(cartProvider.notifier).clearCart();
               },
               onRetryPayment: () async {
                 await bookTask(
