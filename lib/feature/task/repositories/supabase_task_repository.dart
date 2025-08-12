@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'package:bookmytask/feature/profile/model/post_booking_addons_pricing_model.dart';
 import 'package:bookmytask/feature/profile/model/reschedule_booking_model.dart';
+import 'package:bookmytask/feature/task/models/multiservice_booking.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/razorpay_order_model.dart';
@@ -285,13 +286,13 @@ class TaskRepositoryImpl implements TaskRepository {
 
   @override
   Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(
-      String serviceId, List<String>? addonIds, String? optionId, String? type,
+      String serviceId, List<Map<String, dynamic>>? addons, String? optionId, String? type,
       {String? packageId}) async {
     try {
       final requestPayload = {
         "service_id": serviceId,
         "option_id": optionId,
-        "addon_ids": addonIds,
+        "addons": addons,
         "type": type,
       };
 
@@ -329,6 +330,43 @@ class TaskRepositoryImpl implements TaskRepository {
       );
     } catch (e) {
       debugPrint("EXCEPTION in getBreakdownPrice: $e");
+      return Left(Failure('Exception occurred: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, BreakDownPrice>> getMultiServiceBreakdownPrice(
+      Map<String, dynamic> apiData) async {
+    try {
+      debugPrint("Multi-service request payload: $apiData");
+
+      final response = await httpService.post(
+        url: '/get_pricing_breakdown',
+        data: apiData,
+      );
+
+      return response.fold(
+        (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+        (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null && success.data['breakdown'] != null) {
+            debugPrint("Breakdown data: ${success.data['breakdown']}");
+            final breakdown =
+                BreakDownPrice.fromJson(success.data['breakdown']);
+            debugPrint(
+                "Successfully parsed multi-service breakdown. Total: ${breakdown.toPay}");
+            return Right(breakdown);
+          } else {
+            debugPrint("ERROR: No breakdown data in response");
+            return const Left(Failure('No breakdown data in response', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in getMultiServiceBreakdownPrice: $e");
       return Left(Failure('Exception occurred: $e', 500));
     }
   }
@@ -387,6 +425,43 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Exception occurred during booking: $e', 500));
     }
   }
+
+  Future<Either<Failure, Map<String, dynamic>>> addMultipleServiceBookingApi({
+    required MultipleServiceBookingModel booking,
+  }) async {
+    try {
+      final requestBody = booking.toJson();
+      debugPrint("Multiple Service Booking Request: $requestBody");
+
+      final response = await httpService.post(
+        url: '/book_service',
+        data: requestBody,
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            final bookingId = success.data['booking']?['id'] ?? 0;
+            final razorpayOrderId = success.data['razorpay_order']?['id'];
+            return Right({
+              'booking_id': bookingId,
+              'razorpay_order_id': razorpayOrderId,
+            });
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred during booking: $e', 500));
+    }
+  }
+
 
   @override
   Future<Either<Failure, BookingModel>> fetchBookingById(int bookingId) async {

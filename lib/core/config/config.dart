@@ -5,4 +5,12 @@ class Config {
   static const String apiBaseUrl = "https://jpjifftizbzffttvvdlo.supabase.co/functions/v1";
   static const String razorPayKeyId = "rzp_test_xvi4xmdDwwBzFn";
   static const String razorPayKeySecret = "NXPms7JjcjS7LXYpIR9Gqlyk";
+  
+  // AppsFlyer Configuration
+  static const String appsFlyerDevKey = "YERQZepbtDkTqzQBERGgJS";
+  static const String appsFlyerAppId = "com.bookmytask.com"; // Correct Android package name from build.gradle
+  
+  // OneLink Configuration (Update these after setting up OneLink in dashboard)
+  static const String oneLinkeBaseUrl = "https://bookmytask-referral.onelink.me"; // Use your actual subdomain from dashboard
+  static const String oneLinkTemplateId = "FV1D"; // ✅ Your actual Template ID from AppsFlyer dashboard
 }

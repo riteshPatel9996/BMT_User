@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
+import 'package:bookmytask/feature/task/models/multiservice_booking.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -57,10 +58,17 @@ abstract class TaskRepository {
   Future<Either<Failure, List<FaqModel>>> fetchFAQById(int serviceId);
 
   Future<Either<Failure, BreakDownPrice>> getBreakdownPrice(
-      String serviceId, List<String>? addonIds, String? optionId, String? type, {String? packageId});
+      String serviceId, List<Map<String, dynamic>>? addons, String? optionId, String? type, {String? packageId});
+
+  Future<Either<Failure, BreakDownPrice>> getMultiServiceBreakdownPrice(
+      Map<String, dynamic> apiData);
 
   Future<Either<Failure, Map<String, dynamic>>> addBookingApi({
     BookingModel? booking,
+  });
+
+  Future<Either<Failure, Map<String, dynamic>>> addMultipleServiceBookingApi({
+    required MultipleServiceBookingModel booking,
   });
 
   Future<Either<Failure, List<BookingModel>>> fetchAllServiceBookings();

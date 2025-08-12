@@ -74,20 +74,15 @@ class BillingSectionWeb extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    bookingData.priceBreakdown?.discounts?.any((discount) =>
-                                discount.isMembershipDiscount == true) ??
-                            false
+                    bookingData.priceBreakdown?.items?.any((item) => item.isMembershipDiscount == true) ?? false
                         ? 'BMT Club discount'
                         : 'General discount',
                     style: appTextTheme.titleSmall,
                   ),
                   Builder(
                     builder: (context) {
-                      final isMembership = bookingData.priceBreakdown?.discounts
-                              ?.any((discount) =>
-                                  discount.isMembershipDiscount == true) ??
-                          false;
-                      final discountAmount = isMembership
+                      final hasMembershipDiscount = bookingData.priceBreakdown?.items?.any((item) => item.isMembershipDiscount == true) ?? false;
+                      final discountAmount = hasMembershipDiscount
                           ? bookingData
                               .priceBreakdown?.totalMembershipDiscountAvailed
                           : bookingData.priceBreakdown

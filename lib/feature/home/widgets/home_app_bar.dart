@@ -3,6 +3,7 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/task/widgets/cart_icon_with_count.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -120,14 +121,7 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
       isMobile ? horizontalSpaceRegular : horizontalSpaceMedium,
       _buildAllServicesButton(isMobile),
       isMobile ? horizontalSpaceRegular : horizontalSpaceMedium,
-      _buildIconButton(
-        SvgPicture.asset(
-          width: isMobile ? 22 : 26,
-          height: isMobile ? 16 : 20,
-          SvgPaths.checklist,
-        ),
-        () {},
-      ),
+      const CartIconWithCount(),
       isMobile ? horizontalSpaceRegular : horizontalSpaceMedium,
       _buildIconButton(
           Icon(

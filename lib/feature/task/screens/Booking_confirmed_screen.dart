@@ -98,8 +98,8 @@ class _BookingConfirmationContentState
     BookingModel? bookingDetails,
     UserPackage? packageDetails,
   }) {
-    final isMembershipDiscountService = bookingDetails?.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ??false;
-    final isMembershipDiscountPackage = packageDetails?.pricingBreakdown?.discounts?.any((discount) => discount.isMembershipDiscount == true) ??false;    
+    final isMembershipDiscountService = bookingDetails?.pricingBreakdown.items?.any((item) => item.isMembershipDiscount == true) ?? false;
+    final isMembershipDiscountPackage = packageDetails?.pricingBreakdown?.items?.any((item) => item.isMembershipDiscount == true) ?? false;    
     return SymmetricPadding(
       vertical: 16,
       child: Column(

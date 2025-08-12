@@ -1,15 +1,21 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:bookmytask/feature/task/models/cart_item.dart';
+import 'package:bookmytask/feature/task/models/multiservice_booking.dart';
+import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/fetch_addons_provider.dart';
 import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
+import 'package:bookmytask/feature/task/providers/multi_service_price_breakdown_provider.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
+import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
@@ -23,9 +29,9 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:bookmytask/core/config/config.dart';
 import '../providers/fetch_booking_confirmed.dart';
 import '../screens/Booking_confirmed_screen.dart';
-import '../screens/cart_screen.dart';
 import '../screens/web/web_booking_confirmation_screen.dart';
 import '../models/addons_model.dart';
+import '../models/cart_item.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
   final service = TaskService(ref: ref);
@@ -116,24 +122,19 @@ class TaskService {
     int? optionId,
     bool isFromTaskDetails = false,
   }) async {
-    // Validate packageId for package service booking
     if (isPackageServiceBooking && packageId == null) {
       _showToast('Package ID is required for package service booking');
       return;
     }
-    // For normal package booking, use service.id as packageId
     if (service.type == "PACKAGE" && !isPackageServiceBooking) {
       packageId = service.id;
     }
-    // Use service-specific loading state
     if (service.id == null) {
-      // Handle case where service ID is null
       return;
     }
     ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, true);
 
     try {
-      // For question-based services without optionId, show questions first
       if ((service.pricingType == "QUESTION_BASED" ||
               (service.type == "PACKAGE" &&
                   service.packageSubtype == "LINKED_TO_SERVICE")) &&
@@ -144,7 +145,6 @@ class TaskService {
         try {
           int serviceIdToUse = service.id!;
           String serviceNameToUse = service.name ?? '-';
-          // If it's a package, fetch the actual service ID from the package
           if (service.type == "PACKAGE" &&
               service.packageSubtype == "LINKED_TO_SERVICE") {
             serviceIdToUse = await ref
@@ -155,7 +155,6 @@ class TaskService {
               .read(serviceLoadingProvider.notifier)
               .setLoading(service.id!, false);
 
-          // Show questions sheet - it will handle navigation
           if (kIsWeb) {
             showDialog(
               context: context,
@@ -240,31 +239,27 @@ class TaskService {
             );
           }
         } else {
-          // For services without addons
-          await updatePriceBreakdown(
-            serviceId: service.id.toString(),
-            optionId: optionId,
-            isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
+          // For services without addons, add to cart
+          final cartItem = CartItem(
+            service: service,
+            questionOptionId: optionId,
+            addons: [], // No addons
+            addonSelections: {}, // No addon selections
             packageId: packageId,
+            packageBookingId: packageBookingId,
             isPackageServiceBooking: isPackageServiceBooking,
+            categoryId: categoryId,
           );
+
+          // Add to cart
+          ref.read(cartProvider.notifier).addToCart(cartItem);
 
           if (isFromTaskDetails) {
             // If from task details, use pushReplacement to replace the task details screen
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => CartPage(
-                  service: service,
-                  optionId: optionId,
-                  selectedAddons: [],
-                  canEditAddons: hasAddons,
-                  packageId: packageId,
-                  isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
-                  categoryId: categoryId,
-                  packageBookingId: packageBookingId,
-                  isPackageServiceBooking: isPackageServiceBooking,
-                ),
+                builder: (context) => CartPage(),
               ),
             );
           } else {
@@ -272,17 +267,7 @@ class TaskService {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => CartPage(
-                  service: service,
-                  optionId: optionId,
-                  selectedAddons: [],
-                  canEditAddons: hasAddons,
-                  packageId: packageId,
-                  isFromPackage: service.type == "PACKAGE" && !isPackageServiceBooking,
-                  categoryId: categoryId,
-                  packageBookingId: packageBookingId,
-                  isPackageServiceBooking: isPackageServiceBooking,
-                ),
+                builder: (context) => CartPage(),
               ),
             );
           }
@@ -315,6 +300,7 @@ class TaskService {
     required int? packageId,
     int? packageBookingId,
     required BuildContext context,
+    bool payNow = true, // Add payNow parameter with default true
   }) async {
     final navigator = Navigator.of(context);
 
@@ -391,22 +377,117 @@ class TaskService {
         }
       } else {
         // For regular services, call addBookingApi
-        final bookingResult = await ref
-            .read(taskRepositoryProvider)
-            .addBookingApi(booking: booking);
+        // Get cart items for multi-service support
+        final cartItems = ref.read(cartProvider);
+        final cartItemsForCategory = cartItems.where((item) => item.categoryId == categoryId).toList();
+        
+        if (cartItemsForCategory.isNotEmpty) {
+          // Multi-service booking - use addMultipleServiceBookingApi
+          final multipleServiceBooking = _createMultipleServiceBooking(
+            cartItems: cartItemsForCategory,
+            bookingData: bookingData,
+            name: name,
+            phone: phone,
+            addressId: addressId,
+            packageBookingId: packageBookingId,
+            payNow: payNow, // Pass the payNow parameter
+          );
 
-        final result = bookingResult.fold(
-          (failure) {
-            _showToast('Booking failed: ${failure.message}');
-            return null;
-          },
-          (data) {
-            // Don't reset booking provider here - wait for payment success
-            bookingId = data['booking_id'];
-            razorpayOrderId = data['razorpay_order_id'];
-            return data;
-          },
-        );
+          // Call the addMultipleServiceBookingApi
+          final bookingResult = await ref
+              .read(taskRepositoryProvider)
+              .addMultipleServiceBookingApi(booking: multipleServiceBooking);
+
+          final result = bookingResult.fold(
+            (failure) {
+              _showToast('Booking failed: ${failure.message}');
+              return null;
+            },
+            (data) {
+              // Don't reset booking provider here - wait for payment success
+              bookingId = data['booking_id'];
+              razorpayOrderId = data['razorpay_order_id'];
+              return data;
+            },
+          );
+
+          if (result != null && !payNow) {
+            // Pay Later: Direct navigation to booking confirmation
+            // Don't reset state before navigation - do it after successful navigation
+            
+            // Check if context is still valid
+            if (!context.mounted) {
+              debugPrint('Context no longer mounted, cannot navigate');
+              return bookingId;
+            }
+            
+            try {
+              if (kIsWeb) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => WebBookingConfirmationScreen(
+                      isComeFromBookingDetailConfirmation: false,
+                      bookingId: bookingId!,
+                      isPackage: false,
+                    ),
+                  ),
+                ).then((_) {
+                  // Reset state after successful navigation
+                  try {
+                    ref.read(bookingProvider.notifier).reset();
+                    ref.invalidate(fetchAllServiceBookingProvider);
+                  } catch (e) {
+                    debugPrint('Error resetting state after navigation: $e');
+                  }
+                }).catchError((error) {
+                  debugPrint('Navigation error: $error');
+                });
+              } else {
+                navigator.pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => BookingConfirmedScreen(
+                      bookingId: bookingId!,
+                      isPackage: false,
+                    ),
+                  ),
+                ).then((_) {
+                  // Reset state after successful navigation
+                  try {
+                    ref.read(bookingProvider.notifier).reset();
+                    ref.invalidate(fetchAllServiceBookingProvider);
+                  } catch (e) {
+                    debugPrint('Error resetting state after navigation: $e');
+                  }
+                }).catchError((error) {
+                  debugPrint('Navigation error: $error');
+                });
+              }
+            } catch (e) {
+              debugPrint('Error during navigation: $e');
+              _showToast('Navigation error occurred');
+            }
+            return bookingId;
+          }
+        } else {
+          // Single service booking - use existing addBookingApi
+          // final bookingResult = await ref
+          //     .read(taskRepositoryProvider)
+          //     .addBookingApi(booking: booking);
+
+          // final result = bookingResult.fold(
+          //   (failure) {
+          //     _showToast('Booking failed: ${failure.message}');
+          //     return null;
+          //   },
+          //   (data) {
+          //     // Don't reset booking provider here - wait for payment success
+          //     bookingId = data['booking_id'];
+          //     razorpayOrderId = data['razorpay_order_id'];
+          //     return data;
+          //   },
+          // );
+        }
       }
 
       if (bookingId != null) {
@@ -422,35 +503,65 @@ class TaskService {
           isZeroPriceBooking = toPayNum != null && toPayNum <= 0;
         }
         if (isZeroPriceBooking) {
-          ref.read(bookingProvider.notifier).reset();
-          ref.invalidate(fetchAllServiceBookingProvider);
-
-          if (kIsWeb) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => WebBookingConfirmationScreen(
-                  isComeFromBookingDetailConfirmation: false,
-                  bookingId: bookingId,
-                  isPackage: isFromPackage,
+          // Don't reset state before navigation - do it after successful navigation
+          
+          // Check if context is still valid
+          if (!context.mounted) {
+            debugPrint('Context no longer mounted, cannot navigate');
+            return bookingId;
+          }
+          
+          try {
+            if (kIsWeb) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => WebBookingConfirmationScreen(
+                    isComeFromBookingDetailConfirmation: false,
+                    bookingId: bookingId,
+                    isPackage: isFromPackage,
+                  ),
                 ),
-              ),
-            );
-          } else {
-            navigator.pushReplacement(
-              MaterialPageRoute(
-                builder: (context) => BookingConfirmedScreen(
-                  bookingId: bookingId,
-                  isPackage: isFromPackage,
+              ).then((_) {
+                // Reset state after successful navigation
+                try {
+                  ref.read(bookingProvider.notifier).reset();
+                  ref.invalidate(fetchAllServiceBookingProvider);
+                } catch (e) {
+                  debugPrint('Error resetting state after navigation: $e');
+                }
+              }).catchError((error) {
+                debugPrint('Navigation error: $error');
+              });
+            } else {
+              navigator.pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => BookingConfirmedScreen(
+                    bookingId: bookingId,
+                    isPackage: isFromPackage,
+                  ),
                 ),
-              ),
-            );
+              ).then((_) {
+                // Reset state after successful navigation
+                try {
+                  ref.read(bookingProvider.notifier).reset();
+                  ref.invalidate(fetchAllServiceBookingProvider);
+                } catch (e) {
+                  debugPrint('Error resetting state after navigation: $e');
+                }
+              }).catchError((error) {
+                debugPrint('Navigation error: $error');
+              });
+            }
+          } catch (e) {
+            debugPrint('Error during navigation: $e');
+            _showToast('Navigation error occurred');
           }
           return bookingId;
         }
 
-        // Show payment processing dialog
-        if (context.mounted) {
+        // Show payment processing dialog only for Pay Now bookings
+        if (context.mounted && payNow) {
           showDialog(
             context: context,
             barrierDismissible: false,
@@ -471,19 +582,20 @@ class TaskService {
                   packageId: packageId,
                   packageBookingId: packageBookingId,
                   context: context,
+                  payNow: payNow, // Pass the payNow parameter
                 );
               },
             ),
           );
         }
 
-        // Open Razorpay for payment if we have order ID
-        if (razorpayOrderId != null) {
+        // Open Razorpay for payment only for Pay Now bookings
+        if (payNow && razorpayOrderId != null) {
           Future.delayed(Duration(milliseconds: 700), () {
             debugPrint('Opening Razorpay payment gateway');
             _openRazorpayCheckout(orderId: razorpayOrderId!);
           });
-        } else {
+        } else if (payNow && razorpayOrderId == null) {
           _showToast('Payment information not available');
         }
         return bookingId;
@@ -501,17 +613,31 @@ class TaskService {
     required bool isFromPackage,
     required bool isPackageServiceBooking,
     required int? packageId,
+    List<Map<String, dynamic>>? transformedAddons,
   }) async {
     try {
       final bookingData = ref.read(bookingProvider);
-      final addonIds = bookingData.addons.map((a) => a.id.toString()).toList();
+      
+      // Use transformed addons if provided, otherwise fall back to old format
+      List<Map<String, dynamic>> addons;
+      if (transformedAddons != null) {
+        addons = transformedAddons;
+      } else {
+        // Fallback: convert existing addons to simple format
+        addons = bookingData.addons
+            .where((a) => a.id != null) // Filter out addons without IDs
+            .map((a) => {"id": a.id})
+            .toList();
+      }
+
+      print('Using addons for price breakdown: $addons');
 
       BreakDownPrice breakdown;
       if (isFromPackage && packageId != null) {
         breakdown = await ref.read(breakdownPriceProvider((
           packageId
               .toString(), // Use packageId as serviceId for normal package booking
-          addonIds.isEmpty ? [] : addonIds,
+          addons.isEmpty ? [] : addons,
           optionId?.toString(),
           "PACKAGE",
           packageId.toString()
@@ -523,7 +649,7 @@ class TaskService {
         }
         breakdown = await ref.read(breakdownPriceProvider((
           serviceId ?? '',
-          addonIds.isEmpty ? [] : addonIds,
+          addons.isEmpty ? [] : addons,
           optionId?.toString(),
           "PACKAGE_BOOKING",
           packageId.toString()
@@ -531,7 +657,7 @@ class TaskService {
       } else {
         breakdown = await ref.read(breakdownPriceProvider((
           serviceId ?? '',
-          addonIds.isEmpty ? [] : addonIds,
+          addons.isEmpty ? [] : addons,
           optionId?.toString(),
           "SERVICE",
           null
@@ -545,6 +671,45 @@ class TaskService {
       print('Error updating price breakdown: $e');
       return;
     }
+  }
+
+  // New method for updating price breakdown with multiple services
+  Future<void> updateMultiServicePriceBreakdown({
+    required int categoryId,
+  }) async {
+    try {
+      final cartItems = ref.read(cartProvider);
+      final cartItemsForCategory = cartItems.where((item) => item.categoryId == categoryId).toList();
+      
+      if (cartItemsForCategory.isEmpty) {
+        print('No cart items found for category: $categoryId');
+        return;
+      }
+
+      // Transform cart items to API format
+      final apiData = ref.read(cartProvider.notifier).toApiFormat();
+      print('API data for price breakdown: $apiData');
+
+      // Call the new API endpoint for multi-service price breakdown
+      final breakdown = await ref.read(multiServiceBreakdownPriceProvider(apiData).future);
+      
+      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+      return;
+    } catch (e) {
+      _showToast('Error updating multi-service price breakdown: $e');
+      print('Error updating multi-service price breakdown: $e');
+      return;
+    }
+  }
+
+  // Method to navigate to cart screen
+  void navigateToCart(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CartPage(),
+      ),
+    );
   }
 
   void _showToast(String message) {
@@ -568,6 +733,91 @@ class TaskService {
       orderId: orderId,
       description: 'Add-on Payment',
       isAddon: true,
+    );
+  }
+
+  MultipleServiceBookingModel _createMultipleServiceBooking({
+    required List<CartItem> cartItems,
+    required BookingData bookingData,
+    required String? name,
+    required String? phone,
+    required int? addressId,
+    int? packageBookingId,
+    required bool payNow,
+  }) {
+    // Transform cart items to API format
+    final apiData = ref.read(cartProvider.notifier).toApiFormat();
+
+    // Collect all addons from all cart items, properly associated with their services
+    final allAddons = <Map<String, dynamic>>[];
+    for (final item in cartItems) {
+      for (final addon in item.addons) {
+        final addonData = <String, dynamic>{
+          'id': addon.id,
+          'service_id': item.service.id, // Associate addon with the service it belongs to
+        };
+
+        // Handle different addon types
+        final addonType = addon.addonType;
+        if (addonType != null) {
+          switch (addonType) {
+            case AddonType.typeBased:
+              // For type-based addons, we need to find the selected option
+              if (addon.pricingDetails != null && addon.pricingDetails!.isNotEmpty) {
+                final selectedDetail = addon.pricingDetails!.first;
+                if (selectedDetail.optionId != null) {
+                  addonData['selected_type_id'] = selectedDetail.optionId;
+                }
+              }
+              break;
+            case AddonType.countBased:
+              // For count-based addons, get the count from addon selections
+              final selection = item.addonSelections[addon.id];
+              if (selection != null && selection['count'] != null) {
+                addonData['count'] = selection['count'];
+              }
+              break;
+            case AddonType.multipleServices:
+              // For multiple services addons
+              if (addon.pricingDetails != null) {
+                final selectedServices = addon.pricingDetails!
+                    .where((detail) => detail.serviceId != null)
+                    .map((detail) => {'service_id': detail.serviceId})
+                    .toList();
+                if (selectedServices.isNotEmpty) {
+                  addonData['selected_services_under_addon'] = selectedServices;
+                }
+              }
+              break;
+            default:
+              break;
+          }
+        }
+
+        allAddons.add(addonData);
+      }
+    }
+
+    // Create the MultipleServiceBookingModel
+    return MultipleServiceBookingModel(
+      serviceItems: cartItems.map((item) => 
+        ServiceItem(
+          serviceId: item.service.id!,
+          questionOptionId: item.questionOptionId ?? 0,
+        )
+      ).toList(),
+      note: bookingData.notes,
+      name: name,
+      phone: phone,
+      addressId: addressId,
+      scheduleSlot: bookingData.taskSchedule,
+      assignedTaskman: 1,
+      pricingBreakdown: bookingData.priceBreakdown!,
+      questionOptionId: null,
+      addons: allAddons,
+      packageBookingId: null,  // Set to null for regular service bookings
+      packageId: null,  // Set to null for regular service bookings
+      payNow: payNow, // Include payNow in the model
     );
   }
 }

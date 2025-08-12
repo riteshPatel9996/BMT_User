@@ -11,16 +11,18 @@ class SelectedAddonsDisplay extends ConsumerWidget {
     this.showTitle = true,
     this.title = "Selected Add-ons",
     this.showPrice = true,
+    this.addons, // Add optional addons parameter
   });
 
   final bool showTitle;
   final String title;
   final bool showPrice;
+  final List<AddOnModel>? addons; // Optional parameter for specific addons
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bookingData = ref.watch(bookingProvider);
-    final selectedAddons = bookingData.addons;
+    // Use provided addons if available, otherwise fall back to bookingProvider
+    final selectedAddons = addons ?? ref.watch(bookingProvider).addons;
 
     if (selectedAddons.isEmpty) {
       return const SizedBox.shrink();

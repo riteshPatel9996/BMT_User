@@ -12,6 +12,9 @@ import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:bookmytask/feature/task/models/cart_item.dart';
+import 'package:bookmytask/feature/task/providers/cart_provider.dart';
+import 'package:bookmytask/feature/task/providers/fetch_addons_provider.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
@@ -36,26 +39,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
 
 class CartPage extends ConsumerStatefulWidget {
-  CartPage(
-      {this.optionId,
-      this.service,
-      this.selectedAddons,
-      this.canEditAddons = true,
-      this.packageId,
-      this.isFromPackage = false,
-      this.isPackageServiceBooking = false,
-      required this.categoryId,
-      this.packageBookingId,
-      super.key});
-  final ServiceModel? service;
-  final int? optionId;
-  final List<AddOnModel>? selectedAddons;
-  final bool canEditAddons;
-  final int? packageId;
-  final bool isFromPackage;
-  final bool isPackageServiceBooking;
-  final int categoryId;
-  final int? packageBookingId;
+  CartPage({
+    super.key,
+  });
 
   @override
   ConsumerState<CartPage> createState() => _YourTaskListState();
@@ -63,6 +49,7 @@ class CartPage extends ConsumerStatefulWidget {
 
 class _YourTaskListState extends ConsumerState<CartPage> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  bool _payNow = true; 
 
   @override
   void initState() {
@@ -95,23 +82,36 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     ref.read(isLoadingProvider.notifier).state = true;
     ref.read(bookingProvider.notifier).reset();
 
-    if (widget.selectedAddons != null) {
-      for (final addon in widget.selectedAddons!) {
+    // Load cart items - since cart only allows one category, get all items
+    final cartItems = ref.read(cartProvider);
+
+    if (cartItems.isEmpty) {
+      ref.read(isLoadingProvider.notifier).state = false;
+      return;
+    }
+
+    // Add all addons from cart items to booking provider
+    for (final cartItem in cartItems) {
+      for (final addon in cartItem.addons) {
         ref.read(bookingProvider.notifier).toggleAddon(addon);
       }
     }
+
     await updatePersonalInfo();
     await updatePriceBreakdown();
     ref.read(isLoadingProvider.notifier).state = false;
   }
 
   Future<void> updatePriceBreakdown() async {
-    await ref.read(taskServiceProvider).updatePriceBreakdown(
-        serviceId: widget.service?.id.toString(),
-        optionId: widget.optionId,
-        isFromPackage: widget.isFromPackage,
-        packageId: widget.packageId,
-        isPackageServiceBooking: widget.isPackageServiceBooking);
+    final cartItems = ref.read(cartProvider);
+    if (cartItems.isEmpty) return;
+
+    // Get categoryId from the first cart item
+    final categoryId = cartItems.first.categoryId;
+
+    await ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(
+          categoryId: categoryId,
+        );
   }
 
   Future<void> _handleBookTask() async {
@@ -119,14 +119,24 @@ class _YourTaskListState extends ConsumerState<CartPage> {
 
     _isLoadingNotifier.value = true;
 
+    // Get cart items
+    final cartItems = ref.read(cartProvider);
+
+    if (cartItems.isEmpty) {
+      _isLoadingNotifier.value = false;
+      return;
+    }
+
+    final firstItem = cartItems.first;
     final bookingId = await ref.read(taskServiceProvider).bookTask(
-        categoryId: widget.categoryId,
-        serviceId: widget.service?.id,
-        optionId: widget.optionId,
-        isFromPackage: widget.isFromPackage,
-        packageId: widget.packageId,
-        packageBookingId: widget.packageBookingId,
-        context: context);
+        categoryId: firstItem.categoryId,
+        serviceId: firstItem.service.id,
+        optionId: firstItem.questionOptionId,
+        isFromPackage: firstItem.isPackageServiceBooking,
+        packageId: firstItem.packageId,
+        packageBookingId: firstItem.packageBookingId,
+        context: context,
+        payNow: _payNow);
 
     _isLoadingNotifier.value = false;
   }
@@ -146,20 +156,51 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final isTablet = ResponsiveBreakpoints.of(context).between(MOBILE, DESKTOP);
 
+    // Get cart items
+    final cartItems = ref.watch(cartProvider);
+
+    if (cartItems.isEmpty) {
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Your cart is empty',
+                  style: appTextTheme.titleMedium,
+                ),
+                verticalSpaceMedium,
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text('Go Back'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Get categoryId from the first cart item
+    final categoryId = cartItems.first.categoryId;
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: isDesktop
             ? WebCartPage(
-                canEditAddons: widget.canEditAddons,
+                canEditAddons: true,
                 isLoading: isLoading,
-                service: widget.service ?? ServiceModel(),
-                categoryId: widget.categoryId,
-                isFromPackage: widget.isFromPackage,
-                optionId: widget.optionId,
-                packageId: widget.packageId,
-                packageBookingId: widget.packageBookingId,
-                isPackageServiceBooking: widget.isPackageServiceBooking,
+                service: cartItems.isNotEmpty
+                    ? cartItems.first.service
+                    : ServiceModel(),
+                categoryId: categoryId,
+                isFromPackage: false,
+                optionId: null,
+                packageId: null,
+                packageBookingId: null,
+                isPackageServiceBooking: false,
               )
             : isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -194,12 +235,6 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                       const Spacer(),
                                       InkWell(
                                         onTap: () {
-                                          // final currentRoute =
-                                          //     context.router.current.name;
-                                          // if (currentRoute != ProfileRoute.name) {
-                                          //   context.router
-                                          //       .replaceAll([const ProfileRoute()]);
-                                          // }
                                           context.router.push(BottomNavBarRoute(
                                               currentIndex: 2));
                                         },
@@ -211,18 +246,74 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                     ],
                                   ),
                                   verticalSpaceRegular,
-                                  TaskDetailsListtile(
-                                      service: widget.service,
-                                      canEditAddons: widget.canEditAddons,
-                                      categoryId: widget.categoryId),
-                                  verticalSpaceRegular,
+
+                                  // Display multiple cart items in a single card
+                                  Container(
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0XFFF2F2F2),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        ...cartItems
+                                            .asMap()
+                                            .entries
+                                            .map((entry) {
+                                          final index = entry.key;
+                                          final cartItem = entry.value;
+                                          final isLast =
+                                              index == cartItems.length - 1;
+
+                                          return Column(
+                                            children: [
+                                              TaskDetailsListtile(
+                                                service: cartItem.service,
+                                                canEditAddons: true,
+                                                categoryId: categoryId,
+                                                cartItem: cartItem,
+                                                onRemove: () {
+                                                  // Remove the service from cart
+                                                  ref
+                                                      .read(
+                                                          cartProvider.notifier)
+                                                      .removeFromCart(cartItem);
+                                                  // Update price breakdown
+                                                  ref
+                                                      .read(taskServiceProvider)
+                                                      .updateMultiServicePriceBreakdown(
+                                                        categoryId: categoryId,
+                                                      );
+                                                },
+                                              ),
+                                              if (!isLast) ...[
+                                                const Divider(
+                                                  height: 1,
+                                                  thickness: 1,
+                                                  color: Color(0xFFE0E0E0),
+                                                ),
+                                                verticalSpaceSmall,
+                                              ],
+                                            ],
+                                          );
+                                        }).toList(),
+                                        // Add the note at the end of all services
+                                        Text(
+                                          "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+                                          style: appTextTheme.headlineSmall
+                                              ?.copyWith(
+                                                  color: AppColors.secondary),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  verticalSpaceMedium,
                                   const ClubCardTask(),
                                   verticalSpaceRegular,
-                                  widget.isFromPackage
-                                      ? const SizedBox.shrink()
-                                      : NoteTakeWidget(
-                                          hasNote: hasNote,
-                                          bookingData: bookingData),
+                                  NoteTakeWidget(
+                                    hasNote: hasNote,
+                                    bookingData: bookingData,
+                                  ),
                                   verticalSpaceRegular,
                                   Text(
                                     "Tasks often booked together",
@@ -232,9 +323,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                   verticalSpaceRegular,
                                   const otherServicesList(),
                                   verticalSpaceRegular,
-                                  widget.isFromPackage
-                                      ? const SizedBox.shrink()
-                                      : const BookingConfirmationSection(),
+                                  const BookingConfirmationSection(),
                                   verticalSpaceRegular,
                                   const Divider(
                                     color: AppColors.secondary,
@@ -242,14 +331,10 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                   verticalSpaceRegular,
                                   const CancellationPolicyWidget(),
                                   verticalSpaceRegular,
-
-                                  // Hide BillingSection if isPackageServiceBooking is true and pricing is 0
-                                  (widget.isPackageServiceBooking && (breakdownPrice?.toPay == null || (breakdownPrice?.toPay ?? 0) <= 0))
-                                      ? const SizedBox.shrink()
-                                      : BillingSection(
-                                          breakDownPrice:
-                                              breakdownPrice ?? BreakDownPrice(),
-                                        ),
+                                  BillingSection(
+                                    breakDownPrice:
+                                        breakdownPrice ?? BreakDownPrice(),
+                                  ),
                                   verticalSpaceRegular,
                                 ],
                               ),
@@ -261,7 +346,13 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                         bookingData: bookingData,
                         isLoadingNotifier: _isLoadingNotifier,
                         handleBookTask: _handleBookTask,
-                        isPackageServiceBooking: widget.isPackageServiceBooking,
+                        isPackageServiceBooking: false,
+                        payNow: _payNow, 
+                        onPayNowChanged: (value) {
+                          setState(() {
+                            _payNow = value;
+                          });
+                        },
                       ),
                     ],
                   ),
@@ -374,10 +465,14 @@ class TaskDetailsListtile extends ConsumerWidget {
       {required this.service,
       this.canEditAddons = true,
       required this.categoryId,
-      super.key});
+      required this.cartItem,
+      super.key,
+      this.onRemove});
   final ServiceModel? service;
   final bool canEditAddons;
   final int categoryId;
+  final CartItem cartItem;
+  final Function()? onRemove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -385,75 +480,92 @@ class TaskDetailsListtile extends ConsumerWidget {
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final bookingData = ref.watch(bookingProvider);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0XFFF2F2F2),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.electrical_services_rounded,
-                color: Color(0xffD9D9D9),
+    // Check if service has addons available
+    final addonsAsync = ref.watch(addOnsProvider(service?.id ?? 0));
+    final hasAddonsAvailable = addonsAsync.when(
+      data: (addons) => addons.isNotEmpty,
+      loading: () => false,
+      error: (_, __) => false,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.electrical_services_rounded,
+              color: Color(0xffD9D9D9),
+            ),
+            horizontalSpaceSmall,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    maxLines: 3,
+                    overflow: TextOverflow.visible,
+                    service?.name ?? 'Electrical Service',
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(color: AppColors.primary, fontSize: 18),
+                  ),
+                  verticalSpaceTiny,
+                  Row(
+                    children: [
+                      Text(
+                        service?.type ?? 'Inspection visit',
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          fontSize: isMobile ? 14 : 16,
+                          color: const Color(0xFF6A6A6A),
+                        ),
+                      ),
+                      Text(
+                        '  |  ',
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          fontSize: isMobile ? 14 : 16,
+                          color: const Color(0xFF6A6A6A),
+                        ),
+                      ),
+                      Text(
+                        '${service?.price ?? 1} hour',
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          fontSize: isMobile ? 14 : 16,
+                          color: const Color(0xFF6A6A6A),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              horizontalSpaceSmall,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      maxLines: 3,
-                      overflow: TextOverflow.visible,
-                      service?.name ?? 'Electrical Service',
-                      style: appTextTheme.titleSmall
-                          ?.copyWith(color: AppColors.primary, fontSize: 18),
-                    ),
-                 verticalSpaceTiny ,
-                    Row(
-                      children: [
-                        Text(
-                          service?.type ?? 'Inspection visit',
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            fontSize: isMobile ? 14 : 16,
-                            color: const Color(0xFF6A6A6A),
-                          ),
-                        ),
-                        Text(
-                          '  |  ',
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            fontSize: isMobile ? 14 : 16,
-                            color: const Color(0xFF6A6A6A),
-                          ),
-                        ),
-                        Text(
-                          '${service?.price ?? 1} hour',
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            fontSize: isMobile ? 14 : 16,
-                            color: const Color(0xFF6A6A6A),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+            ),
+            Row(
+              children: [
+                Text(
+                  service?.price != null && service!.price! > 0
+                      ? '₹${service!.price!.toInt()}'
+                      : '',
+                  style: appTextTheme.headlineSmall
+                      ?.copyWith(color: AppColors.secondary, fontSize: 18),
                 ),
-              ),
-              Text(
-                service?.price != null && service!.price! > 0 
-                    ? '₹${service!.price!.toInt()}'
-                    : '',
-                style: appTextTheme.headlineSmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 18),
-              ),
-            ],
-          ),
-          isMobile ? verticalSpaceTiny : verticalSpaceSmall,
-          canEditAddons
-              ? Row(
+                if (onRemove != null) ...[
+                  horizontalSpaceSmall,
+                  InkWell(
+                    onTap: onRemove,
+                    child: const Icon(
+                      Icons.delete_outline,
+                      color: AppColors.secondary,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+        isMobile ? verticalSpaceTiny : verticalSpaceSmall,
+        canEditAddons && hasAddonsAvailable
+            ? Row(
                 children: [
                   const Icon(
                     Icons.electrical_services_rounded,
@@ -462,98 +574,120 @@ class TaskDetailsListtile extends ConsumerWidget {
                   horizontalSpaceSmall,
                   Expanded(
                     child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SelectedAddonsDisplay(
-                            showTitle: true,
-                            title: "Selected Add-ons",
-                            showPrice: true,
-                          ),
-                          InkWell(
-                            onTap: () async {
-                              final bookingData = ref.read(bookingProvider);
-                              List<AddOnModel>? result;
-                              if (kIsWeb) {
-                                result = await showDialog<List<AddOnModel>>(
-                                  context: context,
-                                  builder: (context) => CommonWebModalSheet(
-                                    child: IntrinsicWidth(
-                                      child: IntrinsicHeight(
-                                        child: AddTaskWebModelSheet(
-                                          service: service,
-                                          isYourTaskList: true,
-                                          currentAddons: bookingData.addons,
-                                          categoryId: categoryId,
-                                        ),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SelectedAddonsDisplay(
+                          showTitle: true,
+                          title: "Selected Add-ons",
+                          showPrice: true,
+                          addons: cartItem
+                              .addons, // Pass the specific addons for this service
+                        ),
+                        InkWell(
+                          onTap: () async {
+                            // Get the current cart item's addons and selections
+                            final currentAddons = cartItem.addons;
+                            final currentAddonSelections =
+                                cartItem.addonSelections;
+
+                            Map<String, dynamic>? result;
+                            if (kIsWeb) {
+                              result = await showDialog<Map<String, dynamic>>(
+                                context: context,
+                                builder: (context) => CommonWebModalSheet(
+                                  child: IntrinsicWidth(
+                                    child: IntrinsicHeight(
+                                      child: AddTaskWebModelSheet(
+                                        service: service,
+                                        isYourTaskList: true,
+                                        currentAddons: currentAddons,
+                                        currentAddonSelections:
+                                            currentAddonSelections,
+                                        categoryId: categoryId,
+                                        packageId: cartItem.packageId,
+                                        packageBookingId:
+                                            cartItem.packageBookingId,
+                                        isPackageServiceBooking:
+                                            cartItem.isPackageServiceBooking,
+                                        optionId: cartItem.questionOptionId,
                                       ),
                                     ),
                                   ),
-                                );
-                              } else {
-                                result = await showModalBottomSheet<
-                                    List<AddOnModel>>(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  backgroundColor: Colors.transparent,
-                                  builder: (context) => AddTaskModelSheet(
-                                    service: service,
-                                    isYourTaskList: true,
-                                    currentAddons: bookingData.addons,
-                                    categoryId: categoryId,
-                                  ),
-                                );
-                              }
-
-                              if (result != null) {
-                                ref
-                                    .read(bookingProvider.notifier)
-                                    .resetAddons();
-                                for (final addon in result) {
-                                  ref
-                                      .read(bookingProvider.notifier)
-                                      .toggleAddon(addon);
-                                }
-
-                                final parentState =
-                                    context.findAncestorStateOfType<
-                                        _YourTaskListState>();
-                                await parentState?.updatePriceBreakdown();
-                              }
-                            },
-                            child: Row(
-                              children: [
-                                Text(
-                                  'Edit Add-ons',
-                                  style: appTextTheme.titleSmall?.copyWith(
-                                    fontSize: isTablet ? 16 : 14,
-                                    color: AppColors.primary,
-                                  ),
                                 ),
-                                isMobile
-                                    ? horizontalSpaceTiny
-                                    : horizontalSpaceSmall,
-                                Icon(
-                                  Icons.arrow_forward_ios,
-                                  size: isMobile ? 16 : 12,
+                              );
+                            } else {
+                              result = await showModalBottomSheet<
+                                  Map<String, dynamic>>(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (context) => AddTaskModelSheet(
+                                  service: service,
+                                  isYourTaskList: true,
+                                  currentAddons: currentAddons,
+                                  currentAddonSelections:
+                                      currentAddonSelections,
+                                  categoryId: categoryId,
+                                  packageId: cartItem.packageId,
+                                  packageBookingId: cartItem.packageBookingId,
+                                  isPackageServiceBooking:
+                                      cartItem.isPackageServiceBooking,
+                                  optionId: cartItem.questionOptionId,
+                                ),
+                              );
+                            }
+
+                            if (result != null) {
+                              // Update the cart item with new addons and selections
+                              final updatedAddons =
+                                  result['addons'] as List<AddOnModel>;
+                              final updatedSelections =
+                                  result['addonSelections']
+                                      as Map<int, dynamic>;
+                              final updatedCartItem = cartItem.copyWith(
+                                addons: updatedAddons,
+                                addonSelections: updatedSelections,
+                              );
+                              ref
+                                  .read(cartProvider.notifier)
+                                  .updateCartItem(updatedCartItem);
+
+                              // Update price breakdown
+                              await ref
+                                  .read(taskServiceProvider)
+                                  .updateMultiServicePriceBreakdown(
+                                    categoryId: categoryId,
+                                  );
+                            }
+                          },
+                          child: Row(
+                            children: [
+                              Text(
+                                'Edit Add-ons',
+                                style: appTextTheme.titleSmall?.copyWith(
+                                  fontSize: isTablet ? 16 : 14,
                                   color: AppColors.primary,
                                 ),
-                              ],
-                            ),
+                              ),
+                              isMobile
+                                  ? horizontalSpaceTiny
+                                  : horizontalSpaceSmall,
+                              Icon(
+                                Icons.arrow_forward_ios,
+                                size: isMobile ? 16 : 12,
+                                color: AppColors.primary,
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               )
-              : const SizedBox.shrink(),
-          isMobile ? verticalSpaceRegular : verticalSpaceMedium,
-          Text(
-            "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-            style: appTextTheme.headlineSmall
-                ?.copyWith(color: AppColors.secondary),
-          )
-        ],
-      ),
+            : const SizedBox.shrink(),
+        isMobile ? verticalSpaceRegular : verticalSpaceMedium,
+      ],
     );
   }
 }
@@ -564,17 +698,21 @@ class PaymentButton extends StatelessWidget {
       required this.bookingData,
       required this.isLoadingNotifier,
       required this.handleBookTask,
-      this.isPackageServiceBooking = false});
+      this.isPackageServiceBooking = false,
+      required this.payNow,
+      required this.onPayNowChanged});
   final BookingData bookingData;
   final ValueNotifier<bool> isLoadingNotifier;
   final Function()? handleBookTask;
   final bool isPackageServiceBooking;
+  final bool payNow;
+  final Function(bool) onPayNowChanged;
 
   @override
   Widget build(BuildContext context) {
-    final shouldHidePaymentRow = isPackageServiceBooking && 
-                                (bookingData.priceBreakdown?.toPay == null || 
-                                 (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
+    final shouldHidePaymentRow = isPackageServiceBooking &&
+        (bookingData.priceBreakdown?.toPay == null ||
+            (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
 
     return Container(
         width: double.infinity,
@@ -603,11 +741,102 @@ class PaymentButton extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            "Pay ₹${bookingData.priceBreakdown?.toPay ?? '0'}",
-                            style: appTextTheme.headlineSmall
-                                ?.copyWith(fontSize: 16, color: Colors.black),
+                          Row(
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      // Custom Checkbox for Pay Later
+                                      GestureDetector(
+                                        onTap: () {
+                                          onPayNowChanged(false); // Set to Pay Later
+                                        },
+                                        child: MouseRegion(
+                                          cursor: SystemMouseCursors.click,
+                                          child: Container(
+                                            width: 20,
+                                            height: 20,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(3),
+                                              border: Border.all(
+                                                color: !payNow
+                                                    ? AppColors.primary
+                                                    : Colors.grey[400]!,
+                                                width: 2,
+                                              ),
+                                              color: !payNow
+                                                  ? AppColors.primary
+                                                  : Colors.white,
+                                            ),
+                                            child: !payNow
+                                                ? const Icon(
+                                                    Icons.check,
+                                                    size: 14,
+                                                    color: Colors.white,
+                                                  )
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                      horizontalSpaceSmall,
+                                      Text(
+                                        "Pay Later ",
+                                        style: appTextTheme.headlineSmall?.copyWith(
+                                            fontSize: 16, color: Colors.black),
+                                      ),
+                                    ],
+                                  ),
+                                  verticalSpaceSmall,
+                                  Row(
+                                    children: [
+                                      // Custom Checkbox for Pay Now
+                                      GestureDetector(
+                                        onTap: () {
+                                          onPayNowChanged(true); // Set to Pay Now
+                                        },
+                                        child: MouseRegion(
+                                          cursor: SystemMouseCursors.click,
+                                          child: Container(
+                                            width: 20,
+                                            height: 20,
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(3),
+                                              border: Border.all(
+                                                color: payNow
+                                                    ? AppColors.primary
+                                                    : Colors.grey[400]!,
+                                                width: 2,
+                                              ),
+                                              color: payNow
+                                                  ? AppColors.primary
+                                                  : Colors.white,
+                                            ),
+                                            child: payNow
+                                                ? const Icon(
+                                                    Icons.check,
+                                                    size: 14,
+                                                    color: Colors.white,
+                                                  )
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                      horizontalSpaceSmall,
+                                      Text(
+                                        "Pay Now ₹${bookingData.priceBreakdown?.toPay ?? '0'}",
+                                        style: appTextTheme.headlineSmall
+                                            ?.copyWith(fontSize: 16, color: Colors.black),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
+
+
                           // Row(
                           //   children: [
                           //     Text("DBS Debit",
@@ -627,7 +856,7 @@ class PaymentButton extends StatelessWidget {
                   ),
             // !shouldHidePaymentRow?  const SizedBox.shrink() :  const Spacer()  ,
             Flexible(
-              fit:shouldHidePaymentRow? FlexFit.tight: FlexFit.loose,
+              fit: shouldHidePaymentRow ? FlexFit.tight : FlexFit.loose,
               child: ValueListenableBuilder<bool>(
                   valueListenable: isLoadingNotifier,
                   builder: (context, isLoading, _) {

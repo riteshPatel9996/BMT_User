@@ -1,6 +1,7 @@
 import 'package:bookmytask/feature/user/model/address_model.dart';
-import 'package:firebase_dynamic_links/firebase_dynamic_links.dart';
+import 'package:bookmytask/core/services/appsflyer_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import '../theme/app_colors.dart';
 import '../theme/text_theme.dart';
@@ -89,55 +90,28 @@ class AppUtils {
     }
   }
 
-
-
-  // static bool emailValidation(String value) {
-  //   final validEmail = RegExp(r"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
-  //   return validEmail.hasMatch(value);
-  // }
-
-  static Future<Uri> createDynamicLink(String referralCode) async {
-    final dynamicLinks = FirebaseDynamicLinks.instance;
-
-    final String url = "https://www.bookmytask.com/referral?code=$referralCode";
-
-    final DynamicLinkParameters parameters = DynamicLinkParameters(
-      uriPrefix: 'https://bookmytask.page.link',
-      link: Uri.parse(url),
-      androidParameters: const AndroidParameters(
-        packageName: 'com.bookmytask.app',
-        minimumVersion: 0,
-      ),
-      iosParameters: const IOSParameters(
-        bundleId: 'com.bookmytask.com',
-        minimumVersion: '1.0.1',
-        appStoreId: 'your_app_store_id',
-      ),
-      navigationInfoParameters: const NavigationInfoParameters(
-        forcedRedirectEnabled: true,
-      ),
-      socialMetaTagParameters: SocialMetaTagParameters(
-        title: 'BookMyTask App',
-        description: 'Download BookMyTask App',
-        imageUrl: Uri.parse('https://your-domain.com/preview-image.jpg'),
-      ),
-    );
-
+  /// Creates a referral link using AppsFlyer OneLink
+  static String createReferralLink(String referralCode) {
     try {
-      final shortLink = await dynamicLinks.buildShortLink(parameters,
-          shortLinkType: ShortDynamicLinkType.unguessable);
-      return shortLink.shortUrl;
+      final String referralLink = AppsFlyerService.createReferralLink(referralCode);
+      debugPrint('Created referral link: $referralLink');
+      
+      // Track the referral share event
+      AppsFlyerService.trackReferralShare(referralCode);
+      
+      return referralLink;
     } catch (e) {
-      debugPrint('Error creating short link: $e');
-      final longLink = await dynamicLinks.buildLink(parameters);
-      return longLink;
+      debugPrint('Error creating referral link: $e');
+      // Fallback to basic link
+      return 'https://play.google.com/store/apps/details?id=com.bookmytask.app';
     }
   }
 
+  /// Sends SMS with referral link using AppsFlyer OneLink
   static Future<void> sendSmsLink(String phoneNumber, String referralCode) async {
     try {
-      final Uri dynamicLink = await createDynamicLink(referralCode);
-      final String messageBody = "Hey! Download BookMyTask app using this link: ${dynamicLink.toString()}";
+      final String referralLink = createReferralLink(referralCode);
+      final String messageBody = "Hey! Download BookMyTask app using this link: $referralLink";
       final String cleanPhoneNumber = phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
       final Uri smsUri = Uri.parse('sms:$cleanPhoneNumber?body=${Uri.encodeComponent(messageBody)}');
 
@@ -149,6 +123,7 @@ class AppUtils {
           mode: LaunchMode.externalApplication,
         );
       } else {
+        // Fallback: Open SMS app without pre-filled message
         final Uri alternateSmsUri = Uri.parse('sms:$cleanPhoneNumber');
         if (await canLaunchUrl(alternateSmsUri)) {
           await launchUrl(
@@ -165,13 +140,9 @@ class AppUtils {
     }
   }
 
-
-
-String formatDate(DateTime dateTime) {
-  return DateFormat('d MMMM').format(dateTime); // Example: 23 June
-}
-
-
+  String formatDate(DateTime dateTime) {
+    return DateFormat('d MMMM').format(dateTime); // Example: 23 June
+  }
 
   static Widget ContainerActionButton({
     required String text,

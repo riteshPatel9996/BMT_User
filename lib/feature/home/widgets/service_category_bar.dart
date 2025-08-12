@@ -6,6 +6,33 @@ import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+// Custom ScrollBehavior to prevent macOS trackpad horizontal scroll navigation
+class _PreventNavigationScrollBehavior extends ScrollBehavior {
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
+    // Prevent overscroll effects that might trigger navigation
+    return child;
+  }
+
+  @override
+  Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) {
+    // Use a custom scrollbar that doesn't interfere with gestures
+    return Scrollbar(
+      controller: details.controller,
+      child: child,
+    );
+  }
+}
 
 class ServiceCategoryBar extends ConsumerStatefulWidget {
   const ServiceCategoryBar({super.key});
@@ -153,44 +180,80 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
   }
 
   Widget _buildMobileCategoryChips() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: List.generate(categories.length, (index) {
-          final isSelected = index == selectedIndex;
-          return GestureDetector(
-            onTap: () {
-              setState(() => selectedIndex = index);
-              _tabController.animateTo(index);
-            },
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primary : Colors.white,
-                border: Border.all(color: AppColors.primary),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                categories[index],
-                style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.primary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
+    return kIsWeb 
+      ? ScrollConfiguration(
+          behavior: _PreventNavigationScrollBehavior(),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: List.generate(categories.length, (index) {
+                final isSelected = index == selectedIndex;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() => selectedIndex = index);
+                    _tabController.animateTo(index);
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppColors.primary : Colors.white,
+                      border: Border.all(color: AppColors.primary),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      categories[index],
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : AppColors.primary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                );
+              }),
             ),
-          );
-        }),
-      ),
-    );
+          ),
+        )
+      : SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: List.generate(categories.length, (index) {
+              final isSelected = index == selectedIndex;
+              return GestureDetector(
+                onTap: () {
+                  setState(() => selectedIndex = index);
+                  _tabController.animateTo(index);
+                },
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isSelected ? AppColors.primary : Colors.white,
+                    border: Border.all(color: AppColors.primary),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    categories[index],
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : AppColors.primary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        );
   }
 
   Widget _buildTaskList(double cardHeight, bool isMobile) {
     final ScrollController scrollController = ScrollController();
     final cardWidth = _getCardWidth(context);
-    final isWeb = ref.watch(deviceTypeProvider).isWeb;
+    final isWeb = kIsWeb;
     
     return Stack(
       clipBehavior: Clip.none,
@@ -277,39 +340,79 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
 
   Widget _buildScrollableList(ScrollController scrollController, bool isMobile, double cardWidth) {
     if (isMobile) {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: List.generate(10, (index) {
-            return const Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: TaskCard(
-                isMobile: true,
-                isDiscounted: false,
+      return kIsWeb
+        ? ScrollConfiguration(
+            behavior: _PreventNavigationScrollBehavior(),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List.generate(10, (index) {
+                  return const Padding(
+                    padding: EdgeInsets.only(right: 8),
+                    child: TaskCard(
+                      isMobile: true,
+                      isDiscounted: false,
+                    ),
+                  );
+                }),
               ),
-            );
-          }),
-        ),
-      );
+            ),
+          )
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: List.generate(10, (index) {
+                return const Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: TaskCard(
+                    isMobile: true,
+                    isDiscounted: false,
+                  ),
+                );
+              }),
+            ),
+          );
     }
     
-    return ListView.separated(
-      controller: scrollController,
-      scrollDirection: Axis.horizontal,
-      itemCount: 10,
-      padding: EdgeInsets.zero,
-      itemBuilder: (context, index) => SizedBox(
-        width: cardWidth,
-        child: const TaskCard(
-          isMobile: false,
-          isDiscounted: false,
-          color: Colors.white,
-        ),
-      ),
-      separatorBuilder: (BuildContext context, int index) {
-        return SizedBox(
-            width: MediaQuery.of(context).size.width > 800 ? 16 : 8);
-      },
-    );
+    return kIsWeb
+      ? ScrollConfiguration(
+          behavior: _PreventNavigationScrollBehavior(),
+          child: ListView.separated(
+            controller: scrollController,
+            scrollDirection: Axis.horizontal,
+            itemCount: 10,
+            padding: EdgeInsets.zero,
+            itemBuilder: (context, index) => SizedBox(
+              width: cardWidth,
+              child: const TaskCard(
+                isMobile: false,
+                isDiscounted: false,
+                color: Colors.white,
+              ),
+            ),
+            separatorBuilder: (BuildContext context, int index) {
+              return SizedBox(
+                  width: MediaQuery.of(context).size.width > 800 ? 16 : 8);
+            },
+          ),
+        )
+      : ListView.separated(
+          controller: scrollController,
+          scrollDirection: Axis.horizontal,
+          itemCount: 10,
+          padding: EdgeInsets.zero,
+          itemBuilder: (context, index) => SizedBox(
+            width: cardWidth,
+            child: const TaskCard(
+              isMobile: false,
+              isDiscounted: false,
+              color: Colors.white,
+            ),
+          ),
+          separatorBuilder: (BuildContext context, int index) {
+            return SizedBox(
+                width: MediaQuery.of(context).size.width > 800 ? 16 : 8);
+          },
+        );
   }
 }

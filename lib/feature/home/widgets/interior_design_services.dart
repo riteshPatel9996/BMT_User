@@ -330,7 +330,7 @@ class InteriorDesignServices extends ConsumerWidget {
                   verticalSpaceMedium,
                   InkWell(
                     onTap: (){
-                      context.router.push(const InteriorRoute());
+                      // context.router.push(const InteriorRoute());
                     },
                     child: Container(
                       decoration: BoxDecoration(

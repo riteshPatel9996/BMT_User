@@ -186,23 +186,23 @@ class ProfileTaskService {
           ),
         );
       } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => CartPage(
-              service: service,
-              selectedAddons: null,
-              canEditAddons: false,
-              packageId: userPackage.package!.id,
-              isFromPackage: true,
-              categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-                  ? userPackage.package!.categoryIds!.first
-                  : 1,
-              packageBookingId: null,
-              isPackageServiceBooking: false,
-            ),
-          ),
-        );
+        // Navigator.push(
+        //   context,
+        //   // MaterialPageRoute(
+        //   //   builder: (context) => CartPage(
+        //   //     service: service,
+        //   //     selectedAddons: null,
+        //   //     canEditAddons: false,
+        //   //     packageId: userPackage.package!.id,
+        //   //     isFromPackage: true,
+        //   //     categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
+        //   //         ? userPackage.package!.categoryIds!.first
+        //   //         : 1,
+        //   //     packageBookingId: null,
+        //   //     isPackageServiceBooking: false,
+        //   //   ),
+        //   // ),
+        // );
       }
     }
   }
@@ -374,24 +374,24 @@ class ProfileTaskService {
           ),
         );
       } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => CartPage(
-              optionId: optionId,
-              service: service,
-              selectedAddons: addons,
-              canEditAddons: true,
-              packageId: userPackage.package!.id,
-              isFromPackage: true,
-              categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-                  ? userPackage.package!.categoryIds!.first
-                  : 1,
-              packageBookingId: null,
-              isPackageServiceBooking: false,
-            ),
-          ),
-        );
+        // Navigator.push(
+        //   context,
+        //   MaterialPageRoute(
+        //     builder: (context) => CartPage(
+        //       optionId: optionId,
+        //       service: service,
+        //       selectedAddons: addons,
+        //       canEditAddons: true,
+        //       packageId: userPackage.package!.id,
+        //       isFromPackage: true,
+        //       categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
+        //           ? userPackage.package!.categoryIds!.first
+        //           : 1,
+        //       packageBookingId: null,
+        //       isPackageServiceBooking: false,
+        //     ),
+        //   ),
+        // );
       }
     }
   }
@@ -433,24 +433,24 @@ class ProfileTaskService {
           ),
         );
       } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => CartPage(
-              optionId: optionId,
-              service: service,
-              selectedAddons: addons,
-              canEditAddons: true,
-              packageId: userPackage.package!.id,
-              isFromPackage: false,
-              categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-                  ? userPackage.package!.categoryIds!.first
-                  : 1,
-              packageBookingId: userPackage.id,
-              isPackageServiceBooking: true,
-            ),
-          ),
-        );
+        // Navigator.push(
+        //   context,
+        //   MaterialPageRoute(
+        //     builder: (context) => CartPage(
+        //       optionId: optionId,
+        //       service: service,
+        //       selectedAddons: addons,
+        //       canEditAddons: true,
+        //       packageId: userPackage.package!.id,
+        //       isFromPackage: false,
+        //       categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
+        //           ? userPackage.package!.categoryIds!.first
+        //           : 1,
+        //       packageBookingId: userPackage.id,
+        //       isPackageServiceBooking: true,
+        //     ),
+        //   ),
+        // );
       }
     }
   }

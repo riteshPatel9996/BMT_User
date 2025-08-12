@@ -23,7 +23,10 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: HomeRoute.page),
         AutoRoute(page: InteriorRoute.page),
         AutoRoute(page: TaskCategoriesRoute.page),
-        AutoRoute(page: ServiceWebRoute.page),
+        AutoRoute(
+          page: ServiceWebRoute.page,
+          path: '/service-web-route/:categoryName'
+        ),
         AutoRoute(page: ServicesRoute.page),
         AutoRoute(page: ProfileRoute.page),
         AutoRoute(page: EditProfileRoute.page),

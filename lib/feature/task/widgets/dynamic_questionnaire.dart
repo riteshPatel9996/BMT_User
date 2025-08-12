@@ -1,12 +1,9 @@
 import 'package:bookmytask/core/extensions/string.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
-import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
 import 'package:bookmytask/feature/task/providers/fetch_addons_provider.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
-import 'package:bookmytask/feature/task/screens/package_booking_service_list_Page.dart';
-import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,13 +11,12 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
-import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:flutter/foundation.dart';
-import '../../profile/provider/get_user_package_bookings_provider.dart';
 import '../models/service_model.dart';
-import '../models/addons_model.dart';
+import '../providers/cart_provider.dart';
+import '../models/cart_item.dart';
 
 class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
   DynamicQuestionnaireWidget({
@@ -162,31 +158,26 @@ class _DynamicQuestionnaireWidgetState
               }
             } else {
               print('Service has no addons, going to cart');
-              // No addons, update price and go to cart
-              await ref.read(taskServiceProvider).updatePriceBreakdown(
-                serviceId: widget.service.id.toString(),
-                optionId: selectedOption.optionId,
-                isFromPackage: false,
-                packageId: widget.packageId,
+              // No addons, add to cart and go to cart
+              final cartItem = CartItem(
+                service: widget.service,
+                questionOptionId: selectedOption.optionId,
+                addons: [], // No addons
+                addonSelections: {}, // No addon selections
+                packageId: widget.packageId ?? widget.service.id,
+                packageBookingId: widget.packageBookingId,
                 isPackageServiceBooking: widget.packageBookingId != null,
+                categoryId: widget.categoryId,
               );
 
+              // Add to cart
+              ref.read(cartProvider.notifier).addToCart(cartItem);
+
               if (!mounted) return;
-              // For no addons, replace the questionnaire with cart
-              Navigator.pushReplacement(
+              Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => CartPage(
-                    optionId: selectedOption.optionId,
-                    service: widget.service,
-                    selectedAddons: [],
-                    canEditAddons: false,
-                    packageId: widget.packageId,
-                    isFromPackage: false,
-                    categoryId: widget.categoryId,
-                    packageBookingId: widget.packageBookingId,
-                    isPackageServiceBooking: widget.packageBookingId != null,
-                  ),
+                  builder: (context) => CartPage(),
                 ),
               );
             }
@@ -250,17 +241,7 @@ class _DynamicQuestionnaireWidgetState
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => CartPage(
-                    optionId: selectedOption.optionId,
-                    service: widget.service,
-                    selectedAddons: [],
-                    canEditAddons: false,
-                    packageId: widget.packageId ?? widget.service.id,
-                    isFromPackage: widget.packageBookingId == null,
-                    categoryId: widget.categoryId,
-                    packageBookingId: widget.packageBookingId,
-                    isPackageServiceBooking: widget.packageBookingId != null,
-                  ),
+                  builder: (context) => CartPage(),
                 ),
               );
             }
@@ -308,30 +289,26 @@ class _DynamicQuestionnaireWidgetState
                 );
               }
             } else {
-              // No addons, go directly to cart
-              await ref.read(taskServiceProvider).updatePriceBreakdown(
-                serviceId: widget.service.id.toString(),
-                optionId: selectedOption.optionId,
-                isFromPackage: widget.packageBookingId == null && widget.service.type == "PACKAGE",
+              // No addons, add to cart and go to cart
+              final cartItem = CartItem(
+                service: widget.service,
+                questionOptionId: selectedOption.optionId,
+                addons: [], // No addons
+                addonSelections: {}, // No addon selections
                 packageId: widget.packageId,
+                packageBookingId: widget.packageBookingId,
                 isPackageServiceBooking: widget.packageBookingId != null,
+                categoryId: widget.categoryId,
               );
+
+              // Add to cart
+              ref.read(cartProvider.notifier).addToCart(cartItem);
 
               if (!mounted) return;
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => CartPage(
-                    optionId: selectedOption.optionId,
-                    service: widget.service,
-                    selectedAddons: [],
-                    canEditAddons: false,
-                    packageId: widget.packageId,
-                    isFromPackage: widget.packageBookingId == null && widget.service.type == "PACKAGE",
-                    categoryId: widget.categoryId,
-                    packageBookingId: widget.packageBookingId,
-                    isPackageServiceBooking: widget.packageBookingId != null,
-                  ),
+                  builder: (context) => CartPage(),
                 ),
               );
             }
@@ -970,7 +947,7 @@ class _DynamicQuestionnaireWidgetState
         onPressed: () => _handleBooking(),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          padding: const EdgeInsets.symmetric(vertical:kIsWeb ? 16:10),
+          padding: const EdgeInsets.symmetric(vertical: 16),
         ),
         child: Text(
           'Add Task',

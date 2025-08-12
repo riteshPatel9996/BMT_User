@@ -434,27 +434,27 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                     );
 
                 if (mounted) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CartPage(
-                        optionId: optionId,
-                        service: service,
-                        selectedAddons: addons,
-                        canEditAddons: true,
-                        packageId: widget.planBooking.package!.id ??
-                            (true ? service.id : null),
-                        isFromPackage: true,
-                        categoryId: widget.planBooking.package!.categoryIds
-                                    ?.isNotEmpty ==
-                                true
-                            ? widget.planBooking.package!.categoryIds!.first
-                            : 1,
-                        packageBookingId: null,
-                        isPackageServiceBooking: false,
-                      ),
-                    ),
-                  );
+                  // Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(
+                  //     builder: (context) => CartPage(
+                  //       optionId: optionId,
+                  //       service: service,
+                  //       selectedAddons: addons,
+                  //       canEditAddons: true,
+                  //       packageId: widget.planBooking.package!.id ??
+                  //           (true ? service.id : null),
+                  //       isFromPackage: true,
+                  //       categoryId: widget.planBooking.package!.categoryIds
+                  //                   ?.isNotEmpty ==
+                  //               true
+                  //           ? widget.planBooking.package!.categoryIds!.first
+                  //           : 1,
+                  //       packageBookingId: null,
+                  //       isPackageServiceBooking: false,
+                  //     ),
+                  //   ),
+                  // );
                 }
               } else {
                 // Regular service booking from a package
@@ -467,27 +467,27 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                     );
 
                 if (mounted) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CartPage(
-                        optionId: optionId,
-                        service: service,
-                        selectedAddons: addons,
-                        canEditAddons: true,
-                        packageId: widget.planBooking.package!.id ??
-                            (true ? service.id : null),
-                        isFromPackage: false,
-                        categoryId: widget.planBooking.package!.categoryIds
-                                    ?.isNotEmpty ==
-                                true
-                            ? widget.planBooking.package!.categoryIds!.first
-                            : 1,
-                        packageBookingId: widget.planBooking.id,
-                        isPackageServiceBooking: true,
-                      ),
-                    ),
-                  );
+                  // Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(
+                  //     builder: (context) => CartPage(
+                  //       optionId: optionId,
+                  //       service: service,
+                  //       selectedAddons: addons,
+                  //       canEditAddons: true,
+                  //       packageId: widget.planBooking.package!.id ??
+                  //           (true ? service.id : null),
+                  //       isFromPackage: false,
+                  //       categoryId: widget.planBooking.package!.categoryIds
+                  //                   ?.isNotEmpty ==
+                  //               true
+                  //           ? widget.planBooking.package!.categoryIds!.first
+                  //           : 1,
+                  //       packageBookingId: widget.planBooking.id,
+                  //       isPackageServiceBooking: true,
+                  //     ),
+                  //   ),
+                  // );
                 }
               }
             }
@@ -503,27 +503,27 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                   );
 
               if (mounted) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => CartPage(
-                      optionId: optionId,
-                      service: service,
-                      selectedAddons: [],
-                      canEditAddons: false,
-                      packageId: widget.planBooking.package!.id ??
-                          (true ? service.id : null),
-                      isFromPackage: true,
-                      categoryId:
-                          widget.planBooking.package!.categoryIds?.isNotEmpty ==
-                                  true
-                              ? widget.planBooking.package!.categoryIds!.first
-                              : 1,
-                      packageBookingId: null,
-                      isPackageServiceBooking: false,
-                    ),
-                  ),
-                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //     builder: (context) => CartPage(
+                //       optionId: optionId,
+                //       service: service,
+                //       selectedAddons: [],
+                //       canEditAddons: false,
+                //       packageId: widget.planBooking.package!.id ??
+                //           (true ? service.id : null),
+                //       isFromPackage: true,
+                //       categoryId:
+                //           widget.planBooking.package!.categoryIds?.isNotEmpty ==
+                //                   true
+                //               ? widget.planBooking.package!.categoryIds!.first
+                //               : 1,
+                //       packageBookingId: null,
+                //       isPackageServiceBooking: false,
+                //     ),
+                //   ),
+                // );
               }
             } else {
               await ref.read(taskServiceProvider).updatePriceBreakdown(
@@ -535,27 +535,27 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                   );
 
               if (mounted) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => CartPage(
-                      optionId: optionId,
-                      service: service,
-                      selectedAddons: [],
-                      canEditAddons: false,
-                      packageId: widget.planBooking.package!.id ??
-                          (true ? service.id : null),
-                      isFromPackage: false,
-                      categoryId:
-                          widget.planBooking.package!.categoryIds?.isNotEmpty ==
-                                  true
-                              ? widget.planBooking.package!.categoryIds!.first
-                              : 1,
-                      packageBookingId: widget.planBooking.id,
-                      isPackageServiceBooking: true,
-                    ),
-                  ),
-                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //     builder: (context) => CartPage(
+                //       optionId: optionId,
+                //       service: service,
+                //       selectedAddons: [],
+                //       canEditAddons: false,
+                //       packageId: widget.planBooking.package!.id ??
+                //           (true ? service.id : null),
+                //       isFromPackage: false,
+                //       categoryId:
+                //           widget.planBooking.package!.categoryIds?.isNotEmpty ==
+                //                   true
+                //               ? widget.planBooking.package!.categoryIds!.first
+                //               : 1,
+                //       packageBookingId: widget.planBooking.id,
+                //       isPackageServiceBooking: true,
+                //     ),
+                //   ),
+                // );
               }
             }
           }
@@ -581,25 +581,25 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
               );
 
           if (mounted) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => CartPage(
-                  service: service,
-                  selectedAddons: null,
-                  canEditAddons: false,
-                  packageId: widget.planBooking.package!.id,
-                  isFromPackage: true,
-                  categoryId:
-                      widget.planBooking.package!.categoryIds?.isNotEmpty ==
-                              true
-                          ? widget.planBooking.package!.categoryIds!.first
-                          : 1,
-                  packageBookingId: null,
-                  isPackageServiceBooking: false,
-                ),
-              ),
-            );
+            // Navigator.push(
+            //   context,
+            //   MaterialPageRoute(
+            //     builder: (context) => CartPage(
+            //       service: service,
+            //       selectedAddons: null,
+            //       canEditAddons: false,
+            //       packageId: widget.planBooking.package!.id,
+            //       isFromPackage: true,
+            //       categoryId:
+            //           widget.planBooking.package!.categoryIds?.isNotEmpty ==
+            //                   true
+            //               ? widget.planBooking.package!.categoryIds!.first
+            //               : 1,
+            //       packageBookingId: null,
+            //       isPackageServiceBooking: false,
+            //     ),
+            //   ),
+            // );
           }
           _isLoadingNotifier.value = false;
         } else {

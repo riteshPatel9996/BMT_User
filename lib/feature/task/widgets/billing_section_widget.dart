@@ -17,10 +17,9 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
   bool _isExpanded = false;
 
   Widget _savingsBannerWidget() {
-    final isMembershipDiscount = widget.breakDownPrice.discounts
-            ?.any((discount) => discount.isMembershipDiscount == true) ??
-        false;
-    final discountAmount = isMembershipDiscount
+    // Check if any item has membership discount
+    final hasMembershipDiscount = widget.breakDownPrice.items?.any((item) => item.isMembershipDiscount == true) ?? false;
+    final discountAmount = hasMembershipDiscount
         ? widget.breakDownPrice.totalMembershipDiscountAvailed
         : widget.breakDownPrice.totalNonMembershipDiscountAvailed;
 
@@ -35,7 +34,7 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
           Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                gradient: isMembershipDiscount
+                gradient: hasMembershipDiscount
                     ? const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
@@ -44,17 +43,17 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                             Color(0xffB000E3),
                           ])
                     : null,
-                color: isMembershipDiscount ? null : Colors.grey[300],
+                color: hasMembershipDiscount ? null : Colors.grey[300],
                 borderRadius: BorderRadius.circular(5),
               ),
               child: Text(
-                isMembershipDiscount
+                hasMembershipDiscount
                     ? "You saved ₹${discountAmount.toStringAsFixed(0)} with BMT club! "
                     : "You saved ₹${discountAmount.toStringAsFixed(0)}! ",
                 style: appTextTheme.titleSmall?.copyWith(
                   fontSize: 15,
                   decorationColor: const Color(0xFFF8AF3C),
-                  foreground: isMembershipDiscount
+                  foreground: hasMembershipDiscount
                       ? (Paint()
                         ..shader = const LinearGradient(
                           colors: [
@@ -69,7 +68,7 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                           const Rect.fromLTWH(0.0, 0.0, 400.0, 300.0),
                         ))
                       : null,
-                  color: isMembershipDiscount ? null : Colors.black87,
+                  color: hasMembershipDiscount ? null : Colors.black87,
                 ),
               ))
       ],
@@ -143,15 +142,15 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                widget.breakDownPrice.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false
+                                widget.breakDownPrice.items?.any((item) => item.isMembershipDiscount == true) ?? false
                                     ? 'BMT Club discount'
                                     : 'General discount',
                                 style: appTextTheme.titleSmall,
                               ),
                               Builder(
                                 builder: (context) {
-                                  final isMembership = widget.breakDownPrice.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false;
-                                  final discountAmount = isMembership
+                                  final hasMembershipDiscount = widget.breakDownPrice.items?.any((item) => item.isMembershipDiscount == true) ?? false;
+                                  final discountAmount = hasMembershipDiscount
                                       ? widget.breakDownPrice.totalMembershipDiscountAvailed
                                       : widget.breakDownPrice.totalNonMembershipDiscountAvailed;
 

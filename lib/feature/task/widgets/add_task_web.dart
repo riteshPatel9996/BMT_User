@@ -1,5 +1,7 @@
 import 'package:bookmytask/feature/task/models/service_model.dart';
-import 'package:bookmytask/feature/task/screens/cart_screen.dart';
+import 'package:bookmytask/feature/task/models/cart_item.dart';
+import 'package:bookmytask/feature/task/providers/cart_provider.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,13 +11,13 @@ import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../providers/fetch_addons_provider.dart';
 import '../models/addons_model.dart';
-import '../service/task_service.dart';
 
 class AddTaskWebModelSheet extends StatelessWidget {
   const AddTaskWebModelSheet(
       {this.service,
       this.isYourTaskList = false,
       this.currentAddons,
+      this.currentAddonSelections,
       required this.categoryId,
       this.packageId,
       this.packageBookingId,
@@ -25,6 +27,7 @@ class AddTaskWebModelSheet extends StatelessWidget {
   final bool isYourTaskList;
   final ServiceModel? service;
   final List<AddOnModel>? currentAddons;
+  final Map<int, dynamic>? currentAddonSelections;
   final int categoryId;
   final int? packageId;
   final int? packageBookingId;
@@ -39,6 +42,7 @@ class AddTaskWebModelSheet extends StatelessWidget {
         service: service,
         scrollController: ScrollController(),
         currentAddons: currentAddons,
+        currentAddonSelections: currentAddonSelections,
         categoryId: categoryId,
         packageId: packageId,
         packageBookingId: packageBookingId,
@@ -55,6 +59,7 @@ class AddTaskWebDetails extends ConsumerStatefulWidget {
       required this.scrollController,
       this.isYourTaskList = false,
       this.currentAddons,
+      this.currentAddonSelections,
       required this.categoryId,
       this.packageId,
       this.packageBookingId,
@@ -65,6 +70,7 @@ class AddTaskWebDetails extends ConsumerStatefulWidget {
   final ServiceModel? service;
   final ScrollController scrollController;
   final List<AddOnModel>? currentAddons;
+  final Map<int, dynamic>? currentAddonSelections;
   final int categoryId;
   final int? packageId;
   final int? packageBookingId;
@@ -116,6 +122,11 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
     // Load current addons if editing existing task
     if (widget.isYourTaskList && widget.currentAddons != null) {
       tempSelectedAddons = List.from(widget.currentAddons!);
+    }
+
+    // Load current addon selections if editing existing task
+    if (widget.isYourTaskList && widget.currentAddonSelections != null) {
+      addonSelections = Map.from(widget.currentAddonSelections!);
     }
 
     // Handle free addons after the widget is built
@@ -865,50 +876,246 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
     );
   }
 
+  // Transform selected addons into the new format for API
+  List<Map<String, dynamic>> _transformSelectedAddons() {
+    
+    List<Map<String, dynamic>> transformedAddons = [];
+    
+    for (final addon in tempSelectedAddons) {
+      
+      final addonType = addon.addonType;
+      final selection = addonSelections[addon.id];
+      
+      Map<String, dynamic> addonData = {
+        "id": addon.id,
+      };
+      
+      bool shouldSkipDefaultAdd = false;
+      
+      switch (addonType) {
+        case AddonType.direct:
+          // For direct pricing, just send the addon id
+          break;
+          
+        case AddonType.typeBased:
+          // For type-based, send the selected option_id
+          if (selection != null && selection['selectedOptionId'] != null) {
+            // Find the pricing detail with matching option_name
+            final selectedOptionName = selection['selectedOptionId'];
+            final pricingDetail = addon.pricingDetails?.firstWhere(
+              (detail) => detail.optionName == selectedOptionName,
+              orElse: () => PricingDetail(),
+            );
+            if (pricingDetail?.optionId != null) {
+              addonData["selected_type_id"] = pricingDetail!.optionId;
+            } else {
+            }
+          }
+          break;
+          
+        case AddonType.optionBased:
+          // For option-based, send the question_option_id
+          if (addon.pricingDetails != null && addon.pricingDetails!.isNotEmpty) {
+            final pricingDetail = addon.pricingDetails!.firstWhere(
+              (detail) => detail.questionOptionId != null && detail.questionOptionId == widget.optionId,
+              orElse: () => PricingDetail(),
+            );
+            if (pricingDetail.questionOptionId != null) {
+              addonData["selected_type_id"] = pricingDetail.questionOptionId;
+            } else {
+            }
+          }
+          break;
+          
+        case AddonType.countBased:
+          // For count-based, send the count
+          if (selection != null && selection['count'] != null) {
+            addonData["count"] = selection['count'];
+          }
+          break;
+          
+        case AddonType.multipleServices:
+          // For multiple services, create separate entries for each selected service
+          if (selection != null && selection['selectedServiceIds'] != null) {
+            final selectedServiceIds = selection['selectedServiceIds'] as List<int>;
+            if (selectedServiceIds.isNotEmpty) {
+              // Create separate entry for each selected service
+              for (final serviceId in selectedServiceIds) {
+                final multipleServiceData = {
+                  "id": addon.id,
+                  "selected_type_id": serviceId,
+                };
+                transformedAddons.add(multipleServiceData);
+              }
+              // Skip the default addonData.add() since we're adding entries directly
+              shouldSkipDefaultAdd = true;
+            }
+          }
+          break;
+          
+        default:
+          // For unknown types, just send the addon id
+          break;
+      }
+      
+      if (!shouldSkipDefaultAdd) {
+        transformedAddons.add(addonData);
+      }
+    }
+    
+    return transformedAddons;
+  }
+
+  // Show dialog when trying to add service from different category
+  Future<bool> _showCategoryConflictDialog() async {
+    final cartNotifier = ref.read(cartProvider.notifier);
+    final currentCategoryName = cartNotifier.getCartCategoryName();
+    final newCategoryName = cartNotifier.getCategoryNameById(widget.categoryId);
+    
+    return await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            'Replace Cart Items',
+            style: appTextTheme.titleMedium?.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Your cart contains services from',
+                style: appTextTheme.bodyMedium?.copyWith(
+                  color: AppColors.secondary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '"$currentCategoryName"',
+                style: appTextTheme.bodyMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Do you want to discard the current selection and add services from',
+                style: appTextTheme.bodyMedium?.copyWith(
+                  color: AppColors.secondary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '"$newCategoryName"?',
+                style: appTextTheme.bodyMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(
+                'Cancel',
+                style: appTextTheme.bodyMedium?.copyWith(
+                  color: AppColors.secondary,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Replace',
+                style: appTextTheme.bodyMedium?.copyWith(
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    ) ?? false;
+  }
+
   // Handle button action for both confirm and add task modes
   Future<void> _handleButtonAction() async {
-
     _isLoadingNotifier.value = true;
     try {
       if (widget.isYourTaskList) {
-        // For YourTaskList mode, just return the selected addons
+        // For YourTaskList mode, return both addons and selections
         _isLoadingNotifier.value = false;
-        Navigator.pop(context, tempSelectedAddons);
+        final result = {
+          'addons': tempSelectedAddons,
+          'addonSelections': addonSelections,
+        };
+        Navigator.pop(context, result);
       } else {
-        // For regular mode, update price breakdown and navigate to cart
-        await ref.read(taskServiceProvider).updatePriceBreakdown(
-              serviceId: widget.service?.id.toString(),
-              optionId: widget.optionId,
-              isFromPackage: !widget.isPackageServiceBooking &&
-                  widget.service?.type == "PACKAGE",
-              packageId: widget.packageId,
-              isPackageServiceBooking: widget.isPackageServiceBooking,
-            );
-
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => CartPage(
-              optionId: widget.optionId,
-              service: widget.service,
-              selectedAddons: tempSelectedAddons,
-              canEditAddons: true,
-              packageId: widget.packageId,
-              isFromPackage: !widget.isPackageServiceBooking &&
-                  widget.service?.type == "PACKAGE",
-              categoryId: widget.categoryId,
-              packageBookingId: widget.packageBookingId,
-              isPackageServiceBooking: widget.isPackageServiceBooking,
-            ),
-          ),
+        // Create cart item
+        final cartItem = CartItem(
+          service: widget.service!,
+          questionOptionId: widget.optionId,
+          addons: tempSelectedAddons,
+          addonSelections: addonSelections, // Pass the addon selections
+          packageId: widget.packageId,
+          packageBookingId: widget.packageBookingId,
+          isPackageServiceBooking: widget.isPackageServiceBooking,
+          categoryId: widget.categoryId,
         );
+
+        // Check for category conflict
+        final cartNotifier = ref.read(cartProvider.notifier);
+        
+        if (cartNotifier.hasDifferentCategory(widget.categoryId)) {
+          // Show dialog for category conflict
+          final shouldReplace = await _showCategoryConflictDialog();
+          
+          if (!shouldReplace) {
+            // User cancelled, don't add to cart
+            _isLoadingNotifier.value = false;
+            return;
+          }
+          
+          // User chose to replace, clear cart and add new item
+          cartNotifier.replaceCartWithItem(cartItem);
+        } else {
+          // No conflict, add to cart normally
+          cartNotifier.addToCart(cartItem);
+        }
+
+        // Show success message and close modal
+        _isLoadingNotifier.value = false;
+        
+        if (!mounted) return;
+        // Close the modal
+        Navigator.pop(context);
+        
+        // Automatically navigate to cart
+        ref.read(taskServiceProvider).navigateToCart(context);
       }
     } catch (e) {
-      print('Error handling button action: $e');
       _isLoadingNotifier.value = false;
       if (widget.isYourTaskList) {
-        Navigator.pop(context, tempSelectedAddons);
+        final result = {
+          'addons': tempSelectedAddons,
+          'addonSelections': addonSelections,
+        };
+        Navigator.pop(context, result);
       }
     }
   }

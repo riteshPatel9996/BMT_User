@@ -219,7 +219,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
   Widget _buildDesktopLayout(bool isMobile, bool isTablet) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildLogo(height: 40),
         horizontalSpaceRegular,

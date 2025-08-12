@@ -2,6 +2,7 @@ import 'package:bookmytask/core/config/config.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.dart';
 import 'package:bookmytask/core/theme/app_theme.dart';
+import 'package:bookmytask/core/services/appsflyer_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,13 +13,17 @@ import 'package:responsive_framework/responsive_framework.dart';
 
 final getIt = GetIt.instance;
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
   await Supabase.initialize(
     url: Config.databaseUrl,
     anonKey: Config.anonKey,
   );
 
+  // Initialize AppsFlyer
+  await AppsFlyerService.initialize();
+
   getIt.registerSingleton<AppRouter>(AppRouter());
-  WidgetsFlutterBinding.ensureInitialized();
   SharedPreferences prefs =  await SharedPreferences.getInstance();
   runApp(ProviderScope(
       overrides: [prefsProvider.overrideWithValue(prefs)],
@@ -35,6 +40,28 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
+    
+    // Set up referral callback to test deep linking
+    AppsFlyerService.setReferralCallback((String referralCode) {
+      // Show a dialog when referral code is received
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text('🎉 Referral Received!'),
+              content: Text('Referral Code: $referralCode'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text('OK'),
+                ),
+              ],
+            ),
+          );
+        }
+      });
+    });
   }
 
   final appRouter = getIt<AppRouter>();

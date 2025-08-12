@@ -5,9 +5,11 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
+import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/services_packages_list.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
 import 'package:bookmytask/feature/task/widgets/task_lisitng.dart';
+import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -17,12 +19,13 @@ import 'package:flutter_svg/svg.dart';
 import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 
 import '../../../core/router/app_router.gr.dart';
+import '../widgets/cart_icon_with_count.dart';
 
 @RoutePage()
 class TaskCategoriesPage extends ConsumerStatefulWidget {
    TaskCategoriesPage({required this.categoryName,required this.categoryId,super.key});
-  int categoryId;
-  String categoryName;
+  final int categoryId;
+  final String categoryName;
 
   @override
   ConsumerState<TaskCategoriesPage> createState() => _TaskCategoriesPageState();
@@ -196,12 +199,12 @@ class TaskCategoryBanner extends StatelessWidget {
   }
 }
 
-class TaskCategoryAppBar extends StatelessWidget {
+class TaskCategoryAppBar extends ConsumerWidget {
   const TaskCategoryAppBar(this.categoryName);
   final String categoryName;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context,WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.only(
         left: 16,
@@ -230,10 +233,7 @@ class TaskCategoryAppBar extends StatelessWidget {
           const Spacer(),
           Row(
             children: [
-              SvgPicture.asset(
-                SvgPaths.checklist,
-                color: AppColors.secondary,
-              ),
+              CartIconWithCount(),
               horizontalSpaceMedium,
               InkWell(
                 onTap: (){

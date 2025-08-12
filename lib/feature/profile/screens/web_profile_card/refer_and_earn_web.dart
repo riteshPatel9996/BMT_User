@@ -3,9 +3,11 @@ import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wall
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/constants/paths.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
+import '../../../../core/utility/app_utiles.dart';
 
 class ReferAndEarnWeb extends StatefulWidget {
   const ReferAndEarnWeb({super.key});
@@ -17,11 +19,78 @@ class ReferAndEarnWeb extends StatefulWidget {
 class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
   final TextEditingController _phoneController = TextEditingController();
   int? expandedIndex;
+  bool _isInviting = false;
 
   @override
   void dispose() {
     _phoneController.dispose();
     super.dispose();
+  }
+
+  // Handle invite button tap
+  void _handleInvite() async {
+    final phoneNumber = _phoneController.text.trim();
+    
+    if (phoneNumber.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a phone number'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Validate phone number format
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(phoneNumber)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid 10-digit phone number'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isInviting = true;
+    });
+
+    try {
+      // Generate referral code (you can get this from user data)
+      const String referralCode = 'USER123'; // Replace with actual user referral code
+      
+      // Send SMS with referral link
+      await AppUtils.sendSmsLink('+91$phoneNumber', referralCode);
+      
+      // Clear the input
+      _phoneController.clear();
+      
+      // Show success message
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Invitation sent successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to send invitation: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isInviting = false;
+        });
+      }
+    }
   }
 
   @override
@@ -128,14 +197,30 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
           ),
           controller: _phoneController,
           keyboardType: TextInputType.phone,
+          enabled: !_isInviting,
           decoration: InputDecoration(
             suffixIcon: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 20),
-              child: Text(
-                "Invite",
-                style: appTextTheme.titleMedium
-                    ?.copyWith(decoration: TextDecoration.underline),
-              ),
+              child: _isInviting
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xffFF9800)),
+                      ),
+                    )
+                  : GestureDetector(
+                      onTap: _handleInvite,
+                      child: Text(
+                        "Invite",
+                        style: appTextTheme.titleMedium
+                            ?.copyWith(
+                              decoration: TextDecoration.underline,
+                              color: const Color(0xffFF9800),
+                            ),
+                      ),
+                    ),
             ),
             prefixIcon: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12),

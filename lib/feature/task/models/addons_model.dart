@@ -7,6 +7,7 @@ class PricingDetail {
   final String? unitLabel;
   final int? questionOptionId;
   final String? optionName;
+  final int? optionId;
   final double? preBookingFinalPrice;
   final double? finalPrice;
   final String? discountType;
@@ -19,6 +20,7 @@ class PricingDetail {
     this.unitLabel,
     this.questionOptionId,
     this.optionName,
+    this.optionId,
     this.preBookingFinalPrice,
     this.finalPrice,
     this.discountType,
@@ -33,6 +35,7 @@ class PricingDetail {
       unitLabel: json['unit_label'] as String?,
       questionOptionId: json['question_option_id'] as int?,
       optionName: json['option_name'] as String?,
+      optionId: json['option_id'] as int?,
       preBookingFinalPrice: (json['pre_booking_final_price'] as num?)?.toDouble(),
       finalPrice: (json['final_price'] as num?)?.toDouble(),
       discountType: json['discount_type'] as String?,
@@ -48,6 +51,7 @@ class PricingDetail {
       'unit_label': unitLabel,
       'question_option_id': questionOptionId,
       'option_name': optionName,
+      'option_id': optionId,
       'pre_booking_final_price': preBookingFinalPrice,
       'final_price': finalPrice,
       'discount_type': discountType,

@@ -114,13 +114,15 @@ class PaymentSectionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Check if it's a membership discount
-    final isMembershipDiscount = isPackage
-        ? (packageData?.pricingBreakdown?.discounts
-                ?.any((discount) => discount.isMembershipDiscount == true) ??
-            false)
-        : (data?.pricingBreakdown.discounts
-                ?.any((discount) => discount.isMembershipDiscount == true) ??
-            false);
+    final isMembershipDiscount = isPackage; //dummy for now
+
+    // final isMembershipDiscount = isPackage
+    //     ? (packageData?.pricingBreakdown?.discounts
+    //             ?.any((discount) => discount.isMembershipDiscount == true) ??
+    //         false)
+    //     : (data?.pricingBreakdown.discounts
+    //             ?.any((discount) => discount.isMembershipDiscount == true) ??
+    //         false);
 
     // Get discount amount
     final discountAmount = isPackage

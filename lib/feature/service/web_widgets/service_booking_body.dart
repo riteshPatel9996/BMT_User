@@ -189,11 +189,11 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           ),
           child: Column(
             children: [
-              TaskDetailsListtile(
-                canEditAddons: canEditAddons,
-                service: service,
-                categoryId: 2,
-              ),
+              // TaskDetailsListtile(
+              //   canEditAddons: canEditAddons,
+              //   service: service,
+              //   categoryId: 2,
+              // ),
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: ClubCardTask(),

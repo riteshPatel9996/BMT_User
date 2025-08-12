@@ -337,9 +337,9 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     Builder(
                                       builder: (context) {
                                         final isMembershipDiscount = data
-                                                .pricingBreakdown.discounts
-                                                ?.any((discount) =>
-                                                    discount
+                                                .pricingBreakdown.items
+                                                ?.any((item) =>
+                                                    item
                                                         .isMembershipDiscount ==
                                                     true) ??
                                             false;
@@ -507,12 +507,12 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                              data.pricingBreakdown.discounts?.any((discount) =>discount.isMembershipDiscount ==true) ??false
+                                              data.pricingBreakdown.items?.any((item) => item.isMembershipDiscount == true) ?? false
                                                   ? 'BMT Club discount'
                                                   : 'General discount',
                                               style: appTextTheme.titleSmall),
                                           Text(
-                                              '- ₹ ${(data.pricingBreakdown.discounts?.any((discount) => discount.isMembershipDiscount == true) ?? false ? data.pricingBreakdown.totalMembershipDiscountAvailed : data.pricingBreakdown.totalNonMembershipDiscountAvailed)?.toStringAsFixed(0) ?? '0'}',
+                                              '- ₹ ${(data.pricingBreakdown.items?.any((item) => item.isMembershipDiscount == true) ?? false ? data.pricingBreakdown.totalMembershipDiscountAvailed : data.pricingBreakdown.totalNonMembershipDiscountAvailed)?.toStringAsFixed(0) ?? '0'}',
                                               style: appTextTheme.titleSmall),
                                         ],
                                       ),

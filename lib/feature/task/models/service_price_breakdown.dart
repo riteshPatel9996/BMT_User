@@ -5,10 +5,10 @@ class BreakDownPrice {
   final double? subtotal;
   final double? total;
   final double? taxes;
-  final List<Discount>? discounts;
-  final int? discountTotal;
+  final double? discounts; // Changed from List<Discount> to double
+  final double? discountTotal; // Changed from int to double
   final double? walletDeduction;
-  final double? toPay;
+  final double? toPay; // Maps to "final" in API
   final double? totalMembershipDiscountAvailed;
   final double? totalNonMembershipDiscountAvailed;
 
@@ -30,8 +30,8 @@ class BreakDownPrice {
     double? subtotal,
     double? total,
     double? taxes,
-    List<Discount>? discounts,
-    int? discountTotal,
+    double? discounts,
+    double? discountTotal,
     double? walletDeduction,
     double? toPay,
     double? totalMembershipDiscountAvailed,
@@ -54,33 +54,114 @@ class BreakDownPrice {
 
   String toRawJson() => json.encode(toJson());
 
-  factory BreakDownPrice.fromJson(Map<String, dynamic> json) => BreakDownPrice(
-    items: json["items"] == null ? [] : List<Item>.from(json["items"]!.map((x) => Item.fromJson(x))),
-    subtotal: (json["subtotal"] as num?)?.toDouble(),
-    total: (json["total"] as num?)?.toDouble(),
-    taxes: (json["taxes"] as num?)?.toDouble(),
-    discounts: json["discounts"] == null ? [] : List<Discount>.from(json["discounts"]!.map((x) => Discount.fromJson(x))),
-    discountTotal: (json["discount_total"] as num?)?.toInt() ?? (json["total_discount"] as num?)?.toInt(),
-    walletDeduction: (json["wallet_deduction"] as num?)?.toDouble(),
-    toPay: (json["to_pay"] as num?)?.toDouble(),
-    totalMembershipDiscountAvailed: (json["total_membership_discount_availed"] as num?)?.toDouble(),
-    totalNonMembershipDiscountAvailed: (json["total_non_membership_discount_availed"] as num?)?.toDouble(),
-  );
+  factory BreakDownPrice.fromJson(Map<String, dynamic> json) {
+    // Handle nested "breakdown" structure
+    final breakdown = json["breakdown"] ?? json;
+
+    return BreakDownPrice(
+      items: breakdown["items"] == null ? [] : List<Item>.from(breakdown["items"]!.map((x) => Item.fromJson(x))),
+      subtotal: (breakdown["subtotal"] as num?)?.toDouble(),
+      total: (breakdown["total"] as num?)?.toDouble(),
+      taxes: (breakdown["taxes"] as num?)?.toDouble(),
+      discounts: (breakdown["discounts"] as num?)?.toDouble(),
+      discountTotal: (breakdown["discount_total"] as num?)?.toDouble(),
+      walletDeduction: (breakdown["wallet_deduction"] as num?)?.toDouble(),
+      toPay: (breakdown["final"] as num?)?.toDouble(), // Maps to "final" in API
+      totalMembershipDiscountAvailed: (breakdown["total_membership_discount_availed"] as num?)?.toDouble(),
+      totalNonMembershipDiscountAvailed: (breakdown["total_non_membership_discount_availed"] as num?)?.toDouble(),
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     "items": items == null ? [] : List<dynamic>.from(items!.map((x) => x.toJson())),
     "subtotal": subtotal,
     "total": total,
     "taxes": taxes,
-    "discounts": discounts == null ? [] : List<dynamic>.from(discounts!.map((x) => x.toJson())),
+    "discounts": discounts,
     "discount_total": discountTotal,
     "wallet_deduction": walletDeduction,
-    "to_pay": toPay,
+    "final": toPay, // Maps to "final" in API
     "total_membership_discount_availed": totalMembershipDiscountAvailed,
     "total_non_membership_discount_availed": totalNonMembershipDiscountAvailed,
   };
 }
 
+class Item {
+  final String? name;
+  final double? amount;
+  final String? type;
+  final double? taxes; // New field
+  final double? discountAmount; // New field
+  final bool? isMembershipDiscount; // New field
+  final String? discountDescription; // New field
+  final int? referenceId; // New field
+  final int? batchId; // New field
+
+  Item({
+    this.name,
+    this.amount,
+    this.type,
+    this.taxes,
+    this.discountAmount,
+    this.isMembershipDiscount,
+    this.discountDescription,
+    this.referenceId,
+    this.batchId,
+  });
+
+  Item copyWith({
+    String? name,
+    double? amount,
+    String? type,
+    double? taxes,
+    double? discountAmount,
+    bool? isMembershipDiscount,
+    String? discountDescription,
+    int? referenceId,
+    int? batchId,
+  }) =>
+      Item(
+        name: name ?? this.name,
+        amount: amount ?? this.amount,
+        type: type ?? this.type,
+        taxes: taxes ?? this.taxes,
+        discountAmount: discountAmount ?? this.discountAmount,
+        isMembershipDiscount: isMembershipDiscount ?? this.isMembershipDiscount,
+        discountDescription: discountDescription ?? this.discountDescription,
+        referenceId: referenceId ?? this.referenceId,
+        batchId: batchId ?? this.batchId,
+      );
+
+  factory Item.fromRawJson(String str) => Item.fromJson(json.decode(str));
+
+  String toRawJson() => json.encode(toJson());
+
+  factory Item.fromJson(Map<String, dynamic> json) => Item(
+    name: json["name"],
+    amount: (json["amount"] as num?)?.toDouble(),
+    type: json["type"],
+    taxes: (json["taxes"] as num?)?.toDouble(),
+    discountAmount: (json["discount_amount"] as num?)?.toDouble(),
+    isMembershipDiscount: json["is_membership_discount"],
+    discountDescription: json["discount_description"],
+    referenceId: (json["reference_id"] as num?)?.toInt(),
+    batchId: json["batch_id"], // Can be null
+  );
+
+  Map<String, dynamic> toJson() => {
+    "name": name,
+    "amount": amount,
+    "type": type,
+    "taxes": taxes,
+    "discount_amount": discountAmount,
+    "is_membership_discount": isMembershipDiscount,
+    "discount_description": discountDescription,
+    "reference_id": referenceId,
+    "batch_id": batchId,
+  };
+}
+
+// Keep the Discount class if you need it for other purposes
 class Discount {
   final String? name;
   final double? amount;
@@ -129,44 +210,5 @@ class Discount {
     "type": type,
     "is_membership_discount": isMembershipDiscount,
     "plan_name": planName,
-  };
-}
-
-class Item {
-  final String? name;
-  final double? amount;
-  final String? type;
-
-  Item({
-    this.name,
-    this.amount,
-    this.type,
-  });
-
-  Item copyWith({
-    String? name,
-    double? amount,
-    String? type,
-  }) =>
-      Item(
-        name: name ?? this.name,
-        amount: amount ?? this.amount,
-        type: type ?? this.type,
-      );
-
-  factory Item.fromRawJson(String str) => Item.fromJson(json.decode(str));
-
-  String toRawJson() => json.encode(toJson());
-
-  factory Item.fromJson(Map<String, dynamic> json) => Item(
-    name: json["name"],
-    amount: (json["amount"] as num?)?.toDouble(),
-    type: json["type"],
-  );
-
-  Map<String, dynamic> toJson() => {
-    "name": name,
-    "amount": amount,
-    "type": type,
   };
 }
