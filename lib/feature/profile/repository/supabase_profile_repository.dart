@@ -1,23 +1,27 @@
 import 'package:bookmytask/core/exceptions/failure.dart';
+import 'package:bookmytask/core/services/http/http_service.dart';
 import 'package:bookmytask/feature/profile/model/cancel_boking_model.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:dartz/dartz.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../task/models/booking_model.dart';
 import '../../task/models/faq_model.dart';
+import '../../task/models/service_model.dart';
 import '../model/service_booking_model.dart';
 import '../model/rating_model.dart';
 
 class SupabaseProfileRepository implements ProfileRepository {
   final Ref ref;
 
-  SupabaseProfileRepository(this.ref, this.supabase);
+  SupabaseProfileRepository(this.ref, this.supabase, this.httpService,);
 
-  final SupabaseClient supabase;
+final SupabaseClient supabase;
+  final HttpService httpService;
 
   @override
   Future<void> saveAddress(AddressModel address) async {
@@ -196,4 +200,69 @@ class SupabaseProfileRepository implements ProfileRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> addMoneyToWalletApi({
+    required double amount,
+  }) async {
+    try {
+      final requestBody = {
+        'amount': amount,
+      };
+      debugPrint("Request Body: $requestBody");
+
+      final response = await httpService.post(
+        url: '/add_money_to_wallet',
+        data: requestBody,
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            // Extract essential data needed for payment
+            final razorpayOrderId = success.data['razorpay_order']?['id'];
+            final paymentIntentId = success.data['payment_intent']?['id'];
+            final amount = success.data['payment_intent']?['amount'];
+            final status = success.data['payment_intent']?['status'];
+
+            return Right({
+              'razorpay_order_id': razorpayOrderId,
+              'payment_intent_id': paymentIntentId,
+              'amount': amount,
+              'status': status,
+              'message': success.data['message'],
+            });
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred during wallet top-up: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, WalletModel>> fetchWalletBalanceById(String userId) async {
+    try {
+      final response = await supabase
+          .from('user_wallet')
+          .select()
+          .eq('user_id', userId)
+          .single();
+
+      final balance = WalletModel.fromJson(response);
+      return Right(balance);
+    } on PostgrestException catch (e) {
+      debugPrint('Supabase Error: ${e.message}');
+      return Left(Failure('Database error: ${e.message}', 500));
+    } catch (e) {
+      debugPrint('Exception in fetchWalletBalanceById: $e');
+      return Left(Failure('Failed to fetch wallet balance: $e', 500));
+    }
+  }
 }

@@ -63,9 +63,9 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
     if (userId != null) {
       final userDetails =
-          await ref.read(userRepositoryProvider).fetchUserDetails(userId);
+      await ref.read(userRepositoryProvider).fetchUserDetails(userId);
       final addressDetails =
-          await ref.read(profileRepositoryProvider).fetchAddress(userId);
+      await ref.read(profileRepositoryProvider).fetchAddress(userId);
       if (addressDetails.isRight()) {
         ref.read(bookingProvider.notifier).updateAddress(
             addressDetails.fold((l) => AddressModel(), (r) => r[0]));
@@ -110,8 +110,8 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     final categoryId = cartItems.first.categoryId;
 
     await ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(
-          categoryId: categoryId,
-        );
+      categoryId: categoryId,
+    );
   }
 
   Future<void> _handleBookTask() async {
@@ -216,21 +216,21 @@ class _YourTaskListState extends ConsumerState<CartPage> {
         bottom: false,
         child: isDesktop
             ? WebCartPage(
-                canEditAddons: true,
-                isLoading: isLoading,
-                service: cartItems.isNotEmpty
-                    ? cartItems.first.service
-                    : ServiceModel(),
-                categoryId: categoryId,
-                isFromPackage: false,
-                optionId: null,
-                packageId: null,
-                packageBookingId: null,
-                isPackageServiceBooking: false,
-              )
+          canEditAddons: true,
+          isLoading: isLoading,
+          service: cartItems.isNotEmpty
+              ? cartItems.first.service
+              : ServiceModel(),
+          categoryId: categoryId,
+          isFromPackage: false,
+          optionId: null,
+          packageId: null,
+          packageBookingId: null,
+          isPackageServiceBooking: false,
+        )
             : isLoading
-                ? const Center(child: CircularProgressIndicator())
-                :    (cartItems.isEmpty)?
+            ? const Center(child: CircularProgressIndicator())
+            :    (cartItems.isEmpty)?
         Column(
           children: [
             header(context),
@@ -271,131 +271,131 @@ class _YourTaskListState extends ConsumerState<CartPage> {
         )
 
             :
-    Column(
-                    children: [
-                      Expanded(
-                        child: ScrollConfiguration(
-                          behavior: ScrollConfiguration.of(context)
-                              .copyWith(overscroll: false),
-                          child: SingleChildScrollView(
-                            physics: const ClampingScrollPhysics(),
-                            child: SymmetricPadding(
-                              vertical: 22,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  header(context),
-                                  verticalSpaceRegular,
+        Column(
+          children: [
+            Expanded(
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(overscroll: false),
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: SymmetricPadding(
+                    vertical: 22,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        header(context),
+                        verticalSpaceRegular,
 
-                                  // Display multiple cart items in a single card
-                                  Container(
-                                    padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0XFFF2F2F2),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Column(
-                                      children: [
-                                        ...cartItems
-                                            .asMap()
-                                            .entries
-                                            .map((entry) {
-                                          final index = entry.key;
-                                          final cartItem = entry.value;
-                                          final isLast =
-                                              index == cartItems.length - 1;
+                        // Display multiple cart items in a single card
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0XFFF2F2F2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            children: [
+                              ...cartItems
+                                  .asMap()
+                                  .entries
+                                  .map((entry) {
+                                final index = entry.key;
+                                final cartItem = entry.value;
+                                final isLast =
+                                    index == cartItems.length - 1;
 
-                                          return Column(
-                                            children: [
-                                              TaskDetailsListtile(
-                                                service: cartItem.service,
-                                                canEditAddons: true,
-                                                categoryId: categoryId,
-                                                cartItem: cartItem,
-                                                onRemove: () {
-                                                  // Remove the service from cart
-                                                  ref
-                                                      .read(
-                                                          cartProvider.notifier)
-                                                      .removeFromCart(cartItem);
-                                                  // Update price breakdown
-                                                  ref
-                                                      .read(taskServiceProvider)
-                                                      .updateMultiServicePriceBreakdown(
-                                                        categoryId: categoryId,
-                                                      );
-                                                },
-                                              ),
-                                              if (!isLast) ...[
-                                                const Divider(
-                                                  height: 1,
-                                                  thickness: 1,
-                                                  color: Color(0xFFE0E0E0),
-                                                ),
-                                                verticalSpaceSmall,
-                                              ],
-                                            ],
-                                          );
-                                        }).toList(),
-                                        // Add the note at the end of all services
-                                        Text(
-                                          "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-                                          style: appTextTheme.headlineSmall
-                                              ?.copyWith(
-                                                  color: AppColors.secondary),
-                                        ),
-                                      ],
+                                return Column(
+                                  children: [
+                                    TaskDetailsListtile(
+                                      service: cartItem.service,
+                                      canEditAddons: true,
+                                      categoryId: categoryId,
+                                      cartItem: cartItem,
+                                      onRemove: () {
+                                        // Remove the service from cart
+                                        ref
+                                            .read(
+                                            cartProvider.notifier)
+                                            .removeFromCart(cartItem);
+                                        // Update price breakdown
+                                        ref
+                                            .read(taskServiceProvider)
+                                            .updateMultiServicePriceBreakdown(
+                                          categoryId: categoryId,
+                                        );
+                                      },
                                     ),
-                                  ),
-                                  verticalSpaceMedium,
-                                  const ClubCardTask(),
-                                  verticalSpaceRegular,
-                                  NoteTakeWidget(
-                                    hasNote: hasNote,
-                                    bookingData: bookingData,
-                                  ),
-                                  verticalSpaceRegular,
-                                  Text(
-                                    "Tasks often booked together",
-                                    style: appTextTheme.bodyMedium?.copyWith(
-                                        fontSize: 20, color: AppColors.primary),
-                                  ),
-                                  verticalSpaceRegular,
-                                  const otherServicesList(),
-                                  verticalSpaceRegular,
-                                  const BookingConfirmationSection(),
-                                  verticalSpaceRegular,
-                                  const Divider(
-                                    color: AppColors.secondary,
-                                  ),
-                                  verticalSpaceRegular,
-                                  const CancellationPolicyWidget(),
-                                  verticalSpaceRegular,
-                                  BillingSection(
-                                    breakDownPrice:
-                                        breakdownPrice ?? BreakDownPrice(),
-                                  ),
-                                  verticalSpaceRegular,
-                                ],
+                                    if (!isLast) ...[
+                                      const Divider(
+                                        height: 1,
+                                        thickness: 1,
+                                        color: Color(0xFFE0E0E0),
+                                      ),
+                                      verticalSpaceSmall,
+                                    ],
+                                  ],
+                                );
+                              }).toList(),
+                              // Add the note at the end of all services
+                              Text(
+                                "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+                                style: appTextTheme.headlineSmall
+                                    ?.copyWith(
+                                    color: AppColors.secondary),
                               ),
-                            ),
+                            ],
                           ),
                         ),
-                      ),
-                      PaymentButton(
-                        bookingData: bookingData,
-                        isLoadingNotifier: _isLoadingNotifier,
-                        handleBookTask: _handleBookTask,
-                        isPackageServiceBooking: false,
-                        payNow: _payNow,
-                        onPayNowChanged: (value) {
-                          setState(() {
-                            _payNow = value;
-                          });
-                        },
-                      ),
-                    ],
+                        verticalSpaceMedium,
+                        const ClubCardTask(),
+                        verticalSpaceRegular,
+                        NoteTakeWidget(
+                          hasNote: hasNote,
+                          bookingData: bookingData,
+                        ),
+                        verticalSpaceRegular,
+                        Text(
+                          "Tasks often booked together",
+                          style: appTextTheme.bodyMedium?.copyWith(
+                              fontSize: 20, color: AppColors.primary),
+                        ),
+                        verticalSpaceRegular,
+                        const otherServicesList(),
+                        verticalSpaceRegular,
+                        const BookingConfirmationSection(),
+                        verticalSpaceRegular,
+                        const Divider(
+                          color: AppColors.secondary,
+                        ),
+                        verticalSpaceRegular,
+                        const CancellationPolicyWidget(),
+                        verticalSpaceRegular,
+                        BillingSection(
+                          breakDownPrice:
+                          breakdownPrice ?? BreakDownPrice(),
+                        ),
+                        verticalSpaceRegular,
+                      ],
+                    ),
                   ),
+                ),
+              ),
+            ),
+            PaymentButton(
+              bookingData: bookingData,
+              isLoadingNotifier: _isLoadingNotifier,
+              handleBookTask: _handleBookTask,
+              isPackageServiceBooking: false,
+              payNow: _payNow,
+              onPayNowChanged: (value) {
+                setState(() {
+                  _payNow = value;
+                });
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -509,9 +509,9 @@ class NoteTakeWidget extends StatelessWidget {
                 children: [
                   hasNote
                       ? Text(
-                          bookingData.notes ?? '',
-                          style: appTextTheme.titleSmall?.copyWith(),
-                        )
+                    bookingData.notes ?? '',
+                    style: appTextTheme.titleSmall?.copyWith(),
+                  )
                       : const SizedBox.shrink(),
                   Text(
                     hasNote
@@ -533,11 +533,11 @@ class NoteTakeWidget extends StatelessWidget {
 class TaskDetailsListtile extends ConsumerWidget {
   const TaskDetailsListtile(
       {required this.service,
-      this.canEditAddons = true,
-      required this.categoryId,
-      required this.cartItem,
-      super.key,
-      this.onRemove});
+        this.canEditAddons = true,
+        required this.categoryId,
+        required this.cartItem,
+        super.key,
+        this.onRemove});
   final ServiceModel? service;
   final bool canEditAddons;
   final int categoryId;
@@ -636,125 +636,125 @@ class TaskDetailsListtile extends ConsumerWidget {
         isMobile ? verticalSpaceTiny : verticalSpaceSmall,
         canEditAddons && hasAddonsAvailable
             ? Row(
+          children: [
+            const Icon(
+              Icons.electrical_services_rounded,
+              color: Colors.transparent,
+            ),
+            horizontalSpaceSmall,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.electrical_services_rounded,
-                    color: Colors.transparent,
+                  SelectedAddonsDisplay(
+                    showTitle: true,
+                    title: "Selected Add-ons",
+                    showPrice: true,
+                    addons: cartItem
+                        .addons, // Pass the specific addons for this service
                   ),
-                  horizontalSpaceSmall,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SelectedAddonsDisplay(
-                          showTitle: true,
-                          title: "Selected Add-ons",
-                          showPrice: true,
-                          addons: cartItem
-                              .addons, // Pass the specific addons for this service
-                        ),
-                        InkWell(
-                          onTap: () async {
-                            // Get the current cart item's addons and selections
-                            final currentAddons = cartItem.addons;
-                            final currentAddonSelections =
-                                cartItem.addonSelections;
+                  InkWell(
+                    onTap: () async {
+                      // Get the current cart item's addons and selections
+                      final currentAddons = cartItem.addons;
+                      final currentAddonSelections =
+                          cartItem.addonSelections;
 
-                            Map<String, dynamic>? result;
-                            if (kIsWeb) {
-                              result = await showDialog<Map<String, dynamic>>(
-                                context: context,
-                                builder: (context) => CommonWebModalSheet(
-                                  child: IntrinsicWidth(
-                                    child: IntrinsicHeight(
-                                      child: AddTaskWebModelSheet(
-                                        service: service,
-                                        isYourTaskList: true,
-                                        currentAddons: currentAddons,
-                                        currentAddonSelections:
-                                            currentAddonSelections,
-                                        categoryId: categoryId,
-                                        packageId: cartItem.packageId,
-                                        packageBookingId:
-                                            cartItem.packageBookingId,
-                                        isPackageServiceBooking:
-                                            cartItem.isPackageServiceBooking,
-                                        optionId: cartItem.questionOptionId,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            } else {
-                              result = await showModalBottomSheet<
-                                  Map<String, dynamic>>(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                builder: (context) => AddTaskModelSheet(
+                      Map<String, dynamic>? result;
+                      if (kIsWeb) {
+                        result = await showDialog<Map<String, dynamic>>(
+                          context: context,
+                          builder: (context) => CommonWebModalSheet(
+                            child: IntrinsicWidth(
+                              child: IntrinsicHeight(
+                                child: AddTaskWebModelSheet(
                                   service: service,
                                   isYourTaskList: true,
                                   currentAddons: currentAddons,
                                   currentAddonSelections:
-                                      currentAddonSelections,
+                                  currentAddonSelections,
                                   categoryId: categoryId,
                                   packageId: cartItem.packageId,
-                                  packageBookingId: cartItem.packageBookingId,
+                                  packageBookingId:
+                                  cartItem.packageBookingId,
                                   isPackageServiceBooking:
-                                      cartItem.isPackageServiceBooking,
+                                  cartItem.isPackageServiceBooking,
                                   optionId: cartItem.questionOptionId,
                                 ),
-                              );
-                            }
-
-                            if (result != null) {
-                              // Update the cart item with new addons and selections
-                              final updatedAddons =
-                                  result['addons'] as List<AddOnModel>;
-                              final updatedSelections =
-                                  result['addonSelections']
-                                      as Map<int, dynamic>;
-                              final updatedCartItem = cartItem.copyWith(
-                                addons: updatedAddons,
-                                addonSelections: updatedSelections,
-                              );
-                              ref
-                                  .read(cartProvider.notifier)
-                                  .updateCartItem(updatedCartItem);
-
-                              // Update price breakdown
-                              await ref
-                                  .read(taskServiceProvider)
-                                  .updateMultiServicePriceBreakdown(
-                                    categoryId: categoryId,
-                                  );
-                            }
-                          },
-                          child: Row(
-                            children: [
-                              Text(
-                                'Edit Add-ons',
-                                style: appTextTheme.titleSmall?.copyWith(
-                                  fontSize: isTablet ? 16 : 14,
-                                  color: AppColors.primary,
-                                ),
                               ),
-                              isMobile
-                                  ? horizontalSpaceTiny
-                                  : horizontalSpaceSmall,
-                              Icon(
-                                Icons.arrow_forward_ios,
-                                size: isMobile ? 16 : 12,
-                                color: AppColors.primary,
-                              ),
-                            ],
+                            ),
                           ),
+                        );
+                      } else {
+                        result = await showModalBottomSheet<
+                            Map<String, dynamic>>(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => AddTaskModelSheet(
+                            service: service,
+                            isYourTaskList: true,
+                            currentAddons: currentAddons,
+                            currentAddonSelections:
+                            currentAddonSelections,
+                            categoryId: categoryId,
+                            packageId: cartItem.packageId,
+                            packageBookingId: cartItem.packageBookingId,
+                            isPackageServiceBooking:
+                            cartItem.isPackageServiceBooking,
+                            optionId: cartItem.questionOptionId,
+                          ),
+                        );
+                      }
+
+                      if (result != null) {
+                        // Update the cart item with new addons and selections
+                        final updatedAddons =
+                        result['addons'] as List<AddOnModel>;
+                        final updatedSelections =
+                        result['addonSelections']
+                        as Map<int, dynamic>;
+                        final updatedCartItem = cartItem.copyWith(
+                          addons: updatedAddons,
+                          addonSelections: updatedSelections,
+                        );
+                        ref
+                            .read(cartProvider.notifier)
+                            .updateCartItem(updatedCartItem);
+
+                        // Update price breakdown
+                        await ref
+                            .read(taskServiceProvider)
+                            .updateMultiServicePriceBreakdown(
+                          categoryId: categoryId,
+                        );
+                      }
+                    },
+                    child: Row(
+                      children: [
+                        Text(
+                          'Edit Add-ons',
+                          style: appTextTheme.titleSmall?.copyWith(
+                            fontSize: isTablet ? 16 : 14,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        isMobile
+                            ? horizontalSpaceTiny
+                            : horizontalSpaceSmall,
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          size: isMobile ? 16 : 12,
+                          color: AppColors.primary,
                         ),
                       ],
                     ),
                   ),
                 ],
-              )
+              ),
+            ),
+          ],
+        )
             : const SizedBox.shrink(),
         isMobile ? verticalSpaceRegular : verticalSpaceMedium,
       ],
@@ -765,12 +765,12 @@ class TaskDetailsListtile extends ConsumerWidget {
 class PaymentButton extends StatelessWidget {
   const PaymentButton(
       {super.key,
-      required this.bookingData,
-      required this.isLoadingNotifier,
-      required this.handleBookTask,
-      this.isPackageServiceBooking = false,
-      required this.payNow,
-      required this.onPayNowChanged});
+        required this.bookingData,
+        required this.isLoadingNotifier,
+        required this.handleBookTask,
+        this.isPackageServiceBooking = false,
+        required this.payNow,
+        required this.onPayNowChanged});
   final BookingData bookingData;
   final ValueNotifier<bool> isLoadingNotifier;
   final Function()? handleBookTask;
@@ -805,125 +805,125 @@ class PaymentButton extends StatelessWidget {
             shouldHidePaymentRow
                 ? const SizedBox.shrink()
                 : Row(
-                    children: [
-                      // SvgPicture.asset(SvgPaths.visaColor),
-                      horizontalSpaceSmall,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      // Custom Checkbox for Pay Later
-                                      GestureDetector(
-                                        onTap: () {
-                                          onPayNowChanged(false); // Set to Pay Later
-                                        },
-                                        child: MouseRegion(
-                                          cursor: SystemMouseCursors.click,
-                                          child: Container(
-                                            width: 20,
-                                            height: 20,
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(3),
-                                              border: Border.all(
-                                                color: !payNow
-                                                    ? AppColors.primary
-                                                    : Colors.grey[400]!,
-                                                width: 2,
-                                              ),
-                                              color: !payNow
-                                                  ? AppColors.primary
-                                                  : Colors.white,
-                                            ),
-                                            child: !payNow
-                                                ? const Icon(
-                                                    Icons.check,
-                                                    size: 14,
-                                                    color: Colors.white,
-                                                  )
-                                                : null,
-                                          ),
+              children: [
+                // SvgPicture.asset(SvgPaths.visaColor),
+                horizontalSpaceSmall,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                // Custom Checkbox for Pay Later
+                                GestureDetector(
+                                  onTap: () {
+                                    onPayNowChanged(false); // Set to Pay Later
+                                  },
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: Container(
+                                      width: 20,
+                                      height: 20,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(3),
+                                        border: Border.all(
+                                          color: !payNow
+                                              ? AppColors.primary
+                                              : Colors.grey[400]!,
+                                          width: 2,
                                         ),
+                                        color: !payNow
+                                            ? AppColors.primary
+                                            : Colors.white,
                                       ),
-                                      horizontalSpaceSmall,
-                                      Text(
-                                        "Pay Later ",
-                                        style: appTextTheme.headlineSmall?.copyWith(
-                                            fontSize: 16, color: Colors.black),
-                                      ),
-                                    ],
+                                      child: !payNow
+                                          ? const Icon(
+                                        Icons.check,
+                                        size: 14,
+                                        color: Colors.white,
+                                      )
+                                          : null,
+                                    ),
                                   ),
-                                  verticalSpaceSmall,
-                                  Row(
-                                    children: [
-                                      // Custom Checkbox for Pay Now
-                                      GestureDetector(
-                                        onTap: () {
-                                          onPayNowChanged(true); // Set to Pay Now
-                                        },
-                                        child: MouseRegion(
-                                          cursor: SystemMouseCursors.click,
-                                          child: Container(
-                                            width: 20,
-                                            height: 20,
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(3),
-                                              border: Border.all(
-                                                color: payNow
-                                                    ? AppColors.primary
-                                                    : Colors.grey[400]!,
-                                                width: 2,
-                                              ),
-                                              color: payNow
-                                                  ? AppColors.primary
-                                                  : Colors.white,
-                                            ),
-                                            child: payNow
-                                                ? const Icon(
-                                                    Icons.check,
-                                                    size: 14,
-                                                    color: Colors.white,
-                                                  )
-                                                : null,
-                                          ),
+                                ),
+                                horizontalSpaceSmall,
+                                Text(
+                                  "Pay Later ",
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                      fontSize: 16, color: Colors.black),
+                                ),
+                              ],
+                            ),
+                            verticalSpaceSmall,
+                            Row(
+                              children: [
+                                // Custom Checkbox for Pay Now
+                                GestureDetector(
+                                  onTap: () {
+                                    onPayNowChanged(true); // Set to Pay Now
+                                  },
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: Container(
+                                      width: 20,
+                                      height: 20,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(3),
+                                        border: Border.all(
+                                          color: payNow
+                                              ? AppColors.primary
+                                              : Colors.grey[400]!,
+                                          width: 2,
                                         ),
+                                        color: payNow
+                                            ? AppColors.primary
+                                            : Colors.white,
                                       ),
-                                      horizontalSpaceSmall,
-                                      Text(
-                                        "Pay Now ₹${bookingData.priceBreakdown?.toPay ?? '0'}",
-                                        style: appTextTheme.headlineSmall
-                                            ?.copyWith(fontSize: 16, color: Colors.black),
-                                      ),
-                                    ],
+                                      child: payNow
+                                          ? const Icon(
+                                        Icons.check,
+                                        size: 14,
+                                        color: Colors.white,
+                                      )
+                                          : null,
+                                    ),
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
+                                ),
+                                horizontalSpaceSmall,
+                                Text(
+                                  "Pay Now ₹${bookingData.priceBreakdown?.toPay ?? '0'}",
+                                  style: appTextTheme.headlineSmall
+                                      ?.copyWith(fontSize: 16, color: Colors.black),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
 
 
-                          // Row(
-                          //   children: [
-                          //     Text("DBS Debit",
-                          //         style: appTextTheme.displaySmall?.copyWith(
-                          //             fontSize: 14, color: AppColors.secondary)),
-                          //     const Icon(
-                          //       Icons.keyboard_arrow_up,
-                          //     )
-                          //   ],
-                          // ),
-                          // Text("**** 3448",
-                          //     style: appTextTheme.displaySmall?.copyWith(
-                          //         fontSize: 14, color: AppColors.secondary))
-                        ],
-                      ),
-                    ],
-                  ),
+                    // Row(
+                    //   children: [
+                    //     Text("DBS Debit",
+                    //         style: appTextTheme.displaySmall?.copyWith(
+                    //             fontSize: 14, color: AppColors.secondary)),
+                    //     const Icon(
+                    //       Icons.keyboard_arrow_up,
+                    //     )
+                    //   ],
+                    // ),
+                    // Text("**** 3448",
+                    //     style: appTextTheme.displaySmall?.copyWith(
+                    //         fontSize: 14, color: AppColors.secondary))
+                  ],
+                ),
+              ],
+            ),
             // !shouldHidePaymentRow?  const SizedBox.shrink() :  const Spacer()  ,
             Flexible(
               fit: shouldHidePaymentRow ? FlexFit.tight : FlexFit.loose,
@@ -936,17 +936,17 @@ class PaymentButton extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 40.0),
                           child: isLoading
                               ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2.0,
-                                  ),
-                                )
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.0,
+                            ),
+                          )
                               : Text(
-                                  "Book task",
-                                  style: appTextTheme.bodyMedium,
-                                ),
+                            "Book task",
+                            style: appTextTheme.bodyMedium,
+                          ),
                         ));
                   }),
             ),

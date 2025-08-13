@@ -93,3 +93,40 @@ class ServiceModel {
     };
   }
 }
+
+
+class WalletModel {
+  String? id;
+  num? balance;
+  DateTime? createdAt;
+  DateTime? updatedAt;
+
+  WalletModel({
+    this.id,
+    this.balance,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  factory WalletModel.fromJson(Map<String, dynamic> json) {
+    return WalletModel(
+      id: json['user_id'],
+      balance: json['balance'],
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'])?.toLocal()
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.tryParse(json['updated_at'])?.toLocal()
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'user_id': id,
+      'balance': balance,
+      'created_at': createdAt?.toUtc().toIso8601String(),
+      'updated_at': updatedAt?.toUtc().toIso8601String(),
+    };
+  }
+}

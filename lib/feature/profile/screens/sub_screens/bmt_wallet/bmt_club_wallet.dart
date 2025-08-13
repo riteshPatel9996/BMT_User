@@ -1,6 +1,11 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
+import 'package:bookmytask/feature/profile/service/profile_service.dart';
+import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
@@ -11,18 +16,86 @@ import '../../../widgets/wallet_card.dart';
 import '../help_and_support/account_related.dart';
 
 @RoutePage()
-class BmtClubWalletPage extends StatefulWidget {
+class BmtClubWalletPage extends ConsumerStatefulWidget {
   const BmtClubWalletPage({super.key});
 
   @override
-  State<BmtClubWalletPage> createState() => _ReferAndEarnState();
+  ConsumerState<BmtClubWalletPage> createState() => _BmtClubWalletState();
 }
 
-class _ReferAndEarnState extends State<BmtClubWalletPage> {
+class _BmtClubWalletState extends ConsumerState<BmtClubWalletPage> {
   int? expandedIndex;
+  final TextEditingController _amountController = TextEditingController();
+  double selectedAmount = 1000; // Default amount
+  bool isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _amountController.text =
+        selectedAmount.toInt().toString(); // Convert to int to remove .0
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    super.dispose();
+  }
+
+  void _selectAmount(double amount) {
+    setState(() {
+      selectedAmount = amount;
+      _amountController.text =
+          amount.toInt().toString(); // Convert to int to remove .0
+    });
+  }
+
+  Future<void> _addMoneyToWallet() async {
+    if (isLoading) return;
+
+    final amount = double.tryParse(_amountController.text);
+    if (amount == null || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid amount'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await ref.read(profileServiceProvider).addMoneyToWallet(
+            amount: amount,
+            context: context,
+          );
+
+      // Clear the text field after successful payment initiation
+      _amountController.clear();
+      setState(() {
+        selectedAmount = 0; // Reset selected amount
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final walletBalance = ref.watch(walletBalanceProvider);
+    final faqWallet = ref.watch(fetchProfileFAQWithSearchProvider((
+      key: 'wallet',
+      searchQuery: '',
+    )));
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -38,7 +111,7 @@ class _ReferAndEarnState extends State<BmtClubWalletPage> {
                     child: const Icon(Icons.arrow_back_ios_new_rounded),
                   ),
                   Text(
-                    "Refer & earn",
+                    "BMT Wallet",
                     style: appTextTheme.titleSmall,
                   ),
                 ],
@@ -76,6 +149,8 @@ class _ReferAndEarnState extends State<BmtClubWalletPage> {
               verticalSpaceMedium,
               // Amount Input Section
               TextField(
+                controller: _amountController,
+                keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(
                     Icons.currency_rupee,
@@ -84,18 +159,32 @@ class _ReferAndEarnState extends State<BmtClubWalletPage> {
                   hintText: '1000',
                   hintStyle: appTextTheme.titleSmall
                       ?.copyWith(color: const Color(0xff6A6A6A)),
-                  suffixIcon: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 13),
-                    margin: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    child: Text(
-                      'Add money',
-                      style: appTextTheme.headlineSmall
-                          ?.copyWith(color: Colors.white),
+                  suffixIcon: GestureDetector(
+                    onTap: _addMoneyToWallet,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0, vertical: 13),
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 16.0, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: isLoading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
+                          : Text(
+                              'Add money',
+                              style: appTextTheme.headlineSmall
+                                  ?.copyWith(color: Colors.white),
+                            ),
                     ),
                   ),
                 ),
@@ -104,10 +193,10 @@ class _ReferAndEarnState extends State<BmtClubWalletPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildAmountChip("₹500"),
-                  _buildAmountChip("₹1000", isSelected: true),
-                  _buildAmountChip("₹2000"),
-                  _buildAmountChip("₹5000"),
+                  _buildAmountChip("₹500", 500),
+                  _buildAmountChip("₹1000", 1000),
+                  _buildAmountChip("₹2000", 2000),
+                  _buildAmountChip("₹5000", 5000),
                 ],
               ),
               verticalSpaceRegular,
@@ -119,7 +208,7 @@ class _ReferAndEarnState extends State<BmtClubWalletPage> {
                         ?.copyWith(color: Color(0xff6A6A6A)),
                   ),
                   InkWell(
-                    onTap: (){
+                    onTap: () {
                       // RatingModalSheet.couponCode(context);
                     },
                     child: Text(
@@ -133,149 +222,93 @@ class _ReferAndEarnState extends State<BmtClubWalletPage> {
                 ],
               ),
               verticalSpaceMedium,
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: <Color>[
-                    Color(0xffFFBB00),
-                    Color(0xffFF9800),
-                  ]),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    SvgPicture.asset(SvgPaths.rupee),
-                    horizontalSpaceRegular,
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Your wallet balance",
-                          style: appTextTheme.titleSmall
-                              ?.copyWith(color: Colors.white),
-                        ),
-                        Text(
-                          "₹2,000",
-                          style: appTextTheme.titleLarge
-                              ?.copyWith(fontSize: 48, color: Colors.white),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              walletBalance.when(
+                  data: (wallet) {
+                    return Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: <Color>[
+                          Color(0xffFFBB00),
+                          Color(0xffFF9800),
+                        ]),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          SvgPicture.asset(SvgPaths.rupee),
+                          horizontalSpaceRegular,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Your wallet balance",
+                                style: appTextTheme.titleSmall
+                                    ?.copyWith(color: Colors.white),
+                              ),
+                              Text(
+                                "₹${wallet.balance?.toStringAsFixed(0)}",
+                                style: appTextTheme.titleLarge?.copyWith(
+                                    fontSize: 48, color: Colors.white),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  error: (er, st) => Text(er.toString()),
+                  loading: () => CircularProgressIndicator()),
               verticalSpaceMedium,
               const ClubCard(),
               verticalSpaceMedium,
-              Text(
-                "Frequently Asked Questions",
-                style:
-                    appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
-              ),
-              verticalSpaceMedium,
-                  const Divider(
-                    color: Color(0xffCACACA),
-                    thickness: 1,
-                  ),
-              ExpandableSection(
-                index: 0,
-                expandedIndex: expandedIndex,
-                onToggle: (newIndex) {
-                  setState(() {
-                    expandedIndex = newIndex;
-                  });
-                },
-                title:
-                    "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-                expandedText:
-                    "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed ",
-              ),
-                  const Divider(
-                    color: Color(0xffCACACA),
-                    thickness: 1,
-                  ),
-              ExpandableSection(
-                index: 1,
-                expandedIndex: expandedIndex,
-                onToggle: (newIndex) {
-                  setState(() {
-                    expandedIndex = newIndex;
-                  });
-                },
-                title:
-                    "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-                expandedText:
-                    "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed ",
-              ),
-                  const Divider(
-                    color: Color(0xffCACACA),
-                    thickness: 1,
-                  ),
-              ExpandableSection(
-                index: 2,
-                expandedIndex: expandedIndex,
-                onToggle: (newIndex) {
-                  setState(() {
-                    expandedIndex = newIndex;
-                  });
-                },
-                title:
-                    "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-                expandedText:
-                    "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed ",
-              ),
-                  const Divider(
-                    color: Color(0xffCACACA),
-                    thickness: 1,
-                  ),
-              ExpandableSection(
-                index: 3,
-                expandedIndex: expandedIndex,
-                onToggle: (newIndex) {
-                  setState(() {
-                    expandedIndex = newIndex;
-                  });
-                },
-                title:
-                    "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-                expandedText:
-                    "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed ",
-              ),
-                  const Divider(
-                    color: Color(0xffCACACA),
-                    thickness: 1,
-                  ),
-                  ExpandableSection(
-                    index: 4,
-                    expandedIndex: expandedIndex,
-                    onToggle: (newIndex) {
-                      setState(() {
-                        expandedIndex = newIndex;
-                      });
-                    },
-                    title:
-                    "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-                    expandedText:
-                    "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed ",
-                  ),
-                  const Divider(
-                    color: Color(0xffCACACA),
-                    thickness: 1,
-                  ),
-                  ExpandableSection(
-                    index: 5,
-                    expandedIndex: expandedIndex,
-                    onToggle: (newIndex) {
-                      setState(() {
-                        expandedIndex = newIndex;
-                      });
-                    },
-                    title:
-                    "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-                    expandedText:
-                    "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed ",
-                  ),
-                  verticalSpaceMedium
+              // FAQ Section
+              faqWallet.when(
+                  data: (faqList) {
+                    if (faqList.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Frequently Asked Questions",
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        verticalSpaceMedium,
+                        ...faqList.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final faq = entry.value;
+
+                          return Column(
+                            children: [
+                              ExpandableSection(
+                                index: index,
+                                expandedIndex: expandedIndex,
+                                onToggle: (newIndex) {
+                                  setState(() {
+                                    expandedIndex = newIndex;
+                                  });
+                                },
+                                title: faq.question ?? "Question not available",
+                                expandedText:
+                                    faq.answer ?? "Answer not available",
+                              ),
+                              if (index < faqList.length - 1)
+                                const Divider(
+                                  color: Color(0xffCACACA),
+                                  thickness: 1,
+                                ),
+                            ],
+                          );
+                        }).toList(),
+                      ],
+                    );
+                  },
+                  error: (er, st) => Text(er.toString()),
+                  loading: () => const CircularProgressIndicator()),
+              verticalSpaceMedium
             ]),
           ),
         ),
@@ -283,19 +316,88 @@ class _ReferAndEarnState extends State<BmtClubWalletPage> {
     );
   }
 
-  Widget _buildAmountChip(String amount, {bool isSelected = false}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 15),
-      decoration: BoxDecoration(
-        border: Border.all(color: isSelected ?  AppColors.greyColor2 : AppColors.thirdColor),
-        borderRadius: BorderRadius.circular(8),
-        color: isSelected ? const Color(0xFFF2F2F2) : Colors.white,
+  Widget _buildAmountChip(String amount, double amountValue) {
+    final isSelected = selectedAmount == amountValue;
+    return GestureDetector(
+      onTap: () => _selectAmount(amountValue),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 15),
+        decoration: BoxDecoration(
+          border: Border.all(
+              color: isSelected ? AppColors.greyColor2 : AppColors.thirdColor),
+          borderRadius: BorderRadius.circular(8),
+          color: isSelected ? const Color(0xFFF2F2F2) : Colors.white,
+        ),
+        child: Text(
+          amount,
+          style: appTextTheme.titleSmall
+              ?.copyWith(fontSize: 14, color: Color(0xff6A6A6A)),
+        ),
       ),
-      child: Text(
-        amount,
-        style: appTextTheme.titleSmall
-            ?.copyWith(fontSize: 14, color: Color(0xff6A6A6A)),
-      ),
+    );
+  }
+}
+
+/// ExpandableSection widget for FAQ sections
+class ExpandableSection extends StatelessWidget {
+  final int index;
+  final int? expandedIndex;
+  final ValueChanged<int?> onToggle;
+  final String title;
+  final String expandedText;
+
+  const ExpandableSection({
+    Key? key,
+    required this.index,
+    required this.expandedIndex,
+    required this.onToggle,
+    required this.title,
+    required this.expandedText,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final isExpanded = expandedIndex == index;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: () => onToggle(isExpanded ? null : index),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      color: const Color(0xff2A2A2A),
+                    ),
+                  ),
+                ),
+                Icon(
+                  isExpanded
+                      ? Icons.keyboard_arrow_up_rounded
+                      : Icons.keyboard_arrow_down_rounded,
+                  color: const Color(0xff6A6A6A),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (isExpanded) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16.0),
+            child: Text(
+              expandedText,
+              style: appTextTheme.headlineSmall?.copyWith(
+                color: const Color(0xff6A6A6A),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

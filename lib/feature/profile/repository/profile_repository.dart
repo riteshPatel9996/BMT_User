@@ -2,16 +2,19 @@ import 'package:bookmytask/core/provider/supabase_database_provider.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/repository/supabase_profile_repository.dart';
 import 'package:bookmytask/feature/task/models/faq_model.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/constants/prefs_keys.dart';
 import '../../../core/exceptions/failure.dart';
+import '../../../core/provider/shared_prefs_provider.dart';
+import '../../../core/services/http/http_service_provider.dart';
 import '../../task/models/user_package.dart';
 import '../../user/model/address_model.dart';
 import '../model/service_booking_model.dart';
 
 final profileRepositoryProvider = Provider(
-  (ref) => SupabaseProfileRepository(ref, ref.watch(supabaseDatabaseProvider)),
-);
+  (ref) => SupabaseProfileRepository(ref, ref.watch(supabaseDatabaseProvider), ref.watch(httpServiceProvider)));
 
 abstract class ProfileRepository {
 
@@ -39,4 +42,10 @@ abstract class ProfileRepository {
   Future<Either<Failure, List<FaqModel>>> fetchFAQsByKey(String key);
 
   Future<Either<Failure, List<FaqModel>>> fetchFAQsByKeyWithSearch(String key, String searchQuery);
+
+  Future<Either<Failure, Map<String, dynamic>>> addMoneyToWalletApi({
+    required double amount,
+  });
+
+  Future<Either<Failure, WalletModel>> fetchWalletBalanceById(String userId);
 }
