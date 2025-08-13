@@ -1,10 +1,12 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/widgets/wallet_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class WalletCardSectionWidget extends StatelessWidget {
+class WalletCardSectionWidget extends ConsumerWidget {
   final bool showRow;
 
   const WalletCardSectionWidget({
@@ -13,7 +15,9 @@ class WalletCardSectionWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final walletBalanceAsync = ref.watch(walletBalanceProvider);
+
     return Column(
       children: [
           Row(
@@ -34,16 +38,38 @@ class WalletCardSectionWidget extends StatelessWidget {
               ),
               horizontalSpaceSmall,
               Expanded(
-                child: WalletCard(
-                    startColor: const Color(0xffFFBB00),
-                    endColor: const Color(0xffFF9800),
-                    title: "Your wallet balance",
-                    subtitle: "₹0",
-                    action: "Add money",
-                    icon: Icons.chevron_right,
-                    isTrue: false,
-                    isPrice: false,
-                    isTitle: false),
+                child: walletBalanceAsync.when(
+                  data: (wallet) => WalletCard(
+                      startColor: const Color(0xffFFBB00),
+                      endColor: const Color(0xffFF9800),
+                      title: "Your wallet balance",
+                      subtitle: "₹${wallet.balance?.toStringAsFixed(0) ?? '0'}",
+                      action: "Add money",
+                      icon: Icons.chevron_right,
+                      isTrue: false,
+                      isPrice: false,
+                      isTitle: false),
+                  loading: () => WalletCard(
+                      startColor: const Color(0xffFFBB00),
+                      endColor: const Color(0xffFF9800),
+                      title: "Your wallet balance",
+                      subtitle: "Loading...",
+                      action: "Add money",
+                      icon: Icons.chevron_right,
+                      isTrue: false,
+                      isPrice: false,
+                      isTitle: false),
+                  error: (error, stackTrace) => WalletCard(
+                      startColor: const Color(0xffFFBB00),
+                      endColor: const Color(0xffFF9800),
+                      title: "Your wallet balance",
+                      subtitle: "₹0",
+                      action: "Add money",
+                      icon: Icons.chevron_right,
+                      isTrue: false,
+                      isPrice: false,
+                      isTitle: false),
+                ),
               ),
             ],
           ),

@@ -52,11 +52,11 @@ class MultipleServiceBookingModel {
 
 class ServiceItem {
   final int serviceId;
-  final int questionOptionId;
+  final int? questionOptionId;
 
   ServiceItem({
     required this.serviceId,
-    required this.questionOptionId,
+    this.questionOptionId,
   });
 
   Map<String, dynamic> toJson() {

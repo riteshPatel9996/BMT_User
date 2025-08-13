@@ -813,7 +813,7 @@ class TaskService {
       serviceItems: cartItems.map((item) => 
         ServiceItem(
           serviceId: item.service.id!,
-          questionOptionId: item.questionOptionId ?? 0,
+          questionOptionId: item.questionOptionId, // Pass the actual questionOptionId, which can be null
         )
       ).toList(),
       note: bookingData.notes,
@@ -823,7 +823,7 @@ class TaskService {
       scheduleSlot: bookingData.taskSchedule,
       assignedTaskman: 1,
       pricingBreakdown: bookingData.priceBreakdown!,
-      questionOptionId: null,
+      questionOptionId: null, // This is for the overall booking, not individual services
       addons: allAddons,
       packageBookingId: null,  // Set to null for regular service bookings
       packageId: null,  // Set to null for regular service bookings

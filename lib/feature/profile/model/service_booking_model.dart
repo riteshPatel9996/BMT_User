@@ -84,24 +84,16 @@ class ServiceBookingModel {
       note: json['note'] as String?,
       phone: json['phone'] as String?,
       status: json['status'] as String?,
-      ratings: (() {
-        final ratingsData = json['ratings'];
-        if (ratingsData != null) {
-          return RatingModel.fromJson(ratingsData);
-        }
-        return null;
-      })(),
+      ratings: json['ratings'] != null
+          ? RatingModel.fromJson(json['ratings'])
+          : null,
       service: json['service'] != null
           ? ServiceModel.fromJson(json['service'])
           : null,
       userId: json['user_id'] as String?,
-      category: (() {
-        final categoryData = json['category'];
-        if (categoryData != null) {
-          return CategoryModel.fromJson(categoryData);
-        }
-        return null;
-      })(),
+      category: json['category'] != null
+          ? CategoryModel.fromJson(json['category'])
+          : null,
       addressId: json['address_id'] as int?,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'])
@@ -116,14 +108,9 @@ class ServiceBookingModel {
           ? DateTime.tryParse(json['schedule_slot'])?.toLocal()
           : null,
       assignedTaskman: json['assigned_taskman'] as int?,
-      pricingBreakdown: (() {
-        final pricingData = json['pricing_breakdown'];
-        if (pricingData != null) {
-          return BreakDownPrice.fromJson(pricingData);
-        } else {
-          return BreakDownPrice.fromJson({});
-        }
-      })(),
+      pricingBreakdown: json['pricing_breakdown'] != null
+          ? BreakDownPrice.fromJson(json['pricing_breakdown'])
+          : BreakDownPrice.fromJson({}),
       packageBookingId: json['package_booking_id'] as int?,
       questionOptionId: json['question_option_id'] as int?,
       totalHoursRequired: json['total_hours_required'] as int?,
@@ -263,32 +250,23 @@ class MultipleServiceBookingModel {
           : null,
       addressId: json['address_id'] as int?,
       createdAt: json['created_at'] != null
-          ? (() {
-              final parsed = DateTime.tryParse(json['created_at']);
-              return parsed;
-            })()
+          ? DateTime.tryParse(json['created_at'])
           : null,
       packageId: json['package_id'] as int?,
       serviceId: json['service_id'] as int?,
       updatedAt: json['updated_at'] != null
-          ? (() {
-              final parsed = DateTime.tryParse(json['updated_at']);
-              return parsed;
-            })()
+          ? DateTime.tryParse(json['updated_at'])
           : null,
       categoryId: json['category_id'] as int?,
       softDelete: json['soft_delete'] as bool?,
       scheduleSlot: json['schedule_slot'] != null
-          ? (() {
-              final parsed = DateTime.tryParse(json['schedule_slot'])?.toLocal();
-              return parsed;
-            })()
+          ? DateTime.tryParse(json['schedule_slot'])?.toLocal()
           : null,
       paymentStatus: json['payment_status'] as String?,
       assignedTaskman: json['assigned_taskman'] as int?,
       pricingBreakdown: json['pricing_breakdown'] != null
           ? BreakDownPrice.fromJson(json['pricing_breakdown'])
-          : BreakDownPrice.fromJson({}), // Create default when null
+          : null,
       razorpayOrderId: json['razorpay_order_id'] as String?,
       packageBookingId: json['package_booking_id'] as int?,
       questionOptionId: json['question_option_id'] as int?,
