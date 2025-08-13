@@ -19,7 +19,7 @@ import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/text_theme.dart';
 
 class BookingCard extends ConsumerWidget {
-  final ServiceBookingModel booking;
+  final MultipleServiceBookingModel booking;
   final bool? isPlanExpiredOrCompleted;
 
   const BookingCard({
@@ -52,12 +52,24 @@ class BookingCard extends ConsumerWidget {
           verticalSpaceRegular,
           const Divider(height: 0, color: Color(0xffCACACA)),
           verticalSpaceRegular,
-          taskInfoCard(
-              isDesktop: isDesktopView,
-              categoryName: booking.category?.name ?? "",
-              serviceName: booking.service?.name ?? "",
-              duration:
-                  "${booking.service?.avgDurationBookingDetails.toString()} hours"),
+          // Display multiple services
+          if (booking.services != null && booking.services!.isNotEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: booking.services!.map((service) => 
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: taskInfoCard(
+                      isDesktop: isDesktopView,
+                      categoryName: booking.category?.name ?? "",
+                      serviceName: service.name ?? "",
+                      duration: "${service.avgDurationBookingDetails?.toString() ?? '0'} hours",
+                    ),
+                  ),
+                ).toList(),
+              ),
+            ),
           verticalSpaceRegular,
           const Divider(height: 0, color: Color(0xffCACACA)),
           if (!isDesktopView && isCompleted)
@@ -151,7 +163,7 @@ class BookingCard extends ConsumerWidget {
         ),
         horizontalSpaceSmall,
         Text(
-          '| ₹ ${booking.pricingBreakdown.total.toString()}',
+          '| ₹ ${booking.pricingBreakdown?.total.toString() ?? ""}',
           style:
               appTextTheme.bodySmall?.copyWith(color: const Color(0xff6A6A6A)),
         ),
@@ -217,35 +229,39 @@ class BookingCard extends ConsumerWidget {
                 onPressed: isLoading ? null : () async {
                   isLoadingNotifier.value = true;
                   
-                  // Fetch the service to ensure we have the latest data
-                  final result = await ref
-                      .watch(taskRepositoryProvider)
-                      .fetchServiceById(booking.serviceId!);
-                
-                  result.fold((error) {
+                  if (booking.services != null && booking.services!.isNotEmpty) {
+                    final service = booking.services!.first;
+                    
+                    // Fetch the service to ensure we have the latest data
+                    final result = await ref
+                        .watch(taskRepositoryProvider)
+                        .fetchServiceById(service.id!);
+                  
+                    result.fold((error) {
+                      isLoadingNotifier.value = false;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error: ${error.message}')),
+                      );
+                    }, (service) async {
+
+                      ref.read(taskServiceProvider).addTask(
+                        service,
+                        booking.category?.id ?? 1,
+                        context,
+                        ref,
+                        packageId: booking.packageId,
+                        packageBookingId: booking.packageBookingId,
+                        isPackageServiceBooking: booking.packageId != null,
+                      );
+                      
+                      isLoadingNotifier.value = false;
+                    });
+                  } else {
                     isLoadingNotifier.value = false;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error: ${error.message}')),
+                      const SnackBar(content: Text('No services available for this booking')),
                     );
-                  }, (service) async {
-                    // Debug: Print service details
-                    print('DEBUG: Service fetched - ID: ${service.id}, Name: ${service.name}, Type: ${service.type}');
-                
-                    // Use taskService.addTask to handle the addon selection and navigation
-                    // This will automatically open the AddTaskModelSheet or navigate directly to CartPage
-                    ref.read(taskServiceProvider).addTask(
-                      service,
-                      booking.category?.id ?? 1,
-                      context,
-                      ref,
-                      packageId: booking.packageId,
-                      packageBookingId: booking.packageBookingId,
-                      isPackageServiceBooking: booking.packageId != null,
-                    );
-                    
-                    // Reset loading state after navigation
-                    isLoadingNotifier.value = false;
-                  });
+                  }
                 },
                 child: isLoading 
                   ? const SizedBox(
@@ -323,12 +339,3 @@ class BookingCard extends ConsumerWidget {
     );
   }
 }
-
-
-//         (kIsWeb && isMobile || isTablet== false)
-
-
-// showDialog(
-//                         //   context: context,
-//                         //   builder: (context) => const RatingDialog(),
-//                         // );

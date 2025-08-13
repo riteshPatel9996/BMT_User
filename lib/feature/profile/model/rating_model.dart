@@ -22,7 +22,7 @@ class RatingModel {
   });
 
   factory RatingModel.fromJson(Map<String, dynamic> json) {
-    return RatingModel(
+    final rating = RatingModel(
       id: json['id'] as int?,
       rating: json['rating'] as int?,
       userId: json['user_id'] as String?,
@@ -37,6 +37,7 @@ class RatingModel {
           : null,
       packageBookingId: json['package_booking_id'] as int?,
     );
+    return rating;
   }
 
   Map<String, dynamic> toJson() {

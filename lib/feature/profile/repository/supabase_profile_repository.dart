@@ -114,15 +114,16 @@ final SupabaseClient supabase;
 
 
   @override
-  Future<Either<Failure, List<ServiceBookingModel>>> fetchServicesBookings(int? packageId,
+  Future<Either<Failure, List<MultipleServiceBookingModel>>> fetchServicesBookings(int? packageId,
       String userId) async {
     try {
       final response = await supabase
           .rpc('get_user_service_bookings', params: {'_user_id': userId, '_package_booking_id': packageId})
           .select();
-      final bookings = response.map<ServiceBookingModel>((e) => ServiceBookingModel.fromJson(e)).toList();
-      bookings.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
-
+      final bookings = response.map<MultipleServiceBookingModel>((e) {
+        return MultipleServiceBookingModel.fromJson(e);
+      }).toList();
+      
       return Right(bookings);
     } catch (e) {
       return Left(Failure(e.toString(), 0));

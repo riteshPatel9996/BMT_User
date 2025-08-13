@@ -217,7 +217,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                             const ClubCard(),
                             verticalSpaceMedium,
                             // Fetch and display service bookings for this package
-                            FutureBuilder<List<ServiceBookingModel>>(
+                            FutureBuilder<List<MultipleServiceBookingModel>>(
                               future: ref.watch(fetchAllServiceBookingProfileProvider(userPackage.id).future),
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {

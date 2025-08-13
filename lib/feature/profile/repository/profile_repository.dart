@@ -32,7 +32,7 @@ abstract class ProfileRepository {
   Future<Either<Failure, List<UserPackage>>> fetchUserPackageBookingDetails(int? packageId,
       String userId);
 
-  Future<Either<Failure, List<ServiceBookingModel>>> fetchServicesBookings(int? packageId,
+  Future<Either<Failure, List<MultipleServiceBookingModel>>> fetchServicesBookings(int? packageId,
       String userId);
 
   Future<void> addRating(RatingModel rating);
