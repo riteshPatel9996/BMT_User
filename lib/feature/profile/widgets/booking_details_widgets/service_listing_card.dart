@@ -14,26 +14,33 @@ class ServiceListingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              "Task details",
-              style: appTextTheme.bodyMedium
-                  ?.copyWith(color: AppColors.primary),
-            ),
-            Text(
-              "Booking ID #${data.id.toString()}",
-              style: appTextTheme.headlineSmall
-                  ?.copyWith(color: AppColors.secondary),
-            )
-          ],
-        ),
-        verticalSpaceMedium,
-        _buildServicesList(),
-      ],
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0XFFF2F2F2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Task details",
+                style: appTextTheme.bodyMedium
+                    ?.copyWith(color: AppColors.primary),
+              ),
+              Text(
+                "Booking ID #${data.id.toString()}",
+                style: appTextTheme.headlineSmall
+                    ?.copyWith(color: AppColors.secondary),
+              )
+            ],
+          ),
+          verticalSpaceMedium,
+          _buildServicesList(),
+        ],
+      ),
     );
   }
 

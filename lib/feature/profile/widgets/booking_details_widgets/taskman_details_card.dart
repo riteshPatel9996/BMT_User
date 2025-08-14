@@ -14,21 +14,28 @@ class TaskmanDetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          data.taskman != null ? "Assigned Taskman" : "Taskman Information",
-          style: appTextTheme.bodyMedium
-              ?.copyWith(color: AppColors.primary),
-        ),
-        verticalSpaceMedium,
-        if (data.taskman != null) ...[
-          _buildTaskmanInfo(),
-        ] else ...[
-          _buildNoTaskmanInfo(),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0XFFF2F2F2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            data.taskman != null ? "Assigned Taskman" : "Taskman Information",
+            style: appTextTheme.bodyMedium
+                ?.copyWith(color: AppColors.primary),
+          ),
+          verticalSpaceMedium,
+          if (data.taskman != null) ...[
+            _buildTaskmanInfo(),
+          ] else ...[
+            _buildNoTaskmanInfo(),
+          ],
         ],
-      ],
+      ),
     );
   }
 
