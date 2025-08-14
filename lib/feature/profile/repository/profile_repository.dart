@@ -1,5 +1,7 @@
 import 'package:bookmytask/core/provider/supabase_database_provider.dart';
+import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
+import 'package:bookmytask/feature/profile/model/user_services_booking_detail.dart';
 import 'package:bookmytask/feature/profile/repository/supabase_profile_repository.dart';
 import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -48,4 +50,8 @@ abstract class ProfileRepository {
   });
 
   Future<Either<Failure, WalletModel>> fetchWalletBalanceById(String userId);
+
+  Future<Either<Failure, List<UserServiceBooking>>> getUserServiceBookings();
+
+  Future<Either<Failure, BookingDetailsModel>> getBookingDetails(int bookingId);
 }

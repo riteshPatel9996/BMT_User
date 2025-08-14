@@ -4,7 +4,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
-import 'package:bookmytask/feature/profile/model/service_booking_model.dart';
+import 'package:bookmytask/feature/profile/model/user_services_booking_detail.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/booking_details_web.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -19,7 +19,7 @@ import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/text_theme.dart';
 
 class BookingCard extends ConsumerWidget {
-  final MultipleServiceBookingModel booking;
+  final UserServiceBooking booking;
   final bool? isPlanExpiredOrCompleted;
 
   const BookingCard({
@@ -31,7 +31,7 @@ class BookingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
-    final double displayRating = (booking.ratings?.rating ?? 0).toDouble();
+    final double displayRating = (booking.ratings ?? 0).toDouble();
     final String formattedStatus = _formatStatus(booking.status ?? '');
     final bool isCompleted = booking.status == "completed";
     final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
@@ -57,17 +57,23 @@ class BookingCard extends ConsumerWidget {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: booking.services!.map((service) => 
-                  Padding(
+                children: booking.services!.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final service = entry.value;
+                  final category = index < (booking.categories?.length ?? 0) 
+                      ? booking.categories![index] 
+                      : null;
+                  
+                  return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: taskInfoCard(
                       isDesktop: isDesktopView,
-                      categoryName: booking.category?.name ?? "",
+                      categoryName: category?.name ?? "",
                       serviceName: service.name ?? "",
-                      duration: "${service.avgDurationBookingDetails?.toString() ?? '0'} hours",
+                      duration: "${service.avgDuration?.toString() ?? '0'} hours",
                     ),
-                  ),
-                ).toList(),
+                  );
+                }).toList(),
               ),
             ),
           verticalSpaceRegular,
@@ -76,7 +82,7 @@ class BookingCard extends ConsumerWidget {
             RatingSectionWidget(
               bookingId: booking.id ?? 0,
               displayRating: displayRating,
-              ratingModel: booking.ratings ?? RatingModel(),
+              ratingModel: RatingModel(), 
             ),
           const Divider(height: 0, color: Color(0xffCACACA)),
           verticalSpaceRegular,
@@ -181,7 +187,8 @@ class BookingCard extends ConsumerWidget {
                 isDeskTop: true,
                 bookingId: booking.id ?? 0,
                 displayRating: displayRating,
-                ratingModel: booking.ratings ?? RatingModel(),
+                //                ratingModel: booking.ratings ?? RatingModel(),
+                ratingModel: RatingModel(), // Create empty rating model since ratings is now a double
               )
             : const SizedBox.shrink(),
         _buildActionButtons(true, context, ref, isLoadingNotifier),
@@ -246,7 +253,7 @@ class BookingCard extends ConsumerWidget {
 
                       ref.read(taskServiceProvider).addTask(
                         service,
-                        booking.category?.id ?? 1,
+                        booking.categories?.first.id ?? 1,
                         context,
                         ref,
                         packageId: booking.packageId,

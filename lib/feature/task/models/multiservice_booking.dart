@@ -14,6 +14,7 @@ class MultipleServiceBookingModel {
   final int? packageBookingId;
   final int? packageId;
   final bool payNow; // Add pay_now field
+  final bool useWallet; // Add use_wallet field
 
   MultipleServiceBookingModel({
     required this.serviceItems,
@@ -29,6 +30,7 @@ class MultipleServiceBookingModel {
     this.packageBookingId,
     this.packageId,
     this.payNow = true, // Default to Pay Now
+    this.useWallet = false, // Default to not using wallet
   });
 
   Map<String, dynamic> toJson() {
@@ -46,6 +48,7 @@ class MultipleServiceBookingModel {
       "package_booking_id": packageBookingId,
       "package_id": packageId,
       "pay_now": payNow, // Include pay_now in API request
+      "use_wallet": useWallet, // Include use_wallet in API request
     };
   }
 }

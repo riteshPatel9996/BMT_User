@@ -22,6 +22,7 @@ import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/payment_processing_widget.dart';
 import 'package:bookmytask/feature/task/widgets/category_conflict_dialog.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -337,6 +338,7 @@ class TaskService {
     int? packageBookingId,
     required BuildContext context,
     bool payNow = true, // Add payNow parameter with default true
+    bool useWallet = false, // Add useWallet parameter with default false
   }) async {
     final navigator = Navigator.of(context);
 
@@ -427,6 +429,7 @@ class TaskService {
             addressId: addressId,
             packageBookingId: packageBookingId,
             payNow: payNow, // Pass the payNow parameter
+            useWallet: useWallet, // Pass the useWallet parameter
           );
 
           // Call the addMultipleServiceBookingApi
@@ -475,6 +478,10 @@ class TaskService {
                     ref.invalidate(fetchAllServiceBookingProvider);
                     // Clear the cart after successful booking
                     ref.read(cartProvider.notifier).clearCart();
+                    // Invalidate wallet balance if wallet was used
+                    if (useWallet) {
+                      ref.invalidate(walletBalanceProvider);
+                    }
                   } catch (e) {
                     debugPrint('Error resetting state after navigation: $e');
                   }
@@ -496,6 +503,10 @@ class TaskService {
                     ref.invalidate(fetchAllServiceBookingProvider);
                     // Clear the cart after successful booking
                     ref.read(cartProvider.notifier).clearCart();
+                    // Invalidate wallet balance if wallet was used
+                    if (useWallet) {
+                      ref.invalidate(walletBalanceProvider);
+                    }
                   } catch (e) {
                     debugPrint('Error resetting state after navigation: $e');
                   }
@@ -618,6 +629,10 @@ class TaskService {
                 ref.invalidate(fetchAllServiceBookingProvider);
                 // Clear the cart after successful payment completion
                 ref.read(cartProvider.notifier).clearCart();
+                // Invalidate wallet balance if wallet was used
+                if (useWallet) {
+                  ref.invalidate(walletBalanceProvider);
+                }
               },
               onRetryPayment: () async {
                 await bookTask(
@@ -629,6 +644,7 @@ class TaskService {
                   packageBookingId: packageBookingId,
                   context: context,
                   payNow: payNow, // Pass the payNow parameter
+                  useWallet: useWallet, // Pass the useWallet parameter
                 );
               },
             ),
@@ -790,6 +806,7 @@ class TaskService {
     required int? addressId,
     int? packageBookingId,
     required bool payNow,
+    required bool useWallet, // Add useWallet parameter
   }) {
     // Transform cart items to API format
     final apiData = ref.read(cartProvider.notifier).toApiFormat();
@@ -864,6 +881,7 @@ class TaskService {
       packageBookingId: null,  // Set to null for regular service bookings
       packageId: null,  // Set to null for regular service bookings
       payNow: payNow, // Include payNow in the model
+      useWallet: useWallet, // Include useWallet in the model
     );
   }
 }

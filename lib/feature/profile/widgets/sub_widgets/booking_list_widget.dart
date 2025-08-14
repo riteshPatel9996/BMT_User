@@ -1,6 +1,6 @@
+import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/shimmer/booking_card_shimmer.dart';
 import 'package:bookmytask/feature/profile/widgets/booking_card.dart';
-import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -15,13 +15,13 @@ class BookingsList extends ConsumerStatefulWidget {
 class _BookingsListState extends ConsumerState<BookingsList> {
 
   Future<void> _onRefresh() async {
-    ref.invalidate(fetchAllServiceBookingProfileProvider);
-    await ref.read(fetchAllServiceBookingProfileProvider(null).future);
+    ref.invalidate(userServiceBookingsProvider);
   }
 
   @override
   Widget build(BuildContext context) {
-    final bookings = ref.watch(fetchAllServiceBookingProfileProvider(null));
+    // final bookings = ref.watch(fetchAllServiceBookingProfileProvider(null));
+    final bookings = ref.watch(userServiceBookingsProvider);
     return bookings.when(
       data: (data) {
         return RefreshIndicator(

@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/core/services/http/http_service.dart';
 import 'package:bookmytask/feature/profile/model/cancel_boking_model.dart';
+import 'package:bookmytask/feature/profile/model/user_services_booking_detail.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
@@ -12,16 +13,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../task/models/booking_model.dart';
 import '../../task/models/faq_model.dart';
 import '../../task/models/service_model.dart';
+import '../model/booking_detail_model.dart';
 import '../model/service_booking_model.dart';
 import '../model/rating_model.dart';
 
 class SupabaseProfileRepository implements ProfileRepository {
   final Ref ref;
-
-  SupabaseProfileRepository(this.ref, this.supabase, this.httpService,);
-
-final SupabaseClient supabase;
+  final SupabaseClient supabase;
   final HttpService httpService;
+
+  SupabaseProfileRepository(this.ref, this.supabase, this.httpService);
 
   @override
   Future<void> saveAddress(AddressModel address) async {
@@ -264,6 +265,93 @@ final SupabaseClient supabase;
     } catch (e) {
       debugPrint('Exception in fetchWalletBalanceById: $e');
       return Left(Failure('Failed to fetch wallet balance: $e', 500));
+    }
+  }
+
+  // API Function
+  @override
+  Future<Either<Failure, List<UserServiceBooking>>> getUserServiceBookings() async {
+    try {
+      debugPrint("Fetching user service bookings...");
+
+      final response = await httpService.post(
+        url: '/get_user_service_bookings',
+        data: {},
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            try {
+              final List<dynamic> bookingsJson = success.data is List
+                  ? success.data
+                  : [success.data]; // Handle single object response
+
+              final List<UserServiceBooking> bookings = bookingsJson
+                  .map((booking) => UserServiceBooking.fromJson(booking))
+                  .toList();
+
+              debugPrint("Successfully parsed ${bookings.length} bookings");
+              return Right(bookings);
+            } catch (parseError) {
+              debugPrint("ERROR parsing bookings: $parseError");
+              return Left(Failure('Failed to parse bookings data: $parseError', 500));
+            }
+          } else {
+            debugPrint("ERROR: No data in response");
+            return const Left(Failure('No data in response', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in getUserServiceBookings: $e");
+      return Left(Failure('Exception occurred: $e', 500));
+    }
+  }
+
+  // API Function
+  @override
+  Future<Either<Failure, BookingDetailsModel>> getBookingDetails(int bookingId) async {
+    try {
+      debugPrint("Fetching booking details for ID: $bookingId");
+
+      final response = await httpService.post(
+        url: '/get_user_service_booking_details', // Fixed endpoint to match Postman
+        data: {
+          "booking_id": bookingId,
+        },
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            try {
+              final BookingDetailsModel bookingDetails = BookingDetailsModel.fromJson(success.data);
+              debugPrint("Successfully parsed booking details for ID: $bookingId");
+              return Right(bookingDetails);
+            } catch (parseError) {
+              debugPrint("ERROR parsing booking details: $parseError");
+              return Left(Failure('Failed to parse booking details: $parseError', 500));
+            }
+          } else {
+            debugPrint("ERROR: No data in response");
+            return const Left(Failure('No data in response', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in getBookingDetails: $e");
+      return Left(Failure('Exception occurred: $e', 500));
     }
   }
 }

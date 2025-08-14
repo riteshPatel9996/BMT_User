@@ -50,6 +50,7 @@ class CartPage extends ConsumerStatefulWidget {
 class _YourTaskListState extends ConsumerState<CartPage> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   bool _payNow = true;
+  bool _useWallet = false; // Add new state for wallet usage
 
   @override
   void initState() {
@@ -136,7 +137,8 @@ class _YourTaskListState extends ConsumerState<CartPage> {
         packageId: firstItem.packageId,
         packageBookingId: firstItem.packageBookingId,
         context: context,
-        payNow: _payNow);
+        payNow: _payNow,
+        useWallet: _useWallet); // Pass the useWallet parameter
 
     _isLoadingNotifier.value = false;
   }
@@ -230,7 +232,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
         )
             : isLoading
             ? const Center(child: CircularProgressIndicator())
-            :    (cartItems.isEmpty)?
+            : (cartItems.isEmpty)?
         Column(
           children: [
             header(context),
@@ -388,9 +390,19 @@ class _YourTaskListState extends ConsumerState<CartPage> {
               handleBookTask: _handleBookTask,
               isPackageServiceBooking: false,
               payNow: _payNow,
+              useWallet: _useWallet, // Pass the useWallet state
               onPayNowChanged: (value) {
                 setState(() {
                   _payNow = value;
+                  // Reset wallet usage when switching to Pay Later
+                  if (!value) {
+                    _useWallet = false;
+                  }
+                });
+              },
+              onUseWalletChanged: (value) { // Add new callback
+                setState(() {
+                  _useWallet = value;
                 });
               },
             ),
@@ -770,13 +782,17 @@ class PaymentButton extends StatelessWidget {
         required this.handleBookTask,
         this.isPackageServiceBooking = false,
         required this.payNow,
-        required this.onPayNowChanged});
+        required this.useWallet,
+        required this.onPayNowChanged,
+        required this.onUseWalletChanged});
   final BookingData bookingData;
   final ValueNotifier<bool> isLoadingNotifier;
   final Function()? handleBookTask;
   final bool isPackageServiceBooking;
   final bool payNow;
+  final bool useWallet;
   final Function(bool) onPayNowChanged;
+  final Function(bool) onUseWalletChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -901,6 +917,52 @@ class PaymentButton extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            // Add Use Wallet Money checkbox below Pay Now
+                            if (payNow) ...[
+                              verticalSpaceSmall,
+                              Row(
+                                children: [
+                                  // Custom Checkbox for Use Wallet
+                                  GestureDetector(
+                                    onTap: () {
+                                      onUseWalletChanged(!useWallet);
+                                    },
+                                    child: MouseRegion(
+                                      cursor: SystemMouseCursors.click,
+                                      child: Container(
+                                        width: 20,
+                                        height: 20,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(3),
+                                          border: Border.all(
+                                            color: useWallet
+                                                ? AppColors.primary
+                                                : Colors.grey[400]!,
+                                            width: 2,
+                                          ),
+                                          color: useWallet
+                                              ? AppColors.primary
+                                              : Colors.white,
+                                        ),
+                                        child: useWallet
+                                            ? const Icon(
+                                          Icons.check,
+                                          size: 14,
+                                          color: Colors.white,
+                                        )
+                                            : null,
+                                      ),
+                                    ),
+                                  ),
+                                  horizontalSpaceSmall,
+                                  Text(
+                                    "Use Wallet Money",
+                                    style: appTextTheme.headlineSmall?.copyWith(
+                                        fontSize: 16, color: Colors.black),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                       ],
