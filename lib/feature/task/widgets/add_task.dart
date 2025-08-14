@@ -1,6 +1,7 @@
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
+import 'package:bookmytask/feature/task/widgets/category_conflict_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -986,84 +987,10 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
     final currentCategoryName = cartNotifier.getCartCategoryName();
     final newCategoryName = cartNotifier.getCategoryNameById(widget.categoryId);
     
-    return await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Text(
-            'Replace Cart Items',
-            style: appTextTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Your cart contains services from',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '"$currentCategoryName"',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Do you want to discard the current selection and add services from',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '"$newCategoryName"?',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(
-                'Cancel',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondary,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                'Replace',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+    return await CategoryConflictDialog.show(
+      context,
+      currentCategoryName: currentCategoryName ?? 'Unknown Category',
+      newCategoryName: newCategoryName ?? 'Unknown Category',
     ) ?? false;
   }
 

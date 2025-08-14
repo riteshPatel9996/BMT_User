@@ -5,6 +5,7 @@ import 'package:bookmytask/feature/task/providers/fetch_addons_provider.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
+import 'package:bookmytask/feature/task/widgets/category_conflict_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
@@ -86,6 +87,34 @@ class _DynamicQuestionnaireWidgetState
     }
   }
 
+  // Check for category conflict and handle it
+  Future<bool> _handleCategoryConflict(int categoryId) async {
+    final cartNotifier = ref.read(cartProvider.notifier);
+    
+    if (cartNotifier.hasDifferentCategory(categoryId)) {
+      final currentCategoryName = cartNotifier.getCartCategoryName();
+      final newCategoryName = cartNotifier.getCategoryNameById(categoryId);
+      
+      final shouldReplace = await CategoryConflictDialog.show(
+        context,
+        currentCategoryName: currentCategoryName ?? 'Unknown Category',
+        newCategoryName: newCategoryName ?? 'Unknown Category',
+      ) ?? false;
+      
+      if (shouldReplace) {
+        // User chose to replace, clear cart
+        cartNotifier.clearCart();
+        return true;
+      } else {
+        // User cancelled
+        return false;
+      }
+    }
+    
+    // No conflict
+    return true;
+  }
+
   void _handleBooking() async {
     if (!mounted) return;
     _isLoadingNotifier.value = true;
@@ -158,6 +187,13 @@ class _DynamicQuestionnaireWidgetState
               }
             } else {
               print('Service has no addons, going to cart');
+              
+              // Check for category conflict first
+              final canProceed = await _handleCategoryConflict(widget.categoryId);
+              if (!canProceed) {
+                return; // User cancelled
+              }
+              
               // No addons, add to cart and go to cart
               final cartItem = CartItem(
                 service: widget.service,
@@ -226,6 +262,12 @@ class _DynamicQuestionnaireWidgetState
                 Navigator.pop(context);
               }
             } else {
+              // Check for category conflict first
+              final canProceed = await _handleCategoryConflict(widget.categoryId);
+              if (!canProceed) {
+                return; // User cancelled
+              }
+              
               // No addons, go directly to cart
               await ref.read(taskServiceProvider).updatePriceBreakdown(
                 serviceId: widget.service.id.toString(),
@@ -289,6 +331,12 @@ class _DynamicQuestionnaireWidgetState
                 );
               }
             } else {
+              // Check for category conflict first
+              final canProceed = await _handleCategoryConflict(widget.categoryId);
+              if (!canProceed) {
+                return; // User cancelled
+              }
+              
               // No addons, add to cart and go to cart
               final cartItem = CartItem(
                 service: widget.service,

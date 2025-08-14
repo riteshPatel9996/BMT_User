@@ -20,6 +20,7 @@ import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/payment_processing_widget.dart';
+import 'package:bookmytask/feature/task/widgets/category_conflict_dialog.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -109,6 +110,34 @@ class TaskService {
           'Error opening Razorpay${isAddon ? ' for addon payment' : ''}: $e');
       _showToast('Error opening payment gateway: $e');
     }
+  }
+
+  // Check for category conflict and handle it
+  Future<bool> _handleCategoryConflict(BuildContext context, int categoryId) async {
+    final cartNotifier = ref.read(cartProvider.notifier);
+    
+    if (cartNotifier.hasDifferentCategory(categoryId)) {
+      final currentCategoryName = cartNotifier.getCartCategoryName();
+      final newCategoryName = cartNotifier.getCategoryNameById(categoryId);
+      
+      final shouldReplace = await CategoryConflictDialog.show(
+        context,
+        currentCategoryName: currentCategoryName ?? 'Unknown Category',
+        newCategoryName: newCategoryName ?? 'Unknown Category',
+      ) ?? false;
+      
+      if (shouldReplace) {
+        // User chose to replace, clear cart
+        cartNotifier.clearCart();
+        return true;
+      } else {
+        // User cancelled
+        return false;
+      }
+    }
+    
+    // No conflict
+    return true;
   }
 
   Future<void> addTask(
@@ -239,6 +268,13 @@ class TaskService {
             );
           }
         } else {
+          // Check for category conflict first
+          final canProceed = await _handleCategoryConflict(context, categoryId);
+          if (!canProceed) {
+            ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+            return; // User cancelled
+          }
+          
           // For services without addons, add to cart
           final cartItem = CartItem(
             service: service,
