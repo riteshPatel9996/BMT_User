@@ -1,14 +1,16 @@
+import 'package:bookmytask/core/constants/paths.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
-import '../../model/booking_detail_model.dart';
+import '../../model/taskman_details.dart';
 
 class TaskmanDetailsCard extends StatelessWidget {
-  final BookingDetailsModel data;
+  final Taskman taskman;
 
   const TaskmanDetailsCard({
-    required this.data,
+    required this.taskman,
     super.key,
   });
 
@@ -24,112 +26,77 @@ class TaskmanDetailsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            data.taskman != null ? "Assigned Taskman" : "Taskman Information",
-            style: appTextTheme.bodyMedium
-                ?.copyWith(color: AppColors.primary),
+            "Assigned Taskman",
+            style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
           ),
           verticalSpaceMedium,
-          if (data.taskman != null) ...[
-            _buildTaskmanInfo(),
-          ] else ...[
-            _buildNoTaskmanInfo(),
-          ],
+          Row(
+            children: [
+              Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.grey[300],
+                  ),
+                  clipBehavior: Clip.hardEdge,
+                  child: Image.asset(
+                    AppPaths.profileImg,
+                    fit: BoxFit.cover,
+                  )),
+              horizontalSpaceSmall,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      taskman.name ?? 'Taskman Name',
+                      style: appTextTheme.titleSmall?.copyWith(
+                        color: Colors.black,
+                      ),
+                    ),
+                    verticalSpaceSmall,
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.star,
+                          color: AppColors.orangeColor,
+                          size: 24,
+                        ),
+                        horizontalSpaceTiny,
+                        Text(
+                          taskman.ratingAvg?.toStringAsFixed(1) ?? '0.0',
+                          style: appTextTheme.headlineSmall
+                              ?.copyWith(color: AppColors.secondary),
+                        ),
+                        horizontalSpaceRegular,
+                        SvgPicture.asset(
+                          SvgPaths.historyIcon,
+                        ),
+                        horizontalSpaceTiny,
+                        Text(
+                          '${taskman.numberHoursCompleted ?? 0} hours',
+                          style: appTextTheme.headlineSmall
+                              ?.copyWith(color: Colors.grey[600]),
+                        ),
+                      ],
+                    ),
+                    verticalSpaceSmall,
+                    InkWell(
+                      onTap: () {},
+                      child: Text(
+                        "Know your taskman >",
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: AppColors.primary, fontSize: 14),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
-
-  Widget _buildTaskmanInfo() {
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 25,
-          backgroundColor: Colors.grey[300],
-          child: Icon(
-            Icons.person,
-            size: 30,
-            color: Colors.grey[600],
-          ),
-        ),
-        horizontalSpaceSmall,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                data.taskman!.name ?? 'Taskman Name',
-                style: appTextTheme.titleSmall
-                    ?.copyWith(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold),
-              ),
-              verticalSpaceTiny,
-              Row(
-                children: [
-                  Icon(
-                    Icons.star,
-                    color: Colors.orange,
-                    size: 16,
-                  ),
-                  horizontalSpaceTiny,
-                  Text(
-                    '${data.taskman!.ratingAvg?.toStringAsFixed(1) ?? '0.0'}',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(color: Colors.black),
-                  ),
-                ],
-              ),
-              verticalSpaceTiny,
-              Row(
-                children: [
-                  const Icon(
-                    Icons.access_time,
-                    color: Color(0xFF757575),
-                    size: 16,
-                  ),
-                  horizontalSpaceTiny,
-                  Text(
-                    '${data.taskman!.numberHoursCompleted ?? 0} hours',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(color: Colors.grey[600]),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        InkWell(
-          onTap: () {
-            // Navigate to taskman details page
-          },
-          child: Text(
-            "Know your taskman >",
-            style: appTextTheme.titleSmall
-                ?.copyWith(
-                    color: AppColors.primary,
-                    fontSize: 14),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildNoTaskmanInfo() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'No taskman assigned yet',
-          style: appTextTheme.headlineSmall
-              ?.copyWith(color: Colors.grey[600]),
-        ),
-        verticalSpaceTiny,
-        Text(
-          'A taskman will be assigned shortly',
-          style: appTextTheme.headlineSmall
-              ?.copyWith(color: Colors.grey[400], fontSize: 12),
-        ),
-      ],
-    );
-  }
-} 
+}

@@ -1,5 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:bookmytask/feature/profile/model/taskman_details.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/post_addon_payment_page.dart';
@@ -162,7 +163,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                 ),
                                 verticalSpaceMedium,
                                 // Taskman Details Container
-                                TaskmanDetailsCard(data: data),
+                                TaskmanDetailsCard(taskman: data.taskman ?? Taskman()),
                                 verticalSpaceMedium,
                                 const ClubCard(),
                                 verticalSpaceMedium,

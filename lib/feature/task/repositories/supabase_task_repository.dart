@@ -710,23 +710,28 @@ class TaskRepositoryImpl implements TaskRepository {
   }) {
     return Stream.periodic(const Duration(seconds: 2)).asyncMap((_) async {
       try {
-        final response = await supabaseDatabase
+        var query = supabaseDatabase
             .from('booking_otp')
             .select()
             .eq('booking_id', bookingId)
-            .eq('action', action)
-            .eq('status', status ?? 'active')
+            .eq('action', action);
+            
+        if (status != null && status.isNotEmpty) {
+          query = query.eq('status', status);
+        }
+        
+        final response = await query
             .order('created_at', ascending: false)
             .limit(1)
             .single();
+            
         if (response == null) {
-          print('🟡 No OTP found for booking: $bookingId');
           return null;
         }
+        
         final otp = BookingOtp.fromJson(response);
         return otp;
       } catch (e) {
-        print('🔴 Error fetching OTP: $e');
         return null;
       }
     }).distinct();
