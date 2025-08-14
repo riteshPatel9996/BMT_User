@@ -26,6 +26,9 @@ import '../../../widgets/contact_details_widget.dart';
 import '../../../model/user_action_booking.dart';
 import '../../../model/booking_detail_model.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+// Add these imports for reschedule functionality
+import '../../../../task/providers/booking_notifier.dart';
+import '../../../../task/widgets/sub_widget/task_schedule_widget.dart';
 
 @RoutePage()
 class BookingDetailsPage extends ConsumerStatefulWidget {
@@ -138,34 +141,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                             verticalSpaceMedium,
                             Column(
                               children: [
-                                // Row(
-                                //   mainAxisAlignment:
-                                //       MainAxisAlignment.spaceBetween,
-                                //   children: [
-                                //     Text(
-                                //       "Task details",
-                                //       style: appTextTheme.bodyMedium
-                                //           ?.copyWith(color: AppColors.primary),
-                                //     ),
-                                //     Text(
-                                //       "Booking ID #${data.id.toString()}",
-                                //       style: appTextTheme.headlineSmall
-                                //           ?.copyWith(
-                                //               color: AppColors.secondary),
-                                //     )
-                                //   ],
-                                // ),
-                                // verticalSpaceMedium,
-                                // Service Listing Card
-                                Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0XFFF2F2F2),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: ServiceListingCard(data: data),
-                                ),
-                                // Additional Addons Verification Section
+                                ServiceListingCard(data: data),
                                 pendingAddonActions.when(
                                   data: (actions) {
                                     if (actions.isNotEmpty) {
@@ -185,17 +161,10 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                   error: (error, stack) => const SizedBox.shrink(),
                                 ),
                                 verticalSpaceMedium,
-                                const ClubCard(),
-                                verticalSpaceMedium,
                                 // Taskman Details Container
-                                Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0XFFF2F2F2),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: TaskmanDetailsCard(data: data),
-                                ),
+                                TaskmanDetailsCard(data: data),
+                                verticalSpaceMedium,
+                                const ClubCard(),
                                 verticalSpaceMedium,
                                 // Contact Details Container
                                 Container(
@@ -506,19 +475,35 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
       return;
     }
 
-    // Navigate to reschedule page
-    // Note: You'll need to implement the reschedule functionality
-    // For now, we'll just show a toast and refresh the data
-    Fluttertoast.showToast(
-      msg: 'Reschedule functionality coming soon',
-      toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.BOTTOM,
-      backgroundColor: Colors.blue,
-      textColor: Colors.white,
+    // Set the current schedule time in the booking provider for rescheduling
+    ref.read(bookingProvider.notifier).updateTaskSchedule(currentScheduleTime);
+
+    // Show the reschedule modal bottom sheet and wait for result
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => TaskScheduleModelSheet(
+        isRescheduling: true,
+        bookingId: widget.bookingId,
+        currentScheduleTime: currentScheduleTime,
+      ),
     );
     
-    // Refresh the data
-    ref.invalidate(getServiceBookingDetailsProvider(widget.bookingId));
+    // Reset the booking provider
+    ref.read(bookingProvider.notifier).reset();
+    
+    // Only invalidate and refresh data if reschedule was successful
+    if (result != null && result['rescheduled'] == true) {
+      ref.invalidate(getServiceBookingDetailsProvider(widget.bookingId));
+      Fluttertoast.showToast(
+        msg: 'Task rescheduled successfully!',
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.green,
+        textColor: Colors.white,
+      );
+    }
   }
 }
 
