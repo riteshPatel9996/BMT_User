@@ -1,6 +1,7 @@
 class SvgPaths {
 
   static const String searchGreyIcon = 'assets/svg/search.svg';
+  static const String historyIcon = 'assets/svg/history.svg';
   static const String appLogo = 'assets/svg/applogo.svg';
   static const String homeIcon = 'assets/svg/home.svg';
   static const String profileIcon = 'assets/svg/profile.svg';
@@ -142,4 +143,5 @@ class AppPaths {
   static const String appRunningPic = 'assets/images/app_running_pic.png';
   static const String officeChair = 'assets/images/office_chair.png';
   static const String livingHome = 'assets/images/living_home.png';
+  static const String profileImg = 'assets/images/profile.jpg';
 }
