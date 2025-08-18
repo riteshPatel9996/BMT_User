@@ -52,7 +52,6 @@ class _PaymentSummaryPageState extends ConsumerState<PaymentSummaryPage> {
             useWallet: _useWallet,
             context: context,
           );
-      
       setState(() {
         _isLoading = false;
       });

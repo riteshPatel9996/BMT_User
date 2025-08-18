@@ -13,6 +13,7 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../../task/models/user_package.dart';
+import '../../../model/user_services_booking_detail.dart';
 import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
 
@@ -217,42 +218,42 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                             const ClubCard(),
                             verticalSpaceMedium,
                             // Fetch and display service bookings for this package
-                            FutureBuilder<List<MultipleServiceBookingModel>>(
-                              future: ref.watch(fetchAllServiceBookingProfileProvider(userPackage.id).future),
-                              builder: (context, snapshot) {
-                                if (snapshot.connectionState == ConnectionState.waiting) {
-                                  return const PlanDetailShimmer();
-                                }
-                                if (snapshot.hasError) {
-                                  return Text('Error loading service bookings: ${snapshot.error}');
-                                }
-                                if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                                  return Center(
-                                    child: Text(
-                                      'No booked services found.',
-                                      style: appTextTheme.labelMedium
-                                          ?.copyWith(color: AppColors.primary),
-                                    ),
-                                  );
-                                }
-                                return ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  scrollDirection: Axis.vertical,
-                                  itemCount: snapshot.data!.length,
-                                  itemBuilder: (context, index) {
-                                    final booking = snapshot.data![index];
-                                    return Padding(
-                                      padding: const EdgeInsets.only(bottom: 16),
-                                      child: BookingCard(
-                                        booking: booking,
-                                        isPlanExpiredOrCompleted: isExpired || isCompleted,
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
+                            // FutureBuilder<List<UserServiceBooking>>(
+                            //   future: ref.watch(fetchAllServiceBookingProfileProvider(userPackage.id).future),
+                            //   builder: (context, snapshot) {
+                            //     if (snapshot.connectionState == ConnectionState.waiting) {
+                            //       return const PlanDetailShimmer();
+                            //     }
+                            //     if (snapshot.hasError) {
+                            //       return Text('Error loading service bookings: ${snapshot.error}');
+                            //     }
+                            //     if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                            //       return Center(
+                            //         child: Text(
+                            //           'No booked services found.',
+                            //           style: appTextTheme.labelMedium
+                            //               ?.copyWith(color: AppColors.primary),
+                            //         ),
+                            //       );
+                            //     }
+                            //     return ListView.builder(
+                            //       shrinkWrap: true,
+                            //       physics: const NeverScrollableScrollPhysics(),
+                            //       scrollDirection: Axis.vertical,
+                            //       itemCount: snapshot.data!.length,
+                            //       itemBuilder: (context, index) {
+                            //         final booking = snapshot.data![index];
+                            //         return Padding(
+                            //           padding: const EdgeInsets.only(bottom: 16),
+                            //           child: BookingCard(
+                            //             booking: booking,
+                            //             isPlanExpiredOrCompleted: isExpired || isCompleted,
+                            //           ),
+                            //         );
+                            //       },
+                            //     );
+                            //   },
+                            // ),
                           ],
                         ),
                       );
