@@ -228,11 +228,14 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                             child: Text(
                                               widget.service.type == "PACKAGE"
                                                   ? "Book Package"
-                                                  : 'Add task',
+                                                  : widget.service.packageSubtype ==
+                                                          "ENQUIRY"
+                                                      ? "Enquire Now"
+                                                      : "Add Task",
                                               style: appTextTheme.headlineSmall
                                                   ?.copyWith(
                                                       color: Colors.white,
-                                                      fontSize: 16),
+                                                      fontSize: 16.sp),
                                             ),
                                           ),
                                         ),

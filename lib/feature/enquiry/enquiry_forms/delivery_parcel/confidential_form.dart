@@ -1,0 +1,100 @@
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
+import 'package:flutter/material.dart';
+
+enum Confidential {
+  yes,
+  no;
+
+  String get title => switch (this) {
+        yes => 'Yes',
+        no => 'No',
+      };
+}
+
+class ConfidentialForm extends StatelessWidget {
+  const ConfidentialForm(
+      {super.key,
+      required this.totalSteps,
+      required this.currentStep,
+      required this.isConfidential,
+      required this.onProceed});
+
+  final int totalSteps;
+  final int currentStep;
+  final ValueNotifier<Confidential?> isConfidential;
+  final Function() onProceed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xfff2f2f2).withOpacity(0.5),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Confidential Parcel?',
+                style: appTextTheme.bodyMedium?.copyWith(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.primary,
+                ),
+                maxLines: 5,
+              ),
+              verticalSpaceRegular,
+              ...Confidential.values.map((e) {
+                return GestureDetector(
+                  onTap: () {
+                    isConfidential.value = e;
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: isConfidential.value == e
+                          ? AppColors.secondary
+                          : Colors.white,
+                      border: Border.all(color: const Color(0xffCACACA)),
+                    ),
+                    child: Text(
+                      e.title,
+                      style: appTextTheme.bodyMedium?.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: isConfidential.value == e
+                            ? Colors.white
+                            : AppColors.primary,
+                      ),
+                    ),
+                  ),
+                );
+              })
+            ],
+          ),
+        ),
+        verticalSpaceRegular,
+        EnquiryFormFooter(
+          totalSteps: totalSteps,
+          currentStep: currentStep,
+          onProceed: isConfidential.value == null
+              ? null
+              : () {
+                  onProceed();
+                },
+        ),
+        verticalSpaceRegular,
+      ],
+    );
+  }
+}

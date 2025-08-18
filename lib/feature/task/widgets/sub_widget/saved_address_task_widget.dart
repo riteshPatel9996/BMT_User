@@ -13,7 +13,14 @@ final selectedAddressIndexProvider =
     StateProvider.autoDispose<int?>((ref) => null);
 
 class SavedAddressModelSheet extends StatefulWidget {
-  const SavedAddressModelSheet({super.key});
+  const SavedAddressModelSheet({
+    super.key,
+    this.selectedAddressId,
+    this.title,
+  });
+
+  final int? selectedAddressId;
+  final String? title;
 
   @override
   State<SavedAddressModelSheet> createState() => _SavedAddressModelSheetState();
@@ -76,8 +83,15 @@ class _SavedAddressModelSheetState extends State<SavedAddressModelSheet> {
 }
 
 class SavedAddressContent extends ConsumerStatefulWidget {
-  const SavedAddressContent({required this.scrollController, super.key});
+  const SavedAddressContent({
+    required this.scrollController,
+    super.key,
+    this.selectedAddressId,
+    this.title,
+  });
   final ScrollController scrollController;
+  final int? selectedAddressId;
+  final String? title;
 
   @override
   ConsumerState<SavedAddressContent> createState() =>
@@ -102,16 +116,25 @@ class _SavedAddressContentState extends ConsumerState<SavedAddressContent> {
     try {
       final addresses = await ref.read(addressProvider.future);
       if (addresses.isEmpty) return;
-      final bookingAddress = ref.read(bookingProvider).address;
-      if (bookingAddress != null) {
-        final index = addresses.indexWhere((a) => a.id == bookingAddress.id);
-        if (index != -1) {
-          ref.read(selectedAddressIndexProvider.notifier).state = index;
-          return;
+      if (widget.selectedAddressId != null) {
+        final index =
+            addresses.indexWhere((a) => a.id == widget.selectedAddressId);
+        ref.read(selectedAddressIndexProvider.notifier).state =
+            index >= 0 ? index : 0;
+        return;
+      } else {
+        final bookingAddress = ref.read(bookingProvider).address;
+        if (bookingAddress != null) {
+          final index = addresses.indexWhere((a) => a.id == bookingAddress.id);
+          if (index != -1) {
+            ref.read(selectedAddressIndexProvider.notifier).state = index;
+            return;
+          }
         }
-      }
-      if (mounted) {
-        ref.read(selectedAddressIndexProvider.notifier).state = 0;
+        if (mounted) {
+          ref.read(selectedAddressIndexProvider.notifier).state =
+              widget.selectedAddressId ?? 0;
+        }
       }
     } catch (e) {
       debugPrint('Error initializing address selection: $e');
@@ -137,7 +160,8 @@ class _SavedAddressContentState extends ConsumerState<SavedAddressContent> {
               child: ListView(
                 controller: widget.scrollController,
                 children: [
-                  Text('Saved addresses', style: appTextTheme.titleMedium),
+                  Text(widget.title ?? 'Saved addresses',
+                      style: appTextTheme.titleMedium),
                   verticalSpaceRegular,
                   InkWell(
                     onTap: () => AddNewAddressSheet.show(context),
@@ -218,9 +242,9 @@ class _SavedAddressContentState extends ConsumerState<SavedAddressContent> {
                       ref
                           .read(bookingProvider.notifier)
                           .updateAddress(addressList[index]);
+                      Navigator.pop(context, addressList[index]);
                     }
                   });
-                  Navigator.pop(context);
                 },
                 child: Text('Proceed',
                     style:
@@ -283,17 +307,24 @@ class _SavedAddressContentState extends ConsumerState<SavedAddressContent> {
   }
 }
 
-
 class SavedAddressContentWeb extends ConsumerStatefulWidget {
-  const SavedAddressContentWeb({required this.scrollController, super.key});
+  const SavedAddressContentWeb({
+    required this.scrollController,
+    super.key,
+    this.selectedAddressId,
+    this.title,
+  });
   final ScrollController scrollController;
+  final int? selectedAddressId;
+  final String? title;
 
   @override
   ConsumerState<SavedAddressContentWeb> createState() =>
       _SavedAddressContentWebState();
 }
 
-class _SavedAddressContentWebState extends ConsumerState<SavedAddressContentWeb> {
+class _SavedAddressContentWebState
+    extends ConsumerState<SavedAddressContentWeb> {
   bool _initialized = false;
 
   @override
@@ -311,16 +342,25 @@ class _SavedAddressContentWebState extends ConsumerState<SavedAddressContentWeb>
     try {
       final addresses = await ref.read(addressProvider.future);
       if (addresses.isEmpty) return;
-      final bookingAddress = ref.read(bookingProvider).address;
-      if (bookingAddress != null) {
-        final index = addresses.indexWhere((a) => a.id == bookingAddress.id);
-        if (index != -1) {
-          ref.read(selectedAddressIndexProvider.notifier).state = index;
-          return;
+      if (widget.selectedAddressId != null) {
+        final index =
+            addresses.indexWhere((a) => a.id == widget.selectedAddressId);
+        ref.read(selectedAddressIndexProvider.notifier).state =
+            index >= 0 ? index : 0;
+        return;
+      } else {
+        final bookingAddress = ref.read(bookingProvider).address;
+        if (bookingAddress != null) {
+          final index = addresses.indexWhere((a) => a.id == bookingAddress.id);
+          if (index != -1) {
+            ref.read(selectedAddressIndexProvider.notifier).state = index;
+            return;
+          }
         }
-      }
-      if (mounted) {
-        ref.read(selectedAddressIndexProvider.notifier).state = 0;
+        if (mounted) {
+          ref.read(selectedAddressIndexProvider.notifier).state =
+              widget.selectedAddressId ?? 0;
+        }
       }
     } catch (e) {
       debugPrint('Error initializing address selection: $e');
@@ -346,7 +386,8 @@ class _SavedAddressContentWebState extends ConsumerState<SavedAddressContentWeb>
               child: ListView(
                 controller: widget.scrollController,
                 children: [
-                  Text('Saved addresses', style: appTextTheme.titleMedium),
+                  Text(widget.title ?? 'Saved addresses',
+                      style: appTextTheme.titleMedium),
                   verticalSpaceRegular,
                   InkWell(
                     onTap: () => AddNewAddressSheet.show(context),
@@ -427,9 +468,9 @@ class _SavedAddressContentWebState extends ConsumerState<SavedAddressContentWeb>
                       ref
                           .read(bookingProvider.notifier)
                           .updateAddress(addressList[index]);
+                      Navigator.pop(context, addressList[index]);
                     }
                   });
-                  Navigator.pop(context);
                 },
                 child: Text('Proceed',
                     style:

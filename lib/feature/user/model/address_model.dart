@@ -140,4 +140,13 @@ class AddressModel {
         createdAt.hashCode ^
         updatedAt.hashCode;
   }
+
+
+  String get verbatimAddress => [
+        buildingName,
+        houseFlatFloorNo,
+        directionsToLocation,
+        pincode,
+        area,
+      ].where((e) => e != null && e.isNotEmpty).join(', ');
 }

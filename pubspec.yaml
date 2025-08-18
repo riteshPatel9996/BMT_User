@@ -76,6 +76,10 @@ dependencies:
   flutter_contacts: ^1.1.9+2
 #  razorpay_web: ^3.0.0
   appsflyer_sdk: ^6.16.21
+  flutter_hooks: ^0.21.2
+  file_picker: ^10.3.1
+  path: ^1.9.0
+  mime: ^2.0.0
 
 
 dev_dependencies:

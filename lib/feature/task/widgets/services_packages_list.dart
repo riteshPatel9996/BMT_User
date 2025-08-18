@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/enquiry/enquiry_widget.dart';
 import 'package:bookmytask/feature/home/providers/search_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -89,7 +90,20 @@ class _ServicesListState extends ConsumerState<ServicesList> {
                     );
                   },
                   onAddTaskTap: () async {
-                    ref.read(taskServiceProvider).addTask(service, widget.categoryId, context, ref);
+                    if (service.packageSubtype == 'ENQUIRY') {
+                      await enquireNow(
+                        context,
+                        ref,
+                        serviceId: service.id ?? 0,
+                        serviceName: service.name ?? '',
+                        serviceDescription: service.description ?? '',
+                        flowId: service.flowId ?? 0,
+                      );
+                    } else {
+                      ref
+                          .read(taskServiceProvider)
+                          .addTask(service, widget.categoryId, context, ref);
+                    }
                   },
                   service: service,
                 );

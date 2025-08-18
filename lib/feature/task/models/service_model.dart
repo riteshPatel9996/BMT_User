@@ -1,5 +1,6 @@
 class ServiceModel {
   int? id;
+  int? flowId;
   String? type;
   String? packageSubtype;
   String? name;
@@ -21,6 +22,7 @@ class ServiceModel {
 
   ServiceModel({
     this.id,
+    this.flowId,
     this.type,
     this.packageSubtype,
     this.name,
@@ -44,6 +46,7 @@ class ServiceModel {
   factory ServiceModel.fromJson(Map<String, dynamic> json) {
     return ServiceModel(
       id: json['id'],
+      flowId: json['flow_id'],
       type: json['type'],
       packageSubtype: json['sub_type'],
       name: json['name'],
@@ -72,6 +75,7 @@ class ServiceModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'flow_id': flowId,
       'type': type,
       'sub_type': packageSubtype,
       'name': name,
