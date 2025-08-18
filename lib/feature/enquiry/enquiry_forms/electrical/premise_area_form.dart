@@ -1,0 +1,97 @@
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+
+class PremiseAreaForm extends HookWidget {
+  const PremiseAreaForm({
+    super.key,
+    required this.textEditingController,
+    required this.onProceed,
+    required this.totalSteps,
+    required this.currentStep,
+  });
+
+  final TextEditingController textEditingController;
+  final Function() onProceed;
+  final int totalSteps;
+  final int currentStep;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xfff2f2f2).withOpacity(0.5),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Help us with the area of your premise',
+                style: appTextTheme.titleMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontSize: 22,
+                ),
+                maxLines: 5,
+              ),
+              verticalSpaceSmall,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.white,
+                  border: Border.all(color: const Color(0xffCACACA)),
+                ),
+                child: TextField(
+                  controller: textEditingController,
+                  maxLines: 5,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(100),
+                  ],
+                  decoration: const InputDecoration(
+                    border: UnderlineInputBorder(
+                      borderSide: BorderSide(color: AppColors.greyColor2),
+                    ),
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: AppColors.greyColor2),
+                    ),
+                    focusedBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: AppColors.primary),
+                    ),
+                    hintText: 'Enter area in square feet',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        verticalSpaceRegular,
+        EnquiryFormFooter(
+          totalSteps: totalSteps,
+          currentStep: currentStep,
+          onProceed: () {
+            final area = textEditingController.text;
+            final parsedArea = double.tryParse(area) ?? 0;
+            if (parsedArea > 0) {
+              onProceed();
+            } else {
+              context.showErrorSnackbar('Please enter a valid area');
+            }
+          },
+        ),
+        verticalSpaceRegular,
+      ],
+    );
+  }
+}

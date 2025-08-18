@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/provider/check_device_provider.dart';
+import 'package:bookmytask/feature/enquiry/enquiry_widget.dart';
 import 'package:bookmytask/feature/home/providers/search_provider.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
@@ -447,8 +448,20 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                     children: [
                       InkWell(
                         onTap: () async {
-                          ref.read(taskServiceProvider).addTask(
-                              service, widget.categoryId, context, ref);
+                          if (service.packageSubtype == 'ENQUIRY') {
+                      await enquireNow(
+                        context,
+                        ref,
+                        serviceId: service.id ?? 0,
+                        serviceName: service.name ?? '',
+                        serviceDescription: service.description ?? '',
+                        flowId: service.flowId ?? 0,
+                      );
+                    } else {
+                      ref
+                          .read(taskServiceProvider)
+                          .addTask(service, widget.categoryId, context, ref);
+                    }
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -459,7 +472,9 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                           child: Text(
                             service.type == "PACKAGE"
                                 ? "Book Package"
-                                : "Add task",
+                                : service.packageSubtype == "ENQUIRY"
+                                    ? "Enquire Now"
+                                    : "Add task",
                             style: appTextTheme.labelMedium?.copyWith(
                               color: Colors.white,
                             ),

@@ -242,3 +242,76 @@ class AppUtils {
     );
   }
 }
+
+
+extension SnackbarX on BuildContext {
+  void _showCustomSnackbar({
+    required String message,
+    Color backgroundColor = Colors.black87,
+    double maxWidth = 400, // default max width
+  }) {
+    final isMobile = MediaQuery.of(this).size.width < 600;
+
+    ScaffoldMessenger.of(this).showSnackBar(
+      SnackBar(
+        content: Container(
+          width: isMobile ? double.infinity : maxWidth,
+          alignment: isMobile ? Alignment.center : Alignment.centerLeft,
+          child: Text(
+            message,
+            softWrap: true,
+            overflow: TextOverflow.visible,
+            textAlign: isMobile ? TextAlign.center : TextAlign.left,
+          ),
+        ),
+        backgroundColor: backgroundColor,
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.only(
+          left: isMobile ? 16 : (MediaQuery.of(this).size.width - maxWidth) / 2,
+          right:
+              isMobile ? 16 : (MediaQuery.of(this).size.width - maxWidth) / 2,
+          bottom: 20,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        elevation: 6,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void showSnackbar(String message) {
+    _showCustomSnackbar(message: message);
+  }
+
+  void showSuccessSnackbar(String message) {
+    _showCustomSnackbar(message: message, backgroundColor: Colors.green);
+  }
+
+  void showErrorSnackbar(String message) {
+    _showCustomSnackbar(message: message, backgroundColor: Colors.red);
+  }
+}
+
+String formatDateTime(DateTime dateTime) {
+  final day = dateTime.day;
+  final suffix = _daySuffix(day);
+  final month = DateFormat('MMMM').format(dateTime); // Full month name
+  final time = DateFormat('hh:mm a').format(dateTime); // 03:30 PM
+  return '$day$suffix $month $time';
+}
+
+String _daySuffix(int day) {
+  if (day >= 11 && day <= 13) return 'th';
+  switch (day % 10) {
+    case 1:
+      return 'st';
+    case 2:
+      return 'nd';
+    case 3:
+      return 'rd';
+    default:
+      return 'th';
+  }
+}
