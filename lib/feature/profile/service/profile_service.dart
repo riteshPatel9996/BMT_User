@@ -12,6 +12,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../provider/post_booking_addons_pricing.dart';
+
 final profileServiceProvider = Provider.autoDispose<ProfileService>((ref) {
   final service = ProfileService(ref: ref);
 
@@ -183,7 +185,6 @@ class ProfileService {
     required BuildContext context,
   }) async {
     try {
-      // Call the API to create final payment order
       final result = await ref.read(taskRepositoryProvider).finalPaymentApi(
         bookingId: bookingId,
         useWallet: useWallet,
