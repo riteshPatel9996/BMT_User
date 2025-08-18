@@ -17,6 +17,7 @@ import 'package:bookmytask/feature/home/widgets/today_disocunted_services.dart';
 import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';
 import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
 import 'package:bookmytask/feature/home/widgets/animated_text_carousel.dart';
+import 'package:bookmytask/feature/home/widgets/video_cards.dart';
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,9 +31,81 @@ import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../task/widgets/cart_icon_with_count.dart';
 
-
 const double kTabletBreakpoint = 768.0;
 const double kDesktopBreakpoint = 1024.0;
+
+// Simple video controller manager to prevent memory leaks
+class VideoControllerManager {
+  static final VideoControllerManager _instance = VideoControllerManager._internal();
+  factory VideoControllerManager() => _instance;
+  VideoControllerManager._internal();
+
+  VideoPlayerController? _testimonialController;
+  VideoPlayerController? _expertiseController;
+  ChewieController? _testimonialChewieController;
+  ChewieController? _expertiseChewieController;
+  bool _isInitialized = false;
+
+  Future<void> initializeControllers() async {
+    if (_isInitialized) return;
+
+    try {
+      // Create controllers only once
+      _testimonialController = VideoPlayerController.asset('assets/video/video.mp4');
+      _expertiseController = VideoPlayerController.asset('assets/video/video.mp4');
+
+      // Initialize both controllers
+      await Future.wait([
+        _testimonialController!.initialize(),
+        _expertiseController!.initialize(),
+      ]);
+
+      // Create Chewie controllers
+      _testimonialChewieController = ChewieController(
+        videoPlayerController: _testimonialController!,
+        autoPlay: true,
+        looping: true,
+        showControls: false,
+        aspectRatio: null,
+      );
+
+      _expertiseChewieController = ChewieController(
+        videoPlayerController: _expertiseController!,
+        autoPlay: true,
+        looping: true,
+        showControls: false,
+        aspectRatio: null,
+      );
+
+      // Configure controllers
+      _testimonialController!.setLooping(true);
+      _testimonialController!.setVolume(0);
+      _testimonialController!.play();
+
+      _expertiseController!.setLooping(true);
+      _expertiseController!.setVolume(0);
+      _expertiseController!.play();
+
+      _isInitialized = true;
+    } catch (e) {
+      debugPrint('Error initializing video controllers: $e');
+    }
+  }
+
+  VideoPlayerController? get testimonialController => _testimonialController;
+  VideoPlayerController? get expertiseController => _expertiseController;
+  ChewieController? get testimonialChewieController => _testimonialChewieController;
+  ChewieController? get expertiseChewieController => _expertiseChewieController;
+  bool get isInitialized => _isInitialized;
+
+  void dispose() {
+    _testimonialController?.dispose();
+    _expertiseController?.dispose();
+    _testimonialChewieController?.dispose();
+    _expertiseChewieController?.dispose();
+    _isInitialized = false;
+  }
+}
 
 @RoutePage()
 class HomePage extends ConsumerStatefulWidget {
@@ -43,14 +116,9 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   final GlobalKey _pageWrapperKey = GlobalKey();
-  late VideoPlayerController _testimonialVideoController;
-  late VideoPlayerController _expertiseVideoController;
-  late ChewieController _testimonialChewieController;
-  late ChewieController _expertiseChewieController;
-  bool isTestimonialMuted = true;
-  bool isExpertiseMuted = true;
+  final VideoControllerManager _videoManager = VideoControllerManager();
   bool _videosInitialized = false;
-  int _currentIndex = 0;
+  
   @override
   void initState() {
     super.initState();
@@ -66,6 +134,21 @@ class _HomePageState extends ConsumerState<HomePage> {
         }
       }
     });
+  }
+
+  void _initializeVideoPlayers() async {
+    await _videoManager.initializeControllers();
+    if (mounted) {
+      setState(() {
+        _videosInitialized = _videoManager.isInitialized;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _videoManager.dispose();
+    super.dispose();
   }
 
   @override
@@ -114,11 +197,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                                   ? TerminologyAndExerciseWidget(
                                       width: constraints.maxWidth,
                                       testimonialChewieController:
-                                          _testimonialChewieController,
+                                          _videoManager.testimonialChewieController!,
                                       expertiseChewieController:
-                                          _expertiseChewieController,
-                                      isTestimonialMuted: isTestimonialMuted,
-                                      isExpertiseMuted: isExpertiseMuted,
+                                          _videoManager.expertiseChewieController!,
+                                      isTestimonialMuted: true,
+                                      isExpertiseMuted: true,
                                     )
                                   : Container(
                                       height: 240,
@@ -220,8 +303,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     screenWidth:
                                         MediaQuery.of(context).size.width,
                                     chewieController:
-                                        _expertiseChewieController,
-                                    isMuted: isExpertiseMuted,
+                                        _videoManager.expertiseChewieController!,
+                                    isMuted: true,
                                     isMobile: isMobile)
                                 : Container(
                                     width: double.infinity,
@@ -263,8 +346,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                           screenWidth:
                                               MediaQuery.of(context).size.width,
                                           chewieController:
-                                              _testimonialChewieController,
-                                          isMuted: isTestimonialMuted,
+                                              _videoManager.testimonialChewieController!,
+                                          isMuted: true,
                                           isMobile: isMobile,
                                         ),
                                       );
@@ -318,65 +401,6 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
             ),
           );
-  }
-
-  @override
-  void dispose() {
-    _testimonialVideoController.dispose();
-    _expertiseVideoController.dispose();
-    _testimonialChewieController.dispose();
-    _expertiseChewieController.dispose();
-    super.dispose();
-  }
-
-  void _initializeVideoPlayers() async {
-    // Use local asset video for both web and mobile
-    _testimonialVideoController = VideoPlayerController.asset(
-      'assets/video/video.mp4',
-    );
-
-    _expertiseVideoController = VideoPlayerController.asset(
-      'assets/video/video.mp4',
-    );
-
-    // Initialize both controllers
-    await Future.wait([
-      _testimonialVideoController.initialize(),
-      _expertiseVideoController.initialize(),
-    ]);
-
-    // Create Chewie controllers first
-    _testimonialChewieController = ChewieController(
-      videoPlayerController: _testimonialVideoController,
-      autoPlay: true,
-      looping: true,
-      showControls: false,
-      aspectRatio: null, // Allow container to control aspect ratio
-    );
-
-    _expertiseChewieController = ChewieController(
-      videoPlayerController: _expertiseVideoController,
-      autoPlay: true,
-      looping: true,
-      showControls: false,
-      aspectRatio: null, // Allow container to control aspect ratio
-    );
-
-    // Configure video controllers after Chewie controllers are created
-    _testimonialVideoController.setLooping(true);
-    _testimonialVideoController.setVolume(0);
-    _testimonialVideoController.play();
-
-    _expertiseVideoController.setLooping(true);
-    _expertiseVideoController.setVolume(0);
-    _expertiseVideoController.play();
-
-    // Trigger rebuild now that everything is ready
-    if (mounted) {
-      setState(() {
-        _videosInitialized = true;
-      });
-    }
   }
 
   Widget _homeAppBar() {
