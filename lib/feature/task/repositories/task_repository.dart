@@ -107,7 +107,7 @@ abstract class TaskRepository {
     required int bookingId,
   });
 
-  Future<Either<Failure, PostBookingAddonsPricingModel>> getAddonsPricingApi({
+  Future<Either<Failure, PostBookingAddonsPricingModel>> getPricingApi({
     required int bookingId,
   });
 
@@ -132,6 +132,12 @@ abstract class TaskRepository {
 
   Future<Either<Failure, Map<String, dynamic>>> initiateAddonPaymentApi({
     required int bookingId,
+    required bool useWallet,
+  });
+
+  Future<Either<Failure, Map<String, dynamic>>> finalPaymentApi({
+    required int bookingId,
+    required bool useWallet,
   });
 
   Stream<Map<String, dynamic>?> streamAddonsStatus(int bookingId);

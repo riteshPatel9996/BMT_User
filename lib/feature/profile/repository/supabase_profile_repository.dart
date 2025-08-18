@@ -1,18 +1,15 @@
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/core/services/http/http_service.dart';
-import 'package:bookmytask/feature/profile/model/cancel_boking_model.dart';
 import 'package:bookmytask/feature/profile/model/user_services_booking_detail.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-import '../../task/models/booking_model.dart';
 import '../../task/models/faq_model.dart';
-import '../../task/models/service_model.dart';
 import '../model/booking_detail_model.dart';
 import '../model/service_booking_model.dart';
 import '../model/rating_model.dart';

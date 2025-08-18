@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final fetchPostBookingPriceProvider = FutureProvider.family<
     PostBookingAddonsPricingModel, int>((ref, bookingId) async {
   final result =
-  await ref.read(taskRepositoryProvider).getAddonsPricingApi(
+  await ref.read(taskRepositoryProvider).getPricingApi(
     bookingId: bookingId,
   );
   return result.fold((f) => throw Exception(f.message), (r) => r);

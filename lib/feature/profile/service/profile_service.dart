@@ -4,6 +4,7 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/dialog_processing_payment_widget_wallet.dart';
+import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +35,7 @@ class ProfileService {
 
   // Payment handlers
   void _handlePaymentSuccess(PaymentSuccessResponse response) {
-    debugPrint('Wallet Payment Success: ${response.paymentId}');
+    debugPrint('Payment Success: ${response.paymentId}');
     debugPrint('Order ID: ${response.orderId}');
     debugPrint('Signature: ${response.signature}');
 
@@ -172,6 +173,85 @@ class ProfileService {
     } catch (e) {
       _showToast('An error occurred: $e');
       debugPrint('Error in addMoneyToWallet: $e');
+    }
+  }
+
+  /// Initiate final payment for complete payment
+  Future<void> initiateFinalPayment({
+    required int bookingId,
+    required bool useWallet,
+    required BuildContext context,
+  }) async {
+    try {
+      // Call the API to create final payment order
+      final result = await ref.read(taskRepositoryProvider).finalPaymentApi(
+        bookingId: bookingId,
+        useWallet: useWallet,
+      );
+
+      result.fold(
+        (failure) {
+          _showToast('Failed to create payment order: ${failure.message}');
+        },
+        (data) {
+          final success = data['success'] ?? false;
+          final message = data['data'] ?? data['message'] ?? 'Unknown response';
+          final order = data['order'];
+          
+          if (success) {
+            if (message == 'Payment created' && order != null) {
+              // New payment created
+              final razorpayOrderId = order['id'];
+              final paymentMethod = data['payment_method'];
+              
+              if (paymentMethod == 'wallet') {
+                // Wallet payment completed successfully
+                _showToast('Payment completed successfully using wallet!');
+                Navigator.of(context).pop(); // Go back to previous page
+              } else if (razorpayOrderId != null) {
+                // Razorpay payment required - open checkout
+                Future.delayed(Duration(milliseconds: 700), () {
+                  debugPrint('Opening Razorpay payment gateway for final payment');
+                  _openRazorpayCheckout(
+                    orderId: razorpayOrderId,
+                    description: 'Complete Payment',
+                  );
+                });
+              } else {
+                _showToast('Payment information not available');
+              }
+            } else if (message == 'Payment already created' && order != null) {
+              // Payment already exists, check if we need to open Razorpay
+              final razorpayOrderId = order['razorpay_order_id'];
+              final paymentType = order['type'];
+              
+              if (paymentType == 'wallet') {
+                // Wallet payment completed successfully
+                _showToast('Payment completed successfully using wallet!');
+                Navigator.of(context).pop(); // Go back to previous page
+              } else if (razorpayOrderId != null) {
+                // Razorpay payment required - open checkout
+                Future.delayed(Duration(milliseconds: 700), () {
+                  debugPrint('Opening Razorpay payment gateway for existing order');
+                  _openRazorpayCheckout(
+                    orderId: razorpayOrderId,
+                    description: 'Complete Payment',
+                  );
+                });
+              } else {
+                _showToast('Payment information not available');
+              }
+            } else {
+              _showToast('Payment failed: $message');
+            }
+          } else {
+            _showToast('Payment failed: $message');
+          }
+        },
+      );
+    } catch (e) {
+      _showToast('An error occurred: $e');
+      debugPrint('Error in initiateFinalPayment: $e');
     }
   }
 

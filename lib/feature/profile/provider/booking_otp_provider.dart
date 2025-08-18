@@ -29,7 +29,7 @@ final addonVerificationOtpProvider = StreamProvider.family<BookingOtp?, int>(
     return ref.watch(taskRepositoryProvider).streamBookingOtp(
       bookingId: bookingId,
       action: 'addon',
-      status: "active" // Keep this as active only for addons
+      status: "" 
     );
   },
 );

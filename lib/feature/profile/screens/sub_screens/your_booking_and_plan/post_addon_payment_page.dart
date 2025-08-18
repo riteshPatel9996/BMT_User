@@ -2,16 +2,9 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:bookmytask/feature/payment/model/payment_model.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
-import 'package:bookmytask/feature/task/widgets/payment_processing_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-
-import '../../../../task/repositories/task_repository.dart';
-import '../../../../task/service/task_service.dart';
-import '../../../provider/post_booking_addons_pricing.dart';
 
 class PostAddonPaymentPage extends ConsumerStatefulWidget {
   const PostAddonPaymentPage({
@@ -27,98 +20,19 @@ class PostAddonPaymentPage extends ConsumerStatefulWidget {
 }
 
 class _PostAddonPaymentPageState extends ConsumerState<PostAddonPaymentPage> {
-  bool _isLoading = false;
-
-  void _showToast(String message) {
-    Fluttertoast.showToast(
-        msg: message,
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        fontSize: 16.0);
-  }
-
-  Future<void> _initiateAddonPayment() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      final result = await ref
-          .read(taskRepositoryProvider)
-          .initiateAddonPaymentApi(
-              bookingId: widget.bookingId);
-
-      result.fold(
-        (failure) {
-          // Handle failure
-          setState(() {
-            _isLoading = false;
-          });
-          ScaffoldMessenger.of(context)
-              .showSnackBar(
-            SnackBar(
-                content: Text(
-                    'Payment initiation failed: ${failure.message}')),
-          );
-        },
-        (data) {
-          setState(() {
-            _isLoading = false;
-          });
-          
-          final razorpayOrderId = data['razorpay_order_id'];
-          
-          if (razorpayOrderId != null) {
-            // First show the payment processing dialog
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder: (context) => PaymentProcessingDialog(
-                bookingId: widget.bookingId,
-                isPackage: false,
-                isAddon: true,
-                onPaymentCompleted: () {
-                  // Navigate back to booking details page after successful payment
-                  Navigator.of(context).pop();
-                },
-              ),
-            );
-            
-            // Use TaskService to handle Razorpay
-            Future.delayed(const Duration(milliseconds: 700), () {
-              ref.read(taskServiceProvider).processAddonPayment(
-                orderId: razorpayOrderId,
-              );
-            });
-          } else {
-            _showToast('Payment information not available');
-          }
-        },
-      );
-    } catch (e) {
-      setState(() {
-        _isLoading = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final bookingAddons =
         ref.watch(taskManAddedAddonsProvider(widget.bookingId));
-    final pricing = ref.watch(fetchPostBookingPriceProvider(widget.bookingId));
+
     return Scaffold(
       body: SafeArea(
         child: SymmetricPadding(
             vertical: 16,
             horizontal: 16,
-            child: pricing.when(
-                data: (pricing) {
+            child: bookingAddons.when(
+                data: (addons) {
                   return Column(
                     children: [
                       // Header
@@ -138,92 +52,56 @@ class _PostAddonPaymentPageState extends ConsumerState<PostAddonPaymentPage> {
                       verticalSpaceMedium,
                       // Addon list
                       Expanded(
-                        child: bookingAddons.when(
-                          data: (addons) {
-                            if (addons.isEmpty) {
-                              return const Center(
+                        child: addons.isEmpty
+                            ? const Center(
                                 child: Text("No additional addons found"),
-                              );
-                            }
-
-                            return ListView.builder(
-                              itemCount: addons.length,
-                              itemBuilder: (context, index) {
-                                final addon = addons[index];
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF2F2F2),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        "Add-on id: ${addon.addonId}",
-                                        style:
-                                            appTextTheme.titleSmall?.copyWith(
-                                          fontSize: 18,
-                                        ),
-                                      ),
-                                      Text(
-                                        "Add-on name: ${addon.addon?.name}",
-                                        style:
-                                            appTextTheme.titleSmall?.copyWith(
-                                          fontSize: 18,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                    ],
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                          loading: () =>
-                              const Center(child: CircularProgressIndicator()),
-                          error: (error, stack) => Center(
-                            child: Text("Error loading addons: $error"),
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: _isLoading ? null : _initiateAddonPayment,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: Center(
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2.0,
+                              )
+                            : ListView.builder(
+                                itemCount: addons.length,
+                                itemBuilder: (context, index) {
+                                  final addon = addons[index];
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 12),
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF2F2F2),
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                  ),
-                                )
-                              : Text(
-                                  "Pay ₹${pricing.paymentSummary?.totalPendingAmount?.toStringAsFixed(0) ?? '0'}",
-                                  style: appTextTheme.titleSmall
-                                      ?.copyWith(color: Colors.white),
-                                ),
-                        ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Add-on id: ${addon.addonId}",
+                                          style:
+                                              appTextTheme.titleSmall?.copyWith(
+                                            fontSize: 18,
+                                          ),
+                                        ),
+                                        Text(
+                                          "Add-on name: ${addon.addon?.name}",
+                                          style:
+                                              appTextTheme.titleSmall?.copyWith(
+                                            fontSize: 18,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                       ),
                     ],
                   );
                 },
-                error: (er, st) => Text(er.toString()),
                 loading: () =>
-                    const Center(child: CircularProgressIndicator()))),
+                    const Center(child: CircularProgressIndicator()),
+                error: (error, stack) => Center(
+                  child: Text("Error loading addons: $error"),
+                ),
+            ),
+          ),
       ),
     );
   }

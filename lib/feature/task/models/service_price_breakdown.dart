@@ -11,6 +11,7 @@ class BreakDownPrice {
   final double? toPay; // Maps to "final" in API
   final double? totalMembershipDiscountAvailed;
   final double? totalNonMembershipDiscountAvailed;
+  final double? totalHappyHourDiscountAvailed;
 
   BreakDownPrice({
     this.items,
@@ -23,6 +24,7 @@ class BreakDownPrice {
     this.toPay,
     this.totalMembershipDiscountAvailed,
     this.totalNonMembershipDiscountAvailed,
+    this.totalHappyHourDiscountAvailed,
   });
 
   BreakDownPrice copyWith({
@@ -36,6 +38,7 @@ class BreakDownPrice {
     double? toPay,
     double? totalMembershipDiscountAvailed,
     double? totalNonMembershipDiscountAvailed,
+    double? totalHappyHourDiscountAvailed,
   }) =>
       BreakDownPrice(
         items: items ?? this.items,
@@ -48,6 +51,7 @@ class BreakDownPrice {
         toPay: toPay ?? this.toPay,
         totalMembershipDiscountAvailed: totalMembershipDiscountAvailed ?? this.totalMembershipDiscountAvailed,
         totalNonMembershipDiscountAvailed: totalNonMembershipDiscountAvailed ?? this.totalNonMembershipDiscountAvailed,
+        totalHappyHourDiscountAvailed: totalHappyHourDiscountAvailed ?? this.totalHappyHourDiscountAvailed,
       );
 
   factory BreakDownPrice.fromRawJson(String str) => BreakDownPrice.fromJson(json.decode(str));
@@ -69,6 +73,7 @@ class BreakDownPrice {
       toPay: (breakdown["final"] as num?)?.toDouble(), // Maps to "final" in API
       totalMembershipDiscountAvailed: (breakdown["total_membership_discount_availed"] as num?)?.toDouble(),
       totalNonMembershipDiscountAvailed: (breakdown["total_non_membership_discount_availed"] as num?)?.toDouble(),
+      totalHappyHourDiscountAvailed: (breakdown["total_happy_hour_discount_availed"] as num?)?.toDouble(),
     );
   }
 
@@ -83,6 +88,7 @@ class BreakDownPrice {
     "final": toPay, // Maps to "final" in API
     "total_membership_discount_availed": totalMembershipDiscountAvailed,
     "total_non_membership_discount_availed": totalNonMembershipDiscountAvailed,
+    "total_happy_hour_discount_availed": totalHappyHourDiscountAvailed,
   };
 }
 
@@ -96,6 +102,9 @@ class Item {
   final String? discountDescription; // New field
   final int? referenceId; // New field
   final int? batchId; // New field
+  final String? paymentStatus; // New field
+  final String? discountType; // New field
+  final int? bookingId; // New field
 
   Item({
     this.name,
@@ -107,6 +116,9 @@ class Item {
     this.discountDescription,
     this.referenceId,
     this.batchId,
+    this.paymentStatus,
+    this.discountType,
+    this.bookingId,
   });
 
   Item copyWith({
@@ -119,6 +131,9 @@ class Item {
     String? discountDescription,
     int? referenceId,
     int? batchId,
+    String? paymentStatus,
+    String? discountType,
+    int? bookingId,
   }) =>
       Item(
         name: name ?? this.name,
@@ -130,6 +145,9 @@ class Item {
         discountDescription: discountDescription ?? this.discountDescription,
         referenceId: referenceId ?? this.referenceId,
         batchId: batchId ?? this.batchId,
+        paymentStatus: paymentStatus ?? this.paymentStatus,
+        discountType: discountType ?? this.discountType,
+        bookingId: bookingId ?? this.bookingId,
       );
 
   factory Item.fromRawJson(String str) => Item.fromJson(json.decode(str));
@@ -146,6 +164,9 @@ class Item {
     discountDescription: json["discount_description"],
     referenceId: (json["reference_id"] as num?)?.toInt(),
     batchId: json["batch_id"], // Can be null
+    paymentStatus: json["payment_status"],
+    discountType: json["discount_type"],
+    bookingId: (json["booking_id"] as num?)?.toInt(),
   );
 
   Map<String, dynamic> toJson() => {
@@ -158,6 +179,9 @@ class Item {
     "discount_description": discountDescription,
     "reference_id": referenceId,
     "batch_id": batchId,
+    "payment_status": paymentStatus,
+    "discount_type": discountType,
+    "booking_id": bookingId,
   };
 }
 

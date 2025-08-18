@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:convert'; // Added for json.decode
 import 'package:bookmytask/feature/profile/model/post_booking_addons_pricing_model.dart';
 import 'package:bookmytask/feature/profile/model/reschedule_booking_model.dart';
 import 'package:bookmytask/feature/task/models/multiservice_booking.dart';
@@ -786,7 +787,7 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Future<Either<Failure, PostBookingAddonsPricingModel>> getAddonsPricingApi({
+  Future<Either<Failure, PostBookingAddonsPricingModel>> getPricingApi({
     required int bookingId,
   }) async {
     try {
@@ -975,10 +976,12 @@ class TaskRepositoryImpl implements TaskRepository {
   @override
   Future<Either<Failure, Map<String, dynamic>>> initiateAddonPaymentApi({
     required int bookingId,
+    required bool useWallet,
   }) async {
     try {
       final requestBody = {
         'booking_id': bookingId,
+        'use_wallet': useWallet,
       };
       debugPrint("Request Body: $requestBody");
 
@@ -1010,6 +1013,99 @@ class TaskRepositoryImpl implements TaskRepository {
       );
     } catch (e) {
       return Left(Failure('Exception occurred during addon payment initiation: $e', 500));
+    }
+  }
+
+
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> finalPaymentApi({
+    required int bookingId,
+    required bool useWallet,
+  }) async {
+    try {
+      final requestBody = {
+        'booking_id': bookingId,
+        'use_wallet': useWallet,
+      };
+      debugPrint("Request Body: $requestBody");
+
+      final response = await httpService.post(
+        url: '/initiate_final_booking_payment',
+        data: requestBody,
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          
+          // Special handling for 400 response that contains successful data
+          // This happens when payment is already created
+          if (failure.errorCode == 400) {
+            try {
+              // Try to extract response data from the failure message
+              // The failure message might contain the response body
+              final failureMessage = failure.message ?? '';
+              
+              // Look for JSON data in the failure message
+              if (failureMessage.contains('{') && failureMessage.contains('}')) {
+                final startIndex = failureMessage.indexOf('{');
+                final endIndex = failureMessage.lastIndexOf('}');
+                
+                if (startIndex != -1 && endIndex != -1) {
+                  final jsonString = failureMessage.substring(startIndex, endIndex + 1);
+                  final responseData = json.decode(jsonString) as Map<String, dynamic>;
+                  
+                  // Check if this is a successful response despite 400 status
+                  if (responseData['success'] == true) {
+                    debugPrint('Extracted successful data from 400 response: $responseData');
+                    
+                    final successStatus = responseData['success'] ?? false;
+                    final message = responseData['data'] ?? responseData['message'] ?? '';
+                    final order = responseData['order'];
+                    final amount = responseData['amount'];
+                    final paymentMethod = responseData['payment_method'];
+
+                    return Right({
+                      'success': successStatus,
+                      'data': message,
+                      'order': order,
+                      'amount': amount,
+                      'payment_method': paymentMethod,
+                    });
+                  }
+                }
+              }
+            } catch (parseError) {
+              debugPrint('Error parsing 400 response data: $parseError');
+            }
+          }
+          
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            // Handle the actual API response format
+            final successStatus = success.data['success'] ?? false;
+            final message = success.data['data'] ?? success.data['message'] ?? '';
+            final order = success.data['order'];
+            final amount = success.data['amount'];
+            final paymentMethod = success.data['payment_method'];
+
+            return Right({
+              'success': successStatus,
+              'data': message,
+              'order': order,
+              'amount': amount,
+              'payment_method': paymentMethod,
+            });
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred during final payment: $e', 500));
     }
   }
 

@@ -30,6 +30,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 // Add these imports for reschedule functionality
 import '../../../../task/providers/booking_notifier.dart';
 import '../../../../task/widgets/sub_widget/task_schedule_widget.dart';
+import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/payment_summary_page.dart';
 
 @RoutePage()
 class BookingDetailsPage extends ConsumerStatefulWidget {
@@ -197,6 +198,42 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: PaymentDetailsCard(data: data),
+                                ),
+                                verticalSpaceRegular,
+                                InkWell(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => PaymentSummaryPage(
+                                          bookingId: widget.bookingId,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    padding:
+                                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          "View Payment Summary",
+                                          style: appTextTheme.titleSmall
+                                              ?.copyWith(color: Colors.white),
+                                        ),
+                                        const Icon(
+                                          Icons.arrow_forward_ios,
+                                          color: Colors.white,
+                                          size: 16,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                                 verticalSpaceMedium,
                                 Column(
@@ -517,109 +554,85 @@ class AdditionalAddonsVerification extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Check if there's a payment action required
-    final hasPaymentAction =
-        actions.any((action) => action.actionType == 'payment_required');
-
-    // Check if there are any pending payments based on action status
-    final isPaymentPending =
-        hasPaymentAction && actions.any((action) => action.status == 'pending');
-
-    final hasOtpPending = actions.any((action) =>
-        action.actionType == 'otp_verification_pending' &&
-        action.status == 'pending');
-
     final addonOtp = ref.watch(addonVerificationOtpProvider(bookingId));
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      decoration: BoxDecoration(
-        color: const Color(0XFFF2F2F2),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Text(
-            "Pending: Action Required",
-            style: appTextTheme.titleSmall,
-          ),
-          verticalSpaceMedium,
 
-          // Payment section
-          InkWell(
-            onTap: isPaymentPending
-                ? () {
-                    // Navigate to PostAddonPaymentPage
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => PostAddonPaymentPage(
-                                  bookingId: bookingId,
-                                )));
-                  }
-                : null,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Center(
-                child: Text(
-                  isPaymentPending
-                      ? "Make Payment for addons"
-                      : "Payment Completed",
-                  style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
-                ),
-              ),
-            ),
+    return addonOtp.when(
+      data: (otp) {
+        if (otp?.status == 'used') {
+          return const SizedBox.shrink();
+        }
+        
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          decoration: BoxDecoration(
+            color: const Color(0XFFF2F2F2),
+            borderRadius: BorderRadius.circular(12),
           ),
-
-          if (hasOtpPending) ...[
-            verticalSpaceRegular,
-            // OTP verification section
-            InkWell(
-              onTap: () {
-                // OTP verification functionality can be added here
-              },
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Verification Code for addons",
-                      style: appTextTheme.titleSmall
-                          ?.copyWith(color: Colors.white),
-                    ),
-                    addonOtp.when(
-                      data: (otp) {
-                        if (otp != null && !isPaymentPending) {
-                          return Text(
-                            otp.otp,
-                            style: appTextTheme.titleSmall
-                                ?.copyWith(color: Colors.white),
-                          );
-                        }
-                        return const Icon(Icons.lock_outline,
-                            color: Colors.white);
+          child: Column(
+            children: [
+              Text(
+                "New Added Addon List",
+                style: appTextTheme.titleSmall,
+              ),
+              verticalSpaceMedium,
+              InkWell(
+                onTap:  () {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => PostAddonPaymentPage(
+                                      bookingId: bookingId,
+                                    )));
                       },
-                      loading: () =>
-                          const Icon(Icons.lock_outline, color: Colors.white),
-                      error: (error, stack) =>
-                          const Icon(Icons.lock_outline, color: Colors.white),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Center(
+                    child: Text(
+                           "View new added addons",
+                      style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ],
-        ],
-      ),
+              verticalSpaceRegular,
+              InkWell(
+                onTap: () {
+                  // OTP verification functionality can be added here
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "Verification Code for addons",
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: Colors.white),
+                      ),
+                      Text(
+                        otp?.otp ?? 'N/A',
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (error, stack) => const SizedBox.shrink(),
     );
   }
 }
