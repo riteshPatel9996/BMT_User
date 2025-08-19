@@ -19,6 +19,7 @@ import '../../../../../core/widgets/loader.dart';
 import '../../../../service/web_widgets/bmt_assurance.dart';
 import '../../../provider/booking_otp_provider.dart';
 import '../../../provider/get_user_service_bookings_provider.dart';
+import '../../../provider/post_booking_addons_pricing.dart';
 import '../../../widgets/booking_details_widgets/booking_information_card.dart';
 import '../../../widgets/booking_details_widgets/payment_details_card.dart';
 import '../../../widgets/booking_details_widgets/service_listing_card.dart';
@@ -558,7 +559,12 @@ class AdditionalAddonsVerification extends ConsumerWidget {
 
     return addonOtp.when(
       data: (otp) {
+        // Invalidate pricing provider when OTP is used to refresh payment summary
         if (otp?.status == 'used') {
+          // Use Future.microtask to avoid calling invalidate during build
+          Future.microtask(() {
+            ref.invalidate(fetchPostBookingPriceProvider(bookingId));
+          });
           return const SizedBox.shrink();
         }
         

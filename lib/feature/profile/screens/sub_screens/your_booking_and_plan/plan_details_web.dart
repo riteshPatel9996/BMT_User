@@ -18,7 +18,7 @@ import '../../../widgets/contact_details_widget.dart';
 import '../../web_profile_card/booking_details_web.dart';
 import '../../web_profile_card/widgets/profile_sub_header_widget.dart';
 
-
+@RoutePage()
 class PlanDetailsWebPage extends ConsumerWidget {
   const PlanDetailsWebPage({super.key, required this.userPackage});
   final UserPackage userPackage;

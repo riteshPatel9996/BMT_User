@@ -13,6 +13,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_note_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart';
+import 'package:bookmytask/feature/task/models/slot_availability_model.dart';
 import 'package:bookmytask/feature/task/models/tag.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/supabase_task_repository.dart';
@@ -144,5 +145,12 @@ abstract class TaskRepository {
 
   Future<Either<Failure, List<AddOnModel>>> getAddonsApi({
     required int serviceId,
+  });
+
+  Future<Either<Failure, SlotAvailabilityResponse>> getTaskmanAvailability({
+    required String pincode,
+    required String date,
+    required List<int> serviceIds,
+    required String timezone,
   });
 }

@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/task/models/razorpay_order_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
@@ -101,7 +102,7 @@ class BookingModel {
       'address_id': addressId,
       'pricing_breakdown': pricingBreakdown.toJson(),
       'soft_delete': softDelete,
-      'schedule_slot': scheduleSlot?.toUtc().toIso8601String(),
+      'schedule_slot': AppUtils.formatScheduleDateTime(scheduleSlot!),
       'note': note,
       'name': name,
       'phone': phone,

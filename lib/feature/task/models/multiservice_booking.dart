@@ -1,4 +1,5 @@
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import '../../../core/utility/app_utiles.dart';
 
 class MultipleServiceBookingModel {
   final List<ServiceItem> serviceItems;
@@ -7,7 +8,7 @@ class MultipleServiceBookingModel {
   final String? phone;
   final int? addressId;
   final DateTime? scheduleSlot;
-  final int? assignedTaskman;
+  // final int? assignedTaskman;
   final BreakDownPrice pricingBreakdown;
   final int? questionOptionId;
   final List<dynamic>? addons;
@@ -23,7 +24,7 @@ class MultipleServiceBookingModel {
     this.phone,
     this.addressId,
     this.scheduleSlot,
-    this.assignedTaskman,
+    // this.assignedTaskman,
     required this.pricingBreakdown,
     this.questionOptionId,
     this.addons,
@@ -40,8 +41,8 @@ class MultipleServiceBookingModel {
       "name": name,
       "phone": phone,
       "address_id": addressId,
-      "schedule_slot": scheduleSlot?.toUtc().toIso8601String(),
-      "assigned_taskman": assignedTaskman,
+      "schedule_slot": AppUtils.formatScheduleSlot(scheduleSlot),
+      // "assigned_taskman": assignedTaskman,
       "breakdown": pricingBreakdown.toJson(),
       "question_option_id": questionOptionId,
       "addons": addons ?? [],

@@ -1,22 +1,24 @@
 import 'dart:developer';
 import 'dart:convert'; // Added for json.decode
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/model/post_booking_addons_pricing_model.dart';
 import 'package:bookmytask/feature/profile/model/reschedule_booking_model.dart';
+import 'package:bookmytask/feature/task/models/addons_model.dart';
+import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/feature/task/models/faq_model.dart';
+import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
 import 'package:bookmytask/feature/task/models/multiservice_booking.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/models/razorpay_order_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart';
+import 'package:bookmytask/feature/task/models/slot_availability_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:bookmytask/core/exceptions/failure.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
-import 'package:bookmytask/feature/task/models/booking_model.dart';
-import 'package:bookmytask/feature/task/models/faq_model.dart';
-import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_note_model.dart';
-import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart';
 import 'package:bookmytask/feature/task/models/tag.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:dartz/dartz.dart';
@@ -379,21 +381,7 @@ class TaskRepositoryImpl implements TaskRepository {
     BookingModel? booking,
   }) async {
     try {
-      final requestBody = {
-        'service_id': booking?.serviceId,
-        'note': booking?.note,
-        'name': booking?.name,
-        'phone': booking?.phone,
-        'address_id': booking?.addressId,
-        'schedule_slot': booking?.scheduleSlot?.toUtc().toIso8601String(),
-        'breakdown': booking?.pricingBreakdown.toJson(),
-        'question_option_id': booking?.questionOptionId,
-        'assigned_taskman': booking?.assignedTaskman ?? 1,
-        'addon_ids': booking?.addonIds ?? [],
-        'package_booking_id': booking?.packageBookingId,
-        'package_id': booking?.packageId,
-        "category_id": booking?.categoryId
-      };
+      final requestBody = booking?.toJson() ?? {};
       debugPrint("Request Body: $requestBody");
 
       final response = await httpService.post(
@@ -440,11 +428,26 @@ class TaskRepositoryImpl implements TaskRepository {
       );
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('API Error: ${failure.message}');
+          
+          // Check if this is a slot availability error
+          if (failure.message != null && failure.message!.contains('No availability at')) {
+            // Extract error message and available slots
+            final errorMessage = failure.message!;
+            debugPrint('Slot availability error detected in repository: $errorMessage');
+            
+            // Return the failure with the slot availability error message
+            return Left(Failure(
+              errorMessage,
+              failure.errorCode ?? 400,
+            ));
+          }
+          
+          debugPrint('Regular error, not slot availability related');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null) {
             final bookingId = success.data['booking']?['id'] ?? 0;
@@ -897,7 +900,7 @@ class TaskRepositoryImpl implements TaskRepository {
         url: '/reschedule_booking',
         data: {
           'booking_id': bookingId,
-          'new_schedule_slot': newScheduleSlot.toUtc().toIso8601String(),
+          'new_schedule_slot': AppUtils.formatScheduleDateTime(newScheduleSlot),
         },
       );
 
@@ -1180,4 +1183,46 @@ class TaskRepositoryImpl implements TaskRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, SlotAvailabilityResponse>> getTaskmanAvailability({
+    required String pincode,
+    required String date,
+    required List<int> serviceIds,
+    required String timezone,
+  }) async {
+    try {
+      final requestBody = {
+        'pincode': pincode,
+        'date': date,
+        'service_ids': serviceIds,
+        'timezone': timezone,
+      };
+
+      debugPrint("Taskman availability request: $requestBody");
+
+      final response = await httpService.post(
+        url: '/get_taskman_availability',
+        data: requestBody,
+      );
+
+      return response.fold(
+        (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+        (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            final slotAvailabilityResponse = SlotAvailabilityResponse.fromJson(success.data);
+            debugPrint('Parsed slot availability successfully');
+            return Right(slotAvailabilityResponse);
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred while fetching taskman availability: $e', 500));
+    }
+  }
 }

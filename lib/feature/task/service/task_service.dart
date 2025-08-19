@@ -400,7 +400,13 @@ class TaskService {
 
         final packageData = packageResult.fold(
           (failure) {
-            _showToast('Package booking failed: ${failure.message}');
+            // Check if this is a slot availability error
+            if (failure.message != null && failure.message!.contains('No availability at')) {
+              // Show a more user-friendly error message for slot availability
+              _showSlotAvailabilityError(failure.message!);
+            } else {
+              _showToast('Package booking failed: ${failure.message}');
+            }
             return null;
           },
           (data) {
@@ -426,7 +432,7 @@ class TaskService {
             bookingData: bookingData,
             name: name,
             phone: phone,
-            addressId: addressId,
+            addressId:  0,//0 for now testing //addressId
             packageBookingId: packageBookingId,
             payNow: payNow, // Pass the payNow parameter
             useWallet: useWallet, // Pass the useWallet parameter
@@ -439,7 +445,19 @@ class TaskService {
 
           final result = bookingResult.fold(
             (failure) {
-              _showToast('Booking failed: ${failure.message}');
+              // Debug logging to see what error we're getting
+              debugPrint('Booking error received: ${failure.message}');
+              debugPrint('Error code: ${failure.errorCode}');
+              
+              // Check if this is a slot availability error
+              if (failure.message != null && failure.message!.contains('No availability at')) {
+                debugPrint('Slot availability error detected!');
+                // Show a more user-friendly error message for slot availability
+                _showSlotAvailabilityError(failure.message!);
+              } else {
+                debugPrint('Regular booking error, showing generic message');
+                _showToast('Booking failed: ${failure.message}');
+              }
               return null;
             },
             (data) {
@@ -785,11 +803,38 @@ class TaskService {
         fontSize: 16.0);
   }
 
+  /// Handles slot availability errors from the API
+  void _showSlotAvailabilityError(String message) {
+    String userMessage = 'Selected time slot is not available.';
+    String availableSlots = '';
+    
+    if (message.contains('Available slots:')) {
+      try {
+        final availableSlotsStart = message.indexOf('Available slots:');
+        if (availableSlotsStart != -1) {
+          availableSlots = message.substring(availableSlotsStart + 16).trim();
+          userMessage = 'Selected time slot is not available. Available slots: $availableSlots';
+        }
+      } catch (e) {
+        debugPrint('Error parsing available slots: $e');
+      }
+    }
+    
+    _showToast(userMessage);
+    
+    if (availableSlots.isNotEmpty) {
+      _showSlotAvailabilityDialog(availableSlots);
+    }
+  }
+  
+  void _showSlotAvailabilityDialog(String availableSlots) {
+    debugPrint('Available slots for user: $availableSlots');
+  }
+
   void dispose() {
     _razorpay.clear();
   }
 
-  // Use the consolidated function for addon payments
   void processAddonPayment({required String orderId}) {
     _openRazorpayCheckout(
       orderId: orderId,
@@ -874,7 +919,6 @@ class TaskService {
       phone: phone,
       addressId: addressId,
       scheduleSlot: bookingData.taskSchedule,
-      assignedTaskman: 1,
       pricingBreakdown: bookingData.priceBreakdown!,
       questionOptionId: null, // This is for the overall booking, not individual services
       addons: allAddons,

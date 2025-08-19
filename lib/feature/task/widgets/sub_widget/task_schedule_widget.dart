@@ -1,12 +1,13 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/task/models/slot_availability_model.dart';
+import 'package:bookmytask/feature/task/providers/slot_availability_provider.dart';
+import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../providers/booking_notifier.dart';
@@ -14,7 +15,6 @@ import '../../repositories/task_repository.dart';
 import '../../providers/fetch_booking_confirmed.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'dart:math';
 
 class TaskScheduleModelSheet extends StatefulWidget {
   const TaskScheduleModelSheet({
@@ -36,10 +36,11 @@ class _TaskScheduleModelSheetState extends State<TaskScheduleModelSheet> {
   final DraggableScrollableController _controller =
       DraggableScrollableController();
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
-    _controller.dispose();
+    _isLoadingNotifier.dispose();
     super.dispose();
   }
 
@@ -131,13 +132,20 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
   late int selectedDateIndex;
   late int selectedTimeIndex;
   late List<bool> timeSlotEnabled;
+  late List<bool> timeSlotAvailable; // New: track availability from API
 
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _isCheckingAvailability = ValueNotifier<bool>(false); // New: track availability check
 
   @override
   void initState() {
     super.initState();
     _initializeSelections();
+    
+    // Delay the availability check to avoid build-time conflicts
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkSlotAvailability();
+    });
   }
 
   void _initializeSelections() {
@@ -161,6 +169,9 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
       selectedDateIndex = 0;
       selectedTimeIndex = -1;
     }
+    
+    // Initialize timeSlotAvailable first before calling _updateTimeSlotStates
+    timeSlotAvailable = List.filled(timeSlots.length, true);
     timeSlotEnabled = _updateTimeSlotStates();
   }
 
@@ -238,8 +249,11 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
       }
     }
 
-    // If the selected time is no longer enabled, reset it
-    if (selectedTimeIndex >= 0 && !enabled[selectedTimeIndex]) {
+    // If the selected time is no longer enabled or available, reset it
+    if (selectedTimeIndex >= 0 && 
+        selectedTimeIndex < enabled.length && 
+        (!enabled[selectedTimeIndex] || 
+         (timeSlotAvailable.length > selectedTimeIndex && !timeSlotAvailable[selectedTimeIndex]))) {
       selectedTimeIndex = -1;
     }
 
@@ -247,18 +261,139 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
   }
 
   void _onDateSelected(int index) {
+    if (index == selectedDateIndex) return; // Prevent unnecessary updates
+    
     setState(() {
       selectedDateIndex = index;
       timeSlotEnabled = _updateTimeSlotStates();
     });
+    
+    // Check availability for the new selected date
+    _checkSlotAvailability();
   }
 
   void _onTimeSelected(int index) {
-    if (timeSlotEnabled[index]) {
+    if (index >= 0 && 
+        index < timeSlotEnabled.length && 
+        index < timeSlotAvailable.length &&
+        timeSlotEnabled[index] && 
+        timeSlotAvailable[index]) {
       setState(() {
         selectedTimeIndex = index;
       });
     }
+  }
+
+  // New method: Check slot availability from API
+  Future<void> _checkSlotAvailability() async {
+    if (!mounted) return; // Prevent calling setState if widget is disposed
+    
+    // Prevent multiple simultaneous API calls
+    if (_isCheckingAvailability.value) return;
+    
+    _isCheckingAvailability.value = true;
+    
+    try {
+      final cartItems = ref.read(cartProvider);
+      if (cartItems.isEmpty) {
+        return;
+      }
+
+      // Get service IDs from cart items
+      final serviceIds = cartItems.map((item) => item.service.id).where((id) => id != null).cast<int>().toList();
+      if (serviceIds.isEmpty) {
+        return;
+      }
+
+      // Get address from booking data (not used for pincode temporarily)
+      // final bookingData = ref.read(bookingProvider);
+      // final address = bookingData.address;
+      // if (address?.pincode == null) {
+      //   debugPrint('No address or pincode found; proceeding with hardcoded pincode 400050');
+      // }
+
+      // Format date for API
+      final selectedDate = dates[selectedDateIndex];
+      final formattedDate = DateFormat('yyyy-MM-dd').format(selectedDate);
+
+      // Check availability with hardcoded pincode
+      final availabilityParams = {
+        'pincode': '400050',
+        'date': formattedDate,
+        'service_ids': serviceIds,
+        'timezone': 'Asia/Kolkata',
+      };
+
+      final availabilityResult = await ref.read(slotAvailabilityProvider(availabilityParams).future);
+      
+      if (mounted && availabilityResult != null && availabilityResult.data?.timeSlots != null) {
+        setState(() {
+          timeSlotAvailable = _updateSlotAvailability(availabilityResult.data!.timeSlots!);
+        });
+      } else {
+        // Set all slots as available if API doesn't return data
+        if (mounted) {
+          setState(() {
+            timeSlotAvailable = List.filled(timeSlots.length, true);
+          });
+        }
+      }
+    } catch (e) {
+      // If API fails, assume all slots are available
+      if (mounted) {
+        setState(() {
+          timeSlotAvailable = List.filled(timeSlots.length, true);
+        });
+      }
+    } finally {
+      if (mounted) {
+        _isCheckingAvailability.value = false;
+      }
+    }
+  }
+
+  // New method: Update slot availability based on API response
+  List<bool> _updateSlotAvailability(List<TimeSlot> apiTimeSlots) {
+    final availability = List<bool>.filled(timeSlots.length, true);
+    
+    for (int i = 0; i < timeSlots.length; i++) {
+      final slot = timeSlots[i];
+      
+      // Find matching slot in API response
+      final apiSlot = apiTimeSlots.firstWhere(
+        (apiSlot) => _isTimeSlotMatching(slot, apiSlot.time ?? ''),
+        orElse: () => TimeSlot(),
+      );
+      
+      // Update availability
+      availability[i] = apiSlot.available ?? true;
+    }
+    
+    return availability;
+  }
+
+  // New method: Check if time slots match
+  bool _isTimeSlotMatching(String displayTime, String apiTime) {
+    // Convert display time (e.g., "09:00 AM") to 24-hour format for comparison
+    final timeParts = displayTime.split(' ');
+    final timeComponents = timeParts[0].split(':');
+    
+    int hour = int.parse(timeComponents[0]);
+    int minute = int.parse(timeComponents[1]);
+    final isPm = timeParts[1] == 'PM';
+    
+    // Convert to 24-hour format
+    if (isPm && hour != 12) {
+      hour += 12;
+    } else if (!isPm && hour == 12) {
+      hour = 0;
+    }
+    
+    final formattedHour = hour.toString().padLeft(2, '0');
+    final formattedMinute = minute.toString().padLeft(2, '0');
+    final convertedTime = '$formattedHour:$formattedMinute';
+    
+    return convertedTime == apiTime;
   }
 
   Future<void> _onProceed() async {
@@ -291,7 +426,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
       hour,
       minute,
     );
-
+    
     // If in reschedule mode, handle reschedule API call
     if (widget.isRescheduling) {
       _isLoadingNotifier.value = true;
@@ -501,6 +636,38 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                           color: AppColors.primary,
                         ),
                       ),
+                      // Show loading indicator when checking availability
+                      ValueListenableBuilder<bool>(
+                        valueListenable: _isCheckingAvailability,
+                        builder: (context, isChecking, _) {
+                          if (isChecking) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Row(
+                                children: [
+                                  const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                  horizontalSpaceSmall,
+                                  Text(
+                                    'Checking slot availability...',
+                                    style: appTextTheme.bodySmall?.copyWith(
+                                      color: AppColors.secondary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
                       verticalSpaceMedium,
                       Container(
                         constraints: BoxConstraints(
@@ -519,35 +686,43 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                           itemCount: timeSlots.length,
                           itemBuilder: (context, index) {
                             final isEnabled = timeSlotEnabled[index];
+                            final isAvailable = timeSlotAvailable[index];
                             final isSelected = index == selectedTimeIndex;
-                            return InkWell(
-                              onTap: isEnabled
-                                  ? () => _onTimeSelected(index)
-                                  : null,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? AppColors.primary
-                                        : const Color(0xFFEBEBEB),
+                            final canSelect = isEnabled && isAvailable;
+                            
+                            return Tooltip(
+                              message: !isAvailable 
+                                  ? 'This slot is not available or already booked. Please choose a different time.'
+                                  : '',
+                              child: InkWell(
+                                onTap: canSelect
+                                    ? () => _onTimeSelected(index)
+                                    : null,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? AppColors.primary
+                                          : const Color(0xFFEBEBEB),
+                                    ),
+                                    color: !canSelect
+                                        ? Colors.grey.withOpacity(0.3)
+                                        : isSelected
+                                            ? AppColors.primary.withOpacity(0.1)
+                                            : Colors.white,
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
-                                  color: !isEnabled
-                                      ? Colors.grey.withOpacity(0.3)
-                                      : isSelected
-                                          ? AppColors.primary.withOpacity(0.1)
-                                          : Colors.white,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    timeSlots[index],
-                                    style: appTextTheme.titleSmall?.copyWith(
-                                      color: !isEnabled
-                                          ? Colors.grey.withOpacity(0.7)
-                                          : isSelected
-                                              ? AppColors.primary
-                                              : Colors.black54,
-                                      fontSize: 14,
+                                  child: Center(
+                                    child: Text(
+                                      timeSlots[index],
+                                      style: appTextTheme.titleSmall?.copyWith(
+                                        color: !canSelect
+                                            ? Colors.grey.withOpacity(0.7)
+                                            : isSelected
+                                                ? AppColors.primary
+                                                : Colors.black54,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -580,7 +755,10 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
-                      onPressed: (selectedTimeIndex >= 0 && !isLoading)
+                      onPressed: (selectedTimeIndex >= 0 && 
+                                  selectedTimeIndex < timeSlotAvailable.length &&
+                                  timeSlotAvailable[selectedTimeIndex] && 
+                                  !isLoading)
                           ? _onProceed
                           : null,
                       child: isLoading
@@ -638,13 +816,27 @@ class _TaskScheduleWebContentState
   late int selectedDateIndex;
   late int selectedTimeIndex;
   late List<bool> timeSlotEnabled;
+  late List<bool> timeSlotAvailable; // New: track availability from API
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> _isCheckingAvailability = ValueNotifier<bool>(false); // New: track availability check
   int? _animatingDateIndex;
+
+  @override
+  void dispose() {
+    _isLoadingNotifier.dispose();
+    _isCheckingAvailability.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
     _initializeSelections();
+    
+    // Delay the availability check to avoid build-time conflicts
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkSlotAvailability();
+    });
   }
 
   void _initializeSelections() {
@@ -668,6 +860,9 @@ class _TaskScheduleWebContentState
       selectedDateIndex = 0;
       selectedTimeIndex = -1;
     }
+    
+    // Initialize timeSlotAvailable first before calling _updateTimeSlotStates
+    timeSlotAvailable = List.filled(timeSlots.length, true);
     timeSlotEnabled = _updateTimeSlotStates();
   }
 
@@ -733,8 +928,11 @@ class _TaskScheduleWebContentState
       }
     }
 
-    // If the selected time is no longer enabled, reset it
-    if (selectedTimeIndex >= 0 && !enabled[selectedTimeIndex]) {
+    // If the selected time is no longer enabled or available, reset it
+    if (selectedTimeIndex >= 0 && 
+        selectedTimeIndex < enabled.length && 
+        (!enabled[selectedTimeIndex] || 
+         (timeSlotAvailable.length > selectedTimeIndex && !timeSlotAvailable[selectedTimeIndex]))) {
       selectedTimeIndex = -1;
     }
 
@@ -758,11 +956,16 @@ class _TaskScheduleWebContentState
   }
 
   void _onDateSelected(int index) {
+    if (index == selectedDateIndex) return; // Prevent unnecessary updates
+    
     setState(() {
       _animatingDateIndex = index;
       selectedDateIndex = index;
       timeSlotEnabled = _updateTimeSlotStates();
     });
+    
+    // Check availability for the new selected date
+    _checkSlotAvailability();
     
     Future.delayed(const Duration(milliseconds: 300), () {
       if (mounted) {
@@ -774,15 +977,140 @@ class _TaskScheduleWebContentState
   }
 
   void _onTimeSelected(int index) {
-    if (timeSlotEnabled[index]) {
+    if (index >= 0 && 
+        index < timeSlotEnabled.length && 
+        index < timeSlotAvailable.length &&
+        timeSlotEnabled[index] && 
+        timeSlotAvailable[index]) {
       setState(() {
         selectedTimeIndex = index;
       });
     }
   }
 
+  // New method: Check slot availability from API
+  Future<void> _checkSlotAvailability() async {
+    if (!mounted) return; // Prevent calling setState if widget is disposed
+    
+    // Prevent multiple simultaneous API calls
+    if (_isCheckingAvailability.value) return;
+    
+    _isCheckingAvailability.value = true;
+    
+    try {
+      final cartItems = ref.read(cartProvider);
+      if (cartItems.isEmpty) {
+        return;
+      }
+
+      // Get service IDs from cart items
+      final serviceIds = cartItems.map((item) => item.service.id).where((id) => id != null).cast<int>().toList();
+      if (serviceIds.isEmpty) {
+        return;
+      }
+
+      // Get address from booking data
+      final bookingData = ref.read(bookingProvider);
+      final address = bookingData.address;
+      if (address?.pincode == null) {
+        // Don't return here, just set all slots as available
+        if (mounted) {
+          setState(() {
+            timeSlotAvailable = List.filled(timeSlots.length, true);
+          });
+        }
+        return;
+      }
+
+      // Format date for API
+      final selectedDate = dates[selectedDateIndex];
+      final formattedDate = DateFormat('yyyy-MM-dd').format(selectedDate);
+
+      // Check availability
+      final availabilityParams = {
+        'pincode': address?.pincode ?? '400050', // Use hardcoded pincode as fallback
+        'date': formattedDate,
+        'service_ids': serviceIds,
+        'timezone': 'Asia/Kolkata',
+      };
+
+      final availabilityResult = await ref.read(slotAvailabilityProvider(availabilityParams).future);
+      
+      if (mounted && availabilityResult != null && availabilityResult.data?.timeSlots != null) {
+        setState(() {
+          timeSlotAvailable = _updateSlotAvailability(availabilityResult.data!.timeSlots!);
+        });
+      } else {
+        // Set all slots as available if API doesn't return data
+        if (mounted) {
+          setState(() {
+            timeSlotAvailable = List.filled(timeSlots.length, true);
+          });
+        }
+      }
+    } catch (e) {
+      // If API fails, assume all slots are available
+      if (mounted) {
+        setState(() {
+          timeSlotAvailable = List.filled(timeSlots.length, true);
+        });
+      }
+    } finally {
+      if (mounted) {
+        _isCheckingAvailability.value = false;
+      }
+    }
+  }
+
+  // New method: Update slot availability based on API response
+  List<bool> _updateSlotAvailability(List<TimeSlot> apiTimeSlots) {
+    final availability = List<bool>.filled(timeSlots.length, true);
+    
+    for (int i = 0; i < timeSlots.length; i++) {
+      final slot = timeSlots[i];
+      
+      // Find matching slot in API response
+      final apiSlot = apiTimeSlots.firstWhere(
+        (apiSlot) => _isTimeSlotMatching(slot, apiSlot.time ?? ''),
+        orElse: () => TimeSlot(),
+      );
+      
+      // Update availability
+      availability[i] = apiSlot.available ?? true;
+    }
+    
+    return availability;
+  }
+
+  // New method: Check if time slots match
+  bool _isTimeSlotMatching(String displayTime, String apiTime) {
+    // Convert display time (e.g., "9:00 AM") to 24-hour format for comparison
+    final timeParts = displayTime.split(' ');
+    final timeComponents = timeParts[0].split(':');
+    
+    int hour = int.parse(timeComponents[0]);
+    int minute = int.parse(timeComponents[1]);
+    final isPm = timeParts[1] == 'PM';
+    
+    // Convert to 24-hour format
+    if (isPm && hour != 12) {
+      hour += 12;
+    } else if (!isPm && hour == 12) {
+      hour = 0;
+    }
+    
+    final formattedHour = hour.toString().padLeft(2, '0');
+    final formattedMinute = minute.toString().padLeft(2, '0');
+    final convertedTime = '$formattedHour:$formattedMinute';
+    
+    return convertedTime == apiTime;
+  }
+
   Future<void> _onProceed() async {
-    if (selectedTimeIndex < 0) return;
+    if (selectedTimeIndex < 0 || 
+        selectedTimeIndex >= timeSlots.length ||
+        selectedTimeIndex >= timeSlotAvailable.length ||
+        !timeSlotAvailable[selectedTimeIndex]) return;
 
     final selectedTime = timeSlots[selectedTimeIndex];
     final selectedDate = dates[selectedDateIndex];
@@ -802,14 +1130,16 @@ class _TaskScheduleWebContentState
     }
 
     // Create DateTime with the correct time
+    final now = DateTime.now();
     final scheduledDateTime = DateTime(
       selectedDate.year,
       selectedDate.month,
       selectedDate.day,
       hour,
       minute,
-    );
-
+    ).toLocal(); // Ensure it's in local timezone
+    
+    // If in reschedule mode, handle reschedule API call
     if (widget.isRescheduling) {
       _isLoadingNotifier.value = true;
 
@@ -1025,6 +1355,38 @@ class _TaskScheduleWebContentState
           style: appTextTheme.displayMedium
               ?.copyWith(color: AppColors.primary, fontSize: 24),
         ),
+        // Show loading indicator when checking availability
+        ValueListenableBuilder<bool>(
+          valueListenable: _isCheckingAvailability,
+          builder: (context, isChecking, _) {
+            if (isChecking) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    horizontalSpaceSmall,
+                    Text(
+                      'Checking slot availability...',
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: AppColors.secondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          },
+        ),
         verticalSpaceMedium,
         Expanded(
           child: SingleChildScrollView(
@@ -1040,36 +1402,44 @@ class _TaskScheduleWebContentState
               itemCount: timeSlots.length,
               itemBuilder: (context, index) {
                 final isEnabled = timeSlotEnabled[index];
+                final isAvailable = timeSlotAvailable[index];
                 final isSelected = index == selectedTimeIndex;
-                return InkWell(
-                  onTap: isEnabled ? () => _onTimeSelected(index) : null,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: isSelected
-                            ? AppColors.primary
-                            : const Color(0xFFEBEBEB),
-                        width: 1,
+                final canSelect = isEnabled && isAvailable;
+                
+                return Tooltip(
+                  message: !isAvailable 
+                      ? 'This slot is not available or already booked. Please choose a different time.'
+                      : '',
+                  child: InkWell(
+                    onTap: canSelect ? () => _onTimeSelected(index) : null,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.primary
+                              : const Color(0xFFEBEBEB),
+                          width: 1,
+                        ),
+                        color: !canSelect
+                            ? const Color(0xFFF5F5F5)
+                            : isSelected
+                                ? AppColors.primary.withOpacity(0.1)
+                                : Colors.white,
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      color: !isEnabled
-                          ? const Color(0xFFF5F5F5)
-                          : isSelected
-                              ? AppColors.primary.withOpacity(0.1)
-                              : Colors.white,
-                      borderRadius: BorderRadius.circular(8),
+                      child: Center(
+                          child: Text(timeSlots[index],
+                              style: appTextTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                                color: !canSelect
+                                    ? Colors.grey.withOpacity(0.7)
+                                    : isSelected
+                                        ? AppColors.primary
+                                        : AppColors.secondary,
+                              ))),
                     ),
-                    child: Center(
-                        child: Text(timeSlots[index],
-                            style: appTextTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                              color: !isEnabled
-                                  ? Colors.grey.withOpacity(0.7)
-                                  : isSelected
-                                      ? AppColors.primary
-                                      : AppColors.secondary,
-                            ))),
                   ),
                 );
               },
@@ -1091,7 +1461,10 @@ class _TaskScheduleWebContentState
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 onPressed:
-                    (selectedTimeIndex >= 0 && !isLoading) ? _onProceed : null,
+                    (selectedTimeIndex >= 0 && 
+                     selectedTimeIndex < timeSlotAvailable.length &&
+                     timeSlotAvailable[selectedTimeIndex] && 
+                     !isLoading) ? _onProceed : null,
                 child: isLoading
                     ? const SizedBox(
                         height: 20,
