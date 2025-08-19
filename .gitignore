@@ -1,7 +1,10 @@
+
+.fvm/
 .dart_tool/
+build/
 .idea/
 .vscode/
 .flutter-plugins-dependencies
 .flutter-plugins
 .DS_Store
-build/
+.env
