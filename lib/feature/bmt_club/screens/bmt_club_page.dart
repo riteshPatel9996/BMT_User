@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
@@ -12,13 +13,19 @@ import '../../home/widgets/web_footer_section.dart';
 import '../web_widgets/bmt_club_body_web.dart';
 import '../widgets/benefits_list.dart';
 import '../widgets/club_header.dart';
+import '../provider/plan_metadata_provider.dart';
+import '../provider/user_details_provider.dart';
+import '../provider/loading_provider.dart';
+import '../service/bmt_club_service.dart';
 
 @RoutePage()
-class BmtClubPage extends StatelessWidget {
+class BmtClubPage extends ConsumerWidget {
   const BmtClubPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final planMetaData = ref.watch(planMetadataProvider);
+    final userDetails = ref.watch(userDetailsProvider);
 
     return kIsWeb
         ? Scaffold(
@@ -145,8 +152,8 @@ class BmtClubPage extends StatelessWidget {
                               ),
                             ),
                             verticalSpaceLargest,
-                          Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 16),
+                          const Padding(
+  padding: EdgeInsets.symmetric(horizontal: 16),
   child: Column(
     children: [
       // Row 1
@@ -160,7 +167,7 @@ class BmtClubPage extends StatelessWidget {
                 iconPath: SvgPaths.gradientConcierge,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: AdditionalBenefit(
                 title: 'Special Offers',
@@ -172,7 +179,7 @@ class BmtClubPage extends StatelessWidget {
         ),
       ),
       
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       
       // Row 2
       IntrinsicHeight(
@@ -185,7 +192,7 @@ class BmtClubPage extends StatelessWidget {
                 iconPath: SvgPaths.gradientBookmark,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: AdditionalBenefit(
                 title: 'Exclusive Services',
@@ -197,7 +204,7 @@ class BmtClubPage extends StatelessWidget {
         ),
       ),
       
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       
       // Row 3
       IntrinsicHeight(
@@ -210,7 +217,7 @@ class BmtClubPage extends StatelessWidget {
                 iconPath: SvgPaths.gradientStars,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: AdditionalBenefit(
                 title: 'Exclusive Coupons',
@@ -382,96 +389,206 @@ class BmtClubPage extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: Column(
-                          children: [
-                            Text(
-                              " 🎉  Flat 80% off  🎉 ",
-                              style: appTextTheme.bodyMedium
-                                  ?.copyWith(color: AppColors.primary),
-                            ),
-                            verticalSpaceSmall,
-                            Text(
-                              "Limited-time Introductory Offer—Don’t miss out!",
-                              style: appTextTheme.headlineSmall
-                                  ?.copyWith(color: AppColors.primary),
-                            ),
-                            verticalSpaceSmall,
-                            ElevatedButton(
-                                onPressed: () {},
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 31),
-                                  child: Column(
+                        child: planMetaData.when(
+                          data: (plans) {
+                            if (plans.isEmpty) {
+                              return const Center(
+                                child: Text(
+                                  'No active plans available',
+                                  style: TextStyle(color: AppColors.primary),
+                                ),
+                              );
+                            }
+                            
+                            final plan = plans.first; // Get the first active plan
+                            
+                            // Check membership status
+                            return userDetails.when(
+                              data: (user) {
+                                final hasMembership = user?.membership != null;
+                                
+                                if (hasMembership) {
+                                  return Column(
                                     children: [
-                                      FittedBox(
-                                        child: RichText(
-                                          maxLines: 1,
-                                          text: TextSpan(
-                                            style: appTextTheme.bodyMedium?.copyWith(
-                                              foreground: Paint()
-                                                ..shader = const LinearGradient(
-                                                  colors: [
-                                                    Color(0xffFFEA75),
-                                                    Color(0xffFEE66C),
-                                                    Color(0xffFDD84E),
-                                                    Color(0xffF8AF3C),
-                                                    Color(0xffBD7611),
-                                                  ],
-                                                  stops: [
-                                                    0.0,
-                                                    0.25,
-                                                    0.5,
-                                                    0.75,
-                                                    1.0
-                                                  ],
-                                                ).createShader(
-                                                  const Rect.fromLTWH(
-                                                      0.0, 0.0, 200.0, 70.0),
-                                                ),
-                                            ),
-                                            children: const [
-                                              TextSpan(text: "Sign up for just "),
-                                              TextSpan(
-                                                text: "₹999 ",
-                                                style: TextStyle(
-                                                  decoration: TextDecoration.lineThrough,
-                                                  color: Color(0XFFFFEA75),
-                                                ),
-                                              ),
-                                              TextSpan(text: "₹49  for 3 Months! "),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
                                       Text(
-                                        "Save over ₹12,000 a year! ",
-                                        style: appTextTheme.bodySmall?.copyWith(
-                                          foreground: Paint()
-                                            ..shader = const LinearGradient(
-                                              colors: [
-                                                Color(0xffFFEA75),
-                                                Color(0xffFEE66C),
-                                                Color(0xffFDD84E),
-                                                Color(0xffF8AF3C),
-                                                Color(0xffBD7611),
-                                              ],
-                                              stops: [
-                                                0.0,
-                                                0.25,
-                                                0.5,
-                                                0.75,
-                                                1.0
-                                              ],
-                                            ).createShader(
-                                              const Rect.fromLTWH(
-                                                  0.0, 0.0, 200.0, 70.0),
-                                            ),
-                                        ),
+                                        '🎉 Welcome to BMT Club! 🎉',
+                                        style: appTextTheme.bodyMedium
+                                            ?.copyWith(color: AppColors.primary),
+                                      ),
+                                      verticalSpaceSmall,
+                                      Text(
+                                        'You are now a ${user?.membership?.name ?? 'Club Member'}',
+                                        style: appTextTheme.headlineSmall
+                                            ?.copyWith(color: AppColors.primary),
+                                      ),
+                                      verticalSpaceSmall,
+                                      Text(
+                                        'Active from: ${user?.membership?.activeFrom != null ? DateTime.parse(user!.membership!.activeFrom!).toLocal().toString().split(' ')[0] : 'N/A'}',
+                                        style: appTextTheme.bodySmall
+                                            ?.copyWith(color: AppColors.primary),
                                       ),
                                     ],
-                                  ),
-                                )),
-                          ],
+                                  );
+                                } else {
+                                  return Column(
+                                    children: [
+                                      Text(
+                                        plan.promotionalTitle ?? " 🎉  Flat 80% off  🎉 ",
+                                        style: appTextTheme.bodyMedium
+                                            ?.copyWith(color: AppColors.primary),
+                                      ),
+                                      verticalSpaceSmall,
+                                      Text(
+                                        plan.promotionalDescription ?? "Limited-time Introductory Offer—Don't miss out!",
+                                        style: appTextTheme.headlineSmall
+                                            ?.copyWith(color: AppColors.primary),
+                                      ),
+                                      verticalSpaceSmall,
+                                      ValueListenableBuilder<bool>(
+                                        valueListenable: membershipLoadingNotifier,
+                                        builder: (context, isLoading, child) {
+                                          return ElevatedButton(
+                                            onPressed: isLoading ? null : () async {
+                                              // Purchase membership
+                                              try {
+                                                await ref.read(bmtClubServiceProvider).purchaseMembership(
+                                                  planId: 2, // Use constant plan ID as requested
+                                                  context: context,
+                                                  ref: ref,
+                                                );
+                                              } catch (e) {
+                                                if (context.mounted) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text('An unexpected error occurred: $e'),
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                }
+                                              }
+                                            },
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 31),
+                                              child: isLoading
+                                                  ? Column(
+                                                      children: [
+                                                        const SizedBox(
+                                                          width: 20,
+                                                          height: 20,
+                                                          child: CircularProgressIndicator(
+                                                            strokeWidth: 2,
+                                                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(height: 8),
+                                                        Text(
+                                                          'Processing...',
+                                                          style: appTextTheme.bodySmall?.copyWith(
+                                                            color: Colors.white,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    )
+                                                  : Column(
+                                                      children: [
+                                                        FittedBox(
+                                                          child: RichText(
+                                                            maxLines: 1,
+                                                            text: TextSpan(
+                                                              style: appTextTheme.bodyMedium?.copyWith(
+                                                                foreground: Paint()
+                                                                  ..shader = const LinearGradient(
+                                                                    colors: [
+                                                                      Color(0xffFFEA75),
+                                                                      Color(0xffFEE66C),
+                                                                      Color(0xffFDD84E),
+                                                                      Color(0xffF8AF3C),
+                                                                      Color(0xffBD7611),
+                                                                    ],
+                                                                    stops: [
+                                                                      0.0,
+                                                                      0.25,
+                                                                      0.5,
+                                                                      0.75,
+                                                                      1.0
+                                                                    ],
+                                                                  ).createShader(
+                                                                    const Rect.fromLTWH(
+                                                                        0.0, 0.0, 200.0, 70.0),
+                                                                  ),
+                                                              ),
+                                                              children: [
+                                                                const TextSpan(text: "Sign up for just "),
+                                                                TextSpan(
+                                                                  text: "₹${plan.nonOfferPrice?.toStringAsFixed(0) ?? "999"} ",
+                                                                  style: const TextStyle(
+                                                                    decoration: TextDecoration.lineThrough,
+                                                                    color: Color(0XFFFFEA75),
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: "₹${plan.offerPrice?.toStringAsFixed(0) ?? "49"} for ${plan.durationMonths ?? 3} Months! ",
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          plan.buttonText ?? "Save over ₹12,000 a year! ",
+                                                          style: appTextTheme.bodySmall?.copyWith(
+                                                            foreground: Paint()
+                                                              ..shader = const LinearGradient(
+                                                                colors: [
+                                                                  Color(0xffFFEA75),
+                                                                  Color(0xffFEE66C),
+                                                                  Color(0xffFDD84E),
+                                                                  Color(0xffF8AF3C),
+                                                                  Color(0xffBD7611),
+                                                                ],
+                                                                stops: [
+                                                                  0.0,
+                                                                  0.25,
+                                                                  0.5,
+                                                                  0.75,
+                                                                  1.0
+                                                                ],
+                                                              ).createShader(
+                                                                const Rect.fromLTWH(
+                                                                    0.0, 0.0, 200.0, 70.0),
+                                                              ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  );
+                                }
+                              },
+                              loading: () => const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              error: (error, stack) => const Center(
+                                child: Text(
+                                  'Failed to load user details',
+                                  style: TextStyle(color: AppColors.primary),
+                                ),
+                              ),
+                            );
+                          },
+                          loading: () => const CircularProgressIndicator(),
+                          error: (error, stack) => const Center(
+                            child: Text(
+                              'Failed to load plan details',
+                              style: TextStyle(color: AppColors.primary),
+                            ),
+                          ),
                         )),
                   ],
                 ),

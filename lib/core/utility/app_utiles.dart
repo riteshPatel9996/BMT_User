@@ -90,6 +90,32 @@ class AppUtils {
     }
   }
 
+  /// Formats the schedule slot to match the expected API format
+  /// Example: "2025-08-19T18:30:00.000+05:30"
+  static String? formatScheduleSlot(DateTime? dateTime) {
+    if (dateTime == null) return null;
+    
+    // Get the timezone offset in hours and minutes
+    final offset = dateTime.timeZoneOffset;
+    final offsetHours = offset.inHours.abs();
+    final offsetMinutes = (offset.inMinutes.abs() % 60);
+    
+    // Format the offset string
+    final offsetSign = offset.isNegative ? '-' : '+';
+    final offsetString = '${offsetSign}${offsetHours.toString().padLeft(2, '0')}:${offsetMinutes.toString().padLeft(2, '0')}';
+    
+    // Format the date and time
+    final year = dateTime.year.toString().padLeft(4, '0');
+    final month = dateTime.month.toString().padLeft(2, '0');
+    final day = dateTime.day.toString().padLeft(2, '0');
+    final hour = dateTime.hour.toString().padLeft(2, '0');
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    final second = dateTime.second.toString().padLeft(2, '0');
+    final millisecond = dateTime.millisecond.toString().padLeft(3, '0');
+    
+    return '$year-$month-${day}T$hour:$minute:$second.$millisecond$offsetString';
+  }
+
   /// Creates a referral link using AppsFlyer OneLink
   static String createReferralLink(String referralCode) {
     try {

@@ -28,6 +28,12 @@ class _PaymentSummaryPageState extends ConsumerState<PaymentSummaryPage> {
   bool _isLoading = false;
   bool _useWallet = false;
 
+  /// Manually refresh the payment summary
+  void _refreshPaymentSummary() {
+    ref.invalidate(fetchPostBookingPriceProvider(widget.bookingId));
+    _showToast('Refreshing payment summary...', isSuccess: true);
+  }
+
   void _showToast(String message, {bool isSuccess = false}) {
     Fluttertoast.showToast(
         msg: message,
@@ -109,6 +115,18 @@ class _PaymentSummaryPageState extends ConsumerState<PaymentSummaryPage> {
                       Text(
                         "Payment Summary",
                         style: appTextTheme.titleMedium,
+                      ),
+                      const Spacer(),
+                      InkWell(
+                        onTap: _refreshPaymentSummary,
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[100],
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(Icons.refresh, size: 20),
+                        ),
                       ),
                     ],
                   ),

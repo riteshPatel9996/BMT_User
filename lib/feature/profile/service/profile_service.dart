@@ -196,57 +196,31 @@ class ProfileService {
         },
         (data) {
           final success = data['success'] ?? false;
-          final message = data['data'] ?? data['message'] ?? 'Unknown response';
           final order = data['order'];
           
-          if (success) {
-            if (message == 'Payment created' && order != null) {
-              // New payment created
-              final razorpayOrderId = order['id'];
-              final paymentMethod = data['payment_method'];
-              
-              if (paymentMethod == 'wallet') {
-                // Wallet payment completed successfully
-                _showToast('Payment completed successfully using wallet!');
-                Navigator.of(context).pop(); // Go back to previous page
-              } else if (razorpayOrderId != null) {
-                // Razorpay payment required - open checkout
-                Future.delayed(Duration(milliseconds: 700), () {
-                  debugPrint('Opening Razorpay payment gateway for final payment');
-                  _openRazorpayCheckout(
-                    orderId: razorpayOrderId,
-                    description: 'Complete Payment',
-                  );
-                });
-              } else {
-                _showToast('Payment information not available');
-              }
-            } else if (message == 'Payment already created' && order != null) {
-              // Payment already exists, check if we need to open Razorpay
-              final razorpayOrderId = order['razorpay_order_id'];
-              final paymentType = order['type'];
-              
-              if (paymentType == 'wallet') {
-                // Wallet payment completed successfully
-                _showToast('Payment completed successfully using wallet!');
-                Navigator.of(context).pop(); // Go back to previous page
-              } else if (razorpayOrderId != null) {
-                // Razorpay payment required - open checkout
-                Future.delayed(Duration(milliseconds: 700), () {
-                  debugPrint('Opening Razorpay payment gateway for existing order');
-                  _openRazorpayCheckout(
-                    orderId: razorpayOrderId,
-                    description: 'Complete Payment',
-                  );
-                });
-              } else {
-                _showToast('Payment information not available');
-              }
-            } else {
-              _showToast('Payment failed: $message');
-            }
+          if (!success || order == null) {
+            _showToast('Payment failed: ${data['message'] ?? 'Unknown error'}');
+            return;
+          }
+
+          // Check if wallet payment was successful
+          if (data['payment_method'] == 'wallet' || order['type'] == 'wallet') {
+            _showToast('Payment completed successfully using wallet!');
+            Navigator.of(context).pop();
+            return;
+          }
+
+          // Get Razorpay order ID and open payment
+          final razorpayOrderId = order['razorpay_order_id'] ?? order['id'];
+          if (razorpayOrderId != null) {
+            Future.delayed(Duration(milliseconds: 700), () {
+              _openRazorpayCheckout(
+                orderId: razorpayOrderId,
+                description: 'Complete Payment',
+              );
+            });
           } else {
-            _showToast('Payment failed: $message');
+            _showToast('Payment information not available');
           }
         },
       );

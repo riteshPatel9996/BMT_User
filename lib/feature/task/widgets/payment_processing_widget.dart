@@ -9,6 +9,7 @@ import 'package:bookmytask/feature/task/screens/web/web_booking_confirmation_scr
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookmytask/feature/profile/provider/post_booking_addons_pricing.dart';
 
 enum PaymentState { pending, processing, completed, failed }
 
@@ -291,8 +292,10 @@ class _PaymentProcessingDialogState extends ConsumerState<PaymentProcessingDialo
       widget.onPaymentCompleted!();
     }
 
-    // For addon payments, just close the dialog
+    // For addon payments, invalidate pricing provider and close the dialog
     if (widget.isAddon) {
+      // Invalidate pricing provider to refresh payment summary
+      ref.invalidate(fetchPostBookingPriceProvider(widget.bookingId));
       Navigator.of(context).pop();
       return;
     }
