@@ -1,6 +1,5 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/option_selection_tile.dart';
@@ -74,6 +73,8 @@ class SignageServicesRequiredForm extends HookWidget {
   final int totalSteps;
   final int currentStep;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherServicesRequiredTypeController = useTextEditingController();
@@ -86,87 +87,96 @@ class SignageServicesRequiredForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Services required',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Services required',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              ...SignageServices.values.map(
-                (e) {
-                  final isSelected = selectedServicesRequired
-                          .value?.servicesRequiredTypes
-                          .contains(e) ??
-                      false;
-                  return e == SignageServices.others
-                      ? OthersOptionSelectionTile.multiSelect(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () {
-                            final currentServicesRequiredTypes =
-                                List<SignageServices>.from(
-                                    selectedServicesRequired
-                                            .value?.servicesRequiredTypes ??
-                                        []);
-                            if (currentServicesRequiredTypes.contains(e)) {
-                              currentServicesRequiredTypes.remove(e);
-                            } else {
-                              currentServicesRequiredTypes.add(e);
-                            }
-                            selectedServicesRequired.value =
-                                SignageServicesRequiredSelection(
-                              servicesRequiredTypes:
-                                  currentServicesRequiredTypes,
-                              otherServicesRequiredType: '',
-                            );
-                          },
-                          onChanged: (value) {
-                            selectedServicesRequired.value =
-                                SignageServicesRequiredSelection(
-                              servicesRequiredTypes: selectedServicesRequired
-                                      .value?.servicesRequiredTypes ??
-                                  [],
-                              otherServicesRequiredType: value,
-                            );
-                          },
-                          textEditingController:
-                              otherServicesRequiredTypeController,
-                          hintText: 'Enter other services required',
-                        )
-                      : OptionSelectionTile.multiSelect(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () {
-                            final currentServicesRequiredTypes =
-                                List<SignageServices>.from(
-                                    selectedServicesRequired
-                                            .value?.servicesRequiredTypes ??
-                                        []);
-                            if (currentServicesRequiredTypes.contains(e)) {
-                              currentServicesRequiredTypes.remove(e);
-                            } else {
-                              currentServicesRequiredTypes.add(e);
-                            }
+                verticalSpaceSmall,
+                ...SignageServices.values.map(
+                  (e) {
+                    final isSelected = selectedServicesRequired
+                            .value?.servicesRequiredTypes
+                            .contains(e) ??
+                        false;
+                    return e == SignageServices.others
+                        ? OthersOptionSelectionTile.multiSelect(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () {
+                              final currentServicesRequiredTypes =
+                                  List<SignageServices>.from(
+                                      selectedServicesRequired
+                                              .value?.servicesRequiredTypes ??
+                                          []);
+                              if (currentServicesRequiredTypes.contains(e)) {
+                                currentServicesRequiredTypes.remove(e);
+                              } else {
+                                currentServicesRequiredTypes.add(e);
+                              }
+                              selectedServicesRequired.value =
+                                  SignageServicesRequiredSelection(
+                                servicesRequiredTypes:
+                                    currentServicesRequiredTypes,
+                                otherServicesRequiredType: '',
+                              );
+                            },
+                            onChanged: (value) {
+                              selectedServicesRequired.value =
+                                  SignageServicesRequiredSelection(
+                                servicesRequiredTypes: selectedServicesRequired
+                                        .value?.servicesRequiredTypes ??
+                                    [],
+                                otherServicesRequiredType: value,
+                              );
+                            },
+                            textEditingController:
+                                otherServicesRequiredTypeController,
+                            hintText: 'Enter other services required',
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter valid services required';
+                              }
+                              return null;
+                            },
+                          )
+                        : OptionSelectionTile.multiSelect(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () {
+                              final currentServicesRequiredTypes =
+                                  List<SignageServices>.from(
+                                      selectedServicesRequired
+                                              .value?.servicesRequiredTypes ??
+                                          []);
+                              if (currentServicesRequiredTypes.contains(e)) {
+                                currentServicesRequiredTypes.remove(e);
+                              } else {
+                                currentServicesRequiredTypes.add(e);
+                              }
 
-                            selectedServicesRequired.value =
-                                SignageServicesRequiredSelection(
-                              servicesRequiredTypes:
-                                  currentServicesRequiredTypes,
-                              otherServicesRequiredType: '',
-                            );
-                          },
-                        );
-                },
-              ),
-            ],
+                              selectedServicesRequired.value =
+                                  SignageServicesRequiredSelection(
+                                servicesRequiredTypes:
+                                    currentServicesRequiredTypes,
+                                otherServicesRequiredType: '',
+                              );
+                            },
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -178,13 +188,10 @@ class SignageServicesRequiredForm extends HookWidget {
               : () {
                   if (selectedServicesRequired.value ==
                       SignageServices.others) {
-                    final trimmedServicesRequiredType =
-                        otherServicesRequiredTypeController.text.trim();
-                    if (trimmedServicesRequiredType.isEmpty) {
-                      context.showSnackbar(
-                          'Please enter valid services required type');
+                    if (formKey.currentState!.validate() == false) {
                       return;
                     }
+
                     selectedServicesRequired
                         .value = (selectedServicesRequired.value ??
                             SignageServicesRequiredSelection(
@@ -192,7 +199,8 @@ class SignageServicesRequiredForm extends HookWidget {
                               otherServicesRequiredType: '',
                             ))
                         .copyWith(
-                      otherServicesRequiredType: trimmedServicesRequiredType,
+                      otherServicesRequiredType:
+                          otherServicesRequiredTypeController.text.trim(),
                     );
                     otherServicesRequiredTypeController.text = '';
                   }

@@ -1,7 +1,6 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/option_selection_tile.dart';
@@ -91,6 +90,8 @@ class ParcelTypeForm extends HookWidget {
   final int currentStep;
   final int totalSteps;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherParcelTypeController = useTextEditingController();
@@ -103,140 +104,140 @@ class ParcelTypeForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Parcel type',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Parcel type',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              const SizedBox(height: 16),
-              ...ParcelType.values.map((e) {
-                final isSelected = e == selectedParcelType?.parcelType;
-                return 
-                        e == ParcelType.others
-                    ? OthersOptionSelectionTile(
-                        title: e.label,
-                        hintText: 'Enter parcel type',
-                        textEditingController: otherParcelTypeController,
-                        onTap: () {
-                          onParcelTypeSelected(
+                const SizedBox(height: 16),
+                ...ParcelType.values.map((e) {
+                  final isSelected = e == selectedParcelType?.parcelType;
+                  return e == ParcelType.others
+                      ? OthersOptionSelectionTile(
+                          title: e.label,
+                          hintText: 'Enter parcel type',
+                          textEditingController: otherParcelTypeController,
+                          onTap: () {
+                            onParcelTypeSelected(
+                              (selectedParcelType ??
+                                      ParcelTypeSelection(parcelType: e))
+                                  .copyWith(
+                                parcelType: e,
+                              ),
+                            );
+                          },
+                          onChanged: (value) => onParcelTypeSelected(
                             (selectedParcelType ??
                                     ParcelTypeSelection(parcelType: e))
                                 .copyWith(
-                              parcelType: e,
+                              customParcelType: value,
+                              parcelType: ParcelType.others,
                             ),
-                          );
-                        },
-                        onChanged: (value) => onParcelTypeSelected(
-                          (selectedParcelType ??
-                                  ParcelTypeSelection(parcelType: e))
-                              .copyWith(
-                            customParcelType: value,
-                            parcelType: ParcelType.others,
+                          ),
+                          isSelected: isSelected,
+                          value: e,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter parcel type';
+                            }
+                            return null;
+                          },
+                        )
+                      : OptionSelectionTile(
+                          title: e.label,
+                          onTap: () {
+                            onParcelTypeSelected(
+                              (selectedParcelType ??
+                                      ParcelTypeSelection(parcelType: e))
+                                  .copyWith(
+                                parcelType: e,
+                              ),
+                            );
+                          },
+                          isSelected: isSelected,
+                          value: e);
+                }),
+                const SizedBox(height: 10),
+                GestureDetector(
+                  onTap: () => onParcelTypeSelected(
+                    (selectedParcelType ??
+                            ParcelTypeSelection(parcelType: ParcelType.others))
+                        .copyWith(
+                      isParcelOversized:
+                          !(selectedParcelType?.isParcelOversized ?? false),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(
+                          SvgPaths.checkTaskAlt,
+                          height: 22,
+                          width: 22,
+                          colorFilter: ColorFilter.mode(
+                            (selectedParcelType?.isParcelOversized ?? false)
+                                ? AppColors.orangeColor
+                                : AppColors.greyColor2,
+                            BlendMode.srcIn,
                           ),
                         ),
-                        isSelected:
-                            isSelected,
-                        value: e,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter parcel type';
-                          }
-                          return null;
-                        },
-                        
-                      )
-                    : OptionSelectionTile(
-                        title: e.label,
-                        onTap: () {
-                          onParcelTypeSelected(
-                            (selectedParcelType ??
-                                    ParcelTypeSelection(parcelType: e))
-                                .copyWith(
-                              parcelType: e,
-                            ),
-                          );
-                        },
-                        isSelected: isSelected,
-                        value: e);
-              }),
-              const SizedBox(height: 10),
-              GestureDetector(
-                onTap: () => onParcelTypeSelected(
-                  (selectedParcelType ??
-                          ParcelTypeSelection(parcelType: ParcelType.others))
-                      .copyWith(
-                    isParcelOversized:
-                        !(selectedParcelType?.isParcelOversized ?? false),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset(
-                        SvgPaths.checkTaskAlt,
-                        height: 22,
-                        width: 22,
-                        colorFilter: ColorFilter.mode(
-                          (selectedParcelType?.isParcelOversized ?? false)
-                              ? AppColors.orangeColor
-                              : AppColors.greyColor2,
-                          BlendMode.srcIn,
+                        horizontalSpaceLessThenRegular,
+                        const Expanded(
+                          child: Text('Parcel is oversized'),
                         ),
-                      ),
-                      horizontalSpaceLessThenRegular,
-                      const Expanded(
-                        child: Text('Parcel is oversized'),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              GestureDetector(
-                onTap: () => onParcelTypeSelected(
-                  (selectedParcelType ??
-                          ParcelTypeSelection(parcelType: ParcelType.others))
-                      .copyWith(
-                    needABag: !(selectedParcelType?.needABag ?? false),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () => onParcelTypeSelected(
+                    (selectedParcelType ??
+                            ParcelTypeSelection(parcelType: ParcelType.others))
+                        .copyWith(
+                      needABag: !(selectedParcelType?.needABag ?? false),
+                    ),
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SvgPicture.asset(
-                        SvgPaths.checkTaskAlt,
-                        height: 22,
-                        width: 22,
-                        colorFilter: ColorFilter.mode(
-                          (selectedParcelType?.needABag ?? false)
-                              ? AppColors.orangeColor
-                              : AppColors.greyColor2,
-                          BlendMode.srcIn,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SvgPicture.asset(
+                          SvgPaths.checkTaskAlt,
+                          height: 22,
+                          width: 22,
+                          colorFilter: ColorFilter.mode(
+                            (selectedParcelType?.needABag ?? false)
+                                ? AppColors.orangeColor
+                                : AppColors.greyColor2,
+                            BlendMode.srcIn,
+                          ),
                         ),
-                      ),
-                      horizontalSpaceLessThenRegular,
-                      const Expanded(
-                        child: Text('Need a delivery partner with a bag'),
-                      ),
-                    ],
+                        horizontalSpaceLessThenRegular,
+                        const Expanded(
+                          child: Text('Need a delivery partner with a bag'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -246,10 +247,10 @@ class ParcelTypeForm extends HookWidget {
           onProceed: selectedParcelType?.parcelType == null
               ? null
               : () {
-                  if (selectedParcelType?.parcelType == ParcelType.others &&
-                      (selectedParcelType?.customParcelType ?? '').isEmpty) {
-                    context.showSnackbar('Please enter parcel type');
-                    return;
+                  if (selectedParcelType?.parcelType == ParcelType.others) {
+                    if (formKey.currentState!.validate() == false) {
+                      return;
+                    }
                   }
                   onProceed();
                 },
