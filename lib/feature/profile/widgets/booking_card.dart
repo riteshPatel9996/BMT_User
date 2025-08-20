@@ -31,7 +31,7 @@ class BookingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
-    final double displayRating = (booking.ratings ?? 0).toDouble();
+    final double displayRating = (booking.ratings?.rating ?? 0).toDouble();
     final String formattedStatus = _formatStatus(booking.status ?? '');
     final bool isCompleted = booking.status == "completed";
     final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
