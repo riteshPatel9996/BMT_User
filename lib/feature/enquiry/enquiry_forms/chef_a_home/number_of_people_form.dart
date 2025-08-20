@@ -1,6 +1,5 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/option_selection_tile.dart';
@@ -71,6 +70,8 @@ class NumberOfPeopleForm extends HookWidget {
   final int totalSteps;
   final int currentStep;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherNumberOfPeopleController = useTextEditingController();
@@ -83,56 +84,73 @@ class NumberOfPeopleForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Let us know the number of people',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Let us know the number of people',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              ...NumberOfPeople.values.map(
-                (e) {
-                  final isSelected =
-                      e == selectedNumberOfPeople.value?.numberOfPeople;
-                  return e == NumberOfPeople.moreThan50
-                      ? OthersOptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => selectedNumberOfPeople.value =
-                              NumberOfPeopleSelection(
-                            numberOfPeople: e,
-                            otherNumberOfPeople: '',
-                          ),
-                          onChanged: (value) {
-                            selectedNumberOfPeople.value =
+                verticalSpaceSmall,
+                ...NumberOfPeople.values.map(
+                  (e) {
+                    final isSelected =
+                        e == selectedNumberOfPeople.value?.numberOfPeople;
+                    return e == NumberOfPeople.moreThan50
+                        ? OthersOptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => selectedNumberOfPeople.value =
                                 NumberOfPeopleSelection(
                               numberOfPeople: e,
-                              otherNumberOfPeople: value,
-                            );
-                          },
-                          textEditingController: otherNumberOfPeopleController,
-                          hintText: 'Enter number of people',
-                          keyboardType: TextInputType.number,
-                        )
-                      : OptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => selectedNumberOfPeople.value =
-                              NumberOfPeopleSelection(
-                            numberOfPeople: e,
-                            otherNumberOfPeople: '',
-                          ),
-                        );
-                },
-              ),
-            ],
+                              otherNumberOfPeople: '',
+                            ),
+                            onChanged: (value) {
+                              selectedNumberOfPeople.value =
+                                  NumberOfPeopleSelection(
+                                numberOfPeople: e,
+                                otherNumberOfPeople: value,
+                              );
+                            },
+                            textEditingController:
+                                otherNumberOfPeopleController,
+                            hintText: 'Enter number of people',
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter number of people';
+                              }
+                              if (int.tryParse(value) == null) {
+                                return 'Please enter valid number of people';
+                              }
+
+                              if (int.tryParse(value)! < 1) {
+                                return 'Please enter valid number of people';
+                              }
+                              return null;
+                            },
+                          )
+                        : OptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => selectedNumberOfPeople.value =
+                                NumberOfPeopleSelection(
+                              numberOfPeople: e,
+                              otherNumberOfPeople: '',
+                            ),
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -144,13 +162,10 @@ class NumberOfPeopleForm extends HookWidget {
               : () {
                   if (selectedNumberOfPeople.value?.numberOfPeople ==
                       NumberOfPeople.moreThan50) {
-                    final trimmedNumberOfPeople =
-                        otherNumberOfPeopleController.text.trim();
-                    if (trimmedNumberOfPeople.isEmpty) {
-                      context
-                          .showSnackbar('Please enter valid number of people');
+                    if (formKey.currentState!.validate() == false) {
                       return;
                     }
+
                     selectedNumberOfPeople.value =
                         (selectedNumberOfPeople.value ??
                                 NumberOfPeopleSelection(
@@ -158,7 +173,7 @@ class NumberOfPeopleForm extends HookWidget {
                                   otherNumberOfPeople: '',
                                 ))
                             .copyWith(
-                      otherNumberOfPeople: trimmedNumberOfPeople,
+                      otherNumberOfPeople: otherNumberOfPeopleController.text,
                     );
                     otherNumberOfPeopleController.text = '';
                   }
