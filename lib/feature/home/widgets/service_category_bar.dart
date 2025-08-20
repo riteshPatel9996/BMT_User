@@ -130,7 +130,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar> with Si
       length: categories.length,
       child: Padding(
         padding:
-            EdgeInsets.symmetric(horizontal: _getHorizontalPadding(context)),
+            EdgeInsets.symmetric(horizontal: 120),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

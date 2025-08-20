@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:bookmytask/feature/profile/model/taskman_details.dart';
+import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import '../../task/models/service_price_breakdown.dart';
 
 // Main Booking Details Model
@@ -10,7 +11,7 @@ class BookingDetailsModel {
   final String? phone;
   final String? status;
   final BookingAddress? address;
-  final double? ratings;
+  final RatingModel? ratings;
   final Taskman? taskman;
   final String? userId;
   final List<ServiceDetails>? services;
@@ -75,7 +76,7 @@ class BookingDetailsModel {
     String? phone,
     String? status,
     BookingAddress? address,
-    double? ratings,
+    RatingModel? ratings,
     Taskman? taskman,
     String? userId,
     List<ServiceDetails>? services,
@@ -144,7 +145,7 @@ class BookingDetailsModel {
     phone: json["phone"],
     status: json["status"],
     address: json["address"] == null ? null : BookingAddress.fromJson(json["address"]),
-    ratings: (json["ratings"] as num?)?.toDouble(),
+    ratings: json["ratings"] == null ? null : RatingModel.fromJson(json["ratings"]),
     taskman: json["taskman"] == null ? null : Taskman.fromJson(json["taskman"]),
     userId: json["user_id"],
     services: json["services"] == null ? [] : List<ServiceDetails>.from(json["services"]!.map((x) => ServiceDetails.fromJson(x))),
@@ -177,12 +178,12 @@ class BookingDetailsModel {
     "phone": phone,
     "status": status,
     "address": address?.toJson(),
-    "ratings": ratings,
+    "ratings": ratings?.toJson(),
     "taskman": taskman?.toJson(),
     "user_id": userId,
     "services": services == null ? [] : List<dynamic>.from(services!.map((x) => x.toJson())),
     "address_id": addressId,
-    "categories": categories == null ? [] : List<dynamic>.from(categories!.map((x) => x.toJson())),
+    "categories": categories == null ? [] : List<CategoryDetails>.from(categories!.map((x) => x.toJson())),
     "created_at": createdAt,
     "package_id": packageId,
     "service_id": serviceId,

@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -16,6 +17,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
+
+import '../../../core/router/app_router.gr.dart';
 
 class ClubCard extends StatelessWidget {
   const ClubCard({super.key});
@@ -75,19 +79,24 @@ class ClubCard extends StatelessWidget {
             ),
           ),
           verticalSpaceRegular,
-          Row(
-            children: [
-              Text(
-                "Explore benefits",
-                style: appTextTheme.bodyMedium?.copyWith(
-                    color: Colors.white,
-                    fontSize: isMobile? 16 :18,
-                    decoration: TextDecoration.underline),
-              ),
-              horizontalSpaceTiny,
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 12, color: Colors.white)
-            ],
+          InkWell(
+            onTap: (){
+              context.router.push(const BmtClubRoute());
+            },
+            child: Row(
+              children: [
+                Text(
+                  "Explore benefits",
+                  style: appTextTheme.bodyMedium?.copyWith(
+                      color: Colors.white,
+                      fontSize: isMobile? 16 :18,
+                      decoration: TextDecoration.underline),
+                ),
+                horizontalSpaceTiny,
+                const Icon(Icons.arrow_forward_ios_rounded,
+                    size: 12, color: Colors.white)
+              ],
+            ),
           ),
         ],
       ),
@@ -100,14 +109,14 @@ class PaymentSectionWidget extends StatelessWidget {
     super.key,
     this.isWeb = false,
     this.isComeFromBookingDetailConfirmation = false,
-    this.data,
+    this.bookingDetailsData,
     this.packageData,
     this.isPackage = false,
   });
 
   final bool? isWeb;
   final bool isComeFromBookingDetailConfirmation;
-  final BookingModel? data;
+  final BookingDetailsModel? bookingDetailsData;
   final UserPackage? packageData;
   final bool isPackage;
 
@@ -127,12 +136,12 @@ class PaymentSectionWidget extends StatelessWidget {
     // Get discount amount
     final discountAmount = isPackage
         ? (packageData?.pricingBreakdown?.discountTotal ?? 0)
-        : (data?.pricingBreakdown.discountTotal ?? 0);
+        : (bookingDetailsData?.pricingBreakdown?.discountTotal ?? 0);
 
-    // Get total amount
+    // Get total amount - handle both data types
     final totalAmount = isPackage
         ? _getPackageTotal(packageData)
-        : (data?.pricingBreakdown.total?.toString() ?? '0');
+        : (bookingDetailsData?.pricingBreakdown?.total?.toString() ?? '0');
 
     return Container(
       padding:  EdgeInsets.all(isWeb == true?28: 16),
@@ -244,7 +253,7 @@ class PaymentSectionWidget extends StatelessWidget {
 
           _PaymentBreakdownSection(
             isPackage: isPackage,
-            data: data,
+            bookingDetailsData: bookingDetailsData,
             packageData: packageData,
             totalAmount: totalAmount,
             isMembershipDiscount: isMembershipDiscount,
@@ -271,7 +280,7 @@ class PaymentSectionWidget extends StatelessWidget {
 class _PaymentBreakdownSection extends StatefulWidget {
   const _PaymentBreakdownSection({
     required this.isPackage,
-    required this.data,
+    required this.bookingDetailsData,
     required this.packageData,
     required this.totalAmount,
     required this.isMembershipDiscount,
@@ -279,7 +288,7 @@ class _PaymentBreakdownSection extends StatefulWidget {
   });
 
   final bool isPackage;
-  final BookingModel? data;
+  final BookingDetailsModel? bookingDetailsData;
   final UserPackage? packageData;
   final String totalAmount;
   final bool isMembershipDiscount;
@@ -357,7 +366,7 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
                   Text(
                     widget.isPackage
                         ? '₹ ${widget.packageData?.pricingBreakdown?.subtotal?.toStringAsFixed(0) ?? '0'}'
-                        : '₹ ${widget.data?.pricingBreakdown.subtotal?.toStringAsFixed(0) ?? '0'}',
+                        : '₹ ${widget.bookingDetailsData?.pricingBreakdown?.subtotal?.toStringAsFixed(0) ?? '0'}',
                     style: appTextTheme.bodySmall?.copyWith(
                       color: Colors.black,
                     ),
@@ -377,7 +386,7 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
                   Text(
                     widget.isPackage
                         ? '₹ ${widget.packageData?.pricingBreakdown?.taxes?.toStringAsFixed(0) ?? '0'}'
-                        : '₹ ${widget.data?.pricingBreakdown.taxes?.toStringAsFixed(0) ?? '0'}',
+                        : '₹ ${widget.bookingDetailsData?.pricingBreakdown?.taxes?.toStringAsFixed(0) ?? '0'}',
                     style: appTextTheme.bodySmall?.copyWith(
                       color: Colors.black,
                     ),
@@ -396,7 +405,7 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
                   Text(
                       widget.isPackage
                           ? '- ₹ ${widget.packageData?.pricingBreakdown?.discountTotal?.toStringAsFixed(0) ?? '0'}'
-                          : '- ₹ ${widget.data?.pricingBreakdown.discountTotal?.toStringAsFixed(0) ?? '0'}',
+                          : '- ₹ ${widget.bookingDetailsData?.pricingBreakdown?.discountTotal?.toStringAsFixed(0) ?? '0'}',
                       style: appTextTheme.titleSmall),
                 ],
               ),
@@ -415,12 +424,12 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
                                     0
                             ? '- ₹ ${widget.packageData!.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
                             : '₹ ${widget.packageData?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}')
-                        : (widget.data?.pricingBreakdown.walletDeduction !=
+                        : (widget.bookingDetailsData?.pricingBreakdown?.walletDeduction !=
                                     null &&
-                                widget.data!.pricingBreakdown.walletDeduction! >
+                                widget.bookingDetailsData!.pricingBreakdown!.walletDeduction! >
                                     0
-                            ? '- ₹ ${widget.data!.pricingBreakdown.walletDeduction!.toStringAsFixed(0)}'
-                            : '₹ ${widget.data?.pricingBreakdown.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
+                            ? '- ₹ ${widget.bookingDetailsData!.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
+                            : '₹ ${widget.bookingDetailsData?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
                     style: appTextTheme.titleSmall,
                   )
                 ],
@@ -447,7 +456,7 @@ class BmtAssuranceWidget extends StatefulWidget {
       super.key});
   bool? isWeb;
   final bool isComeFromBookingDetailConfirmation;
-  final BookingModel? data;
+  final BookingDetailsModel? data;
   final UserPackage? packageData;
   final bool isPackage;
 
@@ -462,7 +471,7 @@ class _BmtAssuranceWidgetState extends State<BmtAssuranceWidget> {
       isWeb: widget.isWeb,
       isComeFromBookingDetailConfirmation:
           widget.isComeFromBookingDetailConfirmation,
-      data: widget.data,
+      bookingDetailsData: widget.data,
       packageData: widget.packageData,
       isPackage: widget.isPackage,
     );

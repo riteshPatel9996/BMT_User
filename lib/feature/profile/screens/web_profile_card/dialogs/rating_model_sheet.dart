@@ -238,7 +238,7 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
         userId: userId,
         bookingId: widget.isPackage == true ? null : widget.bookingId,
         packageBookingId: widget.isPackage == true ? widget.bookingId : null,
-        taskmanId: widget.isPackage == true ? null : 1,
+        // taskmanId: widget.isPackage == true ? null : 1,
         quickOptions: _selectedTags,
         description: _feedbackController.text.isNotEmpty
             ? _feedbackController.text

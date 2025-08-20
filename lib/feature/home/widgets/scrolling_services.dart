@@ -22,13 +22,76 @@ class _ScrollingServicesState extends ConsumerState<ScrollingServices> {
   final List<bool> _isRowHovered = [false, false, false, false];
   int? _hoveredRowIndex;
   int? _hoveredItemIndex;
+  List<ScrollController>? _controllers;
+  bool _isDisposed = false;
 
   @override
   void dispose() {
+    _isDisposed = true;
+    
+    // Cancel all timers
     for (var timer in _scrollTimers) {
       timer.cancel();
     }
+    _scrollTimers.clear();
+    
+    // Dispose all scroll controllers
+    if (_controllers != null) {
+      for (var controller in _controllers!) {
+        controller.dispose();
+      }
+    }
+    
     super.dispose();
+  }
+
+  @override
+  void deactivate() {
+    // Cancel timers when widget is deactivated (e.g., during navigation)
+    for (var timer in _scrollTimers) {
+      timer.cancel();
+    }
+    _scrollTimers.clear();
+    super.deactivate();
+  }
+
+  @override
+  void didUpdateWidget(ScrollingServices oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Handle any widget updates if needed
+  }
+
+  void _updateControllersForDevice(bool isMobileDevice) {
+    final expectedControllerCount = isMobileDevice ? 4 : 3;
+    
+    // Only recreate controllers if the count actually changed
+    if (_controllers == null || _controllers!.length != expectedControllerCount) {
+      // Cancel existing timers
+      for (var timer in _scrollTimers) {
+        timer.cancel();
+      }
+      _scrollTimers.clear();
+      
+      // Dispose old controllers
+      if (_controllers != null) {
+        for (var controller in _controllers!) {
+          controller.dispose();
+        }
+      }
+      
+      // Create new controllers
+      _controllers = List.generate(
+        expectedControllerCount,
+        (index) => ScrollController(),
+      );
+      
+      // Restart scrolling with new controllers
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_isDisposed && mounted) {
+          _startAllScrolling();
+        }
+      });
+    }
   }
 
   void _handleItemTap(String title, int lineIndex, int originalIndex) {
@@ -61,6 +124,17 @@ class _ScrollingServicesState extends ConsumerState<ScrollingServices> {
   @override
   Widget build(BuildContext context) {
     final isMobileDevice = ref.watch(checkDeviceProvider);
+    final expectedControllerCount = isMobileDevice ? 4 : 3;
+    
+    // Update controllers if device type changed
+    _updateControllersForDevice(isMobileDevice);
+    
+    // Ensure _isRowHovered list has the right length
+    if (_isRowHovered.length != expectedControllerCount) {
+      _isRowHovered.clear();
+      _isRowHovered.addAll(List.generate(expectedControllerCount, (index) => false));
+    }
+    
     final serviceTags = [
       // First line - scrolls right
       [
@@ -95,22 +169,15 @@ class _ScrollingServicesState extends ConsumerState<ScrollingServices> {
       ],
     ];
 
-    final List<ScrollController> controllers = List.generate(
-      isMobileDevice ? 4 : 3,
-      (index) => ScrollController(),
-    );
-    
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scrollTimers.clear();
-      for (int i = 0; i < controllers.length; i++) {
-        _startContinuousScroll(controllers[i], i == 1, i);
-      }
-    });
-    
     return SizedBox(
       height: isMobileDevice ? 250 : 230,
       child: Column(
-        children: List.generate(isMobileDevice ? 4 : 3, (lineIndex) {
+        children: List.generate(expectedControllerCount, (lineIndex) {
+          // Safety check for serviceTags array
+          if (lineIndex >= serviceTags.length) {
+            return const SizedBox.shrink();
+          }
+          
           return MouseRegion(
             onEnter: (_) {
               setState(() {
@@ -126,7 +193,7 @@ class _ScrollingServicesState extends ConsumerState<ScrollingServices> {
               height: 40,
               margin: const EdgeInsets.symmetric(vertical: 10),
               child: ListView.builder(
-                controller: controllers[lineIndex],
+                controller: lineIndex < _controllers!.length ? _controllers![lineIndex] : null,
                 scrollDirection: Axis.horizontal,
                 itemCount: serviceTags[lineIndex].length * 2,
                 itemBuilder: (context, index) {
@@ -262,28 +329,57 @@ class _ScrollingServicesState extends ConsumerState<ScrollingServices> {
     const pixelsPerFrame = 1.0;
 
     final timer = Timer.periodic(duration, (timer) {
-      if (!controller.hasClients) return;
+      // Check if widget is still mounted and not disposed
+      if (_isDisposed || !mounted) {
+        timer.cancel();
+        return;
+      }
+      
+      // Check if controller is still valid and has clients
+      if (!controller.hasClients || !controller.positions.isNotEmpty) {
+        return;
+      }
       
       if (_isRowHovered[rowIndex]) return;
 
-      final maxScroll = controller.position.maxScrollExtent;
-      final currentScroll = controller.offset;
+      try {
+        final maxScroll = controller.position.maxScrollExtent;
+        final currentScroll = controller.offset;
 
-      if (isReverse) {
-        if (currentScroll <= 0) {
-          controller.jumpTo(maxScroll);
+        if (isReverse) {
+          if (currentScroll <= 0) {
+            controller.jumpTo(maxScroll);
+          } else {
+            controller.jumpTo(currentScroll - pixelsPerFrame);
+          }
         } else {
-          controller.jumpTo(currentScroll - pixelsPerFrame);
+          if (currentScroll >= maxScroll) {
+            controller.jumpTo(0);
+          } else {
+            controller.jumpTo(currentScroll + pixelsPerFrame);
+          }
         }
-      } else {
-        if (currentScroll >= maxScroll) {
-          controller.jumpTo(0);
-        } else {
-          controller.jumpTo(currentScroll + pixelsPerFrame);
-        }
+      } catch (e) {
+        // If there's an error, cancel the timer to prevent further errors
+        timer.cancel();
+        debugPrint('Scroll error: $e');
       }
     });
     
     _scrollTimers.add(timer);
+  }
+
+  void _startAllScrolling() {
+    if (_isDisposed || !mounted || _controllers == null) return;
+    
+    // Clear existing timers first
+    for (var timer in _scrollTimers) {
+      timer.cancel();
+    }
+    _scrollTimers.clear();
+    
+    for (int i = 0; i < _controllers!.length; i++) {
+      _startContinuousScroll(_controllers![i], i == 1, i);
+    }
   }
 }

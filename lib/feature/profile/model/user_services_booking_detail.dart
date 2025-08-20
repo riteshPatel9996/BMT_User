@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:bookmytask/feature/profile/model/rating_model.dart';
 
 // Main model for the booking response
 class UserServiceBooking {
@@ -7,7 +8,7 @@ class UserServiceBooking {
   final String? note;
   final String? phone;
   final String? status;
-  final double? ratings;
+  final RatingModel? ratings;
   final String? userId;
   final List<ServiceDetail>? services;
   final int? addressId;
@@ -66,7 +67,7 @@ class UserServiceBooking {
     String? note,
     String? phone,
     String? status,
-    double? ratings,
+    RatingModel? ratings,
     String? userId,
     List<ServiceDetail>? services,
     int? addressId,
@@ -130,7 +131,7 @@ class UserServiceBooking {
     note: json["note"],
     phone: json["phone"],
     status: json["status"],
-    ratings: (json["ratings"] as num?)?.toDouble(),
+    ratings: json["ratings"] == null ? null : RatingModel.fromJson(json["ratings"]),
     userId: json["user_id"],
     services: json["services"] == null
         ? []
@@ -166,7 +167,7 @@ class UserServiceBooking {
     "note": note,
     "phone": phone,
     "status": status,
-    "ratings": ratings,
+    "ratings": ratings?.toJson(),
     "user_id": userId,
     "services": services == null ? [] : List<dynamic>.from(services!.map((x) => x.toJson())),
     "address_id": addressId,

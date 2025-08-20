@@ -15,8 +15,8 @@ import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
-import '../models/booking_model.dart';
+import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
+import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
 
 class BookingConfirmedScreen extends ConsumerStatefulWidget {
   const BookingConfirmedScreen(
@@ -54,11 +54,11 @@ class BookingConfirmationContent extends ConsumerStatefulWidget {
 class _BookingConfirmationContentState
     extends ConsumerState<BookingConfirmationContent> {
   bool _isExpanded = false;
-
+  
   @override
   Widget build(BuildContext context) {
     final bookingConfirmDetails =
-        ref.watch(bookingConfirmedProvider(widget.bookingId ?? 0));
+        ref.watch(getServiceBookingDetailsProvider(widget.bookingId ?? 0));
     final packageBookingConfirmDetails =
         ref.watch(packageBookingConfirmedProvider(widget.bookingId ?? 0));
     return PopScope(
@@ -95,10 +95,10 @@ class _BookingConfirmationContentState
   Widget bookingBody({
     required BuildContext context,
     required bool isPackage,
-    BookingModel? bookingDetails,
+    BookingDetailsModel? bookingDetails,
     UserPackage? packageDetails,
   }) {
-    final isMembershipDiscountService = bookingDetails?.pricingBreakdown.items?.any((item) => item.isMembershipDiscount == true) ?? false;
+    final isMembershipDiscountService = bookingDetails?.pricingBreakdown?.items?.any((item) => item.isMembershipDiscount == true) ?? false;
     final isMembershipDiscountPackage = packageDetails?.pricingBreakdown?.items?.any((item) => item.isMembershipDiscount == true) ?? false;    
     return SymmetricPadding(
       vertical: 16,
@@ -172,7 +172,7 @@ class _BookingConfirmationContentState
           ),
           verticalSpaceMedium,
           Text(
-            "What’s next?",
+            "What's next?",
             style: appTextTheme.titleMedium,
           ),
           verticalSpaceMedium,
@@ -214,7 +214,13 @@ class _BookingConfirmationContentState
                             color: Color(0xffCACACA),
                           ),
                           "Address",
-                          "${bookingDetails?.address?.addressName} \n${AppUtils.formatAddress(bookingDetails?.address ?? AddressModel())}"),
+                          "${bookingDetails?.address?.name} \n${AppUtils.formatAddress(AddressModel(
+                            area: bookingDetails?.address?.area,
+                            addressName: bookingDetails?.address?.name,
+                            pincode: bookingDetails?.address?.pincode,
+                            buildingName: bookingDetails?.address?.buildingName,
+                            houseFlatFloorNo: bookingDetails?.address?.houseFlatFloor,
+                          ))}"),
                       verticalSpaceSmall,
                       const Divider(),
                       verticalSpaceSmall,
@@ -226,8 +232,9 @@ class _BookingConfirmationContentState
                               color: const Color(0xffCACACA)),
                           "Task scheduled for",
                           AppUtils.formatScheduleDateTime(
-                              bookingDetails?.scheduleSlot?.toUtc().toLocal() ??
-                                  DateTime.now())),
+                              bookingDetails?.scheduleSlot != null 
+                                  ? DateTime.parse(bookingDetails!.scheduleSlot!).toLocal()
+                                  : DateTime.now())),
                       verticalSpaceSmall,
                       const Divider(),
                       verticalSpaceSmall,
@@ -270,7 +277,7 @@ class _BookingConfirmationContentState
                                 null &&
                             packageDetails!.pricingBreakdown!.discountTotal! >
                                 0)
-                        : (bookingDetails?.pricingBreakdown.discountTotal !=
+                        : (bookingDetails?.pricingBreakdown?.discountTotal !=
                                 null &&
                             bookingDetails!.pricingBreakdown!.discountTotal! >
                                 0))
@@ -300,8 +307,8 @@ class _BookingConfirmationContentState
                                   ? "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
                                   : "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal}! "
                               : isMembershipDiscountService
-                                  ? "You saved ₹${bookingDetails?.pricingBreakdown.discountTotal?.toStringAsFixed(0)} with BMT club! "
-                                  : "You saved ₹${bookingDetails?.pricingBreakdown.discountTotal}! ",
+                                  ? "You saved ₹${bookingDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
+                                  : "You saved ₹${bookingDetails?.pricingBreakdown?.discountTotal}! ",
                           style: appTextTheme.titleSmall?.copyWith(
                               fontSize: 15,
                               decorationColor: const Color(0xFFF8AF3C),
@@ -345,7 +352,7 @@ class _BookingConfirmationContentState
                         Text(
                           isPackage
                               ? "Amazon pay wallet | ₹${packageDetails?.pricingBreakdown?.total}"
-                              : "Amazon pay wallet | ₹${bookingDetails?.pricingBreakdown.total}",
+                              : "Amazon pay wallet | ₹${bookingDetails?.pricingBreakdown?.total}",
                           style: appTextTheme.headlineSmall?.copyWith(
                             color: const Color(0xff6A6A6A),
                           ),
@@ -371,7 +378,7 @@ class _BookingConfirmationContentState
                           Text(
                             isPackage
                                 ? '₹ ${packageDetails?.pricingBreakdown?.subtotal?.toStringAsFixed(0)}'
-                                : '₹ ${bookingDetails?.pricingBreakdown.subtotal?.toStringAsFixed(0)}',
+                                : '₹ ${bookingDetails?.pricingBreakdown?.subtotal?.toStringAsFixed(0)}',
                             style: appTextTheme.bodySmall?.copyWith(
                               color: Colors.black,
                             ),
@@ -391,7 +398,7 @@ class _BookingConfirmationContentState
                           Text(
                             isPackage
                                 ? '₹ ${packageDetails?.pricingBreakdown?.taxes?.toStringAsFixed(0)}'
-                                : '₹ ${bookingDetails?.pricingBreakdown.taxes?.toStringAsFixed(0)}',
+                                : '₹ ${bookingDetails?.pricingBreakdown?.taxes?.toStringAsFixed(0)}',
                             style: appTextTheme.bodySmall?.copyWith(
                               color: Colors.black,
                             ),
@@ -414,7 +421,7 @@ class _BookingConfirmationContentState
                           Text(
                               isPackage
                                   ? '- ₹ ${packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)}'
-                                  : '- ₹ ${bookingDetails?.pricingBreakdown.discountTotal?.toStringAsFixed(0)}',
+                                  : '- ₹ ${bookingDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)}',
                               style: appTextTheme.titleSmall),
                         ],
                       ),
@@ -435,13 +442,13 @@ class _BookingConfirmationContentState
                                       ? '- ₹ ${packageDetails.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
                                       : '₹ ${packageDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}')
                                   : (bookingDetails?.pricingBreakdown
-                                                  .walletDeduction !=
+                                                  ?.walletDeduction !=
                                               null &&
-                                          bookingDetails!.pricingBreakdown
+                                          bookingDetails!.pricingBreakdown!
                                                   .walletDeduction! >
                                               0
-                                      ? '- ₹ ${bookingDetails.pricingBreakdown.walletDeduction!.toStringAsFixed(0)}'
-                                      : '₹ ${bookingDetails?.pricingBreakdown.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
+                                      ? '- ₹ ${bookingDetails.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
+                                      : '₹ ${bookingDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
                               style: appTextTheme.titleSmall),
                         ],
                       ),
@@ -469,7 +476,7 @@ class _BookingConfirmationContentState
                       Text(
                         isPackage
                             ? "₹ ${packageDetails?.pricingBreakdown?.total}"
-                            : "₹ ${bookingDetails?.pricingBreakdown.total}",
+                            : "₹ ${bookingDetails?.pricingBreakdown?.total}",
                         style: appTextTheme.titleSmall
                             ?.copyWith(color: Colors.black),
                       ),
@@ -647,7 +654,7 @@ class TaskDetailsCard extends StatelessWidget {
       required this.bookingDetails});
   final bool isPackage;
   final UserPackage? packageDetails;
-  final BookingModel? bookingDetails;
+  final BookingDetailsModel? bookingDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -675,74 +682,145 @@ class TaskDetailsCard extends StatelessWidget {
             ],
           ),
           verticalSpaceMedium,
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.electrical_services_rounded,
-                color: Color(0xffD9D9D9),
-              ),
-              horizontalSpaceSmall,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      maxLines: 3,
-                      overflow: TextOverflow.visible,
-                      isPackage
-                          ? packageDetails?.package?.name ?? ""
-                          : bookingDetails?.service?.name ??
-                              'Electrical Service',
-                      style: appTextTheme.titleSmall
-                          ?.copyWith(color: AppColors.primary, fontSize: 18),
-                    ),
-                    verticalSpaceTiny,
-                    Row(
-                      children: [
-                        Text(
-                          isPackage
-                              ? packageDetails?.package?.categoryNames
-                                      ?.join(' / ') ??
-                                  ''
-                              : bookingDetails?.service?.type ??
-                                  'Inspection visit',
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            color: const Color(0xFF6A6A6A),
-                          ),
-                        ),
-                        isPackage
-                            ? const SizedBox.shrink()
-                            : Text(
-                                ' | ',
-                                style: appTextTheme.headlineSmall?.copyWith(
-                                  color: const Color(0xFF6A6A6A),
-                                ),
-                              ),
-                        isPackage
-                            ? const SizedBox.shrink()
-                            : Text(
-                                isPackage
-                                    ? '${packageDetails?.package?.averageServiceDuration.toString() ?? ""} hour'
-                                    : '${bookingDetails?.service?.finalPrice ?? 1} hour',
-                                style: appTextTheme.headlineSmall?.copyWith(
-                                  color: const Color(0xFF6A6A6A),
-                                ),
-                              ),
-                      ],
-                    ),
-                  ],
+          if (isPackage) ...[
+            // Package service display
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.electrical_services_rounded,
+                  color: Color(0xffD9D9D9),
                 ),
+                horizontalSpaceSmall,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        maxLines: 3,
+                        overflow: TextOverflow.visible,
+                        packageDetails?.package?.name ?? "",
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: AppColors.primary, fontSize: 18),
+                      ),
+                      verticalSpaceTiny,
+                      Row(
+                        children: [
+                          Text(
+                            packageDetails?.package?.categoryNames
+                                    ?.join(' / ') ??
+                                '',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                          Text(
+                            ' | ',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                          Text(
+                            '${packageDetails?.package?.averageServiceDuration.toString() ?? ""} hour',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  "₹${packageDetails?.package?.startingPrice}",
+                  style: appTextTheme.headlineSmall
+                      ?.copyWith(color: AppColors.secondary, fontSize: 18),
+                ),
+              ],
+            ),
+          ] else if (bookingDetails != null && bookingDetails!.services != null) ...[
+            // Multiple services display for regular bookings
+            ...bookingDetails!.services!.asMap().entries.map((entry) {
+              final index = entry.key;
+              final service = entry.value;
+              final isLast = index == bookingDetails!.services!.length - 1;
+
+              return Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.electrical_services_rounded,
+                        color: Color(0xffD9D9D9),
+                      ),
+                      horizontalSpaceSmall,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              maxLines: 3,
+                              overflow: TextOverflow.visible,
+                              service.name ?? 'Electrical Service',
+                              style: appTextTheme.titleSmall
+                                  ?.copyWith(color: AppColors.primary, fontSize: 18),
+                            ),
+                            verticalSpaceTiny,
+                            Row(
+                              children: [
+                                Text(
+                                  'Service',
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: const Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                                Text(
+                                  ' | ',
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: const Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                                Text(
+                                  '${service.avgDuration ?? 1} hour',
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: const Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        '₹${bookingDetails?.pricingBreakdown?.total?.toInt() ?? 250}',
+                        style: appTextTheme.headlineSmall
+                            ?.copyWith(color: AppColors.secondary, fontSize: 18),
+                      ),
+                    ],
+                  ),
+                  if (!isLast) ...[
+                    verticalSpaceSmall,
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xFFE0E0E0),
+                    ),
+                    verticalSpaceSmall,
+                  ],
+                ],
+              );
+            }).toList(),
+            // Add note about service duration
+            verticalSpaceSmall,
+            Text(
+              "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+              style: appTextTheme.headlineSmall?.copyWith(
+                color: AppColors.secondary,
+                fontSize: 14,
               ),
-              Text(
-                isPackage
-                    ? "₹${packageDetails?.package?.startingPrice}"
-                    : '₹${bookingDetails?.service?.price?.toInt() ?? 250}',
-                style: appTextTheme.headlineSmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 18),
-              ),
-            ],
-          ),
+            ),
+          ],
         ],
       ),
     );

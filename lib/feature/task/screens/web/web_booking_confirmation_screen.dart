@@ -1,26 +1,21 @@
 import 'package:bookmytask/core/constants/paths.dart';
-import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/booking_details_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
-import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
-import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
-import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
-import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:auto_route/auto_route.dart';
+// Add these imports for the new data source
+import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
+import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
 
 class WebBookingConfirmationScreen extends ConsumerStatefulWidget {
   const WebBookingConfirmationScreen({
@@ -43,7 +38,7 @@ class _WebBookingConfirmationScreenState
   @override
   Widget build(BuildContext context) {
     final bookingConfirmDetails =
-        ref.watch(bookingConfirmedProvider(widget.bookingId ?? 0));
+        ref.watch(getServiceBookingDetailsProvider(widget.bookingId ?? 0));
     final packageBookingConfirmDetails =
         ref.watch(packageBookingConfirmedProvider(widget.bookingId ?? 0));
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
@@ -99,7 +94,7 @@ class _WebBookingConfirmationScreenState
   Widget bookingBody({
     required BuildContext context,
     required bool isPackage,
-    BookingModel? bookingDetails,
+    BookingDetailsModel? bookingDetails,
     UserPackage? packageDetails,
     required bool isComeFromBookingDetailConfirmation,
   }) {
@@ -195,7 +190,7 @@ class _WebBookingConfirmationScreenState
                     verticalSpaceMedium,
                     if (bookingDetails != null && !widget.isPackage)
                       BookedForSection(
-                        bookingDetails: bookingDetails!,
+                        bookingDetails: bookingDetails,
                         isComeFromBookingDetailConfirmation:
                             widget.isComeFromBookingDetailConfirmation,
                       ),
@@ -220,7 +215,7 @@ class _WebBookingConfirmationScreenState
                       ],
                     ),
                     verticalSpaceMedium,
-                    BmtAssuranceSection(
+                    BmtAssuranceSectionWeb(
                       bookingDetails: bookingDetails,
                       userPackage: packageDetails,
                       isComeFromBookingDetailConfirmation:
@@ -235,15 +230,185 @@ class _WebBookingConfirmationScreenState
       ],
     );
   }
+}
 
-  String _getPackageTotal(UserPackage? packageDetails) {
-    if (packageDetails?.pricingBreakdown?.total != null) {
-      return packageDetails!.pricingBreakdown!.total!.toString();
-    } else if (packageDetails?.package?.startingPrice != null) {
-      return packageDetails!.package!.startingPrice!.toString();
-    } else {
-      return '0';
-    }
+class TaskDetailsCard extends StatelessWidget {
+  const TaskDetailsCard(
+      {super.key,
+      required this.isPackage,
+      required this.packageDetails,
+      required this.bookingDetails});
+  final bool isPackage;
+  final UserPackage? packageDetails;
+  final BookingDetailsModel? bookingDetails;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0XFFF2F2F2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Task details",
+                style:
+                    appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
+              ),
+              Text(
+                "Booking ID #${isPackage ? packageDetails?.id : bookingDetails?.id.toString()}",
+                style: appTextTheme.headlineSmall
+                    ?.copyWith(color: AppColors.secondary),
+              )
+            ],
+          ),
+          verticalSpaceMedium,
+          if (isPackage) ...[
+            // Package service display
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.electrical_services_rounded,
+                  color: Color(0xffD9D9D9),
+                ),
+                horizontalSpaceSmall,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        maxLines: 3,
+                        overflow: TextOverflow.visible,
+                        packageDetails?.package?.name ?? "",
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: AppColors.primary, fontSize: 18),
+                      ),
+                      verticalSpaceTiny,
+                      Row(
+                        children: [
+                          Text(
+                            packageDetails?.package?.categoryNames
+                                    ?.join(' / ') ??
+                                '',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                          Text(
+                            ' | ',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                          Text(
+                            '${packageDetails?.package?.averageServiceDuration.toString() ?? ""} hour',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  "₹${packageDetails?.package?.startingPrice}",
+                  style: appTextTheme.headlineSmall
+                      ?.copyWith(color: AppColors.secondary, fontSize: 18),
+                ),
+              ],
+            ),
+          ] else if (bookingDetails != null && bookingDetails!.services != null) ...[
+            // Multiple services display for regular bookings
+            ...bookingDetails!.services!.asMap().entries.map((entry) {
+              final index = entry.key;
+              final service = entry.value;
+              final isLast = index == bookingDetails!.services!.length - 1;
+
+              return Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.electrical_services_rounded,
+                        color: Color(0xffD9D9D9),
+                      ),
+                      horizontalSpaceSmall,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              maxLines: 3,
+                              overflow: TextOverflow.visible,
+                              service.name ?? 'Electrical Service',
+                              style: appTextTheme.titleSmall
+                                  ?.copyWith(color: AppColors.primary, fontSize: 18),
+                            ),
+                            verticalSpaceTiny,
+                            Row(
+                              children: [
+                                Text(
+                                  'Service',
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: const Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                                Text(
+                                  ' | ',
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: const Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                                Text(
+                                  '${service.avgDuration ?? 1} hour',
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: const Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        '₹${bookingDetails?.pricingBreakdown?.total?.toInt() ?? 250}',
+                        style: appTextTheme.headlineSmall
+                            ?.copyWith(color: AppColors.secondary, fontSize: 18),
+                      ),
+                    ],
+                  ),
+                  if (!isLast) ...[
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xFFE0E0E0),
+                    ),
+                    verticalSpaceSmall,
+                  ],
+                ],
+              );
+            }).toList(),
+            // Add note about service duration
+            verticalSpaceSmall,
+            Text(
+              "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+              style: appTextTheme.headlineSmall?.copyWith(
+                color: AppColors.secondary,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
 
@@ -339,6 +504,130 @@ class ServiceProcessScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class BmtAssuranceSectionWeb extends StatelessWidget {
+  const BmtAssuranceSectionWeb(
+      {super.key,
+      this.isComeFromBookingDetailConfirmation = false,
+      this.bookingDetails,
+      this.userPackage});
+  final bool isComeFromBookingDetailConfirmation;
+  final BookingDetailsModel? bookingDetails;
+  final UserPackage? userPackage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: AppColors.primary),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("BMT assurance", style: appTextTheme.titleMedium),
+              verticalSpaceMedium,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _buildAssuranceItem(SvgPaths.eventAvailableIcon,
+                            "30 days service warranty*"),
+                        verticalSpaceRegular,
+                        _buildAssuranceItem(
+                            SvgPaths.familyStarIcon, "100% task satisfaction"),
+                        verticalSpaceRegular,
+                        _buildAssuranceItem(
+                            SvgPaths.currencyRupeeIcon, "Transparent pricing"),
+                      ],
+                    ),
+                  ),
+                  horizontalSpaceMedium,
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _buildAssuranceItem(
+                            SvgPaths.taskInsuranceIcon, "Task insurance*"),
+                        verticalSpaceRegular,
+                        _buildAssuranceItem(SvgPaths.verifiedBySecurity,
+                            "Verified by Securitas"),
+                        verticalSpaceRegular,
+                        _buildAssuranceItem(SvgPaths.secureBookingProcessIcon,
+                            "Secure booking process"),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+        verticalSpaceTiny,
+        Align(
+          alignment: Alignment.bottomRight,
+          child: Text(
+            "*Term and conditions apply",
+            style: appTextTheme.bodySmall?.copyWith(
+              color: const Color(0xff6A6A6A),
+              fontSize: 12,
+            ),
+          ),
+        ),
+        const SizedBox(
+          height: 24,
+        ),
+        // For now, we'll use a simplified version without the BmtAssuranceWidget
+        // since it expects BookingModel
+        const SizedBox(
+          height: 24,
+        ),
+        Text(
+          "Cancellation & reschedule policy",
+          style: appTextTheme.bodyMedium?.copyWith(color: Color(0xff6A6A6A)),
+        ),
+        const SizedBox(
+          height: 24,
+        ),
+        Text(
+          "You can cancel or reschedule for free if you do it more than 3 hours before the service or if a task man hasn't been assigned yet. If not, a fee will apply.",
+          style: appTextTheme.bodySmall?.copyWith(
+            color: const Color(0xff6A6A6A),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAssuranceItem(String iconPath, String text) {
+    return Row(
+      children: [
+        SvgPicture.asset(
+          iconPath,
+          width: 24,
+          height: 24,
+          color: AppColors.primary,
+        ),
+        horizontalSpaceSmall,
+        Expanded(
+          child: Text(
+            text,
+            style: appTextTheme.bodySmall?.copyWith(
+              color: const Color(0xff6A6A6A),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

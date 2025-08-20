@@ -5,27 +5,24 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/core/widgets/common_model_sheet.dart';
-import 'package:bookmytask/core/widgets/loader.dart';
 import 'package:bookmytask/feature/profile/provider/booking_otp_provider.dart';
+import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/booking_details.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
-import 'package:bookmytask/feature/task/models/booking_model.dart';
-import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
-import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:bookmytask/feature/task/widgets/service_policy_web_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../home/widgets/top_nav_bar_web.dart';
+import '../../model/booking_detail_model.dart';
 import '../../widgets/contact_details_widget.dart';
-import 'package:bookmytask/feature/task/widgets/service_policy_web_dialog.dart';
 
 class BookingDetailsWeb extends ConsumerWidget {
   const BookingDetailsWeb({super.key, required this.bookingId});
@@ -66,9 +63,9 @@ class BookingDetailsWeb extends ConsumerWidget {
 }
 
 class BookingDetailsBody extends ConsumerStatefulWidget {
-  BookingDetailsBody(
+  const BookingDetailsBody(
       {required this.maxWidth, required this.bookingId, super.key});
-  double maxWidth;
+  final double maxWidth;
   final int bookingId;
 
   @override
@@ -80,15 +77,9 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final bookingConfirmDetails =
-        ref.watch(bookingConfirmedProvider(widget.bookingId));
+    final bookingConfirmDetails = ref.watch(getServiceBookingDetailsProvider(widget.bookingId));
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
-
-    // Check if any of the main providers are loading
-    final isAnyLoading = bookingConfirmDetails.isLoading ||
-        startBooking.isLoading ||
-        endBooking.isLoading;
 
     return Padding(
         padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 121.0),
@@ -204,7 +195,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
             loading: () => const Center(child: CircularProgressIndicator())));
   }
 
-  Widget _buildLeftSection(BookingModel bookingData) {
+  Widget _buildLeftSection(BookingDetailsModel bookingData) {
     // Watch for pending addon actions
     final pendingAddonActions =
         ref.watch(pendingAddonActionsProvider(widget.bookingId));
@@ -337,7 +328,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     return status?.toLowerCase() == 'cancelled';
   }
 
-  Widget _buildRightSection(BookingModel bookingData) {
+  Widget _buildRightSection(BookingDetailsModel bookingData) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -373,7 +364,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     );
   }
 
-  Widget _buildTaskDetailsCard(BookingModel bookingData) {
+  Widget _buildTaskDetailsCard(BookingDetailsModel bookingData) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -403,52 +394,120 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
             ],
           ),
           verticalSpaceMediumLarge,
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.electrical_services_rounded,
-                color: Color(0xffD9D9D9),
-                size: 32,
-              ),
-              horizontalSpaceSmall,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      bookingData.service?.name ?? 'Electrical Service',
-                      style: appTextTheme.titleSmall
-                          ?.copyWith(color: Colors.black, fontSize: 16),
+          if (bookingData.services != null && bookingData.services!.isNotEmpty) ...[
+            ...bookingData.services!.asMap().entries.map((entry) {
+              final index = entry.key;
+              final service = entry.value;
+              final isLast = index == bookingData.services!.length - 1;
+
+              return Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.electrical_services_rounded,
+                        color: Color(0xffD9D9D9),
+                        size: 32,
+                      ),
+                      horizontalSpaceSmall,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              service.name ?? 'Electrical Service',
+                              style: appTextTheme.titleSmall
+                                  ?.copyWith(color: Colors.black, fontSize: 16),
+                            ),
+                            verticalSpaceSmall,
+                            Row(
+                              children: [
+                                Text(
+                                  'Service',
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: const Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                                Text(
+                                  ' | ',
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: const Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                                Text(
+                                  '${service.avgDuration ?? 1} hour',
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: const Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (!isLast) ...[
+                    verticalSpaceSmall,
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xFFE0E0E0),
                     ),
                     verticalSpaceSmall,
-                    Row(
-                      children: [
-                        Text(
-                          bookingData.service?.type ?? 'Inspection visit',
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            color: const Color(0xFF6A6A6A),
-                          ),
-                        ),
-                        Text(
-                          ' | ',
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            color: const Color(0xFF6A6A6A),
-                          ),
-                        ),
-                        Text(
-                          '${bookingData.service?.price ?? 1} hour',
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            color: const Color(0xFF6A6A6A),
-                          ),
-                        ),
-                      ],
-                    ),
                   ],
+                ],
+              );
+            }).toList(),
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.electrical_services_rounded,
+                  color: Color(0xffD9D9D9),
+                  size: 32,
                 ),
-              ),
-            ],
-          ),
+                horizontalSpaceSmall,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Electrical Service',
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: Colors.black, fontSize: 16),
+                      ),
+                      verticalSpaceSmall,
+                      Row(
+                        children: [
+                          Text(
+                            'Service',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                          Text(
+                            ' | ',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                          Text(
+                            '1 hour',
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              color: const Color(0xFF6A6A6A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -460,7 +519,7 @@ class BookedForSection extends ConsumerStatefulWidget {
       {super.key,
       required this.bookingDetails,
       this.isComeFromBookingDetailConfirmation = false});
-  final BookingModel bookingDetails;
+  final BookingDetailsModel bookingDetails;
   final bool isComeFromBookingDetailConfirmation;
 
   @override
@@ -476,12 +535,25 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
     return status?.toLowerCase() == 'completed';
   }
 
-  Future<void> handleRescheduleTask(BookingModel bookingDetails) async {
-    final currentScheduleTime = bookingDetails.scheduleSlot?.toLocal();
+  Future<void> handleRescheduleTask() async {
+    final currentScheduleTime = widget.bookingDetails.scheduleSlot != null 
+        ? DateTime.parse(widget.bookingDetails.scheduleSlot!).toLocal()
+        : null;
+
+    if (currentScheduleTime == null) {
+      Fluttertoast.showToast(
+        msg: 'Schedule time not available',
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+      );
+      return;
+    }
 
     // Check if the current schedule time is less than 3 hours away
     final now = DateTime.now();
-    final difference = currentScheduleTime!.difference(now);
+    final difference = currentScheduleTime.difference(now);
 
     if (difference.inHours < 3) {
       // Show error message if less than 3 hours remaining
@@ -504,7 +576,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
       backgroundColor: Colors.transparent,
       builder: (context) => TaskScheduleModelSheet(
         isRescheduling: true,
-        bookingId: bookingDetails.id,
+        bookingId: widget.bookingDetails.id,
         currentScheduleTime: currentScheduleTime,
       ),
     );
@@ -525,13 +597,13 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
           Text("Booked for", style: appTextTheme.titleMedium),
           verticalSpaceMediumLarge,
           _buildInfoRow(
-            icon: const Icon(
-              Icons.person_outline_outlined,
-              color: Color(0xffCACACA),
-            ),
-            title: "Contact details",
+            icon: SvgPicture.asset(SvgPaths.locationOnn2,
+                height: 24,
+                width: 24,
+                color: AppColors.thirdColor),
+            title: "Address",
             content:
-                "${widget.bookingDetails.name} | ${widget.bookingDetails.phone}",
+            "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
           ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -544,48 +616,9 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                   color: AppColors.thirdColor),
               title: "Task scheduled for",
               content: AppUtils.formatScheduleDateTime(
-                  widget.bookingDetails.scheduleSlot ?? DateTime.now()),
-              editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
-                      !_isBookingCompleted(widget.bookingDetails.status)) &&
-                  widget.isComeFromBookingDetailConfirmation == false),
-              addNote: false,
-              onTap: ((_isBookingCancelled(widget.bookingDetails.status) &&
-                          _isBookingCompleted(widget.bookingDetails.status)) ||
-                      widget.isComeFromBookingDetailConfirmation)
-                  ? null
-                  : () async {
-                      await handleRescheduleTask(widget.bookingDetails);
-                    }):
-          _buildInfoRow(
-            icon: SvgPicture.asset(SvgPaths.locationOnn2,
-                height: 24,
-                width: 24,
-                color: AppColors.thirdColor),
-            title: "Address",
-            content:
-            "${widget.bookingDetails.address?.addressName}  |  ${widget.bookingDetails.address?.houseFlatFloorNo}, ${widget.bookingDetails.address?.buildingName}, ${widget.bookingDetails.address?.area}, ${widget.bookingDetails.address?.houseFlatFloorNo},",
-          )
-          ,
-          verticalSpaceRegular,
-          const CommonDivider(),
-          verticalSpaceRegular,
-          widget.isComeFromBookingDetailConfirmation == false ?
-          _buildInfoRow(
-            icon: SvgPicture.asset(SvgPaths.locationOnn2,
-                height: 24,
-                width: 24,
-                color: AppColors.thirdColor),
-            title: "Address",
-            content:
-            "${widget.bookingDetails.address?.addressName}  |  ${widget.bookingDetails.address?.houseFlatFloorNo}, ${widget.bookingDetails.address?.buildingName}, ${widget.bookingDetails.address?.area}, ${widget.bookingDetails.address?.houseFlatFloorNo},",
-          ) :          _buildInfoRow(
-              icon: SvgPicture.asset(SvgPaths.calenderClock,
-                  height: 24,
-                  width: 24,
-                  color: AppColors.thirdColor),
-              title: "Task scheduled for",
-              content: AppUtils.formatScheduleDateTime(
-                  widget.bookingDetails.scheduleSlot ?? DateTime.now()),
+                  widget.bookingDetails.scheduleSlot != null 
+                      ? DateTime.parse(widget.bookingDetails.scheduleSlot!).toLocal()
+                      : DateTime.now()),
               editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
                   !_isBookingCompleted(widget.bookingDetails.status)) &&
                   widget.isComeFromBookingDetailConfirmation == false),
@@ -595,10 +628,17 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                   widget.isComeFromBookingDetailConfirmation)
                   ? null
                   : () async {
-                await handleRescheduleTask(widget.bookingDetails);
+                 await handleRescheduleTask();
               })
-
-          ,
+          : _buildInfoRow(
+              icon: SvgPicture.asset(SvgPaths.locationOnn2,
+                  height: 24,
+                  width: 24,
+                  color: AppColors.thirdColor),
+              title: "Address",
+              content:
+              "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
+            ),
           verticalSpaceRegular,
           const CommonDivider(),
           verticalSpaceRegular,
@@ -636,7 +676,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                             currentNote: widget.bookingDetails.note,
                             bookingId: widget.bookingDetails.id!,
                             onNoteUpdated: () {
-                              ref.invalidate(bookingConfirmedProvider(
+                              ref.invalidate(getServiceBookingDetailsProvider(
                                   widget.bookingDetails.id!));
                             },
                           ),
@@ -753,7 +793,7 @@ class BmtAssuranceSection extends StatelessWidget {
       this.bookingDetails,
       this.userPackage});
   final bool isComeFromBookingDetailConfirmation;
-  final BookingModel? bookingDetails;
+  final BookingDetailsModel? bookingDetails;
   final UserPackage? userPackage;
 
   @override
@@ -941,14 +981,14 @@ class BmtAssuranceSection extends StatelessWidget {
 }
 
 class SupportButton extends StatelessWidget {
-  SupportButton(
+  const SupportButton(
       {super.key,
       required this.icon,
       required this.text,
       this.bookingDetailsWeb = false});
   final String icon;
   final String text;
-  bool? bookingDetailsWeb;
+  final bool? bookingDetailsWeb;
   @override
   Widget build(BuildContext context) {
     return Container(
