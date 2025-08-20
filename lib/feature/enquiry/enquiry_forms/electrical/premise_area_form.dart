@@ -21,6 +21,8 @@ class PremiseAreaForm extends HookWidget {
   final int totalSteps;
   final int currentStep;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -32,48 +34,65 @@ class PremiseAreaForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Help us with the area of your premise',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
-                ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: Colors.white,
-                  border: Border.all(color: const Color(0xffCACACA)),
-                ),
-                child: TextField(
-                  controller: textEditingController,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Help us with the area of your premise',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
                   maxLines: 5,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(100),
-                  ],
-                  decoration: const InputDecoration(
-                    border: UnderlineInputBorder(
-                      borderSide: BorderSide(color: AppColors.greyColor2),
+                ),
+                verticalSpaceSmall,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: Colors.white,
+                    border: Border.all(color: const Color(0xffCACACA)),
+                  ),
+                  child: TextFormField(
+                    controller: textEditingController,
+                    maxLines: 5,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(100),
+                    ],
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter a valid area';
+                      }
+
+                      if (double.tryParse(value) == null) {
+                        return 'Please enter a valid area';
+                      }
+
+                      if (double.tryParse(value)! < 0) {
+                        return 'Please enter a valid area';
+                      }
+                      return null;
+                    },
+                    decoration: const InputDecoration(
+                      border: UnderlineInputBorder(
+                        borderSide: BorderSide(color: AppColors.greyColor2),
+                      ),
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: AppColors.greyColor2),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: AppColors.primary),
+                      ),
+                      hintText: 'Enter area in square feet',
                     ),
-                    enabledBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: AppColors.greyColor2),
-                    ),
-                    focusedBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: AppColors.primary),
-                    ),
-                    hintText: 'Enter area in square feet',
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -81,12 +100,14 @@ class PremiseAreaForm extends HookWidget {
           totalSteps: totalSteps,
           currentStep: currentStep,
           onProceed: () {
-            final area = textEditingController.text;
-            final parsedArea = double.tryParse(area) ?? 0;
-            if (parsedArea > 0) {
-              onProceed();
-            } else {
-              context.showErrorSnackbar('Please enter a valid area');
+            if (formKey.currentState!.validate()) {
+              final area = textEditingController.text;
+              final parsedArea = double.tryParse(area) ?? 0;
+              if (parsedArea > 0) {
+                onProceed();
+              } else {
+                context.showErrorSnackbar('Please enter a valid area');
+              }
             }
           },
         ),

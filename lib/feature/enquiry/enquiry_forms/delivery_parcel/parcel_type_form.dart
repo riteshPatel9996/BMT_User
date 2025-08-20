@@ -4,7 +4,9 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
+import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/option_selection_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/svg.dart';
 
 enum ParcelType {
@@ -73,7 +75,7 @@ class ParcelTypeSelection {
       isParcelOversized.hashCode;
 }
 
-class ParcelTypeForm extends StatelessWidget {
+class ParcelTypeForm extends HookWidget {
   const ParcelTypeForm({
     super.key,
     required this.selectedParcelType,
@@ -91,6 +93,7 @@ class ParcelTypeForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final otherParcelTypeController = useTextEditingController();
     return Column(
       children: [
         Container(
@@ -114,33 +117,21 @@ class ParcelTypeForm extends StatelessWidget {
               const SizedBox(height: 16),
               ...ParcelType.values.map((e) {
                 final isSelected = e == selectedParcelType?.parcelType;
-                return (selectedParcelType?.parcelType == ParcelType.others &&
-                        e == ParcelType.others)
-                    ? TextField(
-                        autofocus: true,
-                        decoration: InputDecoration(
-                          fillColor: Colors.white,
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderSide:
-                                const BorderSide(color: Color(0xffCACACA)),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide:
-                                const BorderSide(color: Color(0xffCACACA)),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide:
-                                const BorderSide(color: Color(0xffCACACA)),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          hintText: 'Enter parcel type',
-                          hintStyle: appTextTheme.bodySmall?.copyWith(
-                            color: AppColors.greyColor2,
-                          ),
-                        ),
+                return 
+                        e == ParcelType.others
+                    ? OthersOptionSelectionTile(
+                        title: e.label,
+                        hintText: 'Enter parcel type',
+                        textEditingController: otherParcelTypeController,
+                        onTap: () {
+                          onParcelTypeSelected(
+                            (selectedParcelType ??
+                                    ParcelTypeSelection(parcelType: e))
+                                .copyWith(
+                              parcelType: e,
+                            ),
+                          );
+                        },
                         onChanged: (value) => onParcelTypeSelected(
                           (selectedParcelType ??
                                   ParcelTypeSelection(parcelType: e))
@@ -149,65 +140,30 @@ class ParcelTypeForm extends StatelessWidget {
                             parcelType: ParcelType.others,
                           ),
                         ),
+                        isSelected:
+                            isSelected,
+                        value: e,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter parcel type';
+                          }
+                          return null;
+                        },
+                        
                       )
-                    : AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () {
-                              onParcelTypeSelected(
-                                ParcelTypeSelection(
-                                  parcelType: e,
-                                  needABag:
-                                      selectedParcelType?.needABag ?? false,
-                                  isParcelOversized:
-                                      selectedParcelType?.isParcelOversized ??
-                                          false,
-                                ),
-                              );
-                            },
-                            borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                color: isSelected
-                                    ? AppColors.secondary
-                                    : Colors.white,
-                                border:
-                                    Border.all(color: const Color(0xffCACACA)),
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          e.label,
-                                          style:
-                                              appTextTheme.titleSmall?.copyWith(
-                                            color: isSelected
-                                                ? Colors.white
-                                                : AppColors.primary,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
+                    : OptionSelectionTile(
+                        title: e.label,
+                        onTap: () {
+                          onParcelTypeSelected(
+                            (selectedParcelType ??
+                                    ParcelTypeSelection(parcelType: e))
+                                .copyWith(
+                              parcelType: e,
                             ),
-                          ),
-                        ),
-                      );
+                          );
+                        },
+                        isSelected: isSelected,
+                        value: e);
               }),
               const SizedBox(height: 10),
               GestureDetector(

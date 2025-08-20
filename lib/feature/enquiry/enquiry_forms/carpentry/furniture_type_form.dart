@@ -154,12 +154,9 @@ class FurnitureTypeForm extends HookWidget {
                           onChanged: (value) {
                             selectedFurnitureType.value =
                                 FurnitureTypeSelection(
-                              furnitureTypes: [
-                                ...(selectedFurnitureType
-                                        .value?.furnitureTypes ??
-                                    []),
-                                e
-                              ],
+                              furnitureTypes: selectedFurnitureType
+                                      .value?.furnitureTypes ??
+                                  [],
                               otherFurnitureType: value,
                             );
                           },

@@ -130,12 +130,9 @@ class SignageServicesRequiredForm extends HookWidget {
                           onChanged: (value) {
                             selectedServicesRequired.value =
                                 SignageServicesRequiredSelection(
-                              servicesRequiredTypes: [
-                                ...selectedServicesRequired
-                                        .value?.servicesRequiredTypes ??
-                                    [],
-                                e,
-                              ],
+                              servicesRequiredTypes: selectedServicesRequired
+                                      .value?.servicesRequiredTypes ??
+                                  [],
                               otherServicesRequiredType: value,
                             );
                           },

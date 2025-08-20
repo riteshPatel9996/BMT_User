@@ -133,10 +133,7 @@ class SelectCuisineForm extends HookWidget {
                           },
                           onChanged: (value) {
                             selectedCuisine.value = CuisineSelection(
-                              cuisines: [
-                                ...(selectedCuisine.value?.cuisines ?? []),
-                                e
-                              ],
+                              cuisines: selectedCuisine.value?.cuisines ?? [],
                               otherCuisine: value,
                             );
                           },

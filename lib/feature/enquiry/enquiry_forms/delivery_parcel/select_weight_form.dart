@@ -89,6 +89,8 @@ class SelectWeightForm extends HookWidget {
   final int totalSteps;
   final Function() onProceed;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherWeightController = useTextEditingController();
@@ -101,52 +103,67 @@ class SelectWeightForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Select weight',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Select weight',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              ...WeightOption.options(parcelSize).map(
-                (e) {
-                  final isSelected = e == selectedWeight?.weightOption;
-                  return e == WeightOption.others
-                      ? OthersOptionSelectionTile(
-                          title: e.label,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => onWeightSelected(WeightOptionSelection(
-                            weightOption: e,
-                            otherWeight: '',
-                          )),
-                          onChanged: (value) {
-                            onWeightSelected(WeightOptionSelection(
+                verticalSpaceSmall,
+                ...WeightOption.options(parcelSize).map(
+                  (e) {
+                    final isSelected = e == selectedWeight?.weightOption;
+                    return e == WeightOption.others
+                        ? OthersOptionSelectionTile(
+                            title: e.label,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => onWeightSelected(WeightOptionSelection(
                               weightOption: e,
-                              otherWeight: value,
-                            ));
-                          },
-                          textEditingController: otherWeightController,
-                          hintText: 'Enter other weight',
-                          keyboardType: TextInputType.number,
-                        )
-                      : OptionSelectionTile(
-                          title: e.label,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => onWeightSelected(WeightOptionSelection(
-                            weightOption: e,
-                            otherWeight: '',
-                          )),
-                        );
-                },
-              ),
-            ],
+                              otherWeight: '',
+                            )),
+                            onChanged: (value) {
+                              onWeightSelected(WeightOptionSelection(
+                                weightOption: e,
+                                otherWeight: value,
+                              ));
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter valid weight';
+                              }
+                              if (double.tryParse(value) == null) {
+                                return 'Please enter valid weight';
+                              }
+                              if (double.tryParse(value)! < 0) {
+                                return 'Please enter valid weight';
+                              }
+                              return null;
+                            },
+                            textEditingController: otherWeightController,
+                            hintText: 'Enter other weight',
+                            keyboardType: TextInputType.number,
+                          )
+                        : OptionSelectionTile(
+                            title: e.label,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => onWeightSelected(WeightOptionSelection(
+                              weightOption: e,
+                              otherWeight: '',
+                            )),
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -157,17 +174,26 @@ class SelectWeightForm extends HookWidget {
               ? null
               : () {
                   if (selectedWeight?.weightOption == WeightOption.others) {
-                    final parsedWeight =
-                        double.tryParse(otherWeightController.text.trim());
-                    if (parsedWeight == null) {
-                      context.showSnackbar('Please enter valid weight');
+                    final isValid = formKey.currentState!.validate();
+                    if (isValid) {
+                      final parsedWeight =
+                          double.tryParse(otherWeightController.text.trim());
+                      if (parsedWeight == null) {
+                        context.showSnackbar('Please enter valid weight');
+                        return;
+                      }
+                      onWeightSelected(
+                        WeightOptionSelection(
+                          weightOption: selectedWeight?.weightOption ??
+                              WeightOption.others,
+                          otherWeight: parsedWeight.toString(),
+                        ),
+                      );
+                    } else {
                       return;
                     }
-                    onWeightSelected(WeightOptionSelection(
-                        weightOption:
-                            selectedWeight?.weightOption ?? WeightOption.others,
-                        otherWeight: parsedWeight.toString()));
                   }
+
                   onProceed();
                 },
         ),
