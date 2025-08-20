@@ -2,16 +2,23 @@ import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:bookmytask/feature/task/providers/cart_provider.dart';
+import 'package:bookmytask/feature/task/providers/fetch_addons_provider.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
+import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
+import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/task/widgets/club_card_task.dart';
 import 'package:bookmytask/feature/task/widgets/service_agrement.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
+import 'package:bookmytask/feature/task/widgets/selected_addons_display.dart';
+import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +33,7 @@ import '../../../core/widgets/dotted_line_painter_widget.dart';
 import '../../home/widgets/task_card.dart';
 import '../../task/screens/cart_screen.dart';
 import 'billing_section_web_widget.dart';
+import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
 
 class ServiceBookingBody extends ConsumerStatefulWidget {
   const ServiceBookingBody(
@@ -180,6 +188,8 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
   Widget serviceBookingInfo(
       bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
+    final cartItems = ref.watch(cartProvider);
+    
     return Column(
       children: [
         Container(
@@ -189,15 +199,85 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           ),
           child: Column(
             children: [
-              // TaskDetailsListtile(
-              //   canEditAddons: canEditAddons,
-              //   service: service,
-              //   categoryId: 2,
-              // ),
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: ClubCardTask(),
-              ),
+              // Show cart items if available, otherwise show single service
+              if (cartItems.isNotEmpty) ...[
+                ...cartItems.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final cartItem = entry.value;
+                  final isLast = index == cartItems.length - 1;
+
+                  return Column(
+                    children: [
+                      verticalSpaceMedium,
+                      Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: TaskDetailsListtile(
+                          cartItem: cartItem,
+                          canEditAddons: canEditAddons,
+                          service: cartItem.service,
+                          categoryId: cartItem.categoryId,
+                          onRemove: () {
+                            // Remove the service from cart
+                            ref.read(cartProvider.notifier).removeFromCart(cartItem);
+                            // Update price breakdown
+                            ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(
+                              categoryId: cartItem.categoryId,
+                            );
+                          },
+                        ),
+                      ),
+                      if (!isLast) ...[
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: Color(0xFFE0E0E0),
+                        ),
+                        verticalSpaceSmall,
+                      ],
+                    ],
+                  );
+                }).toList(),
+                
+                // Note about booking
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                ),
+                verticalSpaceMedium,
+              ] else ...[
+                verticalSpaceMedium,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: TaskDetailsListtile(
+                    cartItem: CartItem(
+                      service: service,
+                      questionOptionId: widget.optionId,
+                      categoryId: widget.categoryId,
+                      packageId: widget.packageId,
+                      packageBookingId: widget.packageBookingId,
+                      isPackageServiceBooking: widget.isPackageServiceBooking,
+                    ),
+                    canEditAddons: canEditAddons,
+                    service: service,
+                    categoryId: widget.categoryId,
+                  ),
+                ),
+              ],
+              // Only show ClubCardTask if user doesn't have membership
+              if (!ref.watch(userDetailsProvider).when(
+                data: (user) => user?.membership != null,
+                loading: () => false,
+                error: (_, __) => false,
+              ))
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: ClubCardTask(),
+                ),
             ],
           ),
         ),
@@ -461,6 +541,9 @@ class DetailsForBooking extends ConsumerStatefulWidget {
 }
 
 class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
+  bool _payNow = true;
+  bool _useWallet = false;
+
   Future<void> _handleBookTask() async {
     ref.read(isLoadingBookingProvider.notifier).state = true;
     final bookingId = await ref.read(taskServiceProvider).bookTask(
@@ -471,6 +554,8 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
           isFromPackage: widget.isFromPackage,
           packageId: widget.packageId,
           packageBookingId: widget.packageBookingId,
+          payNow: _payNow,
+          useWallet: _useWallet,
         );
     ref.read(isLoadingBookingProvider.notifier).state = false;
     if (bookingId != null) {
@@ -482,6 +567,13 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
       //               isPackage: widget.isFromPackage,
       //             )));
     }
+  }
+
+  void _onPaymentOptionsChanged(bool payNow, bool useWallet) {
+    setState(() {
+      _payNow = payNow;
+      _useWallet = useWallet;
+    });
   }
 
   @override
@@ -579,6 +671,9 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
               ? _handleBookTask
               : null,
           isPackageServiceBooking: widget.isPackageServiceBooking,
+          payNow: _payNow,
+          useWallet: _useWallet,
+          onPaymentOptionsChanged: _onPaymentOptionsChanged,
         ),
         verticalSpaceMediumLarge,
         const ServiceAgreementList(),
@@ -589,64 +684,264 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
   }
 }
 
-class PaymentRow extends StatelessWidget {
+class PaymentRow extends StatefulWidget {
   const PaymentRow(
       {super.key,
       required this.isLoading,
       required this.isFromPackage,
       required this.bookingData,
       required this.onTap,
-      required this.isPackageServiceBooking});
+      required this.isPackageServiceBooking,
+      required this.payNow,
+      required this.useWallet,
+      required this.onPaymentOptionsChanged});
   final bool isLoading;
   final bool isFromPackage;
   final BookingData bookingData;
   final Function()? onTap;
   final bool isPackageServiceBooking;
+  final bool payNow;
+  final bool useWallet;
+  final void Function(bool, bool)? onPaymentOptionsChanged;
+
+  @override
+  State<PaymentRow> createState() => _PaymentRowState();
+}
+
+class _PaymentRowState extends State<PaymentRow> {
+  late bool _payNow;
+  late bool _useWallet;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize with passed values
+    _payNow = widget.payNow;
+    _useWallet = widget.useWallet;
+  }
+
+  void _updatePaymentOptions(bool payNow, bool useWallet) {
+    setState(() {
+      _payNow = payNow;
+      _useWallet = useWallet;
+    });
+    // Call the callback to update parent
+    widget.onPaymentOptionsChanged?.call(payNow, useWallet);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final shouldHidePaymentRow = isPackageServiceBooking &&
-        (bookingData.priceBreakdown?.toPay == null ||
-            (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
-    return TaskInfoCard(
-      icon: Icons.account_balance_wallet_rounded,
-      isPay: true,
-      widget: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: bookingData.taskSchedule != null || isFromPackage
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xff61007D), Color(0xffB000E3)],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ))
-              : BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: AppColors.thirdColor,
+    final shouldHidePaymentRow = widget.isPackageServiceBooking &&
+        (widget.bookingData.priceBreakdown?.toPay == null ||
+            (widget.bookingData.priceBreakdown?.toPay ?? 0) <= 0);
+    
+    return Column(
+      children: [
+        // Payment Options
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0XFFF2F2F2),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Payment Options",
+                style: appTextTheme.titleMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600,
                 ),
-          child: Center(
-              child: isLoading
-                  ? const SizedBox(
-                      width: 25,
-                      height: 25,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
+              ),
+              verticalSpaceMedium,
+              
+              // Payment checkboxes
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      // Custom Checkbox for Pay Later
+                      GestureDetector(
+                        onTap: () {
+                          _updatePaymentOptions(false, false);
+                        },
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(3),
+                              border: Border.all(
+                                color: !_payNow
+                                    ? AppColors.primary
+                                    : Colors.grey[400]!,
+                                width: 2,
+                              ),
+                              color: !_payNow
+                                  ? AppColors.primary
+                                  : Colors.white,
+                            ),
+                            child: !_payNow
+                                ? const Icon(
+                              Icons.check,
+                              size: 14,
+                              color: Colors.white,
+                            )
+                                : null,
+                          ),
+                        ),
                       ),
-                    )
-                  : Text(
-                      shouldHidePaymentRow
-                          ? "Book Now"
-                          : "Pay ₹${bookingData.priceBreakdown?.toPay?.toStringAsFixed(0) ?? '0'}",
-                      style: appTextTheme.labelMedium
-                          ?.copyWith(color: Colors.white),
-                    )),
+                      horizontalSpaceSmall,
+                      Text(
+                        "Pay Later",
+                        style: appTextTheme.headlineSmall?.copyWith(
+                            fontSize: 16, color: Colors.black),
+                      ),
+                    ],
+                  ),
+                  verticalSpaceSmall,
+                  Row(
+                    children: [
+                      // Custom Checkbox for Pay Now
+                      GestureDetector(
+                        onTap: () {
+                          _updatePaymentOptions(true, _useWallet);
+                        },
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(3),
+                              border: Border.all(
+                                color: _payNow
+                                    ? AppColors.primary
+                                    : Colors.grey[400]!,
+                                width: 2,
+                              ),
+                              color: _payNow
+                                  ? AppColors.primary
+                                  : Colors.white,
+                            ),
+                            child: _payNow
+                                ? const Icon(
+                              Icons.check,
+                              size: 14,
+                              color: Colors.white,
+                            )
+                                : null,
+                          ),
+                        ),
+                      ),
+                      horizontalSpaceSmall,
+                      Text(
+                        "Pay Now ₹${widget.bookingData.priceBreakdown?.toPay ?? '0'}",
+                        style: appTextTheme.headlineSmall
+                            ?.copyWith(fontSize: 16, color: Colors.black),
+                      ),
+                    ],
+                  ),
+                  // Add Use Wallet Money checkbox below Pay Now
+                  if (_payNow) ...[
+                    verticalSpaceSmall,
+                    Row(
+                      children: [
+                        // Custom Checkbox for Use Wallet
+                        GestureDetector(
+                          onTap: () {
+                            _updatePaymentOptions(_payNow, !_useWallet);
+                          },
+                          child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: Container(
+                              width: 20,
+                              height: 20,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(3),
+                                border: Border.all(
+                                  color: _useWallet
+                                      ? AppColors.primary
+                                      : Colors.grey[400]!,
+                                  width: 2,
+                                ),
+                                color: _useWallet
+                                    ? AppColors.primary
+                                    : Colors.white,
+                              ),
+                              child: _useWallet
+                                  ? const Icon(
+                                Icons.check,
+                                size: 14,
+                                color: Colors.white,
+                              )
+                                  : null,
+                            ),
+                          ),
+                        ),
+                        horizontalSpaceSmall,
+                        Text(
+                          "Use Wallet Money",
+                          style: appTextTheme.headlineSmall?.copyWith(
+                              fontSize: 16, color: Colors.black),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
-      onTap: () {},
+        verticalSpaceMedium,
+        
+        // Existing Pay Button
+        TaskInfoCard(
+          icon: Icons.account_balance_wallet_rounded,
+          isPay: true,
+          widget: GestureDetector(
+            onTap: widget.onTap,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: widget.bookingData.taskSchedule != null || widget.isFromPackage
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xff61007D), Color(0xffB000E3)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ))
+                  : BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: AppColors.thirdColor,
+                    ),
+              child: Center(
+                  child: widget.isLoading
+                      ? const SizedBox(
+                          width: 25,
+                          height: 25,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          shouldHidePaymentRow
+                              ? "Book Now"
+                              : _payNow 
+                                  ? "Pay ₹${widget.bookingData.priceBreakdown?.toPay?.toStringAsFixed(0) ?? '0'}"
+                                  : "Book Task",
+                          style: appTextTheme.labelMedium
+                              ?.copyWith(color: Colors.white),
+                        )),
+            ),
+          ),
+          onTap: () {},
+        ),
+      ],
     );
   }
 }

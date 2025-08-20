@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/search_profile_bar.dart';
+import 'package:bookmytask/feature/task/widgets/cart_icon_with_count.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -176,10 +177,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
                             _buildSpacing(isMobile),
                             _buildAllServicesButton(isMobile,isTablet),
                             _buildSpacing(isMobile),
-                            _buildNotificationBadge(
-                              iconSize: isMobile ? 12 : 16,
-                              iconWidth: isMobile ? 12 : 16,
-                            ),
+                            const CartIconWithCount(),
                             _buildSpacing(isMobile),
                             _buildProfileIcon(isMobile, isTablet),
                           ],
@@ -196,10 +194,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
                   _buildSpacing(isMobile),
                   _buildAllServicesButton(isMobile,isTablet),
                   _buildSpacing(isMobile),
-                  _buildNotificationBadge(
-                    iconSize: isMobile ? 12 : 16,
-                    iconWidth: isMobile ? 12 : 16,
-                  ),
+                  const CartIconWithCount(),
                   _buildSpacing(isMobile),
                   _buildProfileIcon(isMobile, isTablet),
                 ],
@@ -231,7 +226,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
             horizontalSpaceRegular,
             _buildAllServicesButton(isMobile,isTablet),
             horizontalSpaceMedium,
-            _buildNotificationBadge(),
+            const CartIconWithCount(),
             horizontalSpaceSmall,
             _buildProfileIcon(isMobile,isTablet),
           ],

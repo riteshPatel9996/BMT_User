@@ -57,6 +57,63 @@ class BmtClubPage extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    // Only show the Join The Club button if user doesn't have membership
+                    if (!userDetails.when(
+                      data: (user) => user?.membership != null,
+                      loading: () => false,
+                      error: (_, __) => false,
+                    ))
+                      InkWell(
+                        onTap: () async {
+                          // Purchase membership
+                          try {
+                            await ref.read(bmtClubServiceProvider).purchaseMembership(
+                              planId: 2, // Use constant plan ID as requested
+                              context: context,
+                              ref: ref,
+                            );
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('An unexpected error occurred: $e'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        child: Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              gradient: const LinearGradient(colors: [
+                                Color(0xffFFEA75),
+                                Color(0xffBD7611),
+                              ])),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "Join The Club!",
+                                  style: appTextTheme.titleLarge?.copyWith(
+                                      color: AppColors.primary),
+                                ),
+                                Text(
+                                  " @Just ₹49 ",
+                                  style: appTextTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.primary),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
                   ],
                 );
               },

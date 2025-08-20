@@ -77,7 +77,8 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final bookingConfirmDetails = ref.watch(getServiceBookingDetailsProvider(widget.bookingId));
+    final bookingConfirmDetails =
+        ref.watch(getServiceBookingDetailsProvider(widget.bookingId));
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
 
@@ -354,9 +355,13 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
           children: [
             BookedForSection(bookingDetails: bookingData),
             const SizedBox(height: 24),
-            BmtAssuranceSection(
-              isComeFromBookingDetailConfirmation: false,
-              bookingDetails: bookingData,
+            Column(
+              children: [
+                BmtAssuranceSection(
+                  isComeFromBookingDetailConfirmation: false,
+                  bookingDetails: bookingData,
+                ),
+              ],
             ),
           ],
         )
@@ -394,7 +399,8 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
             ],
           ),
           verticalSpaceMediumLarge,
-          if (bookingData.services != null && bookingData.services!.isNotEmpty) ...[
+          if (bookingData.services != null &&
+              bookingData.services!.isNotEmpty) ...[
             ...bookingData.services!.asMap().entries.map((entry) {
               final index = entry.key;
               final service = entry.value;
@@ -536,7 +542,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
   }
 
   Future<void> handleRescheduleTask() async {
-    final currentScheduleTime = widget.bookingDetails.scheduleSlot != null 
+    final currentScheduleTime = widget.bookingDetails.scheduleSlot != null
         ? DateTime.parse(widget.bookingDetails.scheduleSlot!).toLocal()
         : null;
 
@@ -598,47 +604,44 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
           verticalSpaceMediumLarge,
           _buildInfoRow(
             icon: SvgPicture.asset(SvgPaths.locationOnn2,
-                height: 24,
-                width: 24,
-                color: AppColors.thirdColor),
+                height: 24, width: 24, color: AppColors.thirdColor),
             title: "Address",
             content:
-            "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
+                "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
           ),
           verticalSpaceRegular,
           const CommonDivider(),
           verticalSpaceRegular,
-          widget.isComeFromBookingDetailConfirmation == false ?
-          _buildInfoRow(
-              icon: SvgPicture.asset(SvgPaths.calenderClock,
-                  height: 24,
-                  width: 24,
-                  color: AppColors.thirdColor),
-              title: "Task scheduled for",
-              content: AppUtils.formatScheduleDateTime(
-                  widget.bookingDetails.scheduleSlot != null 
-                      ? DateTime.parse(widget.bookingDetails.scheduleSlot!).toLocal()
-                      : DateTime.now()),
-              editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
-                  !_isBookingCompleted(widget.bookingDetails.status)) &&
-                  widget.isComeFromBookingDetailConfirmation == false),
-              addNote: false,
-              onTap: ((_isBookingCancelled(widget.bookingDetails.status) &&
-                  _isBookingCompleted(widget.bookingDetails.status)) ||
-                  widget.isComeFromBookingDetailConfirmation)
-                  ? null
-                  : () async {
-                 await handleRescheduleTask();
-              })
-          : _buildInfoRow(
-              icon: SvgPicture.asset(SvgPaths.locationOnn2,
-                  height: 24,
-                  width: 24,
-                  color: AppColors.thirdColor),
-              title: "Address",
-              content:
-              "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
-            ),
+          widget.isComeFromBookingDetailConfirmation == false
+              ? _buildInfoRow(
+                  icon: SvgPicture.asset(SvgPaths.calenderClock,
+                      height: 24, width: 24, color: AppColors.thirdColor),
+                  title: "Task scheduled for",
+                  content: AppUtils.formatScheduleDateTime(
+                      widget.bookingDetails.scheduleSlot != null
+                          ? DateTime.parse(widget.bookingDetails.scheduleSlot!)
+                              .toLocal()
+                          : DateTime.now()),
+                  editOntap: ((!_isBookingCancelled(
+                              widget.bookingDetails.status) &&
+                          !_isBookingCompleted(widget.bookingDetails.status)) &&
+                      widget.isComeFromBookingDetailConfirmation == false),
+                  addNote: false,
+                  onTap: ((_isBookingCancelled(widget.bookingDetails.status) &&
+                              _isBookingCompleted(
+                                  widget.bookingDetails.status)) ||
+                          widget.isComeFromBookingDetailConfirmation)
+                      ? null
+                      : () async {
+                          await handleRescheduleTask();
+                        })
+              : _buildInfoRow(
+                  icon: SvgPicture.asset(SvgPaths.locationOnn2,
+                      height: 24, width: 24, color: AppColors.thirdColor),
+                  title: "Address",
+                  content:
+                      "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
+                ),
           verticalSpaceRegular,
           const CommonDivider(),
           verticalSpaceRegular,
@@ -865,13 +868,14 @@ class BmtAssuranceSection extends StatelessWidget {
         const SizedBox(
           height: 24,
         ),
-        BmtAssuranceWidget(
-          data: bookingDetails,
-          packageData: userPackage,
-          isPackage: userPackage != null,
+        // PaymentSectionWidget()
+        PaymentSectionWidget(
           isWeb: true,
           isComeFromBookingDetailConfirmation:
               isComeFromBookingDetailConfirmation,
+          bookingDetailsData: bookingDetails,
+          packageData: userPackage,
+          isPackage: userPackage != null,
         ),
         const SizedBox(
           height: 24,

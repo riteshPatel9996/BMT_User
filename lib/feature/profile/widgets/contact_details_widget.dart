@@ -446,37 +446,6 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
   }
 }
 
-class BmtAssuranceWidget extends StatefulWidget {
-  BmtAssuranceWidget(
-      {this.isWeb = false,
-      this.isComeFromBookingDetailConfirmation = false,
-      this.data,
-      this.packageData,
-      this.isPackage = false,
-      super.key});
-  bool? isWeb;
-  final bool isComeFromBookingDetailConfirmation;
-  final BookingDetailsModel? data;
-  final UserPackage? packageData;
-  final bool isPackage;
-
-  @override
-  State<BmtAssuranceWidget> createState() => _BmtAssuranceWidgetState();
-}
-
-class _BmtAssuranceWidgetState extends State<BmtAssuranceWidget> {
-  @override
-  Widget build(BuildContext context) {
-    return PaymentSectionWidget(
-      isWeb: widget.isWeb,
-      isComeFromBookingDetailConfirmation:
-          widget.isComeFromBookingDetailConfirmation,
-      bookingDetailsData: widget.data,
-      packageData: widget.packageData,
-      isPackage: widget.isPackage,
-    );
-  }
-}
 
 class CancellationBottomSheet {
   final BuildContext context;

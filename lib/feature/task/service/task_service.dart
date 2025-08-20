@@ -795,9 +795,9 @@ class TaskService {
   void _showToast(String message) {
     Fluttertoast.showToast(
         msg: message,
-        toastLength: Toast.LENGTH_SHORT,
+        toastLength: Toast.LENGTH_LONG, // Changed from LENGTH_SHORT to LENGTH_LONG
         gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
+        timeInSecForIosWeb: 3, // Changed from 1 to 3 seconds
         backgroundColor: Colors.red,
         textColor: Colors.white,
         fontSize: 16.0);
@@ -805,7 +805,8 @@ class TaskService {
 
   /// Handles slot availability errors from the API
   void _showSlotAvailabilityError(String message) {
-    String userMessage = 'Selected time slot is not available.';
+    // Show the actual error message from the API instead of overriding it
+    String userMessage = message;
     String availableSlots = '';
     
     if (message.contains('Available slots:')) {
@@ -813,7 +814,10 @@ class TaskService {
         final availableSlotsStart = message.indexOf('Available slots:');
         if (availableSlotsStart != -1) {
           availableSlots = message.substring(availableSlotsStart + 16).trim();
-          userMessage = 'Selected time slot is not available. Available slots: $availableSlots';
+          // Keep the original message but add available slots info if present
+          if (availableSlots.isNotEmpty && availableSlots != 'none for the day') {
+            userMessage = '$message';
+          }
         }
       } catch (e) {
         debugPrint('Error parsing available slots: $e');
@@ -822,7 +826,7 @@ class TaskService {
     
     _showToast(userMessage);
     
-    if (availableSlots.isNotEmpty) {
+    if (availableSlots.isNotEmpty && availableSlots != 'none for the day') {
       _showSlotAvailabilityDialog(availableSlots);
     }
   }

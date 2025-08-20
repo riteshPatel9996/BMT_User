@@ -197,17 +197,17 @@ class _WebBookingConfirmationScreenState
                     verticalSpaceMedium,
                     Row(
                       children: [
-                         Expanded(
+                         const Expanded(
                           child: SupportButton(
                               icon: SvgPaths.whatsapp, text: "Whatsapp us"),
                         ),
                         horizontalSpaceSuperTiny,
-                         Expanded(
+                         const Expanded(
                           child: SupportButton(
                               icon: SvgPaths.call, text: "1800 3000 5149"),
                         ),
                         horizontalSpaceSuperTiny,
-                         Expanded(
+                         const Expanded(
                           child: SupportButton(
                               icon: SvgPaths.chat_bubble,
                               text: "24 x 7 Chat Support"),
@@ -215,12 +215,13 @@ class _WebBookingConfirmationScreenState
                       ],
                     ),
                     verticalSpaceMedium,
-                    BmtAssuranceSectionWeb(
-                      bookingDetails: bookingDetails,
+                    BmtAssuranceSection(
                       userPackage: packageDetails,
+                      bookingDetails: bookingDetails,
                       isComeFromBookingDetailConfirmation:
-                          isComeFromBookingDetailConfirmation,
-                    ),
+                      isComeFromBookingDetailConfirmation,
+                    )
+
                   ],
                 ),
               ),
@@ -508,126 +509,3 @@ class ServiceProcessScreen extends StatelessWidget {
   }
 }
 
-class BmtAssuranceSectionWeb extends StatelessWidget {
-  const BmtAssuranceSectionWeb(
-      {super.key,
-      this.isComeFromBookingDetailConfirmation = false,
-      this.bookingDetails,
-      this.userPackage});
-  final bool isComeFromBookingDetailConfirmation;
-  final BookingDetailsModel? bookingDetails;
-  final UserPackage? userPackage;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(28),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: AppColors.primary),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text("BMT assurance", style: appTextTheme.titleMedium),
-              verticalSpaceMedium,
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _buildAssuranceItem(SvgPaths.eventAvailableIcon,
-                            "30 days service warranty*"),
-                        verticalSpaceRegular,
-                        _buildAssuranceItem(
-                            SvgPaths.familyStarIcon, "100% task satisfaction"),
-                        verticalSpaceRegular,
-                        _buildAssuranceItem(
-                            SvgPaths.currencyRupeeIcon, "Transparent pricing"),
-                      ],
-                    ),
-                  ),
-                  horizontalSpaceMedium,
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _buildAssuranceItem(
-                            SvgPaths.taskInsuranceIcon, "Task insurance*"),
-                        verticalSpaceRegular,
-                        _buildAssuranceItem(SvgPaths.verifiedBySecurity,
-                            "Verified by Securitas"),
-                        verticalSpaceRegular,
-                        _buildAssuranceItem(SvgPaths.secureBookingProcessIcon,
-                            "Secure booking process"),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        ),
-        verticalSpaceTiny,
-        Align(
-          alignment: Alignment.bottomRight,
-          child: Text(
-            "*Term and conditions apply",
-            style: appTextTheme.bodySmall?.copyWith(
-              color: const Color(0xff6A6A6A),
-              fontSize: 12,
-            ),
-          ),
-        ),
-        const SizedBox(
-          height: 24,
-        ),
-        // For now, we'll use a simplified version without the BmtAssuranceWidget
-        // since it expects BookingModel
-        const SizedBox(
-          height: 24,
-        ),
-        Text(
-          "Cancellation & reschedule policy",
-          style: appTextTheme.bodyMedium?.copyWith(color: Color(0xff6A6A6A)),
-        ),
-        const SizedBox(
-          height: 24,
-        ),
-        Text(
-          "You can cancel or reschedule for free if you do it more than 3 hours before the service or if a task man hasn't been assigned yet. If not, a fee will apply.",
-          style: appTextTheme.bodySmall?.copyWith(
-            color: const Color(0xff6A6A6A),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAssuranceItem(String iconPath, String text) {
-    return Row(
-      children: [
-        SvgPicture.asset(
-          iconPath,
-          width: 24,
-          height: 24,
-          color: AppColors.primary,
-        ),
-        horizontalSpaceSmall,
-        Expanded(
-          child: Text(
-            text,
-            style: appTextTheme.bodySmall?.copyWith(
-              color: const Color(0xff6A6A6A),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}

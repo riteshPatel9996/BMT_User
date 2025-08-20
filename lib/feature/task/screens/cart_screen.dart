@@ -37,6 +37,7 @@ import '../widgets/billing_section_widget.dart';
 import '../widgets/selected_addons_display.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
+import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
 
 class CartPage extends ConsumerStatefulWidget {
   CartPage({
@@ -350,7 +351,13 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                           ),
                         ),
                         verticalSpaceMedium,
-                        const ClubCardTask(),
+                        // Only show ClubCardTask if user doesn't have membership
+                        if (!ref.watch(userDetailsProvider).when(
+                          data: (user) => user?.membership != null,
+                          loading: () => false,
+                          error: (_, __) => false,
+                        ))
+                          const ClubCardTask(),
                         verticalSpaceRegular,
                         NoteTakeWidget(
                           hasNote: hasNote,
@@ -610,7 +617,7 @@ class TaskDetailsListtile extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        '${service?.price ?? 1} hour',
+                        '${service?.avgDurationBookingDetails ?? 1} hour',
                         style: appTextTheme.headlineSmall?.copyWith(
                           fontSize: isMobile ? 14 : 16,
                           color: const Color(0xFF6A6A6A),
