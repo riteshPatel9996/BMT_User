@@ -186,8 +186,9 @@ class SignageServicesRequiredForm extends HookWidget {
           onProceed: selectedServicesRequired.value == null
               ? null
               : () {
-                  if (selectedServicesRequired.value ==
-                      SignageServices.others) {
+                  if (selectedServicesRequired.value?.servicesRequiredTypes
+                          .contains(SignageServices.others) ??
+                      false) {
                     if (formKey.currentState!.validate() == false) {
                       return;
                     }
