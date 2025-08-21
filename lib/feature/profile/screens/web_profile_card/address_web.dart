@@ -1,15 +1,16 @@
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/address_card_widget.dart';
-import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/address_modal_widget.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
+import 'package:bookmytask/feature/profile/widgets/add_new_address_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
 
 class AddressPageWeb extends ConsumerStatefulWidget {
-  const AddressPageWeb({ super.key});
+  const AddressPageWeb({super.key});
 
   @override
   ConsumerState<AddressPageWeb> createState() => _AddressPageWebState();
@@ -25,21 +26,14 @@ class _AddressPageWebState extends ConsumerState<AddressPageWeb> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        isMobile  || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
+        isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
         const WalletScreenWidgets(),
         verticalSpaceRegular,
         Align(
           alignment: Alignment.topRight,
           child: ElevatedButton(
             onPressed: () {
-              AddressModalWidget.show(
-                context,
-                title: 'Add new address',
-                onConfirm: (addressData) {
-                  // Handle address creation
-                  debugPrint('New address data: $addressData');
-                },
-              );
+              AddNewAddressSheet.show(context);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xff61007D),
@@ -74,18 +68,8 @@ class _AddressPageWebState extends ConsumerState<AddressPageWeb> {
                   children: [
                     InkWell(
                       onTap: () {
-                        AddressModalWidget.show(
-                          context,
-                          title: address.addressName ?? 'Address',
-                          onConfirm: (addressData) {
-                            // Handle address update
-                            debugPrint('Updated address data: $addressData');
-                          },
-                          onDelete: () {
-                            // Handle address deletion
-                            debugPrint('Deleting address: ${address.id}');
-                          },
-                        );
+                        AddNewAddressSheet.show(context,
+                            addressToEdit: address);
                       },
                       child: AddressCard(
                         initial: address.addressName?[0] ?? 'A',

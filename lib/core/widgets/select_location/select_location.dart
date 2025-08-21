@@ -1,21 +1,34 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:convert';
+
+import 'package:bookmytask/core/services/http/dio_http_service.dart';
+import 'package:bookmytask/core/services/http/http_service_provider.dart';
+import 'package:bookmytask/core/widgets/select_location/repository.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_places_flutter/google_places_flutter.dart';
 import 'package:google_places_flutter/model/prediction.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/text_theme.dart';
-import '../../../core/utility/design_utility.dart';
-import '../../../core/config/config.dart';
-import '../../../core/constants/paths.dart';
+import 'package:responsive_framework/responsive_framework.dart';
+
+import '../../../../core/config/config.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/text_theme.dart';
+import '../../../../core/utility/design_utility.dart';
 
 class LocationSelectionWidget extends ConsumerStatefulWidget {
-  final Function(String? buildingName, String? houseFlatFloorNo,
-      String? directionsToLocation, String? pincode, String? area, String? coordinates, String? saveAs) onLocationSelected;
+  final Function(
+      String? buildingName,
+      String? houseFlatFloorNo,
+      String? directionsToLocation,
+      String? pincode,
+      String? area,
+      String? coordinates,
+      String? saveAs) onLocationSelected;
   final GlobalKey<FormState>? formKey;
   final dynamic initialAddressData;
 
@@ -27,10 +40,12 @@ class LocationSelectionWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<LocationSelectionWidget> createState() => _LocationSelectionWidgetState();
+  ConsumerState<LocationSelectionWidget> createState() =>
+      _LocationSelectionWidgetState();
 }
 
-class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidget> {
+class _LocationSelectionWidgetState
+    extends ConsumerState<LocationSelectionWidget> {
   GoogleMapController? mapController;
   final TextEditingController searchController = TextEditingController();
   final TextEditingController buildingController = TextEditingController();
@@ -41,7 +56,8 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
   final TextEditingController cityController = TextEditingController();
   final TextEditingController stateController = TextEditingController();
   final TextEditingController countryController = TextEditingController();
-  LatLng selectedLocation = const LatLng(19.0760, 72.8777); // Default Mumbai coordinates
+  LatLng selectedLocation =
+      const LatLng(19.0760, 72.8777); // Default Mumbai coordinates
   String currentAddress = '';
   Set<Marker> markers = {};
   bool _isMapLoading = true;
@@ -71,16 +87,21 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
           if (coords.length == 2) {
             final lat = double.tryParse(coords[0]);
             final lng = double.tryParse(coords[1]);
-            if (lat != null && lng != null &&
-                lat >= -90 && lat <= 90 &&
-                lng >= -180 && lng <= 180) {
+            if (lat != null &&
+                lng != null &&
+                lat >= -90 &&
+                lat <= 90 &&
+                lng >= -180 &&
+                lng <= 180) {
               selectedLocation = LatLng(lat, lng);
-              debugPrint('Setting initial coordinates in edit mode: $lat, $lng');
+              debugPrint(
+                  'Setting initial coordinates in edit mode: $lat, $lng');
             } else {
               debugPrint('Invalid coordinate values in edit mode: $lat, $lng');
             }
           } else {
-            debugPrint('Invalid coordinate format in edit mode: ${address.coordinates}');
+            debugPrint(
+                'Invalid coordinate format in edit mode: ${address.coordinates}');
           }
         } catch (e) {
           debugPrint('Error parsing coordinates in edit mode: $e');
@@ -137,7 +158,8 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
   Future<void> _addMarker(LatLng position) async {
     try {
       // Create a custom dark purple marker
-      final BitmapDescriptor icon = BitmapDescriptor.defaultMarkerWithHue(270.0); // Dark purple hue
+      final BitmapDescriptor icon =
+          BitmapDescriptor.defaultMarkerWithHue(270.0); // Dark purple hue
 
       if (mounted) {
         setState(() {
@@ -251,8 +273,9 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
 
       try {
         // Try to get last known position first
-        position = await Geolocator.getLastKnownPosition();
-
+        if (!kIsWeb) {
+          position = await Geolocator.getLastKnownPosition();
+        }
         if (position == null) {
           // If no last known position, try getting current position with different accuracy levels
           try {
@@ -345,9 +368,10 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
 
   Future<void> _getAddressFromLatLng(LatLng position) async {
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
+      List<Placemark> placemarks = await ref.read(selectLocationRepositoryProvider).getPlacemarkFromCoordinates(
+        latitude: position.latitude,
+        longitude: position.longitude,
+       
       );
       if (!mounted) return;
 
@@ -369,7 +393,8 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
           searchController.text = formattedAddress;
 
           // Keep showing pincode field if needed
-          _showPincodeField = place.postalCode == null || place.postalCode!.isEmpty;
+          _showPincodeField =
+              place.postalCode == null || place.postalCode!.isEmpty;
 
           // When not in edit mode, auto-fill the form fields
           if (!isEditMode) {
@@ -394,7 +419,8 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
         // Show an error message to the user
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not retrieve address details: ${e.toString()}'),
+            content:
+                Text('Could not retrieve address details: ${e.toString()}'),
             duration: const Duration(seconds: 3),
           ),
         );
@@ -404,10 +430,9 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
 
   Future<void> _handlePlaceSelection(Prediction prediction) async {
     try {
-      List<Location> locations =
-      await locationFromAddress(prediction.description!);
-      if (locations.isNotEmpty) {
-        final location = locations.first;
+      final location  =
+          await ref.read(selectLocationRepositoryProvider).getLocationFromAddress(address: prediction.description!);
+      if (location != null) {
         final newPosition = LatLng(location.latitude, location.longitude);
         setState(() {
           selectedLocation = newPosition;
@@ -440,7 +465,8 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
 
   void updateLocationData() {
     try {
-      String coordinates = "${selectedLocation.latitude},${selectedLocation.longitude}";
+      String coordinates =
+          "${selectedLocation.latitude},${selectedLocation.longitude}";
       widget.onLocationSelected(
           buildingController.text.trim(),
           flatController.text.trim(),
@@ -448,8 +474,7 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
           pincodeController.text.trim(),
           cityController.text.trim(),
           coordinates,
-          saveAsController.text.trim()
-      );
+          saveAsController.text.trim());
     } catch (e) {
       debugPrint('Error updating location data: $e');
     }
@@ -459,7 +484,8 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
   void _animateToPosition(LatLng position) {
     if (mapController != null) {
       try {
-        debugPrint('Animating to position: ${position.latitude}, ${position.longitude}');
+        debugPrint(
+            'Animating to position: ${position.latitude}, ${position.longitude}');
         mapController!.animateCamera(
           CameraUpdate.newCameraPosition(
             CameraPosition(
@@ -485,9 +511,12 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
       if (coords.length == 2) {
         final lat = double.tryParse(coords[0]);
         final lng = double.tryParse(coords[1]);
-        if (lat != null && lng != null &&
-            lat >= -90 && lat <= 90 &&
-            lng >= -180 && lng <= 180) {
+        if (lat != null &&
+            lng != null &&
+            lat >= -90 &&
+            lat <= 90 &&
+            lng >= -180 &&
+            lng <= 180) {
           // Ensure selectedLocation is set to these exact coordinates
           selectedLocation = LatLng(lat, lng);
 
@@ -500,7 +529,8 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
             _animateToPosition(selectedLocation);
           }
 
-          debugPrint('Initialized map with exact coordinates from model: $lat, $lng');
+          debugPrint(
+              'Initialized map with exact coordinates from model: $lat, $lng');
         }
       }
     } catch (e) {
@@ -510,6 +540,8 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
 
   @override
   Widget build(BuildContext context) {
+    final isGreaterThanTablet =
+        ResponsiveBreakpoints.of(context).largerThan(TABLET);
     return Expanded(
       child: SingleChildScrollView(
         controller: ScrollController(),
@@ -521,10 +553,12 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
             children: [
               verticalSpaceRegular,
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(
+                    horizontal: isGreaterThanTablet ? 8 : 16),
                 child: GooglePlaceAutoCompleteTextField(
                   textEditingController: searchController,
-                  googleAPIKey: Config.googleMapApiKey,
+                  googleAPIKey: Config.googlePlacesApiKey,
+                  dio: ref.read(dioHttpServiceProvider).apiClient,
                   inputDecoration: const InputDecoration(
                     filled: true,
                     fillColor: Colors.white,
@@ -557,13 +591,17 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  prediction.structuredFormatting?.mainText ?? '',
+                                  prediction.structuredFormatting?.mainText ??
+                                      '',
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold),
                                 ),
-                                if (prediction.structuredFormatting?.secondaryText != null)
+                                if (prediction
+                                        .structuredFormatting?.secondaryText !=
+                                    null)
                                   Text(
-                                    prediction.structuredFormatting!.secondaryText!,
+                                    prediction
+                                        .structuredFormatting!.secondaryText!,
                                     style: const TextStyle(
                                       fontSize: 12,
                                     ),
@@ -579,14 +617,17 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
               ),
 
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Text('Use my current location', style: appTextTheme.titleSmall),
+                padding: EdgeInsets.symmetric(
+                    horizontal: isGreaterThanTablet ? 8 : 16, vertical: 8),
+                child: Text('Use my current location',
+                    style: appTextTheme.titleSmall),
               ),
 
               // Map
               Container(
                 height: 250,
-                margin: const EdgeInsets.symmetric(horizontal: 16),
+                margin: EdgeInsets.symmetric(
+                    horizontal: isGreaterThanTablet ? 8 : 16),
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey),
                   borderRadius: BorderRadius.circular(8),
@@ -603,10 +644,11 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
                         setState(() {
                           _isMapLoading = false;
                         });
-                        
+
                         // When map is created, animate to the selected location
                         Future.delayed(const Duration(milliseconds: 500), () {
-                          if (isEditMode && widget.initialAddressData?.coordinates != null) {
+                          if (isEditMode &&
+                              widget.initialAddressData?.coordinates != null) {
                             // In edit mode, make sure we're showing the exact coordinates from the model
                             _initializeMapForEditMode();
                           } else {
@@ -657,9 +699,10 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
                       tiltGesturesEnabled: true,
                       liteModeEnabled: false,
                       mapType: MapType.normal,
-                      gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+                      gestureRecognizers: <Factory<
+                          OneSequenceGestureRecognizer>>{
                         Factory<OneSequenceGestureRecognizer>(
-                              () => EagerGestureRecognizer(),
+                          () => EagerGestureRecognizer(),
                         ),
                       },
                     ),
@@ -698,11 +741,10 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          isEditMode 
-                              ? 'Update location if needed' 
-                              : 'Pin your exact location on the map',
-                          style: appTextTheme.displaySmall
-                        ),
+                            isEditMode
+                                ? 'Update location if needed'
+                                : 'Pin your exact location on the map',
+                            style: appTextTheme.displaySmall),
                       ),
                     ),
                     Positioned(
@@ -735,87 +777,189 @@ class _LocationSelectionWidgetState extends ConsumerState<LocationSelectionWidge
               ),
 
               // Form fields
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormField(
-                      controller: buildingController,
-                      decoration: const InputDecoration(
-                        hintText: 'Building name',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter building name';
-                        }
-                        return null;
-                      },
-                    ),
-                    verticalSpaceLessThanRegular,
-                    TextFormField(
-                      controller: flatController,
-                      decoration: const InputDecoration(
-                        hintText: 'House / Flat / Floor number',
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter house/flat/floor number';
-                        }
-                        return null;
-                      },
-                    ),
-                    verticalSpaceLessThanRegular,
-                    if (_showPincodeField)
-                      TextFormField(
-                        controller: pincodeController,
-                        decoration: const InputDecoration(
-                          hintText: 'Enter pincode',
-                          border: OutlineInputBorder(),
-                        ),
-                        keyboardType: TextInputType.number,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter pincode';
-                          }
-                          if (value.length != 6) {
-                            return 'Pincode must be 6 digits';
-                          }
-                          // Validate pincode contains only numbers
-                          if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
-                            return 'Pincode must contain only digits';
-                          }
-                          return null;
-                        },
-                      ),
-                    if (_showPincodeField) verticalSpaceLessThanRegular,
-                    TextFormField(
-                      controller: directionsController,
-                      decoration: const InputDecoration(
-                        hintText: 'Directions to reach (optional)',
-                      ),
-                    ),
-                    verticalSpaceLessThanRegular,
-                    TextFormField(
-                      controller: saveAsController,
-                      decoration: const InputDecoration(
-                        hintText: 'Save as',
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a name for this address';
-                        }
-                        return null;
-                      },
-                    ),
-                    verticalSpaceRegular,
-                  ],
-                ),
-              ),
+              isGreaterThanTablet
+                  ? _formFieldsForLargeScreen()
+                  : _formFieldsForSmallScreen(),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _formFieldsForSmallScreen() {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
+            controller: buildingController,
+            decoration: const InputDecoration(
+              hintText: 'Building name',
+              border: OutlineInputBorder(),
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter building name';
+              }
+              return null;
+            },
+          ),
+          verticalSpaceLessThanRegular,
+          TextFormField(
+            controller: flatController,
+            decoration: const InputDecoration(
+              hintText: 'House / Flat / Floor number',
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter house/flat/floor number';
+              }
+              return null;
+            },
+          ),
+          verticalSpaceLessThanRegular,
+          if (_showPincodeField)
+            TextFormField(
+              controller: pincodeController,
+              decoration: const InputDecoration(
+                hintText: 'Enter pincode',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.number,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please enter pincode';
+                }
+                if (value.length != 6) {
+                  return 'Pincode must be 6 digits';
+                }
+                // Validate pincode contains only numbers
+                if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                  return 'Pincode must contain only digits';
+                }
+                return null;
+              },
+            ),
+          if (_showPincodeField) verticalSpaceLessThanRegular,
+          TextFormField(
+            controller: directionsController,
+            decoration: const InputDecoration(
+              hintText: 'Directions to reach (optional)',
+            ),
+          ),
+          verticalSpaceLessThanRegular,
+          TextFormField(
+            controller: saveAsController,
+            decoration: const InputDecoration(
+              hintText: 'Save as',
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Please enter a name for this address';
+              }
+              return null;
+            },
+          ),
+          verticalSpaceRegular,
+        ],
+      ),
+    );
+  }
+
+  Widget _formFieldsForLargeScreen() {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Expanded(
+              child: TextFormField(
+                controller: buildingController,
+                decoration: const InputDecoration(
+                  hintText: 'Building name',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter building name';
+                  }
+                  return null;
+                },
+              ),
+            ),
+            horizontalSpaceRegular,
+            Expanded(
+              child: TextFormField(
+                controller: flatController,
+                decoration: const InputDecoration(
+                  hintText: 'House / Flat / Floor number',
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter house/flat/floor number';
+                  }
+                  return null;
+                },
+              ),
+            ),
+          ]),
+          verticalSpaceLessThanRegular,
+          TextFormField(
+            controller: directionsController,
+            decoration: const InputDecoration(
+              hintText: 'Directions to reach (optional)',
+            ),
+          ),
+          verticalSpaceLessThanRegular,
+          Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: saveAsController,
+                  decoration: const InputDecoration(
+                    hintText: 'Save as',
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter a name for this address';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+              if (_showPincodeField) ...[
+                horizontalSpaceRegular,
+                Expanded(
+                  child: TextFormField(
+                    controller: pincodeController,
+                    decoration: const InputDecoration(
+                      hintText: 'Enter pincode',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter pincode';
+                      }
+                      if (value.length != 6) {
+                        return 'Pincode must be 6 digits';
+                      }
+                      // Validate pincode contains only numbers
+                      if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                        return 'Pincode must contain only digits';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+              ]
+            ],
+          ),
+          verticalSpaceRegular,
+        ],
       ),
     );
   }

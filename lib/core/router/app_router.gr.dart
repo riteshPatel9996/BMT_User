@@ -8,98 +8,115 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:auto_route/auto_route.dart' as _i30;
+import 'package:auto_route/auto_route.dart' as _i32;
 import 'package:bookmytask/feature/about_us/about_us_screen.dart' as _i1;
 import 'package:bookmytask/feature/about_us/sub_screens/bmt_goals_page.dart'
     as _i3;
 import 'package:bookmytask/feature/about_us/sub_screens/hello_bmt_page.dart'
-    as _i10;
+    as _i11;
 import 'package:bookmytask/feature/about_us/sub_screens/investor_relations_page.dart'
-    as _i14;
-import 'package:bookmytask/feature/auth/screens/location_selection_page.dart'
-    as _i16;
-import 'package:bookmytask/feature/auth/screens/login_page.dart' as _i17;
-import 'package:bookmytask/feature/auth/screens/otp_verification_page.dart'
-    as _i18;
-import 'package:bookmytask/feature/auth/screens/signup_page.dart' as _i24;
-import 'package:bookmytask/feature/auth/screens/username_selection_page.dart'
-    as _i27;
-import 'package:bookmytask/feature/auth/widgets/location_bottom_sheet.dart'
     as _i15;
+import 'package:bookmytask/feature/auth/screens/location_selection_page.dart'
+    as _i17;
+import 'package:bookmytask/feature/auth/screens/login_page.dart' as _i18;
+import 'package:bookmytask/feature/auth/screens/otp_verification_page.dart'
+    as _i19;
+import 'package:bookmytask/feature/auth/screens/signup_page.dart' as _i26;
+import 'package:bookmytask/feature/auth/screens/username_selection_page.dart'
+    as _i29;
+import 'package:bookmytask/feature/auth/widgets/location_bottom_sheet.dart'
+    as _i16;
 import 'package:bookmytask/feature/bmt_club/screens/bmt_club_page.dart' as _i4;
-import 'package:bookmytask/feature/entry/screens/dummy_login.dart' as _i9;
-import 'package:bookmytask/feature/entry/screens/splash_screen.dart' as _i25;
-import 'package:bookmytask/feature/home/screens/bottom_nav_bar.dart' as _i7;
-import 'package:bookmytask/feature/home/screens/home_page.dart' as _i12;
-import 'package:bookmytask/feature/home/screens/services_page.dart' as _i23;
-import 'package:bookmytask/feature/interior/screens/interior_page.dart' as _i13;
-import 'package:bookmytask/feature/profile/screens/profile_page.dart' as _i20;
+import 'package:bookmytask/feature/entry/screens/dummy_login.dart' as _i10;
+import 'package:bookmytask/feature/entry/screens/splash_screen.dart' as _i27;
+import 'package:bookmytask/feature/home/screens/bottom_nav_bar.dart' as _i8;
+import 'package:bookmytask/feature/home/screens/home_page.dart' as _i13;
+import 'package:bookmytask/feature/home/screens/services_page.dart' as _i25;
+import 'package:bookmytask/feature/interior/screens/interior_page.dart' as _i14;
+import 'package:bookmytask/feature/profile/screens/profile_page.dart' as _i22;
 import 'package:bookmytask/feature/profile/screens/sub_screens/address/address_page.dart'
     as _i2;
 import 'package:bookmytask/feature/profile/screens/sub_screens/bmt_wallet/bmt_club_wallet.dart'
     as _i5;
 import 'package:bookmytask/feature/profile/screens/sub_screens/edit_profile.dart'
-    as _i8;
+    as _i9;
 import 'package:bookmytask/feature/profile/screens/sub_screens/help_and_support/help_and_support.dart'
-    as _i11;
+    as _i12;
 import 'package:bookmytask/feature/profile/screens/sub_screens/refer_and_earn/refer_and_earn.dart'
-    as _i21;
+    as _i23;
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/booking_details.dart'
-    as _i6;
+    as _i7;
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart'
-    as _i19;
+    as _i21;
+import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details_web.dart'
+    as _i20;
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/your_booking_plane.dart'
-    as _i29;
-import 'package:bookmytask/feature/service/screens/service_web.dart' as _i22;
+    as _i31;
+import 'package:bookmytask/feature/service/screens/service_web.dart' as _i24;
 import 'package:bookmytask/feature/service/screens/web_service_booking_page.dart'
-    as _i28;
-import 'package:bookmytask/feature/task/models/service_model.dart' as _i34;
-import 'package:bookmytask/feature/task/models/user_package.dart' as _i32;
+    as _i30;
+import 'package:bookmytask/feature/task/models/service_model.dart' as _i37;
+import 'package:bookmytask/feature/task/models/user_package.dart' as _i35;
+import 'package:bookmytask/feature/task/screens/booking_confirmation_screen_web.dart'
+    as _i6;
 import 'package:bookmytask/feature/task/screens/task_category_screen.dart'
-    as _i26;
-import 'package:bookmytask/feature/user/model/user_model.dart' as _i33;
-import 'package:flutter/material.dart' as _i31;
+    as _i28;
+import 'package:bookmytask/feature/user/model/user_model.dart' as _i36;
+import 'package:flutter/foundation.dart' as _i34;
+import 'package:flutter/material.dart' as _i33;
 
-abstract class $AppRouter extends _i30.RootStackRouter {
+abstract class $AppRouter extends _i32.RootStackRouter {
   $AppRouter({super.navigatorKey});
 
   @override
-  final Map<String, _i30.PageFactory> pagesMap = {
+  final Map<String, _i32.PageFactory> pagesMap = {
     AboutRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i1.AboutPage(),
       );
     },
     AddressRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i2.AddressPage(),
       );
     },
     BMTGoalsRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i3.BMTGoalsPage(),
       );
     },
     BmtClubRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i4.BmtClubPage(),
       );
     },
     BmtClubWalletRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const _i5.BmtClubWalletPage(),
       );
     },
+    BookingConfirmationScreenWeb.name: (routeData) {
+      final args = routeData.argsAs<BookingConfirmationScreenWebArgs>(
+          orElse: () => const BookingConfirmationScreenWebArgs());
+      return _i32.AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: _i6.BookingConfirmationScreenWeb(
+          bookingId: args.bookingId,
+          isPackage: args.isPackage,
+          key: args.key,
+        ),
+      );
+    },
     BookingDetailsRoute.name: (routeData) {
       final args = routeData.argsAs<BookingDetailsRouteArgs>();
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i6.BookingDetailsPage(
+        child: _i7.BookingDetailsPage(
           bookingId: args.bookingId,
           key: args.key,
         ),
@@ -108,111 +125,136 @@ abstract class $AppRouter extends _i30.RootStackRouter {
     BottomNavBarRoute.name: (routeData) {
       final args = routeData.argsAs<BottomNavBarRouteArgs>(
           orElse: () => const BottomNavBarRouteArgs());
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i7.BottomNavBarPage(
+        child: _i8.BottomNavBarPage(
           key: args.key,
           currentIndex: args.currentIndex,
         ),
       );
     },
     EditProfileRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i8.EditProfilePage(),
+        child: const _i9.EditProfilePage(),
       );
     },
     EmailLoginRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i9.EmailLoginPage(),
+        child: const _i10.EmailLoginPage(),
       );
     },
     HelloBMTRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i10.HelloBMTPage(),
+        child: const _i11.HelloBMTPage(),
       );
     },
     HelpAndSupportRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i11.HelpAndSupportPage(),
+        child: const _i12.HelpAndSupportPage(),
       );
     },
     HomeRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i12.HomePage(),
+        child: const _i13.HomePage(),
       );
     },
     InteriorRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i13.InteriorPage(),
+        child: const _i14.InteriorPage(),
       );
     },
     InvestorRelationsRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i14.InvestorRelationsPage(),
+        child: const _i15.InvestorRelationsPage(),
       );
     },
     LocationBottomSheetRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i15.LocationBottomSheetPage(),
+        child: const _i16.LocationBottomSheetPage(),
       );
     },
     LocationSelectionRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i16.LocationSelectionPage(),
+        child: const _i17.LocationSelectionPage(),
       );
     },
     LoginRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i17.LoginPage(),
+        child: const _i18.LoginPage(),
       );
     },
     OtpVerificationRoute.name: (routeData) {
       final args = routeData.argsAs<OtpVerificationRouteArgs>();
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i18.OtpVerificationPage(
+        child: _i19.OtpVerificationPage(
           key: args.key,
           phoneNumber: args.phoneNumber,
         ),
       );
     },
+    PlanDetailsBodyRoute.name: (routeData) {
+      final args = routeData.argsAs<PlanDetailsBodyRouteArgs>();
+      return _i32.AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: _i20.PlanDetailsBodyPage(
+          key: args.key,
+          userPackage: args.userPackage,
+        ),
+      );
+    },
     PlanDetailsRoute.name: (routeData) {
       final args = routeData.argsAs<PlanDetailsRouteArgs>();
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i19.PlanDetailsPage(
+        child: _i21.PlanDetailsPage(
+          key: args.key,
+          packageBookingId: args.packageBookingId,
+        ),
+      );
+    },
+    PlanDetailsWebRoute.name: (routeData) {
+      final args = routeData.argsAs<PlanDetailsWebRouteArgs>();
+      return _i32.AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: _i20.PlanDetailsWebPage(
           key: args.key,
           userPackage: args.userPackage,
         ),
       );
     },
     ProfileRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i20.ProfilePage(),
+        child: const _i22.ProfilePage(),
       );
     },
     ReferAndEarnRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i21.ReferAndEarnPage(),
+        child: const _i23.ReferAndEarnPage(),
       );
     },
     ServiceWebRoute.name: (routeData) {
-      final args = routeData.argsAs<ServiceWebRouteArgs>();
-      return _i30.AutoRoutePage<dynamic>(
+      final pathParams = routeData.inheritedPathParams;
+      final args = routeData.argsAs<ServiceWebRouteArgs>(
+          orElse: () => ServiceWebRouteArgs(
+                categoryName: pathParams.getString('categoryName'),
+                categoryId: pathParams.getInt('categoryId'),
+              ));
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i22.ServiceWebPage(
+        child: _i24.ServiceWebPage(
           key: args.key,
           categoryName: args.categoryName,
           categoryId: args.categoryId,
@@ -220,32 +262,32 @@ abstract class $AppRouter extends _i30.RootStackRouter {
       );
     },
     ServicesRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i23.ServicesPage(),
+        child: const _i25.ServicesPage(),
       );
     },
     SignUpRoute.name: (routeData) {
       final args = routeData.argsAs<SignUpRouteArgs>();
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i24.SignUpPage(
+        child: _i26.SignUpPage(
           key: args.key,
           phoneNumber: args.phoneNumber,
         ),
       );
     },
     SplashScreen.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i25.SplashScreen(),
+        child: const _i27.SplashScreen(),
       );
     },
     TaskCategoriesRoute.name: (routeData) {
       final args = routeData.argsAs<TaskCategoriesRouteArgs>();
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i26.TaskCategoriesPage(
+        child: _i28.TaskCategoriesPage(
           categoryName: args.categoryName,
           categoryId: args.categoryId,
           key: args.key,
@@ -254,9 +296,9 @@ abstract class $AppRouter extends _i30.RootStackRouter {
     },
     UsernameSelectionRoute.name: (routeData) {
       final args = routeData.argsAs<UsernameSelectionRouteArgs>();
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i27.UsernameSelectionPage(
+        child: _i29.UsernameSelectionPage(
           key: args.key,
           user: args.user,
         ),
@@ -264,9 +306,9 @@ abstract class $AppRouter extends _i30.RootStackRouter {
     },
     WebCartRoute.name: (routeData) {
       final args = routeData.argsAs<WebCartRouteArgs>();
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: _i28.WebCartPage(
+        child: _i30.WebCartPage(
           key: args.key,
           isLoading: args.isLoading,
           service: args.service,
@@ -275,13 +317,15 @@ abstract class $AppRouter extends _i30.RootStackRouter {
           optionId: args.optionId,
           packageId: args.packageId,
           canEditAddons: args.canEditAddons,
+          packageBookingId: args.packageBookingId,
+          isPackageServiceBooking: args.isPackageServiceBooking,
         ),
       );
     },
     YourBookingPlaneRoute.name: (routeData) {
-      return _i30.AutoRoutePage<dynamic>(
+      return _i32.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i29.YourBookingPlanePage(),
+        child: const _i31.YourBookingPlanePage(),
       );
     },
   };
@@ -289,8 +333,8 @@ abstract class $AppRouter extends _i30.RootStackRouter {
 
 /// generated route for
 /// [_i1.AboutPage]
-class AboutRoute extends _i30.PageRouteInfo<void> {
-  const AboutRoute({List<_i30.PageRouteInfo>? children})
+class AboutRoute extends _i32.PageRouteInfo<void> {
+  const AboutRoute({List<_i32.PageRouteInfo>? children})
       : super(
           AboutRoute.name,
           initialChildren: children,
@@ -298,13 +342,13 @@ class AboutRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'AboutRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i2.AddressPage]
-class AddressRoute extends _i30.PageRouteInfo<void> {
-  const AddressRoute({List<_i30.PageRouteInfo>? children})
+class AddressRoute extends _i32.PageRouteInfo<void> {
+  const AddressRoute({List<_i32.PageRouteInfo>? children})
       : super(
           AddressRoute.name,
           initialChildren: children,
@@ -312,13 +356,13 @@ class AddressRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'AddressRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i3.BMTGoalsPage]
-class BMTGoalsRoute extends _i30.PageRouteInfo<void> {
-  const BMTGoalsRoute({List<_i30.PageRouteInfo>? children})
+class BMTGoalsRoute extends _i32.PageRouteInfo<void> {
+  const BMTGoalsRoute({List<_i32.PageRouteInfo>? children})
       : super(
           BMTGoalsRoute.name,
           initialChildren: children,
@@ -326,13 +370,13 @@ class BMTGoalsRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'BMTGoalsRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i4.BmtClubPage]
-class BmtClubRoute extends _i30.PageRouteInfo<void> {
-  const BmtClubRoute({List<_i30.PageRouteInfo>? children})
+class BmtClubRoute extends _i32.PageRouteInfo<void> {
+  const BmtClubRoute({List<_i32.PageRouteInfo>? children})
       : super(
           BmtClubRoute.name,
           initialChildren: children,
@@ -340,13 +384,13 @@ class BmtClubRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'BmtClubRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
 /// [_i5.BmtClubWalletPage]
-class BmtClubWalletRoute extends _i30.PageRouteInfo<void> {
-  const BmtClubWalletRoute({List<_i30.PageRouteInfo>? children})
+class BmtClubWalletRoute extends _i32.PageRouteInfo<void> {
+  const BmtClubWalletRoute({List<_i32.PageRouteInfo>? children})
       : super(
           BmtClubWalletRoute.name,
           initialChildren: children,
@@ -354,16 +398,60 @@ class BmtClubWalletRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'BmtClubWalletRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i6.BookingDetailsPage]
-class BookingDetailsRoute extends _i30.PageRouteInfo<BookingDetailsRouteArgs> {
+/// [_i6.BookingConfirmationScreenWeb]
+class BookingConfirmationScreenWeb
+    extends _i32.PageRouteInfo<BookingConfirmationScreenWebArgs> {
+  BookingConfirmationScreenWeb({
+    int? bookingId,
+    bool isPackage = false,
+    _i33.Key? key,
+    List<_i32.PageRouteInfo>? children,
+  }) : super(
+          BookingConfirmationScreenWeb.name,
+          args: BookingConfirmationScreenWebArgs(
+            bookingId: bookingId,
+            isPackage: isPackage,
+            key: key,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'BookingConfirmationScreenWeb';
+
+  static const _i32.PageInfo<BookingConfirmationScreenWebArgs> page =
+      _i32.PageInfo<BookingConfirmationScreenWebArgs>(name);
+}
+
+class BookingConfirmationScreenWebArgs {
+  const BookingConfirmationScreenWebArgs({
+    this.bookingId,
+    this.isPackage = false,
+    this.key,
+  });
+
+  final int? bookingId;
+
+  final bool isPackage;
+
+  final _i33.Key? key;
+
+  @override
+  String toString() {
+    return 'BookingConfirmationScreenWebArgs{bookingId: $bookingId, isPackage: $isPackage, key: $key}';
+  }
+}
+
+/// generated route for
+/// [_i7.BookingDetailsPage]
+class BookingDetailsRoute extends _i32.PageRouteInfo<BookingDetailsRouteArgs> {
   BookingDetailsRoute({
     required int bookingId,
-    _i31.Key? key,
-    List<_i30.PageRouteInfo>? children,
+    _i34.Key? key,
+    List<_i32.PageRouteInfo>? children,
   }) : super(
           BookingDetailsRoute.name,
           args: BookingDetailsRouteArgs(
@@ -375,8 +463,8 @@ class BookingDetailsRoute extends _i30.PageRouteInfo<BookingDetailsRouteArgs> {
 
   static const String name = 'BookingDetailsRoute';
 
-  static const _i30.PageInfo<BookingDetailsRouteArgs> page =
-      _i30.PageInfo<BookingDetailsRouteArgs>(name);
+  static const _i32.PageInfo<BookingDetailsRouteArgs> page =
+      _i32.PageInfo<BookingDetailsRouteArgs>(name);
 }
 
 class BookingDetailsRouteArgs {
@@ -387,7 +475,7 @@ class BookingDetailsRouteArgs {
 
   final int bookingId;
 
-  final _i31.Key? key;
+  final _i34.Key? key;
 
   @override
   String toString() {
@@ -396,12 +484,12 @@ class BookingDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i7.BottomNavBarPage]
-class BottomNavBarRoute extends _i30.PageRouteInfo<BottomNavBarRouteArgs> {
+/// [_i8.BottomNavBarPage]
+class BottomNavBarRoute extends _i32.PageRouteInfo<BottomNavBarRouteArgs> {
   BottomNavBarRoute({
-    _i31.Key? key,
+    _i33.Key? key,
     int currentIndex = 0,
-    List<_i30.PageRouteInfo>? children,
+    List<_i32.PageRouteInfo>? children,
   }) : super(
           BottomNavBarRoute.name,
           args: BottomNavBarRouteArgs(
@@ -413,8 +501,8 @@ class BottomNavBarRoute extends _i30.PageRouteInfo<BottomNavBarRouteArgs> {
 
   static const String name = 'BottomNavBarRoute';
 
-  static const _i30.PageInfo<BottomNavBarRouteArgs> page =
-      _i30.PageInfo<BottomNavBarRouteArgs>(name);
+  static const _i32.PageInfo<BottomNavBarRouteArgs> page =
+      _i32.PageInfo<BottomNavBarRouteArgs>(name);
 }
 
 class BottomNavBarRouteArgs {
@@ -423,7 +511,7 @@ class BottomNavBarRouteArgs {
     this.currentIndex = 0,
   });
 
-  final _i31.Key? key;
+  final _i33.Key? key;
 
   final int currentIndex;
 
@@ -434,9 +522,9 @@ class BottomNavBarRouteArgs {
 }
 
 /// generated route for
-/// [_i8.EditProfilePage]
-class EditProfileRoute extends _i30.PageRouteInfo<void> {
-  const EditProfileRoute({List<_i30.PageRouteInfo>? children})
+/// [_i9.EditProfilePage]
+class EditProfileRoute extends _i32.PageRouteInfo<void> {
+  const EditProfileRoute({List<_i32.PageRouteInfo>? children})
       : super(
           EditProfileRoute.name,
           initialChildren: children,
@@ -444,13 +532,13 @@ class EditProfileRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'EditProfileRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i9.EmailLoginPage]
-class EmailLoginRoute extends _i30.PageRouteInfo<void> {
-  const EmailLoginRoute({List<_i30.PageRouteInfo>? children})
+/// [_i10.EmailLoginPage]
+class EmailLoginRoute extends _i32.PageRouteInfo<void> {
+  const EmailLoginRoute({List<_i32.PageRouteInfo>? children})
       : super(
           EmailLoginRoute.name,
           initialChildren: children,
@@ -458,13 +546,13 @@ class EmailLoginRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'EmailLoginRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i10.HelloBMTPage]
-class HelloBMTRoute extends _i30.PageRouteInfo<void> {
-  const HelloBMTRoute({List<_i30.PageRouteInfo>? children})
+/// [_i11.HelloBMTPage]
+class HelloBMTRoute extends _i32.PageRouteInfo<void> {
+  const HelloBMTRoute({List<_i32.PageRouteInfo>? children})
       : super(
           HelloBMTRoute.name,
           initialChildren: children,
@@ -472,13 +560,13 @@ class HelloBMTRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'HelloBMTRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i11.HelpAndSupportPage]
-class HelpAndSupportRoute extends _i30.PageRouteInfo<void> {
-  const HelpAndSupportRoute({List<_i30.PageRouteInfo>? children})
+/// [_i12.HelpAndSupportPage]
+class HelpAndSupportRoute extends _i32.PageRouteInfo<void> {
+  const HelpAndSupportRoute({List<_i32.PageRouteInfo>? children})
       : super(
           HelpAndSupportRoute.name,
           initialChildren: children,
@@ -486,13 +574,13 @@ class HelpAndSupportRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'HelpAndSupportRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i12.HomePage]
-class HomeRoute extends _i30.PageRouteInfo<void> {
-  const HomeRoute({List<_i30.PageRouteInfo>? children})
+/// [_i13.HomePage]
+class HomeRoute extends _i32.PageRouteInfo<void> {
+  const HomeRoute({List<_i32.PageRouteInfo>? children})
       : super(
           HomeRoute.name,
           initialChildren: children,
@@ -500,13 +588,13 @@ class HomeRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'HomeRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i13.InteriorPage]
-class InteriorRoute extends _i30.PageRouteInfo<void> {
-  const InteriorRoute({List<_i30.PageRouteInfo>? children})
+/// [_i14.InteriorPage]
+class InteriorRoute extends _i32.PageRouteInfo<void> {
+  const InteriorRoute({List<_i32.PageRouteInfo>? children})
       : super(
           InteriorRoute.name,
           initialChildren: children,
@@ -514,13 +602,13 @@ class InteriorRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'InteriorRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i14.InvestorRelationsPage]
-class InvestorRelationsRoute extends _i30.PageRouteInfo<void> {
-  const InvestorRelationsRoute({List<_i30.PageRouteInfo>? children})
+/// [_i15.InvestorRelationsPage]
+class InvestorRelationsRoute extends _i32.PageRouteInfo<void> {
+  const InvestorRelationsRoute({List<_i32.PageRouteInfo>? children})
       : super(
           InvestorRelationsRoute.name,
           initialChildren: children,
@@ -528,13 +616,13 @@ class InvestorRelationsRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'InvestorRelationsRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i15.LocationBottomSheetPage]
-class LocationBottomSheetRoute extends _i30.PageRouteInfo<void> {
-  const LocationBottomSheetRoute({List<_i30.PageRouteInfo>? children})
+/// [_i16.LocationBottomSheetPage]
+class LocationBottomSheetRoute extends _i32.PageRouteInfo<void> {
+  const LocationBottomSheetRoute({List<_i32.PageRouteInfo>? children})
       : super(
           LocationBottomSheetRoute.name,
           initialChildren: children,
@@ -542,13 +630,13 @@ class LocationBottomSheetRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'LocationBottomSheetRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i16.LocationSelectionPage]
-class LocationSelectionRoute extends _i30.PageRouteInfo<void> {
-  const LocationSelectionRoute({List<_i30.PageRouteInfo>? children})
+/// [_i17.LocationSelectionPage]
+class LocationSelectionRoute extends _i32.PageRouteInfo<void> {
+  const LocationSelectionRoute({List<_i32.PageRouteInfo>? children})
       : super(
           LocationSelectionRoute.name,
           initialChildren: children,
@@ -556,13 +644,13 @@ class LocationSelectionRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'LocationSelectionRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i17.LoginPage]
-class LoginRoute extends _i30.PageRouteInfo<void> {
-  const LoginRoute({List<_i30.PageRouteInfo>? children})
+/// [_i18.LoginPage]
+class LoginRoute extends _i32.PageRouteInfo<void> {
+  const LoginRoute({List<_i32.PageRouteInfo>? children})
       : super(
           LoginRoute.name,
           initialChildren: children,
@@ -570,17 +658,17 @@ class LoginRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'LoginRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i18.OtpVerificationPage]
+/// [_i19.OtpVerificationPage]
 class OtpVerificationRoute
-    extends _i30.PageRouteInfo<OtpVerificationRouteArgs> {
+    extends _i32.PageRouteInfo<OtpVerificationRouteArgs> {
   OtpVerificationRoute({
-    _i31.Key? key,
+    _i33.Key? key,
     required String phoneNumber,
-    List<_i30.PageRouteInfo>? children,
+    List<_i32.PageRouteInfo>? children,
   }) : super(
           OtpVerificationRoute.name,
           args: OtpVerificationRouteArgs(
@@ -592,8 +680,8 @@ class OtpVerificationRoute
 
   static const String name = 'OtpVerificationRoute';
 
-  static const _i30.PageInfo<OtpVerificationRouteArgs> page =
-      _i30.PageInfo<OtpVerificationRouteArgs>(name);
+  static const _i32.PageInfo<OtpVerificationRouteArgs> page =
+      _i32.PageInfo<OtpVerificationRouteArgs>(name);
 }
 
 class OtpVerificationRouteArgs {
@@ -602,7 +690,7 @@ class OtpVerificationRouteArgs {
     required this.phoneNumber,
   });
 
-  final _i31.Key? key;
+  final _i33.Key? key;
 
   final String phoneNumber;
 
@@ -613,47 +701,124 @@ class OtpVerificationRouteArgs {
 }
 
 /// generated route for
-/// [_i19.PlanDetailsPage]
-class PlanDetailsRoute extends _i30.PageRouteInfo<PlanDetailsRouteArgs> {
-  PlanDetailsRoute({
-    _i31.Key? key,
-    required _i32.UserPackage userPackage,
-    List<_i30.PageRouteInfo>? children,
+/// [_i20.PlanDetailsBodyPage]
+class PlanDetailsBodyRoute
+    extends _i32.PageRouteInfo<PlanDetailsBodyRouteArgs> {
+  PlanDetailsBodyRoute({
+    _i33.Key? key,
+    required _i35.UserPackage userPackage,
+    List<_i32.PageRouteInfo>? children,
   }) : super(
-          PlanDetailsRoute.name,
-          args: PlanDetailsRouteArgs(
+          PlanDetailsBodyRoute.name,
+          args: PlanDetailsBodyRouteArgs(
             key: key,
             userPackage: userPackage,
           ),
           initialChildren: children,
         );
 
+  static const String name = 'PlanDetailsBodyRoute';
+
+  static const _i32.PageInfo<PlanDetailsBodyRouteArgs> page =
+      _i32.PageInfo<PlanDetailsBodyRouteArgs>(name);
+}
+
+class PlanDetailsBodyRouteArgs {
+  const PlanDetailsBodyRouteArgs({
+    this.key,
+    required this.userPackage,
+  });
+
+  final _i33.Key? key;
+
+  final _i35.UserPackage userPackage;
+
+  @override
+  String toString() {
+    return 'PlanDetailsBodyRouteArgs{key: $key, userPackage: $userPackage}';
+  }
+}
+
+/// generated route for
+/// [_i21.PlanDetailsPage]
+class PlanDetailsRoute extends _i32.PageRouteInfo<PlanDetailsRouteArgs> {
+  PlanDetailsRoute({
+    _i33.Key? key,
+    required int packageBookingId,
+    List<_i32.PageRouteInfo>? children,
+  }) : super(
+          PlanDetailsRoute.name,
+          args: PlanDetailsRouteArgs(
+            key: key,
+            packageBookingId: packageBookingId,
+          ),
+          initialChildren: children,
+        );
+
   static const String name = 'PlanDetailsRoute';
 
-  static const _i30.PageInfo<PlanDetailsRouteArgs> page =
-      _i30.PageInfo<PlanDetailsRouteArgs>(name);
+  static const _i32.PageInfo<PlanDetailsRouteArgs> page =
+      _i32.PageInfo<PlanDetailsRouteArgs>(name);
 }
 
 class PlanDetailsRouteArgs {
   const PlanDetailsRouteArgs({
     this.key,
-    required this.userPackage,
+    required this.packageBookingId,
   });
 
-  final _i31.Key? key;
+  final _i33.Key? key;
 
-  final _i32.UserPackage userPackage;
+  final int packageBookingId;
 
   @override
   String toString() {
-    return 'PlanDetailsRouteArgs{key: $key, userPackage: $userPackage}';
+    return 'PlanDetailsRouteArgs{key: $key, packageBookingId: $packageBookingId}';
   }
 }
 
 /// generated route for
-/// [_i20.ProfilePage]
-class ProfileRoute extends _i30.PageRouteInfo<void> {
-  const ProfileRoute({List<_i30.PageRouteInfo>? children})
+/// [_i20.PlanDetailsWebPage]
+class PlanDetailsWebRoute extends _i32.PageRouteInfo<PlanDetailsWebRouteArgs> {
+  PlanDetailsWebRoute({
+    _i33.Key? key,
+    required _i35.UserPackage userPackage,
+    List<_i32.PageRouteInfo>? children,
+  }) : super(
+          PlanDetailsWebRoute.name,
+          args: PlanDetailsWebRouteArgs(
+            key: key,
+            userPackage: userPackage,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'PlanDetailsWebRoute';
+
+  static const _i32.PageInfo<PlanDetailsWebRouteArgs> page =
+      _i32.PageInfo<PlanDetailsWebRouteArgs>(name);
+}
+
+class PlanDetailsWebRouteArgs {
+  const PlanDetailsWebRouteArgs({
+    this.key,
+    required this.userPackage,
+  });
+
+  final _i33.Key? key;
+
+  final _i35.UserPackage userPackage;
+
+  @override
+  String toString() {
+    return 'PlanDetailsWebRouteArgs{key: $key, userPackage: $userPackage}';
+  }
+}
+
+/// generated route for
+/// [_i22.ProfilePage]
+class ProfileRoute extends _i32.PageRouteInfo<void> {
+  const ProfileRoute({List<_i32.PageRouteInfo>? children})
       : super(
           ProfileRoute.name,
           initialChildren: children,
@@ -661,13 +826,13 @@ class ProfileRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'ProfileRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i21.ReferAndEarnPage]
-class ReferAndEarnRoute extends _i30.PageRouteInfo<void> {
-  const ReferAndEarnRoute({List<_i30.PageRouteInfo>? children})
+/// [_i23.ReferAndEarnPage]
+class ReferAndEarnRoute extends _i32.PageRouteInfo<void> {
+  const ReferAndEarnRoute({List<_i32.PageRouteInfo>? children})
       : super(
           ReferAndEarnRoute.name,
           initialChildren: children,
@@ -675,17 +840,17 @@ class ReferAndEarnRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'ReferAndEarnRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i22.ServiceWebPage]
-class ServiceWebRoute extends _i30.PageRouteInfo<ServiceWebRouteArgs> {
+/// [_i24.ServiceWebPage]
+class ServiceWebRoute extends _i32.PageRouteInfo<ServiceWebRouteArgs> {
   ServiceWebRoute({
-    _i31.Key? key,
+    _i33.Key? key,
     required String categoryName,
     required int categoryId,
-    List<_i30.PageRouteInfo>? children,
+    List<_i32.PageRouteInfo>? children,
   }) : super(
           ServiceWebRoute.name,
           args: ServiceWebRouteArgs(
@@ -693,13 +858,17 @@ class ServiceWebRoute extends _i30.PageRouteInfo<ServiceWebRouteArgs> {
             categoryName: categoryName,
             categoryId: categoryId,
           ),
+          rawPathParams: {
+            'categoryName': categoryName,
+            'categoryId': categoryId,
+          },
           initialChildren: children,
         );
 
   static const String name = 'ServiceWebRoute';
 
-  static const _i30.PageInfo<ServiceWebRouteArgs> page =
-      _i30.PageInfo<ServiceWebRouteArgs>(name);
+  static const _i32.PageInfo<ServiceWebRouteArgs> page =
+      _i32.PageInfo<ServiceWebRouteArgs>(name);
 }
 
 class ServiceWebRouteArgs {
@@ -709,7 +878,7 @@ class ServiceWebRouteArgs {
     required this.categoryId,
   });
 
-  final _i31.Key? key;
+  final _i33.Key? key;
 
   final String categoryName;
 
@@ -722,9 +891,9 @@ class ServiceWebRouteArgs {
 }
 
 /// generated route for
-/// [_i23.ServicesPage]
-class ServicesRoute extends _i30.PageRouteInfo<void> {
-  const ServicesRoute({List<_i30.PageRouteInfo>? children})
+/// [_i25.ServicesPage]
+class ServicesRoute extends _i32.PageRouteInfo<void> {
+  const ServicesRoute({List<_i32.PageRouteInfo>? children})
       : super(
           ServicesRoute.name,
           initialChildren: children,
@@ -732,16 +901,16 @@ class ServicesRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'ServicesRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i24.SignUpPage]
-class SignUpRoute extends _i30.PageRouteInfo<SignUpRouteArgs> {
+/// [_i26.SignUpPage]
+class SignUpRoute extends _i32.PageRouteInfo<SignUpRouteArgs> {
   SignUpRoute({
-    _i31.Key? key,
+    _i33.Key? key,
     required String phoneNumber,
-    List<_i30.PageRouteInfo>? children,
+    List<_i32.PageRouteInfo>? children,
   }) : super(
           SignUpRoute.name,
           args: SignUpRouteArgs(
@@ -753,8 +922,8 @@ class SignUpRoute extends _i30.PageRouteInfo<SignUpRouteArgs> {
 
   static const String name = 'SignUpRoute';
 
-  static const _i30.PageInfo<SignUpRouteArgs> page =
-      _i30.PageInfo<SignUpRouteArgs>(name);
+  static const _i32.PageInfo<SignUpRouteArgs> page =
+      _i32.PageInfo<SignUpRouteArgs>(name);
 }
 
 class SignUpRouteArgs {
@@ -763,7 +932,7 @@ class SignUpRouteArgs {
     required this.phoneNumber,
   });
 
-  final _i31.Key? key;
+  final _i33.Key? key;
 
   final String phoneNumber;
 
@@ -774,9 +943,9 @@ class SignUpRouteArgs {
 }
 
 /// generated route for
-/// [_i25.SplashScreen]
-class SplashScreen extends _i30.PageRouteInfo<void> {
-  const SplashScreen({List<_i30.PageRouteInfo>? children})
+/// [_i27.SplashScreen]
+class SplashScreen extends _i32.PageRouteInfo<void> {
+  const SplashScreen({List<_i32.PageRouteInfo>? children})
       : super(
           SplashScreen.name,
           initialChildren: children,
@@ -784,17 +953,17 @@ class SplashScreen extends _i30.PageRouteInfo<void> {
 
   static const String name = 'SplashScreen';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }
 
 /// generated route for
-/// [_i26.TaskCategoriesPage]
-class TaskCategoriesRoute extends _i30.PageRouteInfo<TaskCategoriesRouteArgs> {
+/// [_i28.TaskCategoriesPage]
+class TaskCategoriesRoute extends _i32.PageRouteInfo<TaskCategoriesRouteArgs> {
   TaskCategoriesRoute({
     required String categoryName,
     required int categoryId,
-    _i31.Key? key,
-    List<_i30.PageRouteInfo>? children,
+    _i33.Key? key,
+    List<_i32.PageRouteInfo>? children,
   }) : super(
           TaskCategoriesRoute.name,
           args: TaskCategoriesRouteArgs(
@@ -807,8 +976,8 @@ class TaskCategoriesRoute extends _i30.PageRouteInfo<TaskCategoriesRouteArgs> {
 
   static const String name = 'TaskCategoriesRoute';
 
-  static const _i30.PageInfo<TaskCategoriesRouteArgs> page =
-      _i30.PageInfo<TaskCategoriesRouteArgs>(name);
+  static const _i32.PageInfo<TaskCategoriesRouteArgs> page =
+      _i32.PageInfo<TaskCategoriesRouteArgs>(name);
 }
 
 class TaskCategoriesRouteArgs {
@@ -822,7 +991,7 @@ class TaskCategoriesRouteArgs {
 
   final int categoryId;
 
-  final _i31.Key? key;
+  final _i33.Key? key;
 
   @override
   String toString() {
@@ -831,13 +1000,13 @@ class TaskCategoriesRouteArgs {
 }
 
 /// generated route for
-/// [_i27.UsernameSelectionPage]
+/// [_i29.UsernameSelectionPage]
 class UsernameSelectionRoute
-    extends _i30.PageRouteInfo<UsernameSelectionRouteArgs> {
+    extends _i32.PageRouteInfo<UsernameSelectionRouteArgs> {
   UsernameSelectionRoute({
-    _i31.Key? key,
-    required _i33.UserModel user,
-    List<_i30.PageRouteInfo>? children,
+    _i33.Key? key,
+    required _i36.UserModel user,
+    List<_i32.PageRouteInfo>? children,
   }) : super(
           UsernameSelectionRoute.name,
           args: UsernameSelectionRouteArgs(
@@ -849,8 +1018,8 @@ class UsernameSelectionRoute
 
   static const String name = 'UsernameSelectionRoute';
 
-  static const _i30.PageInfo<UsernameSelectionRouteArgs> page =
-      _i30.PageInfo<UsernameSelectionRouteArgs>(name);
+  static const _i32.PageInfo<UsernameSelectionRouteArgs> page =
+      _i32.PageInfo<UsernameSelectionRouteArgs>(name);
 }
 
 class UsernameSelectionRouteArgs {
@@ -859,9 +1028,9 @@ class UsernameSelectionRouteArgs {
     required this.user,
   });
 
-  final _i31.Key? key;
+  final _i33.Key? key;
 
-  final _i33.UserModel user;
+  final _i36.UserModel user;
 
   @override
   String toString() {
@@ -870,18 +1039,20 @@ class UsernameSelectionRouteArgs {
 }
 
 /// generated route for
-/// [_i28.WebCartPage]
-class WebCartRoute extends _i30.PageRouteInfo<WebCartRouteArgs> {
+/// [_i30.WebCartPage]
+class WebCartRoute extends _i32.PageRouteInfo<WebCartRouteArgs> {
   WebCartRoute({
-    _i31.Key? key,
+    _i33.Key? key,
     required bool isLoading,
-    required _i34.ServiceModel service,
+    required _i37.ServiceModel service,
     required int categoryId,
     required bool isFromPackage,
     required int? optionId,
     required int? packageId,
     required bool canEditAddons,
-    List<_i30.PageRouteInfo>? children,
+    int? packageBookingId,
+    required bool isPackageServiceBooking,
+    List<_i32.PageRouteInfo>? children,
   }) : super(
           WebCartRoute.name,
           args: WebCartRouteArgs(
@@ -893,14 +1064,16 @@ class WebCartRoute extends _i30.PageRouteInfo<WebCartRouteArgs> {
             optionId: optionId,
             packageId: packageId,
             canEditAddons: canEditAddons,
+            packageBookingId: packageBookingId,
+            isPackageServiceBooking: isPackageServiceBooking,
           ),
           initialChildren: children,
         );
 
   static const String name = 'WebCartRoute';
 
-  static const _i30.PageInfo<WebCartRouteArgs> page =
-      _i30.PageInfo<WebCartRouteArgs>(name);
+  static const _i32.PageInfo<WebCartRouteArgs> page =
+      _i32.PageInfo<WebCartRouteArgs>(name);
 }
 
 class WebCartRouteArgs {
@@ -913,13 +1086,15 @@ class WebCartRouteArgs {
     required this.optionId,
     required this.packageId,
     required this.canEditAddons,
+    this.packageBookingId,
+    required this.isPackageServiceBooking,
   });
 
-  final _i31.Key? key;
+  final _i33.Key? key;
 
   final bool isLoading;
 
-  final _i34.ServiceModel service;
+  final _i37.ServiceModel service;
 
   final int categoryId;
 
@@ -931,16 +1106,20 @@ class WebCartRouteArgs {
 
   final bool canEditAddons;
 
+  final int? packageBookingId;
+
+  final bool isPackageServiceBooking;
+
   @override
   String toString() {
-    return 'WebCartRouteArgs{key: $key, isLoading: $isLoading, service: $service, categoryId: $categoryId, isFromPackage: $isFromPackage, optionId: $optionId, packageId: $packageId, canEditAddons: $canEditAddons}';
+    return 'WebCartRouteArgs{key: $key, isLoading: $isLoading, service: $service, categoryId: $categoryId, isFromPackage: $isFromPackage, optionId: $optionId, packageId: $packageId, canEditAddons: $canEditAddons, packageBookingId: $packageBookingId, isPackageServiceBooking: $isPackageServiceBooking}';
   }
 }
 
 /// generated route for
-/// [_i29.YourBookingPlanePage]
-class YourBookingPlaneRoute extends _i30.PageRouteInfo<void> {
-  const YourBookingPlaneRoute({List<_i30.PageRouteInfo>? children})
+/// [_i31.YourBookingPlanePage]
+class YourBookingPlaneRoute extends _i32.PageRouteInfo<void> {
+  const YourBookingPlaneRoute({List<_i32.PageRouteInfo>? children})
       : super(
           YourBookingPlaneRoute.name,
           initialChildren: children,
@@ -948,5 +1127,5 @@ class YourBookingPlaneRoute extends _i30.PageRouteInfo<void> {
 
   static const String name = 'YourBookingPlaneRoute';
 
-  static const _i30.PageInfo<void> page = _i30.PageInfo<void>(name);
+  static const _i32.PageInfo<void> page = _i32.PageInfo<void>(name);
 }

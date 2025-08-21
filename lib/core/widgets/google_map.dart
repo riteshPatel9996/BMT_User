@@ -1,14 +1,12 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:flutter/gestures.dart';
-import 'dart:io' show Platform;
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/text_theme.dart';
-import '../constants/paths.dart';
 
 class GoogleMapPickerWidget extends StatefulWidget {
   final void Function(LatLng position, String address)? onLocationSelected;
@@ -19,14 +17,14 @@ class GoogleMapPickerWidget extends StatefulWidget {
   final String? headerText;
 
   const GoogleMapPickerWidget({
-    Key? key,
+    super.key,
     this.onLocationSelected,
     this.initialLocation,
     this.markerIconPath,
     this.showLocationButton = true,
     this.showMapTypeButton = true,
     this.headerText,
-  }) : super(key: key);
+  });
 
   @override
   State<GoogleMapPickerWidget> createState() => _GoogleMapPickerWidgetState();
@@ -51,7 +49,8 @@ class _GoogleMapPickerWidgetState extends State<GoogleMapPickerWidget> {
   }
 
   Future<void> _addMarker(LatLng position) async {
-    BitmapDescriptor icon = BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRose);
+    BitmapDescriptor icon =
+        BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRose);
 
     setState(() {
       markers.clear();
@@ -90,7 +89,8 @@ class _GoogleMapPickerWidgetState extends State<GoogleMapPickerWidget> {
       }
 
       if (permission == LocationPermission.deniedForever) {
-        _showError('Location permission permanently denied. Please enable in settings.');
+        _showError(
+            'Location permission permanently denied. Please enable in settings.');
         return;
       }
 
@@ -147,7 +147,8 @@ class _GoogleMapPickerWidgetState extends State<GoogleMapPickerWidget> {
           if (place.name?.isNotEmpty == true) place.name,
           if (place.subLocality?.isNotEmpty == true) place.subLocality,
           if (place.locality?.isNotEmpty == true) place.locality,
-          if (place.administrativeArea?.isNotEmpty == true) place.administrativeArea,
+          if (place.administrativeArea?.isNotEmpty == true)
+            place.administrativeArea,
           if (place.postalCode?.isNotEmpty == true) place.postalCode,
         ].where((e) => e != null).join(', ');
 
@@ -249,7 +250,8 @@ class _GoogleMapPickerWidgetState extends State<GoogleMapPickerWidget> {
                 ),
                 child: Text(
                   'Pin your exact location on the map',
-                  style: appTextTheme.displaySmall?.copyWith(color: Colors.white),
+                  style:
+                      appTextTheme.displaySmall?.copyWith(color: Colors.white),
                 ),
               ),
             ),

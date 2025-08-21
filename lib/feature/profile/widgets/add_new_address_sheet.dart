@@ -1,13 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:bookmytask/core/theme/app_colors.dart';
-import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
-import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:bookmytask/core/constants/prefs_keys.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
+import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
+import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import '../../../core/widgets/select_location.dart';
+import 'package:responsive_framework/responsive_framework.dart';
+
+import '../../../core/widgets/select_location/select_location.dart';
 import '../provider/fetch_address_provider.dart';
 
 class AddNewAddressSheet extends ConsumerStatefulWidget {
@@ -19,6 +22,18 @@ class AddNewAddressSheet extends ConsumerStatefulWidget {
   });
 
   static void show(BuildContext context, {AddressModel? addressToEdit}) {
+    final isGreaterThanTablet =
+        ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
+    if (isGreaterThanTablet) {
+      AppUtils.showCustomDialog(
+        context: context,
+        isDismissible: true,
+        maxHeight: 700,
+        child: AddNewAddressSheet(addressToEdit: addressToEdit),
+      );
+      return;
+    }
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -106,10 +121,11 @@ class _AddNewAddressSheetState extends ConsumerState<AddNewAddressSheet> {
         pincode: pincode,
         area: area,
         coordinates: coordinates,
-        createdAt: isEditMode ? widget.addressToEdit!.createdAt : DateTime.now(),
+        createdAt:
+            isEditMode ? widget.addressToEdit!.createdAt : DateTime.now(),
         updatedAt: DateTime.now(),
       );
-      
+
       print("Saving address with data: ${address.toMap()}");
 
       if (isEditMode) {
@@ -138,7 +154,8 @@ class _AddNewAddressSheetState extends ConsumerState<AddNewAddressSheet> {
     } catch (e) {
       if (mounted) {
         Fluttertoast.showToast(
-          msg: 'Error ${isEditMode ? 'updating' : 'saving'} address: ${e.toString()}',
+          msg:
+              'Error ${isEditMode ? 'updating' : 'saving'} address: ${e.toString()}',
           toastLength: Toast.LENGTH_LONG,
           gravity: ToastGravity.CENTER,
           backgroundColor: Colors.red,
@@ -189,12 +206,18 @@ class _AddNewAddressSheetState extends ConsumerState<AddNewAddressSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isGreaterThanTablet =
+        ResponsiveBreakpoints.of(context).largerThan(TABLET);
     return Padding(
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
+        bottom:
+            isGreaterThanTablet ? 0 : MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
-        height: MediaQuery.of(context).size.height * 0.85,
+        height: isGreaterThanTablet
+            ? null
+            : MediaQuery.of(context).size.height * 0.85,
+        width: isGreaterThanTablet ? 800 : null,
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -203,19 +226,21 @@ class _AddNewAddressSheetState extends ConsumerState<AddNewAddressSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                margin: const EdgeInsets.only(top: 12),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
+            if (!isGreaterThanTablet) ...[
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
+            ],
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.all(isGreaterThanTablet ? 8 : 16.0),
               child: Text(
                 isEditMode
                     ? widget.addressToEdit!.addressName!
@@ -234,7 +259,7 @@ class _AddNewAddressSheetState extends ConsumerState<AddNewAddressSheet> {
             ),
             // Buttons for Add or Edit/Delete
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: EdgeInsets.all(isGreaterThanTablet ? 8 : 16.0),
               child: isEditMode
                   ? Row(
                       children: [
