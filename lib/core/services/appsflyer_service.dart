@@ -44,23 +44,26 @@ class AppsFlyerService {
   static void _setupDeepLinkListener() {
     if (_appsflyerSdk == null) return;
     
-    _appsflyerSdk!.onDeepLinking((DeepLinkResult dp) {
+    _appsflyerSdk!.onDeepLinking((dynamic dp) {
       debugPrint('AppsFlyer Deep Link Result: ${dp.toString()}');
       
-      switch (dp.status) {
-        case Status.FOUND:
-          debugPrint('Deep link found: ${dp.deepLink?.toString()}');
-          _handleDeepLink(dp.deepLink);
-          break;
-        case Status.NOT_FOUND:
-          debugPrint('Deep link not found');
-          break;
-        case Status.ERROR:
-          debugPrint('Deep link error: ${dp.error}');
-          break;
-        case Status.PARSE_ERROR:
-          debugPrint('Deep link parse error: ${dp.error}');
-          break;
+      // Ensure dp is a DeepLinkResult before processing
+      if (dp is DeepLinkResult) {
+        switch (dp.status) {
+          case Status.FOUND:
+            debugPrint('Deep link found: ${dp.deepLink?.toString()}');
+            _handleDeepLink(dp.deepLink);
+            break;
+          case Status.NOT_FOUND:
+            debugPrint('Deep link not found');
+            break;
+          case Status.ERROR:
+            debugPrint('Deep link error: ${dp.error}');
+            break;
+          case Status.PARSE_ERROR:
+            debugPrint('Deep link parse error: ${dp.error}');
+            break;
+        }
       }
     });
   }
@@ -68,14 +71,17 @@ class AppsFlyerService {
   static void _setupConversionDataListener() {
     if (_appsflyerSdk == null) return;
     
-    _appsflyerSdk!.onInstallConversionData((Map<String, dynamic> installData) {
+    _appsflyerSdk!.onInstallConversionData((dynamic installData) {
       debugPrint('AppsFlyer Install Data: $installData');
       
-      // Handle first install referral
-      if (installData['is_first_launch'] == true) {
-        final String? referralCode = installData['referral_code'];
-        if (referralCode != null) {
-          _handleReferralCode(referralCode, isFirstInstall: true);
+      // Ensure installData is a Map before processing
+      if (installData is Map<String, dynamic>) {
+        // Handle first install referral
+        if (installData['is_first_launch'] == true) {
+          final String? referralCode = installData['referral_code'];
+          if (referralCode != null) {
+            _handleReferralCode(referralCode, isFirstInstall: true);
+          }
         }
       }
     });

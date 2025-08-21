@@ -1,18 +1,20 @@
 import 'dart:ui';
 
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-
 import '../../../core/constants/paths.dart';
+import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 
-class ClubCardCategory extends StatelessWidget {
+class ClubCardCategory extends ConsumerWidget {
   const ClubCardCategory({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context,WidgetRef ref) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return Container(
@@ -28,10 +30,10 @@ class ClubCardCategory extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: isMobile ||isTablet ? clubCardMobileView():clubCardWebView(),
+      child: isMobile ||isTablet ? clubCardMobileView(context):clubCardWebView(context),
     );}
 
-  clubCardMobileView(){
+  clubCardMobileView(BuildContext context){
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -40,11 +42,16 @@ class ClubCardCategory extends StatelessWidget {
           width: 182,
         ),
         verticalSpaceTiny,
-        Text(
-          "Join now ",
-          style: appTextTheme.headlineSmall?.copyWith(
-              fontSize: 14,
-              decoration: TextDecoration.underline, color: Colors.white),
+        InkWell(
+          onTap: (){
+            context.router.push(const BmtClubRoute());
+          },
+          child: Text(
+            "Join now ",
+            style: appTextTheme.headlineSmall?.copyWith(
+                fontSize: 14,
+                decoration: TextDecoration.underline, color: Colors.white),
+          ),
         ),
         verticalSpaceSmall,
         const Divider(
@@ -88,7 +95,7 @@ class ClubCardCategory extends StatelessWidget {
     );
   }
 
-  clubCardWebView() {
+  clubCardWebView(BuildContext context) {
     return  Row(
       children: [
         Column(
@@ -99,11 +106,15 @@ class ClubCardCategory extends StatelessWidget {
               width: 182,
             ),
             verticalSpaceTiny,
-            Text(
-              "Join now ",
-              style: appTextTheme.headlineSmall?.copyWith(
-                  fontSize: 14,
-                  decoration: TextDecoration.underline, color: Colors.white),
+            InkWell(
+              onTap: (){
+                context.router.push(const BmtClubRoute());
+              },              child: Text(
+                "Join now ",
+                style: appTextTheme.headlineSmall?.copyWith(
+                    fontSize: 14,
+                    decoration: TextDecoration.underline, color: Colors.white),
+              ),
             ),
           ],
         ),

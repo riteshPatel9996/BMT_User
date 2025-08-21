@@ -126,21 +126,25 @@ class TaskScheduleContent extends ConsumerStatefulWidget {
 
 class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
   late final DateTime now = DateTime.now();
-  late final List<String> timeSlots = _generateTimeSlots();
   late final List<DateTime> dates = _generateDates();
 
   late int selectedDateIndex;
   late int selectedTimeIndex;
   late List<bool> timeSlotEnabled;
-  late List<bool> timeSlotAvailable; // New: track availability from API
+  late List<bool> timeSlotAvailable; // Track availability from API
+  late List<String> timeSlots; // Will be populated from API
 
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
-  final ValueNotifier<bool> _isCheckingAvailability = ValueNotifier<bool>(false); // New: track availability check
+  final ValueNotifier<bool> _isCheckingAvailability = ValueNotifier<bool>(false);
 
   @override
   void initState() {
     super.initState();
     _initializeSelections();
+    
+    // Initialize with empty time slots - will be populated from API
+    timeSlots = [];
+    timeSlotAvailable = [];
     
     // Delay the availability check to avoid build-time conflicts
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -160,35 +164,16 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
 
       if (selectedDateIndex < 0) selectedDateIndex = 0;
 
-      final formattedTime =
-          _formatTimeForMatching(savedDateTime.hour, savedDateTime.minute);
-      selectedTimeIndex = timeSlots.indexWhere((slot) => slot == formattedTime);
-
-      if (selectedTimeIndex < 0) selectedTimeIndex = -1;
+      // We'll set selectedTimeIndex after getting time slots from API
+      selectedTimeIndex = -1;
     } else {
       selectedDateIndex = 0;
       selectedTimeIndex = -1;
     }
     
-    // Initialize timeSlotAvailable first before calling _updateTimeSlotStates
-    timeSlotAvailable = List.filled(timeSlots.length, true);
-    timeSlotEnabled = _updateTimeSlotStates();
-  }
-
-  String _formatTimeForMatching(int hour, int minute) {
-    int displayHour = hour;
-    final String period = hour >= 12 ? 'PM' : 'AM';
-
-    if (hour > 12) {
-      displayHour = hour - 12;
-    } else if (hour == 0) {
-      displayHour = 12;
-    }
-
-    final formattedHour = displayHour.toString().padLeft(2, '0');
-    final formattedMinute = minute.toString().padLeft(2, '0');
-
-    return '$formattedHour:$formattedMinute $period';
+    // Initialize timeSlotAvailable and timeSlotEnabled as empty
+    timeSlotAvailable = [];
+    timeSlotEnabled = [];
   }
 
   List<DateTime> _generateDates() {
@@ -198,27 +183,9 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
     );
   }
 
-  List<String> _generateTimeSlots() {
-    List<String> slots = [];
-    // Start at 9:00 AM (9 hours)
-    DateTime time = DateTime(2025, 1, 1, 9, 0);
-    // End at 8:00 PM (20 hours)
-    final endTime = DateTime(2025, 1, 1, 20, 0);
-
-    while (time.isBefore(endTime) || time.isAtSameMomentAs(endTime)) {
-      // Add time in 12-hour format with leading zeros
-      final hour = time.hour > 12 ? time.hour - 12 : time.hour;
-      final period = time.hour >= 12 ? 'PM' : 'AM';
-      final formattedHour = hour.toString().padLeft(2, '0');
-      final formattedMinute = time.minute.toString().padLeft(2, '0');
-
-      slots.add('$formattedHour:$formattedMinute $period');
-      time = time.add(const Duration(minutes: 30));
-    }
-    return slots;
-  }
-
   List<bool> _updateTimeSlotStates() {
+    if (timeSlots.isEmpty) return [];
+    
     List<bool> enabled = List.filled(timeSlots.length, true);
 
     // Only apply time filtering for the current day
@@ -265,7 +232,10 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
     
     setState(() {
       selectedDateIndex = index;
-      timeSlotEnabled = _updateTimeSlotStates();
+      selectedTimeIndex = -1; // Reset time selection when date changes
+      timeSlotEnabled = [];
+      timeSlotAvailable = [];
+      timeSlots = []; // Clear time slots when date changes
     });
     
     // Check availability for the new selected date
@@ -284,7 +254,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
     }
   }
 
-  // New method: Check slot availability from API
+  // Updated method: Check slot availability from API and populate time slots
   Future<void> _checkSlotAvailability() async {
     if (!mounted) return; // Prevent calling setState if widget is disposed
     
@@ -305,13 +275,6 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
         return;
       }
 
-      // Get address from booking data (not used for pincode temporarily)
-      // final bookingData = ref.read(bookingProvider);
-      // final address = bookingData.address;
-      // if (address?.pincode == null) {
-      //   debugPrint('No address or pincode found; proceeding with hardcoded pincode 400050');
-      // }
-
       // Format date for API
       final selectedDate = dates[selectedDateIndex];
       final formattedDate = DateFormat('yyyy-MM-dd').format(selectedDate);
@@ -327,22 +290,48 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
       final availabilityResult = await ref.read(slotAvailabilityProvider(availabilityParams).future);
       
       if (mounted && availabilityResult != null && availabilityResult.data?.timeSlots != null) {
+        final apiTimeSlots = availabilityResult.data!.timeSlots!;
+        
         setState(() {
-          timeSlotAvailable = _updateSlotAvailability(availabilityResult.data!.timeSlots!);
+          // Convert API time slots to display format and populate our lists
+          timeSlots = _convertApiTimeSlotsToDisplay(apiTimeSlots);
+          timeSlotAvailable = _updateSlotAvailability(apiTimeSlots);
+          timeSlotEnabled = _updateTimeSlotStates();
         });
+        
+        // Try to restore previously selected time if it exists in new slots
+        if (selectedTimeIndex >= 0 && selectedTimeIndex < timeSlots.length) {
+          // Keep the selection if it's still valid
+        } else {
+          // Find a suitable default time (first available slot)
+          for (int i = 0; i < timeSlotAvailable.length; i++) {
+            if (timeSlotAvailable[i] && timeSlotEnabled[i]) {
+              setState(() {
+                selectedTimeIndex = i;
+              });
+              break;
+            }
+          }
+        }
       } else {
-        // Set all slots as available if API doesn't return data
+        // Set empty slots if API doesn't return data
         if (mounted) {
           setState(() {
-            timeSlotAvailable = List.filled(timeSlots.length, true);
+            timeSlots = [];
+            timeSlotAvailable = [];
+            timeSlotEnabled = [];
+            selectedTimeIndex = -1;
           });
         }
       }
     } catch (e) {
-      // If API fails, assume all slots are available
+      // If API fails, set empty slots
       if (mounted) {
         setState(() {
-          timeSlotAvailable = List.filled(timeSlots.length, true);
+          timeSlots = [];
+          timeSlotAvailable = [];
+          timeSlotEnabled = [];
+          selectedTimeIndex = -1;
         });
       }
     } finally {
@@ -352,60 +341,45 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
     }
   }
 
-  // New method: Update slot availability based on API response
-  List<bool> _updateSlotAvailability(List<TimeSlot> apiTimeSlots) {
-    final availability = List<bool>.filled(timeSlots.length, true);
-    
-    for (int i = 0; i < timeSlots.length; i++) {
-      final slot = timeSlots[i];
+  // New method: Convert API time slots to display format
+  List<String> _convertApiTimeSlotsToDisplay(List<TimeSlot> apiTimeSlots) {
+    return apiTimeSlots.map((slot) {
+      final time = slot.time ?? '';
+      if (time.isEmpty) return '';
       
-      // Find matching slot in API response
-      final apiSlot = apiTimeSlots.firstWhere(
-        (apiSlot) => _isTimeSlotMatching(slot, apiSlot.time ?? ''),
-        orElse: () => TimeSlot(),
-      );
+      // Convert 24-hour format (e.g., "09:00") to 12-hour display format (e.g., "09:00 AM")
+      final parts = time.split(':');
+      if (parts.length != 2) return time;
       
-      // Update availability
-      availability[i] = apiSlot.available ?? true;
-    }
-    
-    return availability;
+      final hour = int.parse(parts[0]);
+      final minute = parts[1];
+      
+      if (hour == 0) {
+        return '12:$minute AM';
+      } else if (hour < 12) {
+        return '${hour.toString().padLeft(2, '0')}:$minute AM';
+      } else if (hour == 12) {
+        return '12:$minute PM';
+      } else {
+        return '${(hour - 12).toString().padLeft(2, '0')}:$minute PM';
+      }
+    }).where((time) => time.isNotEmpty).toList();
   }
 
-  // New method: Check if time slots match
-  bool _isTimeSlotMatching(String displayTime, String apiTime) {
-    // Convert display time (e.g., "09:00 AM") to 24-hour format for comparison
-    final timeParts = displayTime.split(' ');
-    final timeComponents = timeParts[0].split(':');
-    
-    int hour = int.parse(timeComponents[0]);
-    int minute = int.parse(timeComponents[1]);
-    final isPm = timeParts[1] == 'PM';
-    
-    // Convert to 24-hour format
-    if (isPm && hour != 12) {
-      hour += 12;
-    } else if (!isPm && hour == 12) {
-      hour = 0;
-    }
-    
-    final formattedHour = hour.toString().padLeft(2, '0');
-    final formattedMinute = minute.toString().padLeft(2, '0');
-    final convertedTime = '$formattedHour:$formattedMinute';
-    
-    return convertedTime == apiTime;
+  // Updated method: Update slot availability based on API response
+  List<bool> _updateSlotAvailability(List<TimeSlot> apiTimeSlots) {
+    return apiTimeSlots.map((slot) => slot.available ?? true).toList();
   }
 
   Future<void> _onProceed() async {
-    if (selectedTimeIndex < 0) return;
+    if (selectedTimeIndex < 0 || timeSlots.isEmpty) return;
 
     final selectedTime = timeSlots[selectedTimeIndex];
     final selectedDate = dates[selectedDateIndex];
 
-    // Parse the selected time - Fix parsing logic for "02:00 PM" format
-    final timeParts = selectedTime.split(' '); // Split into "02:00" and "PM"
-    final timeComponents =
-        timeParts[0].split(':'); // Split "02:00" into "02" and "00"
+    // Parse the selected time - Convert from display format back to DateTime
+    final timeParts = selectedTime.split(' '); // Split into "09:00" and "AM"
+    final timeComponents = timeParts[0].split(':'); // Split "09:00" into "09" and "00"
 
     int hour = int.parse(timeComponents[0]);
     int minute = int.parse(timeComponents[1]);
@@ -673,63 +647,93 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                         constraints: BoxConstraints(
                           maxHeight: MediaQuery.of(context).size.height * 0.4,
                         ),
-                        child: GridView.builder(
-                          shrinkWrap: true,
-                          physics: const BouncingScrollPhysics(),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 4,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 8,
-                            childAspectRatio: 2,
-                          ),
-                          itemCount: timeSlots.length,
-                          itemBuilder: (context, index) {
-                            final isEnabled = timeSlotEnabled[index];
-                            final isAvailable = timeSlotAvailable[index];
-                            final isSelected = index == selectedTimeIndex;
-                            final canSelect = isEnabled && isAvailable;
-                            
-                            return Tooltip(
-                              message: !isAvailable 
-                                  ? 'This slot is not available or already booked. Please choose a different time.'
-                                  : '',
-                              child: InkWell(
-                                onTap: canSelect
-                                    ? () => _onTimeSelected(index)
-                                    : null,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? AppColors.primary
-                                          : const Color(0xFFEBEBEB),
+                        child: timeSlots.isEmpty
+                            ? Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.schedule,
+                                      size: 48,
+                                      color: Colors.grey[400],
                                     ),
-                                    color: !canSelect
-                                        ? Colors.grey.withOpacity(0.3)
-                                        : isSelected
-                                            ? AppColors.primary.withOpacity(0.1)
-                                            : Colors.white,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      timeSlots[index],
-                                      style: appTextTheme.titleSmall?.copyWith(
-                                        color: !canSelect
-                                            ? Colors.grey.withOpacity(0.7)
-                                            : isSelected
+                                    verticalSpaceSmall,
+                                    Text(
+                                      'No time slots available for this date',
+                                      style: appTextTheme.bodyMedium?.copyWith(
+                                        color: Colors.grey[600],
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    verticalSpaceTiny,
+                                    Text(
+                                      'Please select a different date',
+                                      style: appTextTheme.bodySmall?.copyWith(
+                                        color: Colors.grey[500],
+                                        fontSize: 12,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : GridView.builder(
+                                shrinkWrap: true,
+                                physics: const BouncingScrollPhysics(),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 4,
+                                  crossAxisSpacing: 14,
+                                  mainAxisSpacing: 8,
+                                  childAspectRatio: 2,
+                                ),
+                                itemCount: timeSlots.length,
+                                itemBuilder: (context, index) {
+                                  final isEnabled = timeSlotEnabled[index];
+                                  final isAvailable = timeSlotAvailable[index];
+                                  final isSelected = index == selectedTimeIndex;
+                                  final canSelect = isEnabled && isAvailable;
+                                  
+                                  return Tooltip(
+                                    message: !isAvailable 
+                                        ? 'This slot is not available or already booked. Please choose a different time.'
+                                        : '',
+                                    child: InkWell(
+                                      onTap: canSelect
+                                          ? () => _onTimeSelected(index)
+                                          : null,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: isSelected
                                                 ? AppColors.primary
-                                                : Colors.black54,
-                                        fontSize: 14,
+                                                : const Color(0xFFEBEBEB),
+                                          ),
+                                          color: !canSelect
+                                              ? Colors.grey.withOpacity(0.3)
+                                              : isSelected
+                                                  ? AppColors.primary.withOpacity(0.1)
+                                                  : Colors.white,
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            timeSlots[index],
+                                            style: appTextTheme.titleSmall?.copyWith(
+                                              color: !canSelect
+                                                  ? Colors.grey.withOpacity(0.7)
+                                                  : isSelected
+                                                      ? AppColors.primary
+                                                      : Colors.black54,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
-                            );
-                          },
-                        ),
                       ),
                       // Add padding at the bottom to ensure content doesn't get hidden behind the button
                       const SizedBox(height: 80),
@@ -758,7 +762,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                       onPressed: (selectedTimeIndex >= 0 && 
                                   selectedTimeIndex < timeSlotAvailable.length &&
                                   timeSlotAvailable[selectedTimeIndex] && 
-                                  !isLoading)
+                                  !isLoading && timeSlots.isNotEmpty)
                           ? _onProceed
                           : null,
                       child: isLoading
@@ -811,14 +815,14 @@ class TaskScheduleWebContent extends ConsumerStatefulWidget {
 class _TaskScheduleWebContentState
     extends ConsumerState<TaskScheduleWebContent> {
   late final DateTime now = DateTime.now();
-  late final List<String> timeSlots = _generateTimeSlots();
   late final List<DateTime> dates = _generateDates();
   late int selectedDateIndex;
   late int selectedTimeIndex;
   late List<bool> timeSlotEnabled;
-  late List<bool> timeSlotAvailable; // New: track availability from API
+  late List<bool> timeSlotAvailable; // Track availability from API
+  late List<String> timeSlots; // Will be populated from API
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
-  final ValueNotifier<bool> _isCheckingAvailability = ValueNotifier<bool>(false); // New: track availability check
+  final ValueNotifier<bool> _isCheckingAvailability = ValueNotifier<bool>(false);
   int? _animatingDateIndex;
 
   @override
@@ -832,6 +836,10 @@ class _TaskScheduleWebContentState
   void initState() {
     super.initState();
     _initializeSelections();
+    
+    // Initialize with empty time slots - will be populated from API
+    timeSlots = [];
+    timeSlotAvailable = [];
     
     // Delay the availability check to avoid build-time conflicts
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -851,38 +859,16 @@ class _TaskScheduleWebContentState
 
       if (selectedDateIndex < 0) selectedDateIndex = 0;
 
-      final formattedTime =
-          _formatTimeForMatching(savedDateTime.hour, savedDateTime.minute);
-      selectedTimeIndex = timeSlots.indexWhere((slot) => slot == formattedTime);
-
-      if (selectedTimeIndex < 0) selectedTimeIndex = -1;
+      // We'll set selectedTimeIndex after getting time slots from API
+      selectedTimeIndex = -1;
     } else {
       selectedDateIndex = 0;
       selectedTimeIndex = -1;
     }
     
-    // Initialize timeSlotAvailable first before calling _updateTimeSlotStates
-    timeSlotAvailable = List.filled(timeSlots.length, true);
-    timeSlotEnabled = _updateTimeSlotStates();
-  }
-
-  List<String> _generateTimeSlots() {
-    List<String> slots = [];
-    // Start at 9:00 AM
-    DateTime time = DateTime(2025, 1, 1, 9, 0);
-    // End at 8:00 PM
-    final endTime = DateTime(2025, 1, 1, 20, 0);
-
-    while (time.isBefore(endTime) || time.isAtSameMomentAs(endTime)) {
-      final hour = time.hour > 12 ? time.hour - 12 : time.hour;
-      final period = time.hour >= 12 ? 'PM' : 'AM';
-      final formattedHour = hour.toString();
-      final formattedMinute = time.minute.toString().padLeft(2, '0');
-
-      slots.add('$formattedHour:$formattedMinute $period');
-      time = time.add(const Duration(minutes: 30));
-    }
-    return slots;
+    // Initialize timeSlotAvailable and timeSlotEnabled as empty
+    timeSlotAvailable = [];
+    timeSlotEnabled = [];
   }
 
   List<DateTime> _generateDates() {
@@ -898,6 +884,8 @@ class _TaskScheduleWebContentState
   }
 
   List<bool> _updateTimeSlotStates() {
+    if (timeSlots.isEmpty) return [];
+    
     List<bool> enabled = List.filled(timeSlots.length, true);
 
     // Only apply time filtering for the current day
@@ -939,29 +927,16 @@ class _TaskScheduleWebContentState
     return enabled;
   }
 
-  String _formatTimeForMatching(int hour, int minute) {
-    int displayHour = hour;
-    final String period = hour >= 12 ? 'PM' : 'AM';
-
-    if (hour > 12) {
-      displayHour = hour - 12;
-    } else if (hour == 0) {
-      displayHour = 12;
-    }
-
-    final formattedHour = displayHour.toString().padLeft(2, '0');
-    final formattedMinute = minute.toString().padLeft(2, '0');
-
-    return '$formattedHour:$formattedMinute $period';
-  }
-
   void _onDateSelected(int index) {
     if (index == selectedDateIndex) return; // Prevent unnecessary updates
     
     setState(() {
       _animatingDateIndex = index;
       selectedDateIndex = index;
-      timeSlotEnabled = _updateTimeSlotStates();
+      selectedTimeIndex = -1; // Reset time selection when date changes
+      timeSlotEnabled = [];
+      timeSlotAvailable = [];
+      timeSlots = []; // Clear time slots when date changes
     });
     
     // Check availability for the new selected date
@@ -988,7 +963,7 @@ class _TaskScheduleWebContentState
     }
   }
 
-  // New method: Check slot availability from API
+  // Updated method: Check slot availability from API and populate time slots
   Future<void> _checkSlotAvailability() async {
     if (!mounted) return; // Prevent calling setState if widget is disposed
     
@@ -1016,7 +991,10 @@ class _TaskScheduleWebContentState
         // Don't return here, just set all slots as available
         if (mounted) {
           setState(() {
-            timeSlotAvailable = List.filled(timeSlots.length, true);
+            timeSlots = [];
+            timeSlotAvailable = [];
+            timeSlotEnabled = [];
+            selectedTimeIndex = -1;
           });
         }
         return;
@@ -1037,22 +1015,48 @@ class _TaskScheduleWebContentState
       final availabilityResult = await ref.read(slotAvailabilityProvider(availabilityParams).future);
       
       if (mounted && availabilityResult != null && availabilityResult.data?.timeSlots != null) {
+        final apiTimeSlots = availabilityResult.data!.timeSlots!;
+        
         setState(() {
-          timeSlotAvailable = _updateSlotAvailability(availabilityResult.data!.timeSlots!);
+          // Convert API time slots to display format and populate our lists
+          timeSlots = _convertApiTimeSlotsToDisplay(apiTimeSlots);
+          timeSlotAvailable = _updateSlotAvailability(apiTimeSlots);
+          timeSlotEnabled = _updateTimeSlotStates();
         });
+        
+        // Try to restore previously selected time if it exists in new slots
+        if (selectedTimeIndex >= 0 && selectedTimeIndex < timeSlots.length) {
+          // Keep the selection if it's still valid
+        } else {
+          // Find a suitable default time (first available slot)
+          for (int i = 0; i < timeSlotAvailable.length; i++) {
+            if (timeSlotAvailable[i] && timeSlotEnabled[i]) {
+              setState(() {
+                selectedTimeIndex = i;
+              });
+              break;
+            }
+          }
+        }
       } else {
-        // Set all slots as available if API doesn't return data
+        // Set empty slots if API doesn't return data
         if (mounted) {
           setState(() {
-            timeSlotAvailable = List.filled(timeSlots.length, true);
+            timeSlots = [];
+            timeSlotAvailable = [];
+            timeSlotEnabled = [];
+            selectedTimeIndex = -1;
           });
         }
       }
     } catch (e) {
-      // If API fails, assume all slots are available
+      // If API fails, set empty slots
       if (mounted) {
         setState(() {
-          timeSlotAvailable = List.filled(timeSlots.length, true);
+          timeSlots = [];
+          timeSlotAvailable = [];
+          timeSlotEnabled = [];
+          selectedTimeIndex = -1;
         });
       }
     } finally {
@@ -1062,48 +1066,34 @@ class _TaskScheduleWebContentState
     }
   }
 
-  // New method: Update slot availability based on API response
-  List<bool> _updateSlotAvailability(List<TimeSlot> apiTimeSlots) {
-    final availability = List<bool>.filled(timeSlots.length, true);
-    
-    for (int i = 0; i < timeSlots.length; i++) {
-      final slot = timeSlots[i];
+  // New method: Convert API time slots to display format
+  List<String> _convertApiTimeSlotsToDisplay(List<TimeSlot> apiTimeSlots) {
+    return apiTimeSlots.map((slot) {
+      final time = slot.time ?? '';
+      if (time.isEmpty) return '';
       
-      // Find matching slot in API response
-      final apiSlot = apiTimeSlots.firstWhere(
-        (apiSlot) => _isTimeSlotMatching(slot, apiSlot.time ?? ''),
-        orElse: () => TimeSlot(),
-      );
+      // Convert 24-hour format (e.g., "09:00") to 12-hour display format (e.g., "09:00 AM")
+      final parts = time.split(':');
+      if (parts.length != 2) return time;
       
-      // Update availability
-      availability[i] = apiSlot.available ?? true;
-    }
-    
-    return availability;
+      final hour = int.parse(parts[0]);
+      final minute = parts[1];
+      
+      if (hour == 0) {
+        return '12:$minute AM';
+      } else if (hour < 12) {
+        return '${hour.toString().padLeft(2, '0')}:$minute AM';
+      } else if (hour == 12) {
+        return '12:$minute PM';
+      } else {
+        return '${(hour - 12).toString().padLeft(2, '0')}:$minute PM';
+      }
+    }).where((time) => time.isNotEmpty).toList();
   }
 
-  // New method: Check if time slots match
-  bool _isTimeSlotMatching(String displayTime, String apiTime) {
-    // Convert display time (e.g., "9:00 AM") to 24-hour format for comparison
-    final timeParts = displayTime.split(' ');
-    final timeComponents = timeParts[0].split(':');
-    
-    int hour = int.parse(timeComponents[0]);
-    int minute = int.parse(timeComponents[1]);
-    final isPm = timeParts[1] == 'PM';
-    
-    // Convert to 24-hour format
-    if (isPm && hour != 12) {
-      hour += 12;
-    } else if (!isPm && hour == 12) {
-      hour = 0;
-    }
-    
-    final formattedHour = hour.toString().padLeft(2, '0');
-    final formattedMinute = minute.toString().padLeft(2, '0');
-    final convertedTime = '$formattedHour:$formattedMinute';
-    
-    return convertedTime == apiTime;
+  // Updated method: Update slot availability based on API response
+  List<bool> _updateSlotAvailability(List<TimeSlot> apiTimeSlots) {
+    return apiTimeSlots.map((slot) => slot.available ?? true).toList();
   }
 
   Future<void> _onProceed() async {
@@ -1114,9 +1104,9 @@ class _TaskScheduleWebContentState
 
     final selectedTime = timeSlots[selectedTimeIndex];
     final selectedDate = dates[selectedDateIndex];
-    final timeParts = selectedTime.split(' '); // Split into "02:00" and "PM"
+    final timeParts = selectedTime.split(' '); // Split into "09:00" and "AM"
     final timeComponents =
-        timeParts[0].split(':'); // Split "02:00" into "02" and "00"
+        timeParts[0].split(':'); // Split "09:00" into "09" and "00"
 
     int hour = int.parse(timeComponents[0]);
     int minute = int.parse(timeComponents[1]);
@@ -1390,60 +1380,91 @@ class _TaskScheduleWebContentState
         verticalSpaceMedium,
         Expanded(
           child: SingleChildScrollView(
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 5,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 12,
-                childAspectRatio: 2.5,
-              ),
-              itemCount: timeSlots.length,
-              itemBuilder: (context, index) {
-                final isEnabled = timeSlotEnabled[index];
-                final isAvailable = timeSlotAvailable[index];
-                final isSelected = index == selectedTimeIndex;
-                final canSelect = isEnabled && isAvailable;
-                
-                return Tooltip(
-                  message: !isAvailable 
-                      ? 'This slot is not available or already booked. Please choose a different time.'
-                      : '',
-                  child: InkWell(
-                    onTap: canSelect ? () => _onTimeSelected(index) : null,
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.primary
-                              : const Color(0xFFEBEBEB),
-                          width: 1,
+            child: timeSlots.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.schedule,
+                          size: 64,
+                          color: Colors.grey[400],
                         ),
-                        color: !canSelect
-                            ? const Color(0xFFF5F5F5)
-                            : isSelected
-                                ? AppColors.primary.withOpacity(0.1)
-                                : Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Center(
-                          child: Text(timeSlots[index],
-                              style: appTextTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                                color: !canSelect
-                                    ? Colors.grey.withOpacity(0.7)
-                                    : isSelected
-                                        ? AppColors.primary
-                                        : AppColors.secondary,
-                              ))),
+                        verticalSpaceMedium,
+                        Text(
+                          'No time slots available for this date',
+                          style: appTextTheme.bodyLarge?.copyWith(
+                            color: Colors.grey[600],
+                            fontSize: 18,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        verticalSpaceSmall,
+                        Text(
+                          'Please select a different date',
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: Colors.grey[500],
+                            fontSize: 14,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
+                  )
+                : GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 5,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 2.5,
+                    ),
+                    itemCount: timeSlots.length,
+                    itemBuilder: (context, index) {
+                      final isEnabled = timeSlotEnabled[index];
+                      final isAvailable = timeSlotAvailable[index];
+                      final isSelected = index == selectedTimeIndex;
+                      final canSelect = isEnabled && isAvailable;
+                      
+                      return Tooltip(
+                        message: !isAvailable 
+                            ? 'This slot is not available or already booked. Please choose a different time.'
+                            : '',
+                        child: InkWell(
+                          onTap: canSelect ? () => _onTimeSelected(index) : null,
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : const Color(0xFFEBEBEB),
+                                width: 1,
+                              ),
+                              color: !canSelect
+                                  ? const Color(0xFFF5F5F5)
+                                  : isSelected
+                                      ? AppColors.primary.withOpacity(0.1)
+                                      : Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Center(
+                                child: Text(timeSlots[index],
+                                    style: appTextTheme.headlineSmall?.copyWith(
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14,
+                                      color: !canSelect
+                                          ? Colors.grey.withOpacity(0.7)
+                                          : isSelected
+                                              ? AppColors.primary
+                                              : AppColors.secondary,
+                                    ))),
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
         ),
         verticalSpaceMedium,
@@ -1464,7 +1485,7 @@ class _TaskScheduleWebContentState
                     (selectedTimeIndex >= 0 && 
                      selectedTimeIndex < timeSlotAvailable.length &&
                      timeSlotAvailable[selectedTimeIndex] && 
-                     !isLoading) ? _onProceed : null,
+                     !isLoading && timeSlots.isNotEmpty) ? _onProceed : null,
                 child: isLoading
                     ? const SizedBox(
                         height: 20,

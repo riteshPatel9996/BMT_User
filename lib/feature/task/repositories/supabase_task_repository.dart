@@ -900,7 +900,7 @@ class TaskRepositoryImpl implements TaskRepository {
         url: '/reschedule_booking',
         data: {
           'booking_id': bookingId,
-          'new_schedule_slot': AppUtils.formatScheduleDateTime(newScheduleSlot),
+          'new_schedule_slot': AppUtils.formatScheduleSlot(newScheduleSlot),
         },
       );
 
