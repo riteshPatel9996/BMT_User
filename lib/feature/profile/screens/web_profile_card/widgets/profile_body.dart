@@ -39,11 +39,11 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
         return YourInformation();
       case 3:
         return const ReferAndEarnWeb();
+      // case 4:
+      //   return PaymentCard();
       case 4:
-        return PaymentCard();
-      case 5:
         return const AddressPageWeb();
-      case 6:
+      case 5:
         return const HelpAndSupportWeb();
       default:
         return YourInformation();
@@ -112,28 +112,28 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
         isSelected: selectedIndex == 3,
         onTap: () => setState(() => selectedIndex = 3),
       ),
+      // ProfileMenuItem(
+      //   icon: SvgPaths.accountBalance,
+      //   title: "Payment methods",
+      //   isSelected: selectedIndex == 4,
+      //   onTap: () => setState(() => selectedIndex = 4),
+      // ),
       ProfileMenuItem(
-        icon: SvgPaths.accountBalance,
-        title: "Payment methods",
+        icon: SvgPaths.locationOnn,
+        title: "Addresses",
         isSelected: selectedIndex == 4,
         onTap: () => setState(() => selectedIndex = 4),
       ),
       ProfileMenuItem(
-        icon: SvgPaths.locationOnn,
-        title: "Addresses",
+        icon: SvgPaths.supportAgent,
+        title: "Help & support",
         isSelected: selectedIndex == 5,
         onTap: () => setState(() => selectedIndex = 5),
       ),
       ProfileMenuItem(
-        icon: SvgPaths.supportAgent,
-        title: "Help & support",
-        isSelected: selectedIndex == 6,
-        onTap: () => setState(() => selectedIndex = 6),
-      ),
-      ProfileMenuItem(
         icon: SvgPaths.logout,
         title: "Logout",
-        isSelected: selectedIndex == 7,
+        isSelected: selectedIndex == 6,
         onTap: () => _showLogoutConfirmationDialog(),
       ),
     ];
@@ -213,6 +213,18 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
           isSelected: selectedIndex == 3,
           onTap: () => setState(() => selectedIndex = 3),
         ),
+        // verticalSpaceRegular,
+        // const Divider(
+        //   color: Color(0xff6A6A6A),
+        //   height: 0,
+        // ),
+        // verticalSpaceRegular,
+        // ProfileMenuItem(
+        //   icon: SvgPaths.accountBalance,
+        //   title: "Payment methods",
+        //   isSelected: selectedIndex == 4,
+        //   onTap: () => setState(() => selectedIndex = 4),
+        // ),
         verticalSpaceRegular,
         const Divider(
           color: Color(0xff6A6A6A),
@@ -220,8 +232,8 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
         ),
         verticalSpaceRegular,
         ProfileMenuItem(
-          icon: SvgPaths.accountBalance,
-          title: "Payment methods",
+          icon: SvgPaths.locationOnn,
+          title: "Addresses",
           isSelected: selectedIndex == 4,
           onTap: () => setState(() => selectedIndex = 4),
         ),
@@ -232,8 +244,8 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
         ),
         verticalSpaceRegular,
         ProfileMenuItem(
-          icon: SvgPaths.locationOnn,
-          title: "Addresses",
+          icon: SvgPaths.supportAgent,
+          title: "Help & support",
           isSelected: selectedIndex == 5,
           onTap: () => setState(() => selectedIndex = 5),
         ),
@@ -244,21 +256,9 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
         ),
         verticalSpaceRegular,
         ProfileMenuItem(
-          icon: SvgPaths.supportAgent,
-          title: "Help & support",
-          isSelected: selectedIndex == 6,
-          onTap: () => setState(() => selectedIndex = 6),
-        ),
-        verticalSpaceRegular,
-        const Divider(
-          color: Color(0xff6A6A6A),
-          height: 0,
-        ),
-        verticalSpaceRegular,
-        ProfileMenuItem(
           icon: SvgPaths.logout,
           title: "Logout",
-          isSelected: selectedIndex == 7,
+          isSelected: selectedIndex == 6,
           onTap: () => _showLogoutConfirmationDialog(),
         ),
       ],
