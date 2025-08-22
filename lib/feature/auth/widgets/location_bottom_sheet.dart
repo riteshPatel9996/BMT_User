@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/core/widgets/select_location.dart';
+import 'package:bookmytask/core/widgets/select_location/select_location.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';

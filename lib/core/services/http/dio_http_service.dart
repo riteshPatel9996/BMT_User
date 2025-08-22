@@ -10,6 +10,10 @@ import '../../exceptions/failure.dart';
 import 'dio-interceptors/auth_interceptor.dart';
 import 'http_service.dart';
 
+final dioHttpServiceProvider = Provider<DioHttpService>((ref) {
+  return DioHttpService(ref);
+});
+
 class DioHttpService implements HttpService {
   late final Dio apiClient;
   final Ref ref;
