@@ -15,6 +15,7 @@ import '../../repositories/task_repository.dart';
 import '../../providers/fetch_booking_confirmed.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../../profile/provider/get_user_service_bookings_provider.dart';
 
 class TaskScheduleModelSheet extends StatefulWidget {
   const TaskScheduleModelSheet({
@@ -50,9 +51,14 @@ class _TaskScheduleModelSheetState extends State<TaskScheduleModelSheet> {
 
     if (isDesktopView) {
       return CommonWebModalSheet(
-        child: SizedBox(
+        child: Container(
           width: MediaQuery.of(context).size.width * 0.35,
           height: MediaQuery.of(context).size.height * 0.65,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: Colors.white,
+          ),
           child: TaskScheduleWebContent(
             isRescheduling: widget.isRescheduling,
             bookingId: widget.bookingId,
@@ -137,6 +143,80 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _isCheckingAvailability = ValueNotifier<bool>(false);
 
+  // Helper method to invalidate all relevant providers after reschedule
+  void _invalidateProvidersAfterReschedule(int bookingId) {
+    // Invalidate both providers to ensure data refresh on both mobile and web
+    ref.invalidate(bookingConfirmedProvider(bookingId));
+    ref.invalidate(getServiceBookingDetailsProvider(bookingId));
+  }
+
+  // Helper method to select current booking slot or first available slot
+  void _selectCurrentBookingSlot() {
+    if (!widget.isRescheduling || widget.currentScheduleTime == null || timeSlots.isEmpty) {
+      _selectFirstAvailableSlot();
+      return;
+    }
+
+    final currentDate = dates[selectedDateIndex];
+    final currentBookingDate = widget.currentScheduleTime!.toLocal();
+    
+    // Check if the selected date matches the current booking date
+    if (currentDate.year == currentBookingDate.year &&
+        currentDate.month == currentBookingDate.month &&
+        currentDate.day == currentBookingDate.day) {
+      
+      // Convert current booking time to display format using the same method as API conversion
+      final currentHour = currentBookingDate.hour;
+      final currentMinute = currentBookingDate.minute;
+      
+      String currentTimeDisplay;
+      if (currentHour == 0) {
+        currentTimeDisplay = '12:${currentMinute.toString().padLeft(2, '0')} AM';
+      } else if (currentHour < 12) {
+        currentTimeDisplay = '${currentHour.toString().padLeft(2, '0')}:${currentMinute.toString().padLeft(2, '0')} AM';
+      } else if (currentHour == 12) {
+        currentTimeDisplay = '12:${currentMinute.toString().padLeft(2, '0')} PM';
+      } else {
+        currentTimeDisplay = '${(currentHour - 12).toString().padLeft(2, '0')}:${currentMinute.toString().padLeft(2, '0')} PM';
+      }
+      
+      debugPrint('MOBILE: Looking for current booking time: $currentTimeDisplay in slots: $timeSlots');
+      
+      // Find this time in the available slots
+      final currentTimeSlotIndex = timeSlots.indexOf(currentTimeDisplay);
+      if (currentTimeSlotIndex >= 0) {
+        setState(() {
+          selectedTimeIndex = currentTimeSlotIndex;
+          // Make sure this slot is marked as available (since it's user's own booking)
+          if (currentTimeSlotIndex < timeSlotAvailable.length) {
+            timeSlotAvailable[currentTimeSlotIndex] = true;
+          }
+          if (currentTimeSlotIndex < timeSlotEnabled.length) {
+            timeSlotEnabled[currentTimeSlotIndex] = true;
+          }
+        });
+        debugPrint('MOBILE: Found and selected current booking slot at index: $currentTimeSlotIndex');
+        return;
+      } else {
+        debugPrint('MOBILE: Current booking time not found in available slots');
+      }
+    }
+    
+    // If current slot not found, select first available
+    _selectFirstAvailableSlot();
+  }
+
+  void _selectFirstAvailableSlot() {
+    for (int i = 0; i < timeSlotAvailable.length; i++) {
+      if (timeSlotAvailable[i] && timeSlotEnabled[i]) {
+        setState(() {
+          selectedTimeIndex = i;
+        });
+        break;
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -153,14 +233,21 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
   }
 
   void _initializeSelections() {
-    final bookingData = ref.read(bookingProvider);
-    final savedDateTime = bookingData.taskSchedule;
+    DateTime? targetDateTime;
+    
+    // For rescheduling, use the current booking time; for new booking, use saved time
+    if (widget.isRescheduling && widget.currentScheduleTime != null) {
+      targetDateTime = widget.currentScheduleTime!.toLocal();
+    } else {
+      final bookingData = ref.read(bookingProvider);
+      targetDateTime = bookingData.taskSchedule;
+    }
 
-    if (savedDateTime != null) {
+    if (targetDateTime != null) {
       selectedDateIndex = dates.indexWhere((date) =>
-          date.year == savedDateTime.year &&
-          date.month == savedDateTime.month &&
-          date.day == savedDateTime.day);
+          date.year == targetDateTime!.year &&
+          date.month == targetDateTime.month &&
+          date.day == targetDateTime.day);
 
       if (selectedDateIndex < 0) selectedDateIndex = 0;
 
@@ -264,28 +351,71 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
     _isCheckingAvailability.value = true;
     
     try {
-      final cartItems = ref.read(cartProvider);
-      if (cartItems.isEmpty) {
-        return;
+      List<int> serviceIds = [];
+      String pincode = '400050'; // Default fallback
+      
+      if (widget.isRescheduling && widget.bookingId != null) {
+        // For rescheduling: Get service IDs and pincode from existing booking
+        try {
+          final bookingDetails = await ref.read(getServiceBookingDetailsProvider(widget.bookingId!).future);
+          
+          // Extract service IDs from existing booking
+          if (bookingDetails.services != null && bookingDetails.services!.isNotEmpty) {
+            serviceIds = bookingDetails.services!
+                .map((service) => service.id)
+                .where((id) => id != null)
+                .cast<int>()
+                .toList();
+          }
+          
+          // Extract pincode from existing booking address
+          if (bookingDetails.address?.pincode != null) {
+            pincode = bookingDetails.address!.pincode!;
+          }
+          
+          debugPrint('Reschedule mode: Found ${serviceIds.length} services and pincode: $pincode');
+        } catch (e) {
+          debugPrint('Error fetching booking details for reschedule: $e');
+          // Fall back to cart-based logic if booking details fetch fails
+        }
       }
-
-      // Get service IDs from cart items
-      final serviceIds = cartItems.map((item) => item.service.id).where((id) => id != null).cast<int>().toList();
+      
+      // If still no service IDs (either not rescheduling or booking fetch failed), use cart
       if (serviceIds.isEmpty) {
-        return;
+        final cartItems = ref.read(cartProvider);
+        if (cartItems.isEmpty) {
+          return;
+        }
+
+        // Get service IDs from cart items
+        serviceIds = cartItems.map((item) => item.service.id).where((id) => id != null).cast<int>().toList();
+        if (serviceIds.isEmpty) {
+          return;
+        }
+        
+        // Get address from booking data for cart-based bookings
+        final bookingData = ref.read(bookingProvider);
+        final address = bookingData.address;
+        if (address?.pincode != null) {
+          pincode = address!.pincode!;
+        }
+        
+        debugPrint('Cart mode: Found ${serviceIds.length} services and pincode: $pincode');
       }
 
       // Format date for API
       final selectedDate = dates[selectedDateIndex];
       final formattedDate = DateFormat('yyyy-MM-dd').format(selectedDate);
 
-      // Check availability with hardcoded pincode
+      // Check availability with determined pincode and service IDs
       final availabilityParams = {
-        'pincode': '400050',
+        'pincode': pincode,
         'date': formattedDate,
         'service_ids': serviceIds,
         'timezone': 'Asia/Kolkata',
       };
+
+      debugPrint('Checking availability with params: $availabilityParams');
 
       final availabilityResult = await ref.read(slotAvailabilityProvider(availabilityParams).future);
       
@@ -299,20 +429,8 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
           timeSlotEnabled = _updateTimeSlotStates();
         });
         
-        // Try to restore previously selected time if it exists in new slots
-        if (selectedTimeIndex >= 0 && selectedTimeIndex < timeSlots.length) {
-          // Keep the selection if it's still valid
-        } else {
-          // Find a suitable default time (first available slot)
-          for (int i = 0; i < timeSlotAvailable.length; i++) {
-            if (timeSlotAvailable[i] && timeSlotEnabled[i]) {
-              setState(() {
-                selectedTimeIndex = i;
-              });
-              break;
-            }
-          }
-        }
+        // Select the appropriate time slot
+        _selectCurrentBookingSlot();
       } else {
         // Set empty slots if API doesn't return data
         if (mounted) {
@@ -444,7 +562,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
             },
             (success) {
               if (success.success == true) {
-                ref.invalidate(bookingConfirmedProvider(widget.bookingId!));
+                _invalidateProvidersAfterReschedule(widget.bookingId!);
                 _showSuccessMessage('Task rescheduled successfully!');
                 if (mounted) {
                   Navigator.pop(context, {'rescheduled': true});
@@ -505,6 +623,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
   @override
   Widget build(BuildContext context) {
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         color: Colors.white,
@@ -537,6 +656,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                                 .clamp(75.0, 95.0) +
                             16, // Height equals itemSize + padding
                         child: ListView.builder(
+                          clipBehavior: Clip.none,
                           scrollDirection: Axis.horizontal,
                           itemCount: dates.length,
                           itemBuilder: (context, index) {
@@ -825,6 +945,80 @@ class _TaskScheduleWebContentState
   final ValueNotifier<bool> _isCheckingAvailability = ValueNotifier<bool>(false);
   int? _animatingDateIndex;
 
+  // Helper method to select current booking slot or first available slot
+  void _selectCurrentBookingSlot() {
+    if (!widget.isRescheduling || widget.currentScheduleTime == null || timeSlots.isEmpty) {
+      _selectFirstAvailableSlot();
+      return;
+    }
+
+    final currentDate = dates[selectedDateIndex];
+    final currentBookingDate = widget.currentScheduleTime!.toLocal();
+    
+    // Check if the selected date matches the current booking date
+    if (currentDate.year == currentBookingDate.year &&
+        currentDate.month == currentBookingDate.month &&
+        currentDate.day == currentBookingDate.day) {
+      
+      // Convert current booking time to display format using the same method as API conversion
+      final currentHour = currentBookingDate.hour;
+      final currentMinute = currentBookingDate.minute;
+      
+      String currentTimeDisplay;
+      if (currentHour == 0) {
+        currentTimeDisplay = '12:${currentMinute.toString().padLeft(2, '0')} AM';
+      } else if (currentHour < 12) {
+        currentTimeDisplay = '${currentHour.toString().padLeft(2, '0')}:${currentMinute.toString().padLeft(2, '0')} AM';
+      } else if (currentHour == 12) {
+        currentTimeDisplay = '12:${currentMinute.toString().padLeft(2, '0')} PM';
+      } else {
+        currentTimeDisplay = '${(currentHour - 12).toString().padLeft(2, '0')}:${currentMinute.toString().padLeft(2, '0')} PM';
+      }
+      
+      debugPrint('WEB: Looking for current booking time: $currentTimeDisplay in slots: $timeSlots');
+      
+      // Find this time in the available slots
+      final currentTimeSlotIndex = timeSlots.indexOf(currentTimeDisplay);
+      if (currentTimeSlotIndex >= 0) {
+        setState(() {
+          selectedTimeIndex = currentTimeSlotIndex;
+          // Make sure this slot is marked as available (since it's user's own booking)
+          if (currentTimeSlotIndex < timeSlotAvailable.length) {
+            timeSlotAvailable[currentTimeSlotIndex] = true;
+          }
+          if (currentTimeSlotIndex < timeSlotEnabled.length) {
+            timeSlotEnabled[currentTimeSlotIndex] = true;
+          }
+        });
+        debugPrint('WEB: Found and selected current booking slot at index: $currentTimeSlotIndex');
+        return;
+      } else {
+        debugPrint('WEB: Current booking time not found in available slots');
+      }
+    }
+    
+    // If current slot not found, select first available
+    _selectFirstAvailableSlot();
+  }
+
+  // Helper method to invalidate all relevant providers after reschedule
+  void _invalidateProvidersAfterReschedule(int bookingId) {
+    // Invalidate both providers to ensure data refresh on both mobile and web
+    ref.invalidate(bookingConfirmedProvider(bookingId));
+    ref.invalidate(getServiceBookingDetailsProvider(bookingId));
+  }
+
+  void _selectFirstAvailableSlot() {
+    for (int i = 0; i < timeSlotAvailable.length; i++) {
+      if (timeSlotAvailable[i] && timeSlotEnabled[i]) {
+        setState(() {
+          selectedTimeIndex = i;
+        });
+        break;
+      }
+    }
+  }
+
   @override
   void dispose() {
     _isLoadingNotifier.dispose();
@@ -848,14 +1042,21 @@ class _TaskScheduleWebContentState
   }
 
   void _initializeSelections() {
-    final bookingData = ref.read(bookingProvider);
-    final savedDateTime = bookingData.taskSchedule;
+    DateTime? targetDateTime;
+    
+    // For rescheduling, use the current booking time; for new booking, use saved time
+    if (widget.isRescheduling && widget.currentScheduleTime != null) {
+      targetDateTime = widget.currentScheduleTime!.toLocal();
+    } else {
+      final bookingData = ref.read(bookingProvider);
+      targetDateTime = bookingData.taskSchedule;
+    }
 
-    if (savedDateTime != null) {
+    if (targetDateTime != null) {
       selectedDateIndex = dates.indexWhere((date) =>
-          date.year == savedDateTime.year &&
-          date.month == savedDateTime.month &&
-          date.day == savedDateTime.day);
+          date.year == targetDateTime!.year &&
+          date.month == targetDateTime.month &&
+          date.day == targetDateTime.day);
 
       if (selectedDateIndex < 0) selectedDateIndex = 0;
 
@@ -973,44 +1174,71 @@ class _TaskScheduleWebContentState
     _isCheckingAvailability.value = true;
     
     try {
-      final cartItems = ref.read(cartProvider);
-      if (cartItems.isEmpty) {
-        return;
-      }
-
-      // Get service IDs from cart items
-      final serviceIds = cartItems.map((item) => item.service.id).where((id) => id != null).cast<int>().toList();
-      if (serviceIds.isEmpty) {
-        return;
-      }
-
-      // Get address from booking data
-      final bookingData = ref.read(bookingProvider);
-      final address = bookingData.address;
-      if (address?.pincode == null) {
-        // Don't return here, just set all slots as available
-        if (mounted) {
-          setState(() {
-            timeSlots = [];
-            timeSlotAvailable = [];
-            timeSlotEnabled = [];
-            selectedTimeIndex = -1;
-          });
+      List<int> serviceIds = [];
+      String pincode = '400050'; // Default fallback
+      
+      if (widget.isRescheduling && widget.bookingId != null) {
+        // For rescheduling: Get service IDs and pincode from existing booking
+        try {
+          final bookingDetails = await ref.read(getServiceBookingDetailsProvider(widget.bookingId!).future);
+          
+          // Extract service IDs from existing booking
+          if (bookingDetails.services != null && bookingDetails.services!.isNotEmpty) {
+            serviceIds = bookingDetails.services!
+                .map((service) => service.id)
+                .where((id) => id != null)
+                .cast<int>()
+                .toList();
+          }
+          
+          // Extract pincode from existing booking address
+          if (bookingDetails.address?.pincode != null) {
+            pincode = bookingDetails.address!.pincode!;
+          }
+          
+          debugPrint('Reschedule mode: Found ${serviceIds.length} services and pincode: $pincode');
+        } catch (e) {
+          debugPrint('Error fetching booking details for reschedule: $e');
+          // Fall back to cart-based logic if booking details fetch fails
         }
-        return;
+      }
+      
+      // If still no service IDs (either not rescheduling or booking fetch failed), use cart
+      if (serviceIds.isEmpty) {
+        final cartItems = ref.read(cartProvider);
+        if (cartItems.isEmpty) {
+          return;
+        }
+
+        // Get service IDs from cart items
+        serviceIds = cartItems.map((item) => item.service.id).where((id) => id != null).cast<int>().toList();
+        if (serviceIds.isEmpty) {
+          return;
+        }
+        
+        // Get address from booking data for cart-based bookings
+        final bookingData = ref.read(bookingProvider);
+        final address = bookingData.address;
+        if (address?.pincode != null) {
+          pincode = address!.pincode!;
+        }
+        
+        debugPrint('Cart mode: Found ${serviceIds.length} services and pincode: $pincode');
       }
 
       // Format date for API
       final selectedDate = dates[selectedDateIndex];
       final formattedDate = DateFormat('yyyy-MM-dd').format(selectedDate);
 
-      // Check availability
+      // Check availability with determined pincode and service IDs
       final availabilityParams = {
-        'pincode': address?.pincode ?? '400050', // Use hardcoded pincode as fallback
+        'pincode': pincode,
         'date': formattedDate,
         'service_ids': serviceIds,
         'timezone': 'Asia/Kolkata',
       };
+
+      debugPrint('Checking availability with params: $availabilityParams');
 
       final availabilityResult = await ref.read(slotAvailabilityProvider(availabilityParams).future);
       
@@ -1024,20 +1252,8 @@ class _TaskScheduleWebContentState
           timeSlotEnabled = _updateTimeSlotStates();
         });
         
-        // Try to restore previously selected time if it exists in new slots
-        if (selectedTimeIndex >= 0 && selectedTimeIndex < timeSlots.length) {
-          // Keep the selection if it's still valid
-        } else {
-          // Find a suitable default time (first available slot)
-          for (int i = 0; i < timeSlotAvailable.length; i++) {
-            if (timeSlotAvailable[i] && timeSlotEnabled[i]) {
-              setState(() {
-                selectedTimeIndex = i;
-              });
-              break;
-            }
-          }
-        }
+                  // Select the appropriate time slot
+          _selectCurrentBookingSlot();
       } else {
         // Set empty slots if API doesn't return data
         if (mounted) {
@@ -1120,7 +1336,6 @@ class _TaskScheduleWebContentState
     }
 
     // Create DateTime with the correct time
-    final now = DateTime.now();
     final scheduledDateTime = DateTime(
       selectedDate.year,
       selectedDate.month,
@@ -1170,7 +1385,7 @@ class _TaskScheduleWebContentState
             },
             (success) {
               if (success.success == true) {
-                ref.invalidate(bookingConfirmedProvider(widget.bookingId!));
+                _invalidateProvidersAfterReschedule(widget.bookingId!);
                 _showSuccessMessage('Task rescheduled successfully!');
                 if (mounted) {
                   Navigator.pop(context, {'rescheduled': true});
@@ -1236,6 +1451,7 @@ class _TaskScheduleWebContentState
         SizedBox(
           height: 85,
           child: ListView.builder(
+            clipBehavior: Clip.none,
             scrollDirection: Axis.horizontal,
             itemCount: dates.length,
             itemBuilder: (context, index) {
@@ -1468,9 +1684,9 @@ class _TaskScheduleWebContentState
           ),
         ),
         verticalSpaceMedium,
-        SizedBox(
-          width: double.infinity,
-          child: ValueListenableBuilder<bool>(
+           SizedBox(
+            width: double.infinity,
+            child: ValueListenableBuilder<bool>(
             valueListenable: _isLoadingNotifier,
             builder: (context, isLoading, _) {
               return ElevatedButton(
@@ -1500,8 +1716,9 @@ class _TaskScheduleWebContentState
                         style: appTextTheme.displayMedium
                             ?.copyWith(color: Colors.white, fontSize: 24),
                       ),
-              );
-            },
+                );
+              },
+          
           ),
         ),
       ],

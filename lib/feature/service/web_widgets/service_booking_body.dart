@@ -173,7 +173,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
               ),
               if (!isLast)
                 SizedBox(
-                  height: 64,
+                  height: 90,
                   child: CustomPaint(
                     painter: DottedLinePainter(color: lineColor),
                   ),
@@ -319,12 +319,14 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                       color: AppColors.secondary,
                     )),
                 horizontalSpaceSmall,
-                Text(
-                  bookingData.notes != null && bookingData.notes!.isNotEmpty
-                      ? bookingData.notes!
-                      : "Add a note for the Service Executive",
-                  style: appTextTheme.titleSmall
-                      ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                Expanded(
+                  child: Text(
+                    bookingData.notes != null && bookingData.notes!.isNotEmpty
+                        ? bookingData.notes!
+                        : "Add a note for the Service Executive",
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                  ),
                 ),
               ],
             ),
@@ -749,10 +751,8 @@ class _PaymentRowState extends State<PaymentRow> {
             children: [
               Text(
                 "Payment Options",
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+                  style: appTextTheme.titleSmall,
+                  overflow: TextOverflow.ellipsis,
               ),
               verticalSpaceMedium,
               
