@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/request_a_service/request_a_service_form.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
@@ -54,12 +55,17 @@ class TopNavBarWeb extends StatelessWidget {
 
         return Row(
           children: [
-            SizedBox(
-              width: navWidth,
-              child:aboutUs==true ? Text("Request a Service",style:  appTextTheme.bodySmall?.copyWith(
-                color: Colors.white,
-                fontSize: isTablet ? 14 : 18,
-              ),): _buildNavigationSection(isTablet),
+            InkWell(
+              onTap: aboutUs == true ? () {
+                requestAService(context);
+              } : null,
+              child: SizedBox(
+                width: navWidth,
+                child:aboutUs==true ? Text("Request a Service",style:  appTextTheme.bodySmall?.copyWith(
+                  color: Colors.white,
+                  fontSize: isTablet ? 14 : 18,
+                ),): _buildNavigationSection(isTablet, context),
+              ),
             ),
             if (isTablet) const Spacer(),
             if (!isTablet) const Spacer(),
@@ -75,7 +81,7 @@ class TopNavBarWeb extends StatelessWidget {
     );
   }
 
-  Widget _buildNavigationSection(bool isTablet) {
+  Widget _buildNavigationSection(bool isTablet, BuildContext context) {
     final navigationItems = [
       'Enterprise',
       'Bulk Deals',
@@ -85,7 +91,7 @@ class TopNavBarWeb extends StatelessWidget {
 
     final navigationRow = Row(
       mainAxisSize: MainAxisSize.min,
-      children: navigationItems.map((text) => _buildTopNavLink(text, isTablet)).toList(),
+      children: navigationItems.map((text) => _buildTopNavLink(text, isTablet, context)).toList(),
     );
 
     return SingleChildScrollView(
@@ -156,7 +162,7 @@ class TopNavBarWeb extends StatelessWidget {
     );
   }
 
-  Widget _buildTopNavLink(String text, bool isTablet) {
+  Widget _buildTopNavLink(String text, bool isTablet, BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(right: 20),
       child: TextButton(
@@ -165,7 +171,11 @@ class TopNavBarWeb extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        onPressed: () {},
+        onPressed: () {
+          if (text == 'Request a Service') {
+            requestAService(context);
+          }
+        },
         child: Text(
           text,
           style: appTextTheme.bodySmall?.copyWith(

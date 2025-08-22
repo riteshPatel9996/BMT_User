@@ -12,6 +12,10 @@ class ServiceRequestRepository {
   final SupabaseClient _supabase = Supabase.instance.client;
 
   Future<void> createServiceRequest(ServiceRequestModel serviceRequest) async {
-    await _supabase.from('service_requests').insert(serviceRequest.toJson());
+    try {
+      await _supabase.from('service_requests').insert(serviceRequest.toJson());
+    } catch (e) {
+      rethrow;
+    }
   }
 }

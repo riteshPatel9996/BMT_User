@@ -1,11 +1,17 @@
+import 'dart:developer';
+
+import 'package:bookmytask/core/extensions/list.dart';
 import 'package:bookmytask/core/provider/supbase_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/app_loader.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/home/models/category.dart';
 import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 import 'package:bookmytask/feature/request_a_service/service_request_model.dart';
+import 'package:bookmytask/feature/request_a_service/service_request_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -81,25 +87,21 @@ class RequestAServiceForm extends HookWidget {
               ? Flexible(
                   child: _FormHeaderContent(
                     scrollController: scrollController,
-                    child: _FormBody(
-                      key: const ValueKey('web-form_body'),
-                      onSubmit: submit,
+                    child: const _FormBody(
+                      key: ValueKey('web-form_body'),
                     ),
                   ),
                 )
               : _FormHeaderContent(
                   scrollController: scrollController,
-                  child: _FormBody(
-                    key: const ValueKey('mobile-form-body'),
-                    onSubmit: submit,
+                  child: const _FormBody(
+                    key: ValueKey('mobile-form-body'),
                   ),
                 ),
         ],
       ),
     );
   }
-
-  Future<void> submit(ServiceRequestModel serviceRequest) async {}
 }
 
 class _FormHeaderContent extends StatelessWidget {
@@ -144,10 +146,7 @@ class _FormHeaderContent extends StatelessWidget {
 class _FormBody extends HookWidget {
   const _FormBody({
     super.key,
-    required this.onSubmit,
   });
-
-  final Function(ServiceRequestModel) onSubmit;
 
   static final _formKey = GlobalKey<FormState>();
 
@@ -169,6 +168,8 @@ class _FormBody extends HookWidget {
               description: 'Other',
               createdAt: DateTime.now(),
               softDelete: false,
+              icon: Icons.category,
+              updatedAt: DateTime.now(),
             ),
           ];
           return Form(
@@ -176,7 +177,7 @@ class _FormBody extends HookWidget {
             child: Column(
               children: [
                 DropdownButtonFormField(
-                  value: selectedCategory.value,
+                  value: selectedCategory.value?.id,
                   decoration: InputDecoration(
                     labelText: 'Category',
                     hintText: 'Select a category',
@@ -194,13 +195,15 @@ class _FormBody extends HookWidget {
                   items: categoriesData
                       .map(
                         (e) => DropdownMenuItem(
-                          value: e,
+                          value: e.id,
                           child: Text(e.name),
                         ),
                       )
                       .toList(),
                   onChanged: (value) {
-                    selectedCategory.value = value;
+                    selectedCategory.value =
+                        categoriesData.firstWhereOrNull((e) => e.id == value);
+                    log('selectedCategory: ${selectedCategory.value?.name}');
                   },
                 ),
                 if (selectedCategory.value?.id == -1) ...[
@@ -284,9 +287,11 @@ class _FormBody extends HookWidget {
                   child: ElevatedButton(
                     onPressed: () {
                       if (_formKey.currentState?.validate() ?? false) {
-                        onSubmit(
+                        submit(
                           ServiceRequestModel(
-                            categoryId: selectedCategory.value?.id,
+                            categoryId: selectedCategory.value?.id == -1
+                                ? null
+                                : selectedCategory.value?.id,
                             requestedCategoryName: categoryNameController.text,
                             requestedServiceName: serviceNameController.text,
                             requestedServiceDescription:
@@ -294,6 +299,8 @@ class _FormBody extends HookWidget {
                             userId:
                                 ref.read(supabaseAuthProvider).currentUser?.id,
                           ),
+                          context,
+                          ref,
                         );
                       }
                     },
@@ -316,8 +323,32 @@ class _FormBody extends HookWidget {
           );
         },
         error: (error, stackTrace) => Text('Error: $error'),
-        loading: () => const CircularProgressIndicator(),
+        loading: () => const Center(
+          child: CircularProgressIndicator(),
+        ),
       );
     });
+  }
+
+  Future<void> submit(ServiceRequestModel serviceRequest, BuildContext context,
+      WidgetRef ref) async {
+    final AppLoader appLoader = AppLoader();
+    try {
+      appLoader.show(context);
+      await ref
+          .read(serviceRequestRepositoryProvider)
+          .createServiceRequest(serviceRequest);
+      appLoader.hide();
+      if (context.mounted) {
+        context.showSuccessSnackbar('Service request submitted successfully');
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      log('Error submitting service request: $e');
+      appLoader.hide();
+      if (context.mounted) {
+        context.showErrorSnackbar('Error submitting service request');
+      }
+    }
   }
 }
