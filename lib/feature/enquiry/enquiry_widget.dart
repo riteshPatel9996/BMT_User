@@ -90,12 +90,17 @@ Future<void> enquireNow(
       ),
       builder: (context) {
         return CommonBottomSheet(
-          child: _EnquiryWidget(
-            key: ValueKey('enquiry-widget-$serviceId'),
-            serviceId: serviceId,
-            serviceName: serviceName,
-            serviceDescription: serviceDescription,
-            flowId: flowId,
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: _EnquiryWidget(
+              key: ValueKey('enquiry-widget-$serviceId'),
+              serviceId: serviceId,
+              serviceName: serviceName,
+              serviceDescription: serviceDescription,
+              flowId: flowId,
+            ),
           ),
         );
       },

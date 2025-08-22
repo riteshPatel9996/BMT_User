@@ -101,6 +101,8 @@ class FurnitureTypeForm extends HookWidget {
   final int totalSteps;
   final int currentStep;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherFurnitureTypeController = useTextEditingController();
@@ -113,80 +115,90 @@ class FurnitureTypeForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Choose a furniture category',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Choose a furniture category',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              ...FurnitureType.values.map(
-                (e) {
-                  final isSelected =
-                      selectedFurnitureType.value?.furnitureTypes.contains(e) ??
-                          false;
-                  return e == FurnitureType.others
-                      ? OthersOptionSelectionTile.multiSelect(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () {
-                            final currentFurnitureTypes =
-                                List<FurnitureType>.from(selectedFurnitureType
+                verticalSpaceSmall,
+                ...FurnitureType.values.map(
+                  (e) {
+                    final isSelected = selectedFurnitureType
+                            .value?.furnitureTypes
+                            .contains(e) ??
+                        false;
+                    return e == FurnitureType.others
+                        ? OthersOptionSelectionTile.multiSelect(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () {
+                              final currentFurnitureTypes =
+                                  List<FurnitureType>.from(selectedFurnitureType
+                                          .value?.furnitureTypes ??
+                                      []);
+                              if (currentFurnitureTypes.contains(e)) {
+                                currentFurnitureTypes.remove(e);
+                              } else {
+                                currentFurnitureTypes.add(e);
+                              }
+                              selectedFurnitureType.value =
+                                  FurnitureTypeSelection(
+                                furnitureTypes: currentFurnitureTypes,
+                                otherFurnitureType: '',
+                              );
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter valid furniture type';
+                              }
+                              return null;
+                            },
+                            onChanged: (value) {
+                              selectedFurnitureType.value =
+                                  FurnitureTypeSelection(
+                                furnitureTypes: selectedFurnitureType
                                         .value?.furnitureTypes ??
-                                    []);
-                            if (currentFurnitureTypes.contains(e)) {
-                              currentFurnitureTypes.remove(e);
-                            } else {
-                              currentFurnitureTypes.add(e);
-                            }
-                            selectedFurnitureType.value =
-                                FurnitureTypeSelection(
-                              furnitureTypes: currentFurnitureTypes,
-                              otherFurnitureType: '',
-                            );
-                          },
-                          onChanged: (value) {
-                            selectedFurnitureType.value =
-                                FurnitureTypeSelection(
-                              furnitureTypes: selectedFurnitureType
-                                      .value?.furnitureTypes ??
-                                  [],
-                              otherFurnitureType: value,
-                            );
-                          },
-                          textEditingController: otherFurnitureTypeController,
-                          hintText: 'Enter other furniture type',
-                        )
-                      : OptionSelectionTile.multiSelect(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () {
-                            final currentFurnitureTypes =
-                                List<FurnitureType>.from(selectedFurnitureType
-                                        .value?.furnitureTypes ??
-                                    []);
-                            if (currentFurnitureTypes.contains(e)) {
-                              currentFurnitureTypes.remove(e);
-                            } else {
-                              currentFurnitureTypes.add(e);
-                            }
-                            selectedFurnitureType.value =
-                                FurnitureTypeSelection(
-                              furnitureTypes: currentFurnitureTypes,
-                              otherFurnitureType: '',
-                            );
-                          },
-                        );
-                },
-              ),
-            ],
+                                    [],
+                                otherFurnitureType: value,
+                              );
+                            },
+                            textEditingController: otherFurnitureTypeController,
+                            hintText: 'Enter other furniture type',
+                          )
+                        : OptionSelectionTile.multiSelect(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () {
+                              final currentFurnitureTypes =
+                                  List<FurnitureType>.from(selectedFurnitureType
+                                          .value?.furnitureTypes ??
+                                      []);
+                              if (currentFurnitureTypes.contains(e)) {
+                                currentFurnitureTypes.remove(e);
+                              } else {
+                                currentFurnitureTypes.add(e);
+                              }
+                              selectedFurnitureType.value =
+                                  FurnitureTypeSelection(
+                                furnitureTypes: currentFurnitureTypes,
+                                otherFurnitureType: '',
+                              );
+                            },
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -199,6 +211,9 @@ class FurnitureTypeForm extends HookWidget {
                   if (selectedFurnitureType.value?.furnitureTypes
                           .contains(FurnitureType.others) ??
                       false) {
+                    if (formKey.currentState!.validate() == false) {
+                      return;
+                    }
                     final trimmedFurnitureType =
                         otherFurnitureTypeController.text.trim();
                     if (trimmedFurnitureType.isEmpty) {

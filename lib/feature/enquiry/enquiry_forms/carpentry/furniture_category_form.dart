@@ -87,6 +87,8 @@ class FurnitureCategoryForm extends HookWidget {
   final int totalSteps;
   final int currentStep;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherFurnitureCategoryController = useTextEditingController();
@@ -99,56 +101,65 @@ class FurnitureCategoryForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Choose a furniture category',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Choose a furniture category',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              ...FurnitureCategory.values.map(
-                (e) {
-                  final isSelected =
-                      e == selectedFurnitureCategory.value?.furnitureCategory;
-                  return e == FurnitureCategory.others
-                      ? OthersOptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => selectedFurnitureCategory.value =
-                              FurnitureCategorySelection(
-                            furnitureCategory: e,
-                            otherFurnitureCategory: '',
-                          ),
-                          onChanged: (value) {
-                            selectedFurnitureCategory.value =
+                verticalSpaceSmall,
+                ...FurnitureCategory.values.map(
+                  (e) {
+                    final isSelected =
+                        e == selectedFurnitureCategory.value?.furnitureCategory;
+                    return e == FurnitureCategory.others
+                        ? OthersOptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => selectedFurnitureCategory.value =
                                 FurnitureCategorySelection(
                               furnitureCategory: e,
-                              otherFurnitureCategory: value,
-                            );
-                          },
-                          textEditingController:
-                              otherFurnitureCategoryController,
-                          hintText: 'Enter other furniture category',
-                        )
-                      : OptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => selectedFurnitureCategory.value =
-                              FurnitureCategorySelection(
-                            furnitureCategory: e,
-                            otherFurnitureCategory: '',
-                          ),
-                        );
-                },
-              ),
-            ],
+                              otherFurnitureCategory: '',
+                            ),
+                            onChanged: (value) {
+                              selectedFurnitureCategory.value =
+                                  FurnitureCategorySelection(
+                                furnitureCategory: e,
+                                otherFurnitureCategory: value,
+                              );
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter valid furniture category';
+                              }
+                              return null;
+                            },
+                            textEditingController:
+                                otherFurnitureCategoryController,
+                            hintText: 'Enter other furniture category',
+                          )
+                        : OptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => selectedFurnitureCategory.value =
+                                FurnitureCategorySelection(
+                              furnitureCategory: e,
+                              otherFurnitureCategory: '',
+                            ),
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -160,6 +171,9 @@ class FurnitureCategoryForm extends HookWidget {
               : () {
                   if (selectedFurnitureCategory.value?.furnitureCategory ==
                       FurnitureCategory.others) {
+                    if (formKey.currentState!.validate() == false) {
+                      return;
+                    }
                     final trimmedFurnitureCategory =
                         otherFurnitureCategoryController.text.trim();
                     if (trimmedFurnitureCategory.isEmpty) {

@@ -85,6 +85,8 @@ class SelectCuisineForm extends HookWidget {
   final int totalSteps;
   final int currentStep;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherCuisineController = useTextEditingController();
@@ -97,70 +99,79 @@ class SelectCuisineForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Select cuisine',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Select cuisine',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              ...Cuisine.values.map(
-                (e) {
-                  final isSelected =
-                      selectedCuisine.value?.cuisines.contains(e) ?? false;
-                  return e == Cuisine.others
-                      ? OthersOptionSelectionTile.multiSelect(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () {
-                            final currentCuisines = List<Cuisine>.from(
-                                selectedCuisine.value?.cuisines ?? []);
-                            if (currentCuisines.contains(e)) {
-                              currentCuisines.remove(e);
-                            } else {
-                              currentCuisines.add(e);
-                            }
-                            selectedCuisine.value = CuisineSelection(
-                              cuisines: currentCuisines,
-                              otherCuisine: '',
-                            );
-                          },
-                          onChanged: (value) {
-                            selectedCuisine.value = CuisineSelection(
-                              cuisines: selectedCuisine.value?.cuisines ?? [],
-                              otherCuisine: value,
-                            );
-                          },
-                          textEditingController: otherCuisineController,
-                          hintText: 'Enter other cuisine',
-                        )
-                      : OptionSelectionTile.multiSelect(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () {
-                            final currentCuisines = List<Cuisine>.from(
-                                selectedCuisine.value?.cuisines ?? []);
-                            if (currentCuisines.contains(e)) {
-                              currentCuisines.remove(e);
-                            } else {
-                              currentCuisines.add(e);
-                            }
-                            selectedCuisine.value = CuisineSelection(
-                              cuisines: currentCuisines,
-                              otherCuisine: '',
-                            );
-                          },
-                        );
-                },
-              ),
-            ],
+                verticalSpaceSmall,
+                ...Cuisine.values.map(
+                  (e) {
+                    final isSelected =
+                        selectedCuisine.value?.cuisines.contains(e) ?? false;
+                    return e == Cuisine.others
+                        ? OthersOptionSelectionTile.multiSelect(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () {
+                              final currentCuisines = List<Cuisine>.from(
+                                  selectedCuisine.value?.cuisines ?? []);
+                              if (currentCuisines.contains(e)) {
+                                currentCuisines.remove(e);
+                              } else {
+                                currentCuisines.add(e);
+                              }
+                              selectedCuisine.value = CuisineSelection(
+                                cuisines: currentCuisines,
+                                otherCuisine: '',
+                              );
+                            },
+                            onChanged: (value) {
+                              selectedCuisine.value = CuisineSelection(
+                                cuisines: selectedCuisine.value?.cuisines ?? [],
+                                otherCuisine: value,
+                              );
+                            },
+                            textEditingController: otherCuisineController,
+                            hintText: 'Enter other cuisine',
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter valid cuisine';
+                              }
+                              return null;
+                            },
+                          )
+                        : OptionSelectionTile.multiSelect(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () {
+                              final currentCuisines = List<Cuisine>.from(
+                                  selectedCuisine.value?.cuisines ?? []);
+                              if (currentCuisines.contains(e)) {
+                                currentCuisines.remove(e);
+                              } else {
+                                currentCuisines.add(e);
+                              }
+                              selectedCuisine.value = CuisineSelection(
+                                cuisines: currentCuisines,
+                                otherCuisine: '',
+                              );
+                            },
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -173,6 +184,9 @@ class SelectCuisineForm extends HookWidget {
                   if (selectedCuisine.value?.cuisines
                           .contains(Cuisine.others) ??
                       false) {
+                    if (formKey.currentState!.validate() == false) {
+                      return;
+                    }
                     final trimmedCuisine = otherCuisineController.text.trim();
                     if (trimmedCuisine.isEmpty) {
                       context.showSnackbar('Please enter valid other cuisine');

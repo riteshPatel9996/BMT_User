@@ -76,6 +76,8 @@ class EventTypeForm extends HookWidget {
   final int totalSteps;
   final int currentStep;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherEventTypeController = useTextEditingController();
@@ -88,53 +90,62 @@ class EventTypeForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Let us know what event you are planning',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Let us know what event you are planning',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              ...EventType.values.map(
-                (e) {
-                  final isSelected = e == selectedEventType.value?.eventType;
-                  return e == EventType.other
-                      ? OthersOptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () =>
-                              selectedEventType.value = EventTypeSelection(
-                            eventType: e,
-                            otherEventType: '',
-                          ),
-                          onChanged: (value) {
-                            selectedEventType.value = EventTypeSelection(
+                verticalSpaceSmall,
+                ...EventType.values.map(
+                  (e) {
+                    final isSelected = e == selectedEventType.value?.eventType;
+                    return e == EventType.other
+                        ? OthersOptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () =>
+                                selectedEventType.value = EventTypeSelection(
                               eventType: e,
-                              otherEventType: value,
-                            );
-                          },
-                          textEditingController: otherEventTypeController,
-                          hintText: 'Enter other event type',
-                        )
-                      : OptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () =>
+                              otherEventType: '',
+                            ),
+                            onChanged: (value) {
                               selectedEventType.value = EventTypeSelection(
-                            eventType: e,
-                            otherEventType: '',
-                          ),
-                        );
-                },
-              ),
-            ],
+                                eventType: e,
+                                otherEventType: value,
+                              );
+                            },
+                            textEditingController: otherEventTypeController,
+                            hintText: 'Enter other event type',
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter valid event type';
+                              }
+                              return null;
+                            },
+                          )
+                        : OptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () =>
+                                selectedEventType.value = EventTypeSelection(
+                              eventType: e,
+                              otherEventType: '',
+                            ),
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -145,6 +156,9 @@ class EventTypeForm extends HookWidget {
               ? null
               : () {
                   if (selectedEventType.value?.eventType == EventType.other) {
+                    if (formKey.currentState!.validate() == false) {
+                      return;
+                    }
                     final trimmedOtherEventType =
                         otherEventTypeController.text.trim();
                     if (trimmedOtherEventType.isEmpty) {
