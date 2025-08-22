@@ -255,11 +255,11 @@ class _GooglePlaceAutoCompleteTextFieldState
                           var selectedData = alPredictions[index];
                           if (index < alPredictions.length) {
                             widget.itemClick!(selectedData);
-
-                            if (widget.isLatLngRequired) {
-                              await getPlaceDetailsFromPlaceId(selectedData);
-                            }
                             removeOverlay();
+                            // if (widget.isLatLngRequired) {
+                            //   await getPlaceDetailsFromPlaceId(selectedData);
+                            // }
+                            
                           }
                         },
                         child: widget.itemBuilder != null
