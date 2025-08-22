@@ -4,12 +4,9 @@ import 'package:bookmytask/core/theme/gradients.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
-import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/services_packages_list.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
 import 'package:bookmytask/feature/task/widgets/task_lisitng.dart';
-import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -19,6 +16,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 
 import '../../../core/router/app_router.gr.dart';
+import '../../service/web_widgets/bmt_assurance.dart';
 import '../widgets/cart_icon_with_count.dart';
 
 @RoutePage()

@@ -97,6 +97,7 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                         return SizedBox(
                           height: listHeight,
                           child: ListView.separated(
+                            clipBehavior: Clip.none,
                             controller: scrollController,
                             scrollDirection: Axis.horizontal,
                             itemCount: categories.length,

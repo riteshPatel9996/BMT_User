@@ -1,6 +1,5 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/option_selection_tile.dart';
@@ -73,6 +72,8 @@ class SignageDetailForm extends HookWidget {
   final int totalSteps;
   final int currentStep;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherSignageDetailTypeController = useTextEditingController();
@@ -85,56 +86,65 @@ class SignageDetailForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Signage details',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Signage details',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              ...SignageDetailType.values.map(
-                (e) {
-                  final isSelected =
-                      e == selectedSignageDetailType.value?.signageDetailType;
-                  return e == SignageDetailType.others
-                      ? OthersOptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => selectedSignageDetailType.value =
-                              SignageDetailSelection(
-                            signageDetailType: e,
-                            otherSignageDetail: '',
-                          ),
-                          onChanged: (value) {
-                            selectedSignageDetailType.value =
+                verticalSpaceSmall,
+                ...SignageDetailType.values.map(
+                  (e) {
+                    final isSelected =
+                        e == selectedSignageDetailType.value?.signageDetailType;
+                    return e == SignageDetailType.others
+                        ? OthersOptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => selectedSignageDetailType.value =
                                 SignageDetailSelection(
                               signageDetailType: e,
-                              otherSignageDetail: value,
-                            );
-                          },
-                          textEditingController:
-                              otherSignageDetailTypeController,
-                          hintText: 'Enter other signage detail',
-                        )
-                      : OptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => selectedSignageDetailType.value =
-                              SignageDetailSelection(
-                            signageDetailType: e,
-                            otherSignageDetail: '',
-                          ),
-                        );
-                },
-              ),
-            ],
+                              otherSignageDetail: '',
+                            ),
+                            onChanged: (value) {
+                              selectedSignageDetailType.value =
+                                  SignageDetailSelection(
+                                signageDetailType: e,
+                                otherSignageDetail: value,
+                              );
+                            },
+                            textEditingController:
+                                otherSignageDetailTypeController,
+                            hintText: 'Enter other signage detail',
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter valid signage detail';
+                              }
+                              return null;
+                            },
+                          )
+                        : OptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => selectedSignageDetailType.value =
+                                SignageDetailSelection(
+                              signageDetailType: e,
+                              otherSignageDetail: '',
+                            ),
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -146,12 +156,10 @@ class SignageDetailForm extends HookWidget {
               : () {
                   if (selectedSignageDetailType.value?.signageDetailType ==
                       SignageDetailType.others) {
-                    final trimmedSignageDetail =
-                        otherSignageDetailTypeController.text.trim();
-                    if (trimmedSignageDetail.isEmpty) {
-                      context.showSnackbar('Please enter valid signage detail');
+                    if (formKey.currentState!.validate() == false) {
                       return;
                     }
+
                     selectedSignageDetailType.value =
                         (selectedSignageDetailType.value ??
                                 SignageDetailSelection(
@@ -159,10 +167,9 @@ class SignageDetailForm extends HookWidget {
                                   otherSignageDetail: '',
                                 ))
                             .copyWith(
-                      otherSignageDetail: trimmedSignageDetail,
+                      otherSignageDetail: otherSignageDetailTypeController.text,
                     );
-                    otherSignageDetailTypeController.text =
-                        trimmedSignageDetail;
+                    otherSignageDetailTypeController.text = '';
                   }
                   onProceed();
                 },

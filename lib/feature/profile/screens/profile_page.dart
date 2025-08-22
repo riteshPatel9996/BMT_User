@@ -148,17 +148,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                     .push(const AddressRoute());
                               },
                             ),
-                            verticalSpaceRegular,
-                            const Divider(
-                              height: 0,
-                              color: Color(0xff6A6A6A),
-                            ),
-                            verticalSpaceRegular,
-                            ProfileMenuItem(
-                              icon: SvgPaths.accountBalance,
-                              title: "Payment methods",
-                              onTap: () {},
-                            ),
+                            // verticalSpaceRegular,
+                            // const Divider(
+                            //   height: 0,
+                            //   color: Color(0xff6A6A6A),
+                            // ),
+                            // verticalSpaceRegular,
+                            // ProfileMenuItem(
+                            //   icon: SvgPaths.accountBalance,
+                            //   title: "Payment methods",
+                            //   onTap: () {},
+                            // ),
                             verticalSpaceRegular,
                             const Divider(
                               height: 0,

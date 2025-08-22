@@ -333,7 +333,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
+        const Wrap(
           spacing: 16,
           children: [
             SupportButton(

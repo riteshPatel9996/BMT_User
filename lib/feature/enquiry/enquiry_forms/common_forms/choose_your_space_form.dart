@@ -1,6 +1,5 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/option_selection_tile.dart';
@@ -73,6 +72,8 @@ class ChooseYourSpaceForm extends HookWidget {
   final int totalSteps;
   final int currentStep;
 
+  static final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final otherSpaceChoiceController = useTextEditingController();
@@ -85,51 +86,60 @@ class ChooseYourSpaceForm extends HookWidget {
             color: const Color(0xfff2f2f2).withOpacity(0.5),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Choose your space',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 22,
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Choose your space',
+                  style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
+                  maxLines: 5,
                 ),
-                maxLines: 5,
-              ),
-              verticalSpaceSmall,
-              ...SpaceChoice.values.map(
-                (e) {
-                  final isSelected =
-                      selectedSpaceChoice.value?.spaceChoice == e;
-                  return e == SpaceChoice.others
-                      ? OthersOptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => selectedSpaceChoice.value =
-                              ChooseYourSpaceSelection(
-                            spaceChoice: e,
-                            otherSpaceChoice: '',
-                          ),
-                          textEditingController: otherSpaceChoiceController,
-                          hintText: 'Enter other space choice',
-                          onChanged: (value) => selectedSpaceChoice.value =
-                              ChooseYourSpaceSelection(
-                            spaceChoice: e,
-                            otherSpaceChoice: value,
-                          ),
-                        )
-                      : OptionSelectionTile(
-                          title: e.title,
-                          isSelected: isSelected,
-                          value: e,
-                          onTap: () => selectedSpaceChoice.value =
-                              ChooseYourSpaceSelection(
-                                  spaceChoice: e, otherSpaceChoice: ''),
-                        );
-                },
-              ),
-            ],
+                verticalSpaceSmall,
+                ...SpaceChoice.values.map(
+                  (e) {
+                    final isSelected =
+                        selectedSpaceChoice.value?.spaceChoice == e;
+                    return e == SpaceChoice.others
+                        ? OthersOptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => selectedSpaceChoice.value =
+                                ChooseYourSpaceSelection(
+                              spaceChoice: e,
+                              otherSpaceChoice: '',
+                            ),
+                            textEditingController: otherSpaceChoiceController,
+                            hintText: 'Enter other space choice',
+                            onChanged: (value) => selectedSpaceChoice.value =
+                                ChooseYourSpaceSelection(
+                              spaceChoice: e,
+                              otherSpaceChoice: value,
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter valid space choice';
+                              }
+                              return null;
+                            },
+                          )
+                        : OptionSelectionTile(
+                            title: e.title,
+                            isSelected: isSelected,
+                            value: e,
+                            onTap: () => selectedSpaceChoice.value =
+                                ChooseYourSpaceSelection(
+                                    spaceChoice: e, otherSpaceChoice: ''),
+                          );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         verticalSpaceRegular,
@@ -141,8 +151,7 @@ class ChooseYourSpaceForm extends HookWidget {
               : () {
                   if (selectedSpaceChoice.value?.spaceChoice ==
                       SpaceChoice.others) {
-                    if (otherSpaceChoiceController.text.isEmpty) {
-                      context.showSnackbar('Please enter other space choices');
+                    if (formKey.currentState!.validate() == false) {
                       return;
                     }
                     selectedSpaceChoice.value = ChooseYourSpaceSelection(

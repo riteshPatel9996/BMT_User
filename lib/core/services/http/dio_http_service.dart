@@ -36,15 +36,22 @@ class DioHttpService implements HttpService {
 
   Failure handleError(dynamic data) {
     if (data is Map) {
+      if (data['error'] is String) {
+        return Failure(data[ 'error'], 1);
+      }
       if (data['detail'] is String) {
-        return Failure( data['detail'],1);
+        return Failure( data['detail'], 1);
       }
 
       if (data['detail'] is List) {
         final err = (data['detail'] as List).firstOrNull;
         if (err != null) {
-          return Failure(err['msg'],1);
+          return Failure(err['msg'], 1);
         }
+      }
+      
+      if (data['message'] is String) {
+        return Failure(data['message'], 1);
       }
     }
     return const Failure( "Something went wrong",1);
