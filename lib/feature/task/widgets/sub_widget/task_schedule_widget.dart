@@ -369,9 +369,9 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
           }
           
           // Extract pincode from existing booking address
-          if (bookingDetails.address?.pincode != null) {
-            pincode = bookingDetails.address!.pincode!;
-          }
+          // if (bookingDetails.address?.pincode != null) {
+          //   pincode = bookingDetails.address!.pincode!;
+          // }
           
           debugPrint('Reschedule mode: Found ${serviceIds.length} services and pincode: $pincode');
         } catch (e) {
@@ -409,7 +409,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
 
       // Check availability with determined pincode and service IDs
       final availabilityParams = {
-        'pincode': pincode,
+        'pincode': "400050",
         'date': formattedDate,
         'service_ids': serviceIds,
         'timezone': 'Asia/Kolkata',
