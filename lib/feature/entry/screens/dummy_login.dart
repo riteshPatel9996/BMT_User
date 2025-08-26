@@ -5,6 +5,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
+import 'package:bookmytask/feature/auth/model/login_request.dart';
 import 'package:bookmytask/feature/auth/screens/location_selection_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/prefs_keys.dart';
 import '../../../core/provider/shared_prefs_provider.dart';
+import '../../../core/provider/device_info_provider.dart';
 import '../../../core/utility/design_utility.dart';
 
 //this is a dummy screen we need to change this to otp less
@@ -66,10 +68,47 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
           ),
         );
       }, (r) async {
-        _isLoading.value = false;
-
         // Store user ID only - Supabase handles session automatically
         await ref.read(prefsProvider).setString(PrefKeys.userId, r.user!.id);
+
+        // Call loginApiRequest for notification setup
+        try {
+          final deviceInfoService = ref.read(deviceInfoServiceProvider);
+          final deviceInfo = await deviceInfoService.getDeviceInfoForLogin(r.user!.id);
+          
+          // Create LoginApiRequest and call the API
+          final loginRequest = LoginApiRequest(
+            installationId: deviceInfo['installation_id']!,
+            platform: deviceInfo['platform']!,
+            fcmToken: deviceInfo['fcm_token']!,
+            appId: deviceInfo['app_id']!,
+            appVersion: deviceInfo['app_version']!,
+            osVersion: deviceInfo['os_version']!,
+            deviceModel: deviceInfo['device_model']!,
+            locale: deviceInfo['locale']!,
+            userId: deviceInfo['user_id']!,
+            userType: deviceInfo['user_type']!,
+          );
+
+          // Call the login API request
+          final loginApiResult = await ref.read(authRepositoryProvider).loginApiRequest(loginRequest);
+          loginApiResult.fold(
+            (failure) {
+              if (kDebugMode) {
+                print('Login API request failed: ${failure.message}');
+              }
+            },
+            (userId) {
+              if (kDebugMode) {
+                print('Login API request successful for user: $userId');
+              }
+            },
+          );
+        } catch (e) {
+          if (kDebugMode) {
+            print('Error calling login API request: $e');
+          }
+        }
 
         // Debug: Print session info
         if (kDebugMode) {
@@ -80,6 +119,10 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
             print('Current time: ${DateTime.now()}');
           }
         }
+
+        // Set loading to false only after all operations complete
+        _isLoading.value = false;
+
         if (kIsWeb) {
           context.router.replace(const HomeRoute());
         } else {

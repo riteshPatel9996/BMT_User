@@ -184,7 +184,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            widget.planBooking.package?.categoryNames?.join(' / ') ?? '',
+            widget.planBooking.package?.servingCategories?.map((cat) => cat.name).where((name) => name != null).join(' / ') ?? '',
             style: appTextTheme.headlineSmall?.copyWith(
               color: const Color(0xFF6A6A6A),
             ),
@@ -219,7 +219,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.planBooking.package?.categoryNames?.join(' / ') ?? '',
+            widget.planBooking.package?.servingCategories?.map((cat) => cat.name).where((name) => name != null).join(' / ') ?? '',
             style: appTextTheme.headlineSmall?.copyWith(
               color: const Color(0xFF6A6A6A),
             ),

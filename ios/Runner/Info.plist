@@ -45,6 +45,15 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	
+	<!-- Required for local notifications and FCM -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>background-processing</string>
+	</array>
+	
+	<!-- Location Permissions -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs access to location when open to show your current location on the map.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
@@ -59,5 +68,9 @@
 	<string>This app does not use microphone features, but contains third-party libraries that require this permission to be declared.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>This app needs access to contacts to allow you to select from your contact list.</string>
+	
+	<!-- Notification Permission -->
+	<key>NSUserNotificationUsageDescription</key>
+	<string>This app needs to send you notifications about your task bookings, updates, and important information.</string>
 </dict>
 </plist>

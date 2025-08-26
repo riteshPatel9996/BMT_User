@@ -1,7 +1,5 @@
 import 'dart:convert';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
-import 'package:bookmytask/feature/task/models/booking_model.dart';
-import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/razorpay_order_model.dart';
 
 import '../../profile/model/rating_model.dart';
@@ -28,6 +26,12 @@ class UserPackage {
   final String? status;
   final String? razorpayPaymentId;
   final bool? isActive;
+  final double? intendedWalletDeduction;
+  final int? categoryId;
+  final int? planId;
+  final dynamic userRating;
+  final String? razorpayOrderId;
+  final ServingCategory? category;
 
   UserPackage({
     this.id,
@@ -51,6 +55,12 @@ class UserPackage {
     this.status,
     this.razorpayPaymentId,
     this.isActive,
+    this.intendedWalletDeduction,
+    this.categoryId,
+    this.planId,
+    this.userRating,
+    this.razorpayOrderId,
+    this.category,
   });
 
   factory UserPackage.fromRawJson(String str) =>
@@ -95,6 +105,14 @@ class UserPackage {
         status: json["status"],
         razorpayPaymentId: json["razorpay_payment_id"],
         isActive: json["is_active"],
+        intendedWalletDeduction: json["intended_wallet_deduction"]?.toDouble(),
+        categoryId: json["category_id"],
+        planId: json["plan_id"],
+        userRating: json["user_rating"],
+        razorpayOrderId: json["razorpay_order_id"],
+        category: json["category"] == null
+            ? null
+            : ServingCategory.fromJson(json["category"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -119,6 +137,12 @@ class UserPackage {
         "status": status,
         "razorpay_payment_id": razorpayPaymentId,
         "is_active": isActive,
+        "intended_wallet_deduction": intendedWalletDeduction,
+        "category_id": categoryId,
+        "plan_id": planId,
+        "user_rating": userRating,
+        "razorpay_order_id": razorpayOrderId,
+        "category": category?.toJson(),
       };
 }
 
@@ -147,6 +171,35 @@ class PackageUsages {
       };
 }
 
+class ServingCategory {
+  final int? id;
+  final String? name;
+  final String? description;
+
+  ServingCategory({
+    this.id,
+    this.name,
+    this.description,
+  });
+
+  factory ServingCategory.fromRawJson(String str) =>
+      ServingCategory.fromJson(json.decode(str));
+
+  String toRawJson() => json.encode(toJson());
+
+  factory ServingCategory.fromJson(Map<String, dynamic> json) => ServingCategory(
+        id: json["id"],
+        name: json["name"],
+        description: json["description"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
+        "description": description,
+      };
+}
+
 class Package {
   final int? id;
   final String? name;
@@ -157,6 +210,7 @@ class Package {
   final int? averageServiceDuration;
   final List<int>? categoryIds;
   final List<String>? categoryNames;
+  final List<ServingCategory>? servingCategories;
 
   Package({
     this.id,
@@ -168,6 +222,7 @@ class Package {
     this.averageServiceDuration,
     this.categoryIds,
     this.categoryNames,
+    this.servingCategories,
   });
 
   factory Package.fromRawJson(String str) => Package.fromJson(json.decode(str));
@@ -188,6 +243,9 @@ class Package {
         categoryNames: json["category_names"] == null
             ? []
             : List<String>.from(json["category_names"]),
+        servingCategories: json["serving_categories"] == null
+            ? []
+            : List<ServingCategory>.from(json["serving_categories"].map((x) => ServingCategory.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -204,5 +262,8 @@ class Package {
         "category_names": categoryNames == null
             ? []
             : List<dynamic>.from(categoryNames!.map((x) => x)),
+        "serving_categories": servingCategories == null
+            ? []
+            : List<dynamic>.from(servingCategories!.map((x) => x.toJson())),
       };
 }

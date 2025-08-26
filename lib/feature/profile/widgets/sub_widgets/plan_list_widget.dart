@@ -10,12 +10,12 @@ class PlansList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userPackageBookings = ref.watch(getUserPackageBookingsProvider);
+    final userPackageBookings = ref.watch(getUserPackageBookingsApiProvider);
 
 
     Future<void> onRefresh() async {
-      ref.invalidate(getUserPackageBookingsProvider);
-      await ref.read(getUserPackageBookingsProvider.future);
+      ref.invalidate(getUserPackageBookingsApiProvider);
+      await ref.read(getUserPackageBookingsApiProvider.future);
     }
 
 

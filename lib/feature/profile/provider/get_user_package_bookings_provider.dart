@@ -13,3 +13,23 @@ final getUserPackageBookingsProvider = FutureProvider.autoDispose<List<UserPacka
         (options) => options,
   );
 });
+
+// API-based provider for package bookings
+final getUserPackageBookingsApiProvider = FutureProvider.autoDispose<List<UserPackage>>((ref) async {
+  final repository = ref.watch(profileRepositoryProvider);
+  final result = await repository.getUserPackageBookingsApi();
+  return result.fold(
+        (failure) => throw Exception(failure.message),
+        (packages) => packages,
+  );
+});
+
+// API-based provider for package booking details
+final getPackageBookingDetailsProvider = FutureProvider.family<Map<String, dynamic>, int>((ref, packageBookingId) async {
+  final repository = ref.watch(profileRepositoryProvider);
+  final result = await repository.getPackageBookingDetails(packageBookingId);
+  return result.fold(
+        (failure) => throw Exception(failure.message),
+        (details) => details,
+  );
+});

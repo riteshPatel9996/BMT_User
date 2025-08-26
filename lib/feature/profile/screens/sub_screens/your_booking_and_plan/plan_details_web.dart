@@ -175,7 +175,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
             ),
             verticalSpaceSmall,
             Text(
-              userPackage.package?.categoryNames?.join(' / ') ?? '',
+              userPackage.package?.servingCategories?.map((cat) => cat.name).where((name) => name != null).join(' / ') ?? '',
               style: appTextTheme.titleSmall
                   ?.copyWith(
                   fontSize: 18,

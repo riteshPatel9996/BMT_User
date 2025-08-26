@@ -1,20 +1,20 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
-import 'package:bookmytask/feature/profile/model/service_booking_model.dart';
+
 import 'package:bookmytask/feature/profile/shimmer/plan_detail_shimmer.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
 import 'package:bookmytask/feature/profile/service/profile_task_service.dart';
-import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
+
+import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../../task/models/user_package.dart';
-import '../../../model/user_services_booking_detail.dart';
-import '../../../widgets/booking_card.dart';
+
 import '../../../widgets/contact_details_widget.dart';
 
 @RoutePage()
@@ -34,7 +34,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
   Future<void> _refreshBookings() async {
-    await ref.read(profileTaskServiceProvider).refreshPackageBookings(widget.packageBookingId);
+    ref.invalidate(getPackageBookingDetailsProvider(widget.packageBookingId));
   }
 
   @override
@@ -62,8 +62,8 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final bookingService =
-        ref.watch(fetchPackageBookingDetailProvider(widget.packageBookingId));
+    final packageDetailsAsync =
+        ref.watch(getPackageBookingDetailsProvider(widget.packageBookingId));
     
     return Scaffold(
       body: SafeArea(
@@ -78,14 +78,19 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                   controller: _scrollController,
                   physics: const AlwaysScrollableScrollPhysics(),
                   child:
-                  bookingService.when(
-                    data: (data) {
-                      if (data.isEmpty) {
+                  packageDetailsAsync.when(
+                    data: (packageData) {
+                      // Extract the package_booking data from the response
+                      final packageBookingData = packageData['package_booking'] as Map<String, dynamic>?;
+                      
+                      if (packageBookingData == null) {
                         return const Center(
-                          child: Text('No booking details found.'),
+                          child: Text('No package booking details found.'),
                         );
                       }
-                      final userPackage = data.first;
+                      
+                      // Create a UserPackage object from the API response
+                      final userPackage = UserPackage.fromJson(packageBookingData);
                       final expiryDate = userPackage.expiryAt;
                       final isExpired = expiryDate != null && expiryDate.isBefore(DateTime.now());
                       final isCompleted = (userPackage.primaryTotal == userPackage.primaryUsed) ||
@@ -144,7 +149,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                             ),
                             verticalSpaceRegular,
                             Text(
-                              userPackage.package?.categoryNames?.join(' / ') ?? '',
+                              userPackage.package?.servingCategories?.map((cat) => cat.name).where((name) => name != null).join(' / ') ?? '',
                               style: appTextTheme.displaySmall
                                   ?.copyWith(color: const Color(0xff6A6A6A)),
                             ),
@@ -274,10 +279,12 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                 ),
               ),
             ),
-            bookingService.when(
-              data: (data) {
-                if (data.isEmpty) return const SizedBox.shrink();
-                final userPackage = data.first;
+            packageDetailsAsync.when(
+              data: (packageData) {
+                final packageBookingData = packageData['package_booking'] as Map<String, dynamic>?;
+                if (packageBookingData == null) return const SizedBox.shrink();
+                
+                final userPackage = UserPackage.fromJson(packageBookingData);
                 final isExpired = userPackage.expiryAt != null && 
                                 userPackage.expiryAt!.isBefore(DateTime.now());
                 final isCompleted = (userPackage.primaryTotal == userPackage.primaryUsed) ||

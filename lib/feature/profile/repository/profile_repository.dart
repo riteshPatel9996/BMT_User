@@ -53,5 +53,9 @@ abstract class ProfileRepository {
 
   Future<Either<Failure, List<UserServiceBooking>>> getUserServiceBookings();
 
+  Future<Either<Failure, List<UserPackage>>> getUserPackageBookingsApi();
+
+  Future<Either<Failure, Map<String, dynamic>>> getPackageBookingDetails(int packageBookingId);
+
   Future<Either<Failure, BookingDetailsModel>> getBookingDetails(int bookingId);
 }

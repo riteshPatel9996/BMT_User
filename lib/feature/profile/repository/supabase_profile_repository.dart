@@ -311,6 +311,95 @@ class SupabaseProfileRepository implements ProfileRepository {
     }
   }
 
+  // API Function for package bookings
+  @override
+  Future<Either<Failure, List<UserPackage>>> getUserPackageBookingsApi() async {
+    try {
+      debugPrint("Fetching user package bookings...");
+
+      final response = await httpService.post(
+        url: '/get_user_package_bookings',
+        data: {},
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            try {
+              final List<dynamic> packagesJson = success.data is List
+                  ? success.data
+                  : [success.data]; // Handle single object response
+
+              final List<UserPackage> packages = packagesJson
+                  .map((package) => UserPackage.fromJson(package))
+                  .toList();
+
+              // Sort packages by creation date (newest first)
+              packages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+
+              debugPrint("Successfully parsed ${packages.length} package bookings");
+              return Right(packages);
+            } catch (parseError) {
+              debugPrint("ERROR parsing package bookings: $parseError");
+              return Left(Failure('Failed to parse package bookings data: $parseError', 500));
+            }
+          } else {
+            debugPrint("ERROR: No data in response");
+            return const Left(Failure('No data in response', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in getUserPackageBookingsApi: $e");
+      return Left(Failure('Exception occurred: $e', 500));
+    }
+  }
+
+  // API Function for package booking details
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> getPackageBookingDetails(int packageBookingId) async {
+    try {
+      debugPrint("Fetching package booking details for ID: $packageBookingId");
+
+      final response = await httpService.post(
+        url: '/get_user_package_booking_details',
+        data: {
+          "package_booking_id": packageBookingId,
+        },
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            try {
+              debugPrint("Successfully fetched package booking details for ID: $packageBookingId");
+              return Right(success.data);
+            } catch (parseError) {
+              debugPrint("ERROR parsing package booking details: $parseError");
+              return Left(Failure('Failed to parse package booking details: $parseError', 500));
+            }
+          } else {
+            debugPrint("ERROR: No data in response");
+            return const Left(Failure('No data in response', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in getPackageBookingDetails: $e");
+      return Left(Failure('Exception occurred: $e', 500));
+    }
+  }
+
   // API Function
   @override
   Future<Either<Failure, BookingDetailsModel>> getBookingDetails(int bookingId) async {
