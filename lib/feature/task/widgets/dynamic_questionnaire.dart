@@ -200,7 +200,7 @@ class _DynamicQuestionnaireWidgetState
                 questionOptionId: selectedOption.optionId,
                 addons: [], // No addons
                 addonSelections: {}, // No addon selections
-                packageId: widget.packageId ?? widget.service.id,
+                packageId: widget.service.type == "PACKAGE" ? (widget.packageId ?? widget.service.id) : null,
                 packageBookingId: widget.packageBookingId,
                 isPackageServiceBooking: widget.packageBookingId != null,
                 categoryId: widget.categoryId,
@@ -343,7 +343,7 @@ class _DynamicQuestionnaireWidgetState
                 questionOptionId: selectedOption.optionId,
                 addons: [], // No addons
                 addonSelections: {}, // No addon selections
-                packageId: widget.packageId,
+                packageId: widget.service.type == "PACKAGE" ? widget.packageId : null,
                 packageBookingId: widget.packageBookingId,
                 isPackageServiceBooking: widget.packageBookingId != null,
                 categoryId: widget.categoryId,

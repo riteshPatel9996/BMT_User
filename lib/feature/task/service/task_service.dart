@@ -366,37 +366,19 @@ class TaskService {
     final addressId = bookingData.address?.id ??
         (addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
 
-    final booking = BookingModel(
-        categoryId: categoryId,
-        serviceId: serviceId,
-        addressId: addressId,
-        scheduleSlot: bookingData.taskSchedule,
-        note: bookingData.notes,
-        name: name,
-        phone: phone,
-        pricingBreakdown: bookingData.priceBreakdown!,
-        questionOptionId: optionId,
-        addonIds: bookingData.addons.isNotEmpty
-            ? bookingData.addons
-                .map((addon) => addon.id!)
-                .where((id) => id != null)
-                .toList()
-            : null,
-        packageBookingId: packageBookingId,
-        packageId: packageId);
-
     try {
       int? bookingId;
       String? razorpayOrderId;
 
       if (isFromPackage && packageId != null) {
-        // For packages, call bookPackageApi
-        final packageResult =
-            await ref.read(taskRepositoryProvider).bookPackageApi(
-                  packageId: packageId,
-                  selectedServiceOptionId: optionId,
-                  pricingBreakdown: bookingData.priceBreakdown!,
-                );
+        // For packages, call bookPackageApi with new format
+        final packageResult = await ref.read(taskRepositoryProvider).bookPackageApi(
+          packageId: packageId,
+          selectedServiceOptionId: optionId,
+          pricingBreakdown: bookingData.priceBreakdown!,
+          payNow: payNow, // Pass payNow parameter
+          useWallet: useWallet, // Pass useWallet parameter
+        );
 
         final packageData = packageResult.fold(
           (failure) {
@@ -426,117 +408,160 @@ class TaskService {
         final cartItemsForCategory = cartItems.where((item) => item.categoryId == categoryId).toList();
         
         if (cartItemsForCategory.isNotEmpty) {
-          // Multi-service booking - use addMultipleServiceBookingApi
-          final multipleServiceBooking = _createMultipleServiceBooking(
-            cartItems: cartItemsForCategory,
-            bookingData: bookingData,
-            name: name,
-            phone: phone,
-            addressId:  0,//0 for now testing //addressId
-            packageBookingId: packageBookingId,
-            payNow: payNow, // Pass the payNow parameter
-            useWallet: useWallet, // Pass the useWallet parameter
-          );
-
-          // Call the addMultipleServiceBookingApi
-          final bookingResult = await ref
-              .read(taskRepositoryProvider)
-              .addMultipleServiceBookingApi(booking: multipleServiceBooking);
-
-          final result = bookingResult.fold(
-            (failure) {
-              // Debug logging to see what error we're getting
-              debugPrint('Booking error received: ${failure.message}');
-              debugPrint('Error code: ${failure.errorCode}');
-              
-              // Check if this is a slot availability error
-              if (failure.message != null && failure.message!.contains('No availability at')) {
-                debugPrint('Slot availability error detected!');
-                // Show a more user-friendly error message for slot availability
-                _showSlotAvailabilityError(failure.message!);
-              } else {
-                debugPrint('Regular booking error, showing generic message');
-                _showToast('Booking failed: ${failure.message}');
-              }
-              return null;
-            },
-            (data) {
-              // Don't reset booking provider here - wait for payment success
-              bookingId = data['booking_id'];
-              razorpayOrderId = data['razorpay_order_id'];
-              return data;
-            },
-          );
-
-          if (result != null && !payNow) {
-            // Pay Later: Direct navigation to booking confirmation
-            // Don't reset state before navigation - do it after successful navigation
+          // Check if this is a package booking
+          final isPackageBooking = cartItemsForCategory.any((item) => 
+              item.isPackageServiceBooking || item.packageId != null);
+          
+          if (isPackageBooking) {
+            // Handle package booking from cart
+            final packageItem = cartItemsForCategory.firstWhere(
+              (item) => item.isPackageServiceBooking || item.packageId != null,
+              orElse: () => cartItemsForCategory.first,
+            );
             
-            // Check if context is still valid
-            if (!context.mounted) {
-              debugPrint('Context no longer mounted, cannot navigate');
+            final cartPackageId = packageItem.packageId ?? packageItem.service.id;
+            final cartOptionId = packageItem.questionOptionId;
+            
+            // Call bookPackageApi for package from cart
+            final packageResult = await ref.read(taskRepositoryProvider).bookPackageApi(
+              packageId: cartPackageId ?? 0, // Fix null safety issue
+              selectedServiceOptionId: cartOptionId,
+              pricingBreakdown: bookingData.priceBreakdown!,
+              payNow: payNow,
+              useWallet: useWallet,
+            );
+
+            final packageData = packageResult.fold(
+              (failure) {
+                if (failure.message != null && failure.message!.contains('No availability at')) {
+                  _showSlotAvailabilityError(failure.message!);
+                } else {
+                  _showToast('Package booking failed: ${failure.message}');
+                }
+                return null;
+              },
+              (data) {
+                return data;
+              },
+            );
+
+            if (packageData != null) {
+              bookingId = packageData['booking_id'];
+              razorpayOrderId = packageData['razorpay_order_id'];
+            }
+          } else {
+            // Multi-service booking - use addMultipleServiceBookingApi
+            final multipleServiceBooking = _createMultipleServiceBooking(
+              cartItems: cartItemsForCategory,
+              bookingData: bookingData,
+              name: name,
+              phone: phone,
+              addressId:  0,//0 for now testing //addressId
+              packageBookingId: packageBookingId,
+              payNow: payNow, // Pass the payNow parameter
+              useWallet: useWallet, // Pass the useWallet parameter
+            );
+
+            // Call the addMultipleServiceBookingApi
+            final bookingResult = await ref
+                .read(taskRepositoryProvider)
+                .addMultipleServiceBookingApi(booking: multipleServiceBooking);
+
+            final result = bookingResult.fold(
+              (failure) {
+                // Debug logging to see what error we're getting
+                debugPrint('Booking error received: ${failure.message}');
+                debugPrint('Error code: ${failure.errorCode}');
+                
+                // Check if this is a slot availability error
+                if (failure.message != null && failure.message!.contains('No availability at')) {
+                  debugPrint('Slot availability error detected!');
+                  // Show a more user-friendly error message for slot availability
+                  _showSlotAvailabilityError(failure.message!);
+                } else {
+                  debugPrint('Regular booking error, showing generic message');
+                  _showToast('Booking failed: ${failure.message}');
+                }
+                return null;
+              },
+              (data) {
+                // Don't reset booking provider here - wait for payment success
+                bookingId = data['booking_id'];
+                razorpayOrderId = data['razorpay_order_id'];
+                return data;
+              },
+            );
+
+            if (result != null && !payNow) {
+              // Pay Later: Direct navigation to booking confirmation
+              // Don't reset state before navigation - do it after successful navigation
+              
+              // Check if context is still valid
+              if (!context.mounted) {
+                debugPrint('Context no longer mounted, cannot navigate');
+                return bookingId;
+              }
+              
+              try {
+                if (kIsWeb) {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => WebBookingConfirmationScreen(
+                        isComeFromBookingDetailConfirmation: false,
+                        bookingId: bookingId!,
+                        isPackage: true, // Set to true for packages
+                      ),
+                    ),
+                  ).then((_) {
+                    // Reset state after successful navigation
+                    try {
+                      ref.read(bookingProvider.notifier).reset();
+                      ref.invalidate(fetchAllServiceBookingProvider);
+                      // Clear the cart after successful booking
+                      ref.read(cartProvider.notifier).clearCart();
+                      // Invalidate wallet balance if wallet was used
+                      if (useWallet) {
+                        ref.invalidate(walletBalanceProvider);
+                      }
+                    } catch (e) {
+                      debugPrint('Error resetting state after navigation: $e');
+                    }
+                  }).catchError((error) {
+                    debugPrint('Navigation error: $error');
+                  });
+                } else {
+                  navigator.pushReplacement(
+                    MaterialPageRoute(
+                      builder: (context) => BookingConfirmedScreen(
+                        bookingId: bookingId!,
+                        isPackage: true, // Set to true for packages
+                      ),
+                    ),
+                  ).then((_) {
+                    // Reset state after successful navigation
+                    try {
+                      ref.read(bookingProvider.notifier).reset();
+                      ref.invalidate(fetchAllServiceBookingProvider);
+                      // Clear the cart after successful booking
+                      ref.read(cartProvider.notifier).clearCart();
+                      // Invalidate wallet balance if wallet was used
+                      if (useWallet) {
+                        ref.invalidate(walletBalanceProvider);
+                      }
+                    } catch (e) {
+                      debugPrint('Error resetting state after navigation: $e');
+                    }
+                  }).catchError((error) {
+                    debugPrint('Navigation error: $error');
+                  });
+                }
+              } catch (e) {
+                debugPrint('Error during navigation: $e');
+                _showToast('Navigation error occurred');
+              }
               return bookingId;
             }
-            
-            try {
-              if (kIsWeb) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => WebBookingConfirmationScreen(
-                      isComeFromBookingDetailConfirmation: false,
-                      bookingId: bookingId!,
-                      isPackage: false,
-                    ),
-                  ),
-                ).then((_) {
-                  // Reset state after successful navigation
-                  try {
-                    ref.read(bookingProvider.notifier).reset();
-                    ref.invalidate(fetchAllServiceBookingProvider);
-                    // Clear the cart after successful booking
-                    ref.read(cartProvider.notifier).clearCart();
-                    // Invalidate wallet balance if wallet was used
-                    if (useWallet) {
-                      ref.invalidate(walletBalanceProvider);
-                    }
-                  } catch (e) {
-                    debugPrint('Error resetting state after navigation: $e');
-                  }
-                }).catchError((error) {
-                  debugPrint('Navigation error: $error');
-                });
-              } else {
-                navigator.pushReplacement(
-                  MaterialPageRoute(
-                    builder: (context) => BookingConfirmedScreen(
-                      bookingId: bookingId!,
-                      isPackage: false,
-                    ),
-                  ),
-                ).then((_) {
-                  // Reset state after successful navigation
-                  try {
-                    ref.read(bookingProvider.notifier).reset();
-                    ref.invalidate(fetchAllServiceBookingProvider);
-                    // Clear the cart after successful booking
-                    ref.read(cartProvider.notifier).clearCart();
-                    // Invalidate wallet balance if wallet was used
-                    if (useWallet) {
-                      ref.invalidate(walletBalanceProvider);
-                    }
-                  } catch (e) {
-                    debugPrint('Error resetting state after navigation: $e');
-                  }
-                }).catchError((error) {
-                  debugPrint('Navigation error: $error');
-                });
-              }
-            } catch (e) {
-              debugPrint('Error during navigation: $e');
-              _showToast('Navigation error occurred');
-            }
-            return bookingId;
           }
         } else {
           // Single service booking - use existing addBookingApi
@@ -546,14 +571,14 @@ class TaskService {
 
           // final result = bookingResult.fold(
           //   (failure) {
-          //     _showToast('Booking failed: ${failure.message}');
-          //     return null;
+          //       _showToast('Booking failed: ${failure.message}');
+          //       return null;
           //   },
           //   (data) {
-          //     // Don't reset booking provider here - wait for payment success
-          //     bookingId = data['booking_id'];
-          //     razorpayOrderId = data['razorpay_order_id'];
-          //     return data;
+          //       // Don't reset booking provider here - wait for payment success
+          //       bookingId = data['booking_id'];
+          //       razorpayOrderId = data['razorpay_order_id'];
+          //       return data;
           //   },
           // );
         }
@@ -753,6 +778,42 @@ class TaskService {
     }
   }
 
+  // New method for updating price breakdown with packages
+  Future<void> updatePackagePriceBreakdown({
+    required int packageId,
+    int? optionId,
+    List<Map<String, dynamic>>? addons,
+  }) async {
+    try {
+      // For packages, we need to send the data in package format
+      final requestPayload = {
+        "service_id": packageId, // Use packageId as service_id for packages
+        "option_id": optionId,
+        "package_id": packageId,
+        "addons": addons ?? [],
+        "type": "PACKAGE"
+      };
+
+      print('Package pricing request payload: $requestPayload');
+
+      // Call the breakdown price provider with PACKAGE type
+      final breakdown = await ref.read(breakdownPriceProvider((
+        packageId.toString(),
+        addons ?? [],
+        optionId?.toString(),
+        "PACKAGE",
+        packageId.toString()
+      )).future);
+      
+      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+      return;
+    } catch (e) {
+      _showToast('Error updating package price breakdown: $e');
+      print('Error updating package price breakdown: $e');
+      return;
+    }
+  }
+
   // New method for updating price breakdown with multiple services
   Future<void> updateMultiServicePriceBreakdown({
     required int categoryId,
@@ -766,7 +827,76 @@ class TaskService {
         return;
       }
 
-      // Transform cart items to API format
+      // Check if this is a package booking
+      final isPackageBooking = cartItemsForCategory.any((item) => 
+          item.isPackageServiceBooking || item.packageId != null);
+      
+      if (isPackageBooking) {
+        // Handle package pricing
+        final packageItem = cartItemsForCategory.firstWhere(
+          (item) => item.isPackageServiceBooking || item.packageId != null,
+          orElse: () => cartItemsForCategory.first,
+        );
+        
+        final packageId = packageItem.packageId ?? packageItem.service.id ?? 0; // Fix null safety issue
+        final optionId = packageItem.questionOptionId;
+        
+        // Transform addons for package
+        final packageAddons = <Map<String, dynamic>>[];
+        for (final item in cartItemsForCategory) {
+          for (final addon in item.addons) {
+            final addonData = <String, dynamic>{
+              'id': addon.id,
+            };
+            
+            // Handle different addon types for packages
+            final addonType = addon.addonType;
+            if (addonType != null) {
+              switch (addonType) {
+                case AddonType.typeBased:
+                  if (addon.pricingDetails != null && addon.pricingDetails!.isNotEmpty) {
+                    final selectedDetail = addon.pricingDetails!.first;
+                    if (selectedDetail.optionId != null) {
+                      addonData['selected_type_id'] = selectedDetail.optionId;
+                    }
+                  }
+                  break;
+                case AddonType.countBased:
+                  final selection = item.addonSelections[addon.id];
+                  if (selection != null && selection['count'] != null) {
+                    addonData['count'] = selection['count'];
+                  }
+                  break;
+                case AddonType.multipleServices:
+                  if (addon.pricingDetails != null) {
+                    final selectedServices = addon.pricingDetails!
+                        .where((detail) => detail.serviceId != null)
+                        .map((detail) => {'service_id': detail.serviceId})
+                        .toList();
+                    if (selectedServices.isNotEmpty) {
+                      addonData['selected_services_under_addon'] = selectedServices;
+                    }
+                  }
+                  break;
+                default:
+                  break;
+              }
+            }
+            
+            packageAddons.add(addonData);
+          }
+        }
+        
+        // Call package pricing breakdown
+        await updatePackagePriceBreakdown(
+          packageId: packageId,
+          optionId: optionId,
+          addons: packageAddons,
+        );
+        return;
+      }
+
+      // Transform cart items to API format for regular services
       final apiData = ref.read(cartProvider.notifier).toApiFormat();
       print('API data for price breakdown: $apiData');
 

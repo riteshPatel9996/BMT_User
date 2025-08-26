@@ -83,6 +83,8 @@ abstract class TaskRepository {
     required int packageId,
     int? selectedServiceOptionId,
     required BreakDownPrice pricingBreakdown,
+    required bool payNow,
+    required bool useWallet,
   });
 
   Future<Either<Failure, List<BookingModel>>> fetchAllPackageBookings(int packageId);

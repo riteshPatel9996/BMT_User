@@ -162,12 +162,21 @@ class Item {
     discountAmount: (json["discount_amount"] as num?)?.toDouble(),
     isMembershipDiscount: json["is_membership_discount"],
     discountDescription: json["discount_description"],
-    referenceId: (json["reference_id"] as num?)?.toInt(),
-    batchId: json["batch_id"], // Can be null
+    referenceId: _parseInt(json["reference_id"]), // Handle both string and int
+    batchId: _parseInt(json["batch_id"]), // Handle both string and int
     paymentStatus: json["payment_status"],
     discountType: json["discount_type"],
-    bookingId: (json["booking_id"] as num?)?.toInt(),
+    bookingId: _parseInt(json["booking_id"]), // Handle both string and int
   );
+
+  // Helper method to parse int from string or int
+  static int? _parseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    if (value is num) return value.toInt();
+    return null;
+  }
 
   Map<String, dynamic> toJson() => {
     "name": name,

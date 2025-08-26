@@ -577,6 +577,8 @@ class TaskRepositoryImpl implements TaskRepository {
     required int packageId,
     int? selectedServiceOptionId,
     required BreakDownPrice pricingBreakdown,
+    required bool payNow,
+    required bool useWallet,
   }) async {
     try {
       final response = await httpService.post(
@@ -585,6 +587,8 @@ class TaskRepositoryImpl implements TaskRepository {
           'package_id': packageId,
           'selected_service_option_id': selectedServiceOptionId,
           'pricing_breakdown': pricingBreakdown.toJson(),
+          'pay_now': payNow,
+          'use_wallet': useWallet,
         },
       );
       return response.fold(

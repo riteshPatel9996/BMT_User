@@ -130,11 +130,15 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     }
 
     final firstItem = cartItems.first;
+    
+    // Check if this is a package booking
+    final isPackageBooking = firstItem.isPackageServiceBooking || firstItem.packageId != null;
+    
     final bookingId = await ref.read(taskServiceProvider).bookTask(
         categoryId: firstItem.categoryId,
         serviceId: firstItem.service.id,
         optionId: firstItem.questionOptionId,
-        isFromPackage: firstItem.isPackageServiceBooking,
+        isFromPackage: isPackageBooking, // Set based on package detection
         packageId: firstItem.packageId,
         packageBookingId: firstItem.packageBookingId,
         context: context,
@@ -161,6 +165,10 @@ class _YourTaskListState extends ConsumerState<CartPage> {
 
     // Get cart items
     final cartItems = ref.watch(cartProvider);
+    
+    // Check if this is a package booking
+    final isPackageBooking = cartItems.any((item) => 
+        item.isPackageServiceBooking || item.packageId != null);
 
     if (cartItems.isEmpty) {
       return Scaffold(
@@ -356,24 +364,36 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                           data: (user) => user?.membership != null,
                           loading: () => false,
                           error: (_, __) => false,
-                        ))
+                        )) ...[
                           const ClubCardTask(),
-                        verticalSpaceRegular,
-                        NoteTakeWidget(
-                          hasNote: hasNote,
-                          bookingData: bookingData,
-                        ),
-                        verticalSpaceRegular,
-                        Text(
-                          "Tasks often booked together",
-                          style: appTextTheme.bodyMedium?.copyWith(
-                              fontSize: 20, color: AppColors.primary),
-                        ),
-                        verticalSpaceRegular,
-                        const otherServicesList(),
-                        verticalSpaceRegular,
-                        const BookingConfirmationSection(),
-                        verticalSpaceRegular,
+                          verticalSpaceRegular,
+                        ],
+                        
+                        // Only show note widget for non-package bookings
+                        if (!isPackageBooking) ...[
+                          NoteTakeWidget(
+                            hasNote: hasNote,
+                            bookingData: bookingData,
+                          ),
+                          verticalSpaceRegular,
+                        ],
+                                              
+                          Text(
+                            "Tasks often booked together",
+                            style: appTextTheme.bodyMedium?.copyWith(
+                                fontSize: 20, color: AppColors.primary),
+                          ),
+                          verticalSpaceRegular,
+                          const otherServicesList(),
+                          verticalSpaceRegular,
+                        
+                        
+                        // Only show booking confirmation section for non-package bookings
+                        if (!isPackageBooking) ...[
+                          const BookingConfirmationSection(),
+                          verticalSpaceRegular,
+                        ],
+                        
                         const Divider(
                           color: AppColors.secondary,
                         ),
@@ -395,7 +415,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
               bookingData: bookingData,
               isLoadingNotifier: _isLoadingNotifier,
               handleBookTask: _handleBookTask,
-              isPackageServiceBooking: false,
+              isPackageServiceBooking: isPackageBooking, // Pass the detected package status
               payNow: _payNow,
               useWallet: _useWallet, // Pass the useWallet state
               onPayNowChanged: (value) {
