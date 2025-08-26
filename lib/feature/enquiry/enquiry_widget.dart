@@ -275,7 +275,11 @@ class _EnquiryWidget extends HookWidget {
               },
             );
           default:
-            return const SizedBox.shrink();
+            return const SizedBox(
+              child: Center(
+                child: Text('Enquiry form not found'),
+              ),
+            );
         }
       },
     );
