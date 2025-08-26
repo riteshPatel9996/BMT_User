@@ -118,26 +118,36 @@ class _FormHeaderContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       controller: scrollController,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          verticalSpaceSmall,
-          Text(
-            'Request a service',
-            style: appTextTheme.titleMedium
-                ?.copyWith(color: AppColors.secondary, fontSize: 22),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.of(context).size.height * 0.3,
           ),
-          verticalSpaceMoreThanRegular,
-          Text(
-            'Tell us more about the service that you would like',
-            style: appTextTheme.bodySmall?.copyWith(
-              color: AppColors.secondary,
-              fontSize: 12,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              verticalSpaceSmall,
+              Text(
+                'Request a service',
+                style: appTextTheme.titleMedium
+                    ?.copyWith(color: AppColors.secondary, fontSize: 22),
+              ),
+              verticalSpaceMoreThanRegular,
+              Text(
+                'Tell us more about the service that you would like',
+                style: appTextTheme.bodySmall?.copyWith(
+                  color: AppColors.secondary,
+                  fontSize: 12,
+                ),
+              ),
+              verticalSpaceMoreThanRegular,
+              child,
+            ],
           ),
-          verticalSpaceMoreThanRegular,
-          child,
-        ],
+        ),
       ),
     );
   }
