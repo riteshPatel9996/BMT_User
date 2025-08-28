@@ -3,6 +3,7 @@ import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/widgets/wallet_card.dart';
+import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,29 +18,59 @@ class WalletCardSectionWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final walletBalanceAsync = ref.watch(walletBalanceProvider);
+    final userDetailsAsync = ref.watch(userDetailsProvider);
 
     return Column(
       children: [
           Row(
             children: [
               Expanded(
-                child: WalletCard(
-                    onPressed: () {
-                      context.router.push(const BmtClubRoute());
-                    },
-                    startColor: const Color(0xff61007D),
-                    endColor: const Color(0xffB000E3),
-                    subtitle: "Savings ₹1,200",
-                    action: "Explore benefits",
-                    icon: Icons.chevron_right,
-                    isTrue: true,
-                    isPrice: false,
-                    isTitle: false),
+                child: userDetailsAsync.when(
+                  data: (userDetails) => WalletCard(
+                      onPressed: () {
+                        context.router.push(const BmtClubRoute());
+                      },
+                      startColor: const Color(0xff61007D),
+                      endColor: const Color(0xffB000E3),
+                      subtitle: "Savings ₹${userDetails?.totalClubMembershipSavings?.toString() ?? '0'}",
+                      action: "Explore benefits",
+                      icon: Icons.chevron_right,
+                      isTrue: true,
+                      isPrice: false,
+                      isTitle: false),
+                  loading: () => WalletCard(
+                      onPressed: () {
+                        context.router.push(const BmtClubRoute());
+                      },
+                      startColor: const Color(0xff61007D),
+                      endColor: const Color(0xffB000E3),
+                      subtitle: "Savings Loading...",
+                      action: "Explore benefits",
+                      icon: Icons.chevron_right,
+                      isTrue: true,
+                      isPrice: false,
+                      isTitle: false),
+                  error: (error, stackTrace) => WalletCard(
+                      onPressed: () {
+                        context.router.push(const BmtClubRoute());
+                      },
+                      startColor: const Color(0xff61007D),
+                      endColor: const Color(0xffB000E3),
+                      subtitle: "Savings ₹0",
+                      action: "Explore benefits",
+                      icon: Icons.chevron_right,
+                      isTrue: true,
+                      isPrice: false,
+                      isTitle: false),
+                ),
               ),
               horizontalSpaceSmall,
               Expanded(
                 child: walletBalanceAsync.when(
                   data: (wallet) => WalletCard(
+                      onPressed: () {
+                        context.router.push(const BmtClubWalletRoute());
+                      },
                       startColor: const Color(0xffFFBB00),
                       endColor: const Color(0xffFF9800),
                       title: "Your wallet balance",
@@ -78,16 +109,40 @@ class WalletCardSectionWidget extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: WalletCard(
-                  startColor: const Color(0xffF2F2F2),
-                  endColor: const Color(0xffF2F2F2),
-                  title: "Earned via referrals",
-                  subtitle: "₹0",
-                  action: "Start earning",
-                  icon: Icons.chevron_right,
-                  isTrue: false,
-                  isTitle: true,
-                  isPrice: false,
+                child: userDetailsAsync.when(
+                  data: (userDetails) => WalletCard(
+                    startColor: const Color(0xffF2F2F2),
+                    endColor: const Color(0xffF2F2F2),
+                    title: "Earned via referrals",
+                    subtitle: "₹${userDetails?.totalReferralEarnings?.toString() ?? '0'}",
+                    action: "Start earning",
+                    icon: Icons.chevron_right,
+                    isTrue: false,
+                    isTitle: true,
+                    isPrice: false,
+                  ),
+                  loading: () => WalletCard(
+                    startColor: const Color(0xffF2F2F2),
+                    endColor: const Color(0xffF2F2F2),
+                    title: "Earned via referrals",
+                    subtitle: "Loading...",
+                    action: "Start earning",
+                    icon: Icons.chevron_right,
+                    isTrue: false,
+                    isTitle: true,
+                    isPrice: false,
+                  ),
+                  error: (error, stackTrace) => WalletCard(
+                    startColor: const Color(0xffF2F2F2),
+                    endColor: const Color(0xffF2F2F2),
+                    title: "Earned via referrals",
+                    subtitle: "₹0",
+                    action: "Start earning",
+                    icon: Icons.chevron_right,
+                    isTrue: false,
+                    isTitle: true,
+                    isPrice: false,
+                  ),
                 ),
               ),
               horizontalSpaceSmall,

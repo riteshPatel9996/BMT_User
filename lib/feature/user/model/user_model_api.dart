@@ -10,6 +10,9 @@ class UserDetailsModel {
   final String? username;
   final String? profileUrl;
   final String? phoneNumber;
+  final int? totalReferralEarnings;
+  final int? totalClubMembershipSavings;
+  final int? totalEnterpriseMembershipSavings;
   final Membership? membership;
 
   UserDetailsModel({
@@ -22,6 +25,9 @@ class UserDetailsModel {
     this.username,
     this.profileUrl,
     this.phoneNumber,
+    this.totalReferralEarnings,
+    this.totalClubMembershipSavings,
+    this.totalEnterpriseMembershipSavings,
     this.membership,
   });
 
@@ -35,6 +41,9 @@ class UserDetailsModel {
     String? username,
     String? profileUrl,
     String? phoneNumber,
+    int? totalReferralEarnings,
+    int? totalClubMembershipSavings,
+    int? totalEnterpriseMembershipSavings,
     Membership? membership,
   }) =>
       UserDetailsModel(
@@ -47,6 +56,9 @@ class UserDetailsModel {
         username: username ?? this.username,
         profileUrl: profileUrl ?? this.profileUrl,
         phoneNumber: phoneNumber ?? this.phoneNumber,
+        totalReferralEarnings: totalReferralEarnings ?? this.totalReferralEarnings,
+        totalClubMembershipSavings: totalClubMembershipSavings ?? this.totalClubMembershipSavings,
+        totalEnterpriseMembershipSavings: totalEnterpriseMembershipSavings ?? this.totalEnterpriseMembershipSavings,
         membership: membership ?? this.membership,
       );
 
@@ -64,6 +76,9 @@ class UserDetailsModel {
     username: json["username"],
     profileUrl: json["profile_url"],
     phoneNumber: json["phone_number"],
+    totalReferralEarnings: json["total_referral_earnings"],
+    totalClubMembershipSavings: json["total_club_membership_savings"],
+    totalEnterpriseMembershipSavings: json["total_enterprise_membership_savings"],
     membership: json["membership"] == null
         ? null
         : Membership.fromJson(json["membership"]),
@@ -79,6 +94,9 @@ class UserDetailsModel {
     "username": username,
     "profile_url": profileUrl,
     "phone_number": phoneNumber,
+    "total_referral_earnings": totalReferralEarnings,
+    "total_club_membership_savings": totalClubMembershipSavings,
+    "total_enterprise_membership_savings": totalEnterpriseMembershipSavings,
     "membership": membership?.toJson(),
   };
 }

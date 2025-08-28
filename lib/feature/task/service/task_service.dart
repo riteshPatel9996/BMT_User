@@ -376,7 +376,6 @@ class TaskService {
           packageId: packageId,
           selectedServiceOptionId: optionId,
           pricingBreakdown: bookingData.priceBreakdown!,
-          payNow: payNow, // Pass payNow parameter
           useWallet: useWallet, // Pass useWallet parameter
         );
 
@@ -427,7 +426,6 @@ class TaskService {
               packageId: cartPackageId ?? 0, // Fix null safety issue
               selectedServiceOptionId: cartOptionId,
               pricingBreakdown: bookingData.priceBreakdown!,
-              payNow: payNow,
               useWallet: useWallet,
             );
 
@@ -535,7 +533,7 @@ class TaskService {
                     MaterialPageRoute(
                       builder: (context) => BookingConfirmedScreen(
                         bookingId: bookingId!,
-                        isPackage: true, // Set to true for packages
+                        isPackage: isFromPackage, // Set to true for packages
                       ),
                     ),
                   ).then((_) {

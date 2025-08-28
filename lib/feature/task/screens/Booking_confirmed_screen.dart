@@ -9,13 +9,14 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
-import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
+
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
+import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
 
 class BookingConfirmedScreen extends ConsumerStatefulWidget {
@@ -60,7 +61,7 @@ class _BookingConfirmationContentState
     final bookingConfirmDetails =
         ref.watch(getServiceBookingDetailsProvider(widget.bookingId ?? 0));
     final packageBookingConfirmDetails =
-        ref.watch(packageBookingConfirmedProvider(widget.bookingId ?? 0));
+        ref.watch(getPackageBookingDetailsProvider(widget.bookingId ?? 0));
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -69,10 +70,19 @@ class _BookingConfirmationContentState
               child: widget.isPackage
                   ? packageBookingConfirmDetails.when(
                       data: (details) {
+                        // Extract the package_booking data from the response
+                        final packageBookingData = details['package_booking'] as Map<String, dynamic>?;
+                        if (packageBookingData == null) {
+                          return const Center(
+                            child: Text('No package booking details found.'),
+                          );
+                        }
+                        // Create a UserPackage object from the API response
+                        final userPackage = UserPackage.fromJson(packageBookingData);
                         return bookingBody(
                             context: context,
                             isPackage: true,
-                            packageDetails: details);
+                            packageDetails: userPackage);
                       },
                       error: (er, st) => Text(er.toString()),
                       loading: () =>

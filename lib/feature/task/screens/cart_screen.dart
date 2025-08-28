@@ -25,9 +25,7 @@ import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/symmetric_padding.dart';
@@ -411,7 +409,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                 ),
               ),
             ),
-            PaymentButton(
+            BookTaskPaymentButton(
               bookingData: bookingData,
               isLoadingNotifier: _isLoadingNotifier,
               handleBookTask: _handleBookTask,
@@ -801,8 +799,8 @@ class TaskDetailsListtile extends ConsumerWidget {
   }
 }
 
-class PaymentButton extends StatelessWidget {
-  const PaymentButton(
+class BookTaskPaymentButton extends StatelessWidget {
+  const BookTaskPaymentButton(
       {super.key,
         required this.bookingData,
         required this.isLoadingNotifier,
@@ -859,49 +857,51 @@ class PaymentButton extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                // Custom Checkbox for Pay Later
-                                GestureDetector(
-                                  onTap: () {
-                                    onPayNowChanged(false); // Set to Pay Later
-                                  },
-                                  child: MouseRegion(
-                                    cursor: SystemMouseCursors.click,
-                                    child: Container(
-                                      width: 20,
-                                      height: 20,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(3),
-                                        border: Border.all(
+                            if (!isPackageServiceBooking) ...[
+                              Row(
+                                children: [
+                                  // Custom Checkbox for Pay Later
+                                  GestureDetector(
+                                    onTap: () {
+                                      onPayNowChanged(false); // Set to Pay Later
+                                    },
+                                    child: MouseRegion(
+                                      cursor: SystemMouseCursors.click,
+                                      child: Container(
+                                        width: 20,
+                                        height: 20,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(3),
+                                          border: Border.all(
+                                            color: !payNow
+                                                ? AppColors.primary
+                                                : Colors.grey[400]!,
+                                            width: 2,
+                                          ),
                                           color: !payNow
                                               ? AppColors.primary
-                                              : Colors.grey[400]!,
-                                          width: 2,
+                                              : Colors.white,
                                         ),
-                                        color: !payNow
-                                            ? AppColors.primary
-                                            : Colors.white,
+                                        child: !payNow
+                                            ? const Icon(
+                                          Icons.check,
+                                          size: 14,
+                                          color: Colors.white,
+                                        )
+                                            : null,
                                       ),
-                                      child: !payNow
-                                          ? const Icon(
-                                        Icons.check,
-                                        size: 14,
-                                        color: Colors.white,
-                                      )
-                                          : null,
                                     ),
                                   ),
-                                ),
-                                horizontalSpaceSmall,
-                                Text(
-                                  "Pay Later ",
-                                  style: appTextTheme.headlineSmall?.copyWith(
-                                      fontSize: 16, color: Colors.black),
-                                ),
-                              ],
-                            ),
-                            verticalSpaceSmall,
+                                  horizontalSpaceSmall,
+                                  Text(
+                                    "Pay Later ",
+                                    style: appTextTheme.headlineSmall?.copyWith(
+                                        fontSize: 16, color: Colors.black),
+                                  ),
+                                ],
+                              ),
+                              verticalSpaceSmall,
+                            ],
                             Row(
                               children: [
                                 // Custom Checkbox for Pay Now
@@ -949,7 +949,6 @@ class PaymentButton extends StatelessWidget {
                               verticalSpaceSmall,
                               Row(
                                 children: [
-                                  // Custom Checkbox for Use Wallet
                                   GestureDetector(
                                     onTap: () {
                                       onUseWalletChanged(!useWallet);
@@ -994,21 +993,6 @@ class PaymentButton extends StatelessWidget {
                         ),
                       ],
                     ),
-
-
-                    // Row(
-                    //   children: [
-                    //     Text("DBS Debit",
-                    //         style: appTextTheme.displaySmall?.copyWith(
-                    //             fontSize: 14, color: AppColors.secondary)),
-                    //     const Icon(
-                    //       Icons.keyboard_arrow_up,
-                    //     )
-                    //   ],
-                    // ),
-                    // Text("**** 3448",
-                    //     style: appTextTheme.displaySmall?.copyWith(
-                    //         fontSize: 14, color: AppColors.secondary))
                   ],
                 ),
               ],

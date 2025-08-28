@@ -13,5 +13,5 @@ class Config {
   
   // OneLink Configuration (Update these after setting up OneLink in dashboard)
   static const String oneLinkeBaseUrl = "https://bookmytask-referral.onelink.me"; // Use your actual subdomain from dashboard
-  static const String oneLinkTemplateId = "FV1D"; // ✅ Your actual Template ID from AppsFlyer dashboard
+  static const String oneLinkTemplateId = "FV1D";
 }
