@@ -5,10 +5,12 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/booking_otp_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/booking_details.dart';
+import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/payment_summary_page.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
@@ -127,7 +129,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
                         ),
                         const SizedBox(height: 16),
                         // Support Buttons in Wrap for Small Screens
-                        Wrap(
+                        const Wrap(
                           spacing: 8,
                           runSpacing: 8,
                           children: [
@@ -320,6 +322,48 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
             ),
           ),
         verticalSpaceMedium,
+        // Assigned Taskman Section
+        if (bookingData.taskman != null) _buildAssignedTaskmanCard(bookingData),
+        if (bookingData.taskman != null) verticalSpaceMedium,
+        InkWell(
+          onTap: () {
+            showDialog(
+              context: context,
+              builder: (context) => CommonWebModalSheet(
+                paddding: 10,
+                child: SizedBox(
+                  width: 500,
+                  height: 500,
+                  child: PaymentSummaryPage(
+                    bookingId: widget.bookingId,
+                  ),
+                ),
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "View Payment Summary",
+                  style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                ),
+                const Icon(
+                  Icons.arrow_forward_ios,
+                  color: Colors.white,
+                  size: 16,
+                ),
+              ],
+            ),
+          ),
+        ),
+        verticalSpaceRegular,
         const ClubCard(),
       ],
     );
@@ -327,6 +371,111 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
 
   bool _isBookingCancelled(String? status) {
     return status?.toLowerCase() == 'cancelled';
+  }
+
+  Widget _buildAssignedTaskmanCard(BookingDetailsModel bookingData) {
+    final taskman = bookingData.taskman!;
+    return Container(
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: AppColors.lightGreyColor.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Assigned Taskman",
+            style: appTextTheme.displayMedium?.copyWith(
+              color: AppColors.primary,
+            ),
+          ),
+          verticalSpaceMedium,
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.grey[300],
+                ),
+                clipBehavior: Clip.hardEdge,
+                child: Image.asset(
+                  AppPaths.profileImg,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              horizontalSpaceSmall,
+              // Taskman Details
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      taskman.name ?? '',
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(color: Colors.black),
+                    ),
+                    verticalSpaceSmall,
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.star,
+                          color: Color(0xffFF9800),
+                          size: 20,
+                        ),
+                        horizontalSpaceSuperTiny,
+                        Text(
+                          taskman.ratingAvg?.toStringAsFixed(1) ?? '4.8',
+                          style: appTextTheme.bodySmall?.copyWith(
+                            color: AppColors.secondary,
+                          ),
+                        ),
+                        horizontalSpaceRegular,
+                        SvgPicture.asset(SvgPaths.historyIcon,
+                            height: 20, width: 20, color: AppColors.thirdColor),
+                        horizontalSpaceTiny,
+                        Text(
+                          '${taskman.numberHoursCompleted ?? 450} hours',
+                          style: appTextTheme.bodySmall?.copyWith(
+                            color: AppColors.secondary,
+                          ),
+                        ),
+                        Spacer(),
+                        InkWell(
+                          onTap: () {
+                            // TODO: Implement taskman details modal
+                          },
+                          child: Row(
+                            children: [
+                              Text(
+                                "Know your taskman",
+                                style: appTextTheme.titleLarge?.copyWith(
+                                  color: AppColors.primary,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              horizontalSpaceLessThenRegular,
+                              const Icon(
+                                weight: 10,
+                                Icons.arrow_forward_ios,
+                                color: AppColors.primary,
+                                size: 12,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildRightSection(BookingDetailsModel bookingData) {
@@ -371,9 +520,9 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
 
   Widget _buildTaskDetailsCard(BookingDetailsModel bookingData) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: const Color(0xffF2F2F2),
+        color: AppColors.lightGreyColor.withOpacity(0.5),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -602,6 +751,16 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
         children: [
           Text("Booked for", style: appTextTheme.titleMedium),
           verticalSpaceMediumLarge,
+          _buildInfoRow(
+            icon: SvgPicture.asset(SvgPaths.person,
+                height: 24, width: 24, color: AppColors.thirdColor),
+            title: "Contact details",
+            content:
+                "${widget.bookingDetails.name ?? 'N/A'}  |  ${widget.bookingDetails.phone ?? ''}",
+          ),
+          verticalSpaceRegular,
+          const CommonDivider(),
+          verticalSpaceRegular,
           _buildInfoRow(
             icon: SvgPicture.asset(SvgPaths.locationOnn2,
                 height: 24, width: 24, color: AppColors.thirdColor),

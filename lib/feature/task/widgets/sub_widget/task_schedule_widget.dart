@@ -1232,7 +1232,7 @@ class _TaskScheduleWebContentState
 
       // Check availability with determined pincode and service IDs
       final availabilityParams = {
-        'pincode': pincode,
+        'pincode': "400050",
         'date': formattedDate,
         'service_ids': serviceIds,
         'timezone': 'Asia/Kolkata',

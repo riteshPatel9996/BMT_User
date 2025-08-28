@@ -44,8 +44,9 @@ class CommonBottomSheet extends StatelessWidget {
 }
 
 class CommonWebModalSheet extends StatelessWidget {
-  const CommonWebModalSheet({super.key, required this.child});
+  const CommonWebModalSheet({super.key, required this.child, this.paddding = 32});
   final Widget child;
+  final double paddding;
 
   @override
   Widget build(BuildContext context) {
@@ -65,8 +66,9 @@ class CommonWebModalSheet extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  padding:
-                      isMobile ? const EdgeInsets.all(8) : const EdgeInsets.all(32),
+                  padding: isMobile
+                      ? const EdgeInsets.all(8)
+                      : EdgeInsets.all(paddding),
                   child: child,
                 ),
                 Positioned(
