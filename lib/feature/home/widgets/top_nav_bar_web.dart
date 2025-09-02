@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/auth/widgets/username_web_model.dart';
 import 'package:bookmytask/feature/request_a_service/request_a_service_form.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -26,11 +27,17 @@ class TopNavBarWeb extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
       ),
-      padding:  EdgeInsets.symmetric(
-        horizontal:isMobile ? 20: isTablet ? 50: 121,
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile
+            ? 20
+            : isTablet
+                ? 50
+                : 121,
         vertical: 8,
       ),
-      child: isMobile ? _buildMobileLayout(context) : _buildWebLayout(context, isTablet),
+      child: isMobile
+          ? _buildMobileLayout(context)
+          : _buildWebLayout(context, isTablet),
     );
   }
 
@@ -51,28 +58,35 @@ class TopNavBarWeb extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final showCompactContact = constraints.maxWidth < 800;
-        final navWidth = constraints.maxWidth * (showCompactContact ? 0.7 : 0.6);
+        final navWidth =
+            constraints.maxWidth * (showCompactContact ? 0.7 : 0.6);
 
         return Row(
           children: [
             InkWell(
-              onTap: aboutUs == true ? () {
-                requestAService(context);
-              } : null,
+              onTap: aboutUs == true
+                  ? () {
+
+                      requestAService(context);
+                    }
+                  : null,
               child: SizedBox(
                 width: navWidth,
-                child:aboutUs==true ? Text("Request a Service",style:  appTextTheme.bodySmall?.copyWith(
-                  color: Colors.white,
-                  fontSize: isTablet ? 14 : 18,
-                ),): _buildNavigationSection(isTablet, context),
+                child: aboutUs == true
+                    ? Text(
+                        "Request a Service",
+                        style: appTextTheme.bodySmall?.copyWith(
+                          color: Colors.white,
+                          fontSize: isTablet ? 14 : 18,
+                        ),
+                      )
+                    : _buildNavigationSection(isTablet, context),
               ),
             ),
             if (isTablet) const Spacer(),
             if (!isTablet) const Spacer(),
             if (!isTablet)
-              showCompactContact
-                  ? _buildContactIcons()
-                  : _buildContactInfo()
+              showCompactContact ? _buildContactIcons() : _buildContactInfo()
             else
               _buildContactIcons(),
           ],
@@ -91,7 +105,9 @@ class TopNavBarWeb extends StatelessWidget {
 
     final navigationRow = Row(
       mainAxisSize: MainAxisSize.min,
-      children: navigationItems.map((text) => _buildTopNavLink(text, isTablet, context)).toList(),
+      children: navigationItems
+          .map((text) => _buildTopNavLink(text, isTablet, context))
+          .toList(),
     );
 
     return SingleChildScrollView(
@@ -157,6 +173,7 @@ class TopNavBarWeb extends StatelessWidget {
         color: Colors.white,
       ),
       onTap: () {
+
         // Show contact options dialog/bottom sheet
       },
     );
@@ -201,13 +218,15 @@ class TopNavBarWeb extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: menuItems.map((item) => ListTile(
-            title: Text(item),
-            onTap: () {
-              Navigator.pop(context);
-              // Handle navigation
-            },
-          )).toList(),
+          children: menuItems
+              .map((item) => ListTile(
+                    title: Text(item),
+                    onTap: () {
+                      Navigator.pop(context);
+                      // Handle navigation
+                    },
+                  ))
+              .toList(),
         ),
       ),
     );

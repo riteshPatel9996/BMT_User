@@ -22,7 +22,6 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
 import '../../interior/web_widgets/faq.dart';
 import '../../service/web_widgets/bmt_assurance.dart';
-import '../widgets/add_task.dart';
 import '../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {

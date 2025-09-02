@@ -80,7 +80,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
   Widget build(BuildContext context) {
     // final bookingConfirmDetails = ref.watch(bookingConfirmedProvider(widget.bookingId ?? 0));
 
-    final bookingConfirmDetails = ref.watch(getServiceBookingDetailsProvider(widget.bookingId));
+    final bookingConfirmDetails =
+        ref.watch(getServiceBookingDetailsProvider(widget.bookingId));
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
     final pendingAddonActions =
@@ -109,7 +110,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                   return RefreshIndicator(
                     onRefresh: () async {
                       // Invalidate the provider to refresh data
-                      ref.invalidate(getServiceBookingDetailsProvider(widget.bookingId));
+                      ref.invalidate(
+                          getServiceBookingDetailsProvider(widget.bookingId));
                     },
                     color: AppColors.primary,
                     child: SingleChildScrollView(
@@ -134,7 +136,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                 ),
                                 const Spacer(),
                                 Text(
-                                  AppUtils.formatStatus(data.status ?? "Booked"),
+                                  AppUtils.formatStatus(
+                                      data.status ?? "Booked"),
                                   style: appTextTheme.titleSmall?.copyWith(
                                     color: const Color(0xFF6A6A6A),
                                   ),
@@ -161,11 +164,13 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     return const SizedBox.shrink();
                                   },
                                   loading: () => const SizedBox.shrink(),
-                                  error: (error, stack) => const SizedBox.shrink(),
+                                  error: (error, stack) =>
+                                      const SizedBox.shrink(),
                                 ),
                                 verticalSpaceMedium,
                                 // Taskman Details Container
-                                TaskmanDetailsCard(taskman: data.taskman ?? Taskman()),
+                                TaskmanDetailsCard(
+                                    taskman: data.taskman ?? Taskman()),
                                 verticalSpaceMedium,
                                 const ClubCard(),
                                 verticalSpaceMedium,
@@ -180,10 +185,13 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     data: data,
                                     bookingId: widget.bookingId,
                                     onNoteUpdated: () {
-                                      ref.invalidate(getServiceBookingDetailsProvider(widget.bookingId));
+                                      ref.invalidate(
+                                          getServiceBookingDetailsProvider(
+                                              widget.bookingId));
                                     },
                                     onReschedule: () async {
-                                      await handleRescheduleTask(context, data, ref);
+                                      await handleRescheduleTask(
+                                          context, data, ref);
                                     },
                                   ),
                                 ),
@@ -206,21 +214,23 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => PaymentSummaryPage(
+                                        builder: (context) =>
+                                            PaymentSummaryPage(
                                           bookingId: widget.bookingId,
                                         ),
                                       ),
                                     );
                                   },
                                   child: Container(
-                                    padding:
-                                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 16),
                                     decoration: BoxDecoration(
                                       color: AppColors.primary,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text(
                                           "View Payment Summary",
@@ -242,13 +252,14 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                   children: [
                                     Text(
                                       'Cancellation & reschedule policy',
-                                      style: appTextTheme.titleSmall
-                                          ?.copyWith(color: const Color(0xff6A6A6A)),
+                                      style: appTextTheme.titleSmall?.copyWith(
+                                          color: const Color(0xff6A6A6A)),
                                     ),
                                     verticalSpaceRegular,
                                     Text(
                                       "You can cancel or reschedule for free if you do it more than 3 hours before the service or if a task man hasn't been assigned yet. If not, a fee will apply.",
-                                      style: appTextTheme.headlineSmall?.copyWith(
+                                      style:
+                                          appTextTheme.headlineSmall?.copyWith(
                                         color: const Color(0xFF6A6A6A),
                                       ),
                                     ),
@@ -260,37 +271,46 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                       ),
                                       child: Text(
                                         'Learn more',
-                                        style: appTextTheme.headlineSmall?.copyWith(
-                                            color: const Color(0xFF6A6A6A),
-                                            decoration: TextDecoration.underline),
+                                        style: appTextTheme.headlineSmall
+                                            ?.copyWith(
+                                                color: const Color(0xFF6A6A6A),
+                                                decoration:
+                                                    TextDecoration.underline),
                                       ),
                                     ),
                                     verticalSpaceMedium,
-                                    if (_isBookingCompleted(data.status) == false)
+                                    if (_isBookingCompleted(data.status) ==
+                                        false)
                                       OutlinedButton(
-                                        onPressed: _isBookingCancelled(data.status)
-                                            ? null
-                                            : () {
-                                                CancellationBottomSheet(
-                                                  context: context,
-                                                  bookingId: widget.bookingId,
-                                                  onReschedule: () async {
-                                                    await handleRescheduleTask(context, data, ref);
+                                        onPressed:
+                                            _isBookingCancelled(data.status)
+                                                ? null
+                                                : () {
+                                                    CancellationBottomSheet(
+                                                      context: context,
+                                                      bookingId:
+                                                          widget.bookingId,
+                                                      onReschedule: () async {
+                                                        await handleRescheduleTask(
+                                                            context, data, ref);
+                                                      },
+                                                    ).show();
                                                   },
-                                                ).show();
-                                              },
                                         style: OutlinedButton.styleFrom(
                                           foregroundColor: Colors.red,
-                                          side: const BorderSide(color: Colors.red),
+                                          side: const BorderSide(
+                                              color: Colors.red),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
                                           ),
                                         ),
                                         child: Text(
                                           _isBookingCancelled(data.status)
                                               ? 'Cancelled'
                                               : 'Cancel booking',
-                                          style: appTextTheme.displaySmall?.copyWith(
+                                          style: appTextTheme.displaySmall
+                                              ?.copyWith(
                                             color: const Color(0xffD70015),
                                           ),
                                         ),
@@ -482,7 +502,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
 
   Future<void> handleRescheduleTask(
       BuildContext context, BookingDetailsModel data, WidgetRef ref) async {
-    final currentScheduleTime = data.scheduleSlot != null 
+    final currentScheduleTime = data.scheduleSlot != null
         ? DateTime.parse(data.scheduleSlot!).toLocal()
         : null;
 
@@ -528,10 +548,10 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
         currentScheduleTime: currentScheduleTime,
       ),
     );
-    
+
     // Reset the booking provider
     ref.read(bookingProvider.notifier).reset();
-    
+
     // Only invalidate and refresh data if reschedule was successful
     if (result != null && result['rescheduled'] == true) {
       ref.invalidate(getServiceBookingDetailsProvider(widget.bookingId));
@@ -567,7 +587,7 @@ class AdditionalAddonsVerification extends ConsumerWidget {
           });
           return const SizedBox.shrink();
         }
-        
+
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
@@ -582,24 +602,26 @@ class AdditionalAddonsVerification extends ConsumerWidget {
               ),
               verticalSpaceMedium,
               InkWell(
-                onTap:  () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => PostAddonPaymentPage(
-                                      bookingId: bookingId,
-                                    )));
-                      },
+                onTap: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => PostAddonPaymentPage(
+                                bookingId: bookingId,
+                              )));
+                },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
                     child: Text(
-                           "View new added addons",
-                      style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                      "View new added addons",
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(color: Colors.white),
                     ),
                   ),
                 ),

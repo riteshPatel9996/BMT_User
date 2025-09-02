@@ -3,6 +3,9 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/auth/widgets/login_web_modal.dart';
+import 'package:bookmytask/feature/auth/widgets/otp_verification_web_modal.dart';
+import 'package:bookmytask/feature/auth/widgets/username_web_model.dart';
 import 'package:bookmytask/feature/task/widgets/cart_icon_with_count.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -180,7 +183,15 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
       splashColor: Colors.transparent,
       focusColor: Colors.transparent,
       hoverColor: Colors.transparent,
-      onTap: () {},
+      onTap: () {
+        // showDialog(
+        //     context: context, builder: (context) => const UsernameWebModal());
+        // showDialog(
+        // context: context, builder: (context) => const LoginWebModal());
+        // showDialog(
+        //     context: context,
+        //     builder: (context) => OtpVerificationWebModal(phoneNumber: ''));
+      },
       child: Text(
         'All Services',
         style: appTextTheme.displayMedium?.copyWith(
