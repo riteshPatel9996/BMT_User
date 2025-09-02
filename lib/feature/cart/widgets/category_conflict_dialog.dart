@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class CategoryConflictDialog extends ConsumerWidget {
   final String currentCategoryName;
@@ -38,6 +39,9 @@ class CategoryConflictDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDesktopView =
+    ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
     return AlertDialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -103,7 +107,7 @@ class CategoryConflictDialog extends ConsumerWidget {
             Navigator.of(context).pop(true);
           },
           style: ElevatedButton.styleFrom(
-            padding: EdgeInsets.symmetric(horizontal: 8),
+            padding: EdgeInsets.symmetric(horizontal:isDesktopView ? 16: 8,vertical: isDesktopView  ?16 :0),
             backgroundColor: AppColors.primary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),

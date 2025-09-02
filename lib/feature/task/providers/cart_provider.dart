@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

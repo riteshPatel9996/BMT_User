@@ -1,12 +1,10 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
-import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
-import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/service/screens/web_service_booking_page.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
 import 'package:bookmytask/feature/user/model/user_model_api.dart';
@@ -14,6 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+
+import '../../cart/addons/addon_screen.dart';
 
 final profileTaskServiceProvider = Provider.autoDispose<ProfileTaskService>((ref) {
   return ProfileTaskService(ref: ref);
@@ -303,7 +303,7 @@ class ProfileTaskService {
         builder: (context) => CommonWebModalSheet(
           child: IntrinsicWidth(
             child: IntrinsicHeight(
-              child: AddTaskModelSheet(
+              child: AddonScreenModelSheet(
                 service: service,
                 isYourTaskList: false,
                 categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
@@ -323,7 +323,7 @@ class ProfileTaskService {
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (context) => AddTaskModelSheet(
+        builder: (context) => AddonScreenModelSheet(
           service: service,
           isYourTaskList: false,
           categoryId: userPackage.package!.categoryIds?.isNotEmpty == true

@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/utility/app_utiles.dart';
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details_web.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indicator.dart';
@@ -7,12 +8,8 @@ import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_s
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
-import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
-import 'package:bookmytask/feature/task/widgets/add_task.dart';
-import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +17,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
+import '../../cart/addons/addon_screen.dart';
 import '../model/rating_model.dart';
 
 class PlanBookingCard extends ConsumerStatefulWidget {
@@ -383,7 +381,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 builder: (context) => CommonWebModalSheet(
                   child: IntrinsicWidth(
                     child: IntrinsicHeight(
-                      child: AddTaskWebModelSheet(
+                      child: AddonScreenModelSheet(
                         service: service,
                         isYourTaskList: false,
                         categoryId: widget.planBooking.package!.categoryIds
@@ -406,7 +404,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (context) => AddTaskModelSheet(
+                builder: (context) => AddonScreenModelSheet(
                   service: service,
                   isYourTaskList: false,
                   categoryId:

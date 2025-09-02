@@ -1,9 +1,9 @@
 import 'dart:developer';
 import 'dart:convert'; // Added for json.decode
 import 'package:bookmytask/core/utility/app_utiles.dart';
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:bookmytask/feature/profile/model/post_booking_addons_pricing_model.dart';
 import 'package:bookmytask/feature/profile/model/reschedule_booking_model.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
@@ -243,24 +243,6 @@ class TaskRepositoryImpl implements TaskRepository {
           .toList();
 
       return Right(steps);
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<AddOnModel>>> fetchAddons(
-      int serviceId, String userId) async {
-    try {
-      final response = await supabaseDatabase
-          .rpc('get_addons', params: {'_user_id': userId})
-          .eq('service_id', serviceId)
-          .select()
-          .order('created_at', ascending: false);
-
-      final addOns =
-          response.map<AddOnModel>((e) => AddOnModel.fromMap(e)).toList();
-      return Right(addOns);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
@@ -1146,43 +1128,6 @@ class TaskRepositoryImpl implements TaskRepository {
         return null;
       }
     });
-  }
-  //api for getting addons
-  @override
-  Future<Either<Failure, List<AddOnModel>>> getAddonsApi({
-    required int serviceId,
-  }) async {
-    try {
-      final response = await httpService.post(
-        url: '/get_addons',
-        data: {
-          'service_id': serviceId,
-        },
-      );
-
-      return response.fold(
-            (failure) {
-          debugPrint('API Error: ${failure.message}');
-          return Left(failure);
-        },
-            (success) {
-          debugPrint('API Response Data: ${success.data}');
-          if (success.data != null) {
-            // Adjust the key based on your actual API response structure
-            final List<dynamic> dataList = success.data['addons'] ?? [];
-            debugPrint('Parsed addons count: ${dataList.length}');
-
-            final addons = dataList.map((item) => AddOnModel.fromMap(item as Map<String, dynamic>)).toList();
-
-            return Right(addons);
-          } else {
-            return const Left(Failure('No data received from API', 500));
-          }
-        },
-      );
-    } catch (e) {
-      return Left(Failure('Exception occurred while fetching addons: $e', 500));
-    }
   }
 
   @override

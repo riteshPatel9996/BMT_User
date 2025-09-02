@@ -5,23 +5,16 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
-import 'package:bookmytask/feature/task/providers/fetch_addons_provider.dart';
-import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
-import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
-import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/task/widgets/club_card_task.dart';
 import 'package:bookmytask/feature/task/widgets/service_agrement.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
-import 'package:bookmytask/feature/task/widgets/selected_addons_display.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:bookmytask/feature/user/model/user_model_api.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -34,7 +27,6 @@ import '../../../core/widgets/dotted_line_painter_widget.dart';
 import '../../home/widgets/task_card.dart';
 import '../../task/screens/cart_screen.dart';
 import 'billing_section_web_widget.dart';
-import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
 
 class ServiceBookingBody extends ConsumerStatefulWidget {
   const ServiceBookingBody(

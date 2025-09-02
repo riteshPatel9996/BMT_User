@@ -1,8 +1,8 @@
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
-import '../models/addons_model.dart';
 import '../providers/booking_notifier.dart';
 
 class SelectedAddonsDisplay extends ConsumerWidget {

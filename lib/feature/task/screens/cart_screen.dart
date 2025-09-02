@@ -5,19 +5,18 @@ import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
-import 'package:bookmytask/feature/payment/screen/paymentScreen.dart';
+import 'package:bookmytask/feature/cart/addons/addon_screen.dart';
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
+import 'package:bookmytask/feature/cart/addons/provider/addon_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/service/screens/web_service_booking_page.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
-import 'package:bookmytask/feature/task/providers/fetch_addons_provider.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
-import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:bookmytask/feature/task/widgets/booking_confimation_section.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/task/widgets/club_card_task.dart';
@@ -31,7 +30,6 @@ import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
-import '../widgets/add_task.dart';
 import '../widgets/billing_section_widget.dart';
 import '../widgets/selected_addons_display.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -710,7 +708,7 @@ class TaskDetailsListtile extends ConsumerWidget {
                                 builder: (context) => CommonWebModalSheet(
                                   child: IntrinsicWidth(
                                     child: IntrinsicHeight(
-                                      child: AddTaskWebModelSheet(
+                                      child: AddonScreenModelSheet(
                                         service: service,
                                         isYourTaskList: true,
                                         currentAddons: currentAddons,
@@ -734,7 +732,7 @@ class TaskDetailsListtile extends ConsumerWidget {
                                 context: context,
                                 isScrollControlled: true,
                                 backgroundColor: Colors.transparent,
-                                builder: (context) => AddTaskModelSheet(
+                                builder: (context) => AddonScreenModelSheet(
                                   service: service,
                                   isYourTaskList: true,
                                   currentAddons: currentAddons,

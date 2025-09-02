@@ -1,4 +1,4 @@
-import 'package:bookmytask/feature/task/models/addons_model.dart';
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 
 class CartItem {

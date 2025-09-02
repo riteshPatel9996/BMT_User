@@ -2,7 +2,6 @@ import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/core/provider/supabase_database_provider.dart';
 import 'package:bookmytask/core/services/http/http_service_provider.dart';
 import 'package:bookmytask/feature/profile/model/cancel_boking_model.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
@@ -53,7 +52,7 @@ abstract class TaskRepository {
   Future<Either<Failure, List<ServiceProcedureStepModel>>> fetchProcedureSteps(
       int serviceId);
 
-  Future<Either<Failure, List<AddOnModel>>> fetchAddons(int serviceId,String userId);
+  // Future<Either<Failure, List<AddOnModel>>> fetchAddons(int serviceId,String userId);
   Future<Either<Failure, BookingModel>> fetchBookingById(int bookingId);
   Future<Either<Failure, UserPackage>> fetchPackageBookingById(int bookingId);
   Future<Either<Failure, List<FaqModel>>> fetchFAQById(int serviceId);
@@ -143,10 +142,6 @@ abstract class TaskRepository {
   });
 
   Stream<Map<String, dynamic>?> streamAddonsStatus(int bookingId);
-
-  Future<Either<Failure, List<AddOnModel>>> getAddonsApi({
-    required int serviceId,
-  });
 
   Future<Either<Failure, SlotAvailabilityResponse>> getTaskmanAvailability({
     required String pincode,

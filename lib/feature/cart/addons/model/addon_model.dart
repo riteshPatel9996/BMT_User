@@ -1,90 +1,5 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
-import 'package:bookmytask/feature/task/models/service_model.dart';
-
-class PricingDetail {
-  final double? price;
-  final String? unitLabel;
-  final int? questionOptionId;
-  final String? optionName;
-  final int? optionId;
-  final double? preBookingFinalPrice;
-  final double? finalPrice;
-  final String? discountType;
-  final double? discountValue;
-  final int? serviceId;
-  final String? serviceName;
-
-  PricingDetail({
-    this.price,
-    this.unitLabel,
-    this.questionOptionId,
-    this.optionName,
-    this.optionId,
-    this.preBookingFinalPrice,
-    this.finalPrice,
-    this.discountType,
-    this.discountValue,
-    this.serviceId,
-    this.serviceName,
-  });
-
-  factory PricingDetail.fromJson(Map<String, dynamic> json) {
-    return PricingDetail(
-      price: (json['price'] as num?)?.toDouble(),
-      unitLabel: json['unit_label'] as String?,
-      questionOptionId: json['question_option_id'] as int?,
-      optionName: json['option_name'] as String?,
-      optionId: json['option_id'] as int?,
-      preBookingFinalPrice: (json['pre_booking_final_price'] as num?)?.toDouble(),
-      finalPrice: (json['final_price'] as num?)?.toDouble(),
-      discountType: json['discount_type'] as String?,
-      discountValue: (json['discount_value'] as num?)?.toDouble(),
-      serviceId: json['service_id'] as int?,
-      serviceName: json['service_name'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'price': price,
-      'unit_label': unitLabel,
-      'question_option_id': questionOptionId,
-      'option_name': optionName,
-      'option_id': optionId,
-      'pre_booking_final_price': preBookingFinalPrice,
-      'final_price': finalPrice,
-      'discount_type': discountType,
-      'discount_value': discountValue,
-      'service_id': serviceId,
-      'service_name': serviceName,
-    };
-  }
-}
-
-class LinkedService {
-  final int? serviceId;
-  final String? serviceName;
-
-  LinkedService({
-    this.serviceId,
-    this.serviceName,
-  });
-
-  factory LinkedService.fromJson(Map<String, dynamic> json) {
-    return LinkedService(
-      serviceId: json['service_id'] as int?,
-      serviceName: json['service_name'] as String?,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'service_id': serviceId,
-      'service_name': serviceName,
-    };
-  }
-}
 
 class AddOnModel {
   int? id;
@@ -113,20 +28,16 @@ class AddOnModel {
     this.membershipName,
   });
 
-  // Get the membership type enum from the string value
   MembershipType? get membershipType =>
       MembershipTypeExtension.fromLabel(membershipName);
 
-  // Set the membership name from the enum
   void setMembershipType(MembershipType type) {
     membershipName = type.label;
   }
 
-  // Get addon type enum from pricing model
   AddonType? get addonType => AddonTypeExtension.fromPricingModel(pricingModel);
 
-  // Get the first pricing detail (for backward compatibility)
-  PricingDetail? get firstPricingDetail => 
+  PricingDetail? get firstPricingDetail =>
       pricingDetails?.isNotEmpty == true ? pricingDetails!.first : null;
 
   // Get price from first pricing detail
@@ -198,11 +109,11 @@ class AddOnModel {
       pricingModel: map['pricing_model'] as String?,
       pricingDetails: map['pricing_details'] != null
           ? List<PricingDetail>.from(
-              (map['pricing_details'] as List).map((x) => PricingDetail.fromJson(x)))
+          (map['pricing_details'] as List).map((x) => PricingDetail.fromJson(x)))
           : null,
       linkedServices: map['linked_services'] != null
           ? List<LinkedService>.from(
-              (map['linked_services'] as List).map((x) => LinkedService.fromJson(x)))
+          (map['linked_services'] as List).map((x) => LinkedService.fromJson(x)))
           : null,
       membershipName: map['membership_name'] as String?,
     );
@@ -326,5 +237,89 @@ extension AddonTypeExtension on AddonType {
       default:
         return null;
     }
+  }
+}
+
+class PricingDetail {
+  final double? price;
+  final String? unitLabel;
+  final int? questionOptionId;
+  final String? optionName;
+  final int? optionId;
+  final double? preBookingFinalPrice;
+  final double? finalPrice;
+  final String? discountType;
+  final double? discountValue;
+  final int? serviceId;
+  final String? serviceName;
+
+  PricingDetail({
+    this.price,
+    this.unitLabel,
+    this.questionOptionId,
+    this.optionName,
+    this.optionId,
+    this.preBookingFinalPrice,
+    this.finalPrice,
+    this.discountType,
+    this.discountValue,
+    this.serviceId,
+    this.serviceName,
+  });
+
+  factory PricingDetail.fromJson(Map<String, dynamic> json) {
+    return PricingDetail(
+      price: (json['price'] as num?)?.toDouble(),
+      unitLabel: json['unit_label'] as String?,
+      questionOptionId: json['question_option_id'] as int?,
+      optionName: json['option_name'] as String?,
+      optionId: json['option_id'] as int?,
+      preBookingFinalPrice: (json['pre_booking_final_price'] as num?)?.toDouble(),
+      finalPrice: (json['final_price'] as num?)?.toDouble(),
+      discountType: json['discount_type'] as String?,
+      discountValue: (json['discount_value'] as num?)?.toDouble(),
+      serviceId: json['service_id'] as int?,
+      serviceName: json['service_name'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'price': price,
+      'unit_label': unitLabel,
+      'question_option_id': questionOptionId,
+      'option_name': optionName,
+      'option_id': optionId,
+      'pre_booking_final_price': preBookingFinalPrice,
+      'final_price': finalPrice,
+      'discount_type': discountType,
+      'discount_value': discountValue,
+      'service_id': serviceId,
+      'service_name': serviceName,
+    };
+  }
+}
+
+class LinkedService {
+  final int? serviceId;
+  final String? serviceName;
+
+  LinkedService({
+    this.serviceId,
+    this.serviceName,
+  });
+
+  factory LinkedService.fromJson(Map<String, dynamic> json) {
+    return LinkedService(
+      serviceId: json['service_id'] as int?,
+      serviceName: json['service_name'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'service_id': serviceId,
+      'service_name': serviceName,
+    };
   }
 }
