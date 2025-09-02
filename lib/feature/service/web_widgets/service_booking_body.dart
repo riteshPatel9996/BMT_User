@@ -20,6 +20,7 @@ import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_wid
 import 'package:bookmytask/feature/task/widgets/selected_addons_display.dart';
 import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:bookmytask/feature/user/model/user_model_api.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +46,8 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
       this.packageId,
       required this.canEditAddons,
       this.packageBookingId,
-      required this.isPackageServiceBooking});
+      required this.isPackageServiceBooking,
+      required this.userData});
   final ServiceModel service;
   final int categoryId;
   final int? optionId;
@@ -54,6 +56,7 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
   final bool canEditAddons;
   final int? packageBookingId;
   final bool isPackageServiceBooking;
+  final UserDetailsModel userData;
 
   @override
   ConsumerState<ServiceBookingBody> createState() => _ServiceBookingBodyState();
@@ -269,11 +272,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                 ),
               ],
               // Only show ClubCardTask if user doesn't have membership
-              if (!ref.watch(userDetailsProvider).when(
-                data: (user) => user?.membership != null,
-                loading: () => false,
-                error: (_, __) => false,
-              ))
+              if (widget.userData.membership == null)
                 const Padding(
                   padding: EdgeInsets.all(16),
                   child: ClubCardTask(),

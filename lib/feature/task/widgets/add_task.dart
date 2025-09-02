@@ -895,25 +895,23 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
 
   // Transform selected addons into the new format for API
   List<Map<String, dynamic>> _transformSelectedAddons() {
-    
     List<Map<String, dynamic>> transformedAddons = [];
-    
+
     for (final addon in tempSelectedAddons) {
-      
       final addonType = addon.addonType;
       final selection = addonSelections[addon.id];
-      
+
       Map<String, dynamic> addonData = {
         "id": addon.id,
       };
-      
+
       bool shouldSkipDefaultAdd = false;
-      
+
       switch (addonType) {
         case AddonType.direct:
           // For direct pricing, just send the addon id
           break;
-          
+
         case AddonType.typeBased:
           // For type-based, send the selected option_id
           if (selection != null && selection['selectedOptionId'] != null) {
@@ -928,12 +926,15 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
             }
           }
           break;
-          
+
         case AddonType.optionBased:
           // For option-based, send the question_option_id
-          if (addon.pricingDetails != null && addon.pricingDetails!.isNotEmpty) {
+          if (addon.pricingDetails != null &&
+              addon.pricingDetails!.isNotEmpty) {
             final pricingDetail = addon.pricingDetails!.firstWhere(
-              (detail) => detail.questionOptionId != null && detail.questionOptionId == widget.optionId,
+              (detail) =>
+                  detail.questionOptionId != null &&
+                  detail.questionOptionId == widget.optionId,
               orElse: () => PricingDetail(),
             );
             if (pricingDetail.questionOptionId != null) {
@@ -941,18 +942,19 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
             }
           }
           break;
-          
+
         case AddonType.countBased:
           // For count-based, send the count
           if (selection != null && selection['count'] != null) {
             addonData["count"] = selection['count'];
           }
           break;
-          
+
         case AddonType.multipleServices:
           // For multiple services, create separate entries for each selected service
           if (selection != null && selection['selectedServiceIds'] != null) {
-            final selectedServiceIds = selection['selectedServiceIds'] as List<int>;
+            final selectedServiceIds =
+                selection['selectedServiceIds'] as List<int>;
             if (selectedServiceIds.isNotEmpty) {
               // Create separate entry for each selected service
               for (final serviceId in selectedServiceIds) {
@@ -967,31 +969,52 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
             }
           }
           break;
-          
+
         default:
           // For unknown types, just send the addon id
           break;
       }
-      
+
       if (!shouldSkipDefaultAdd) {
         transformedAddons.add(addonData);
       }
     }
-    
+
     return transformedAddons;
   }
 
-  // Show dialog when trying to add service from different category
+  // Show dialog when trying to add service from different category or handle package-service conflicts
   Future<bool> _showCategoryConflictDialog() async {
     final cartNotifier = ref.read(cartProvider.notifier);
+    final currentCart = ref.read(cartProvider);
     final currentCategoryName = cartNotifier.getCartCategoryName();
     final newCategoryName = cartNotifier.getCategoryNameById(widget.categoryId);
-    
+
+    // Check for package-service conflict
+    String? conflictType;
+    if (currentCart.isNotEmpty) {
+      final isNewItemPackage = widget.service?.type == "PACKAGE" ||
+          widget.packageId != null ||
+          widget.isPackageServiceBooking;
+      final hasPackagesInCart =
+          currentCart.any((item) => cartNotifier.isPackageItem(item));
+      final hasServicesInCart =
+          currentCart.any((item) => !cartNotifier.isPackageItem(item));
+
+      if (isNewItemPackage && hasServicesInCart) {
+        conflictType = 'service_package_conflict';
+      } else if (!isNewItemPackage && hasPackagesInCart) {
+        conflictType = 'package_service_conflict';
+      }
+    }
+
     return await CategoryConflictDialog.show(
-      context,
-      currentCategoryName: currentCategoryName ?? 'Unknown Category',
-      newCategoryName: newCategoryName ?? 'Unknown Category',
-    ) ?? false;
+          context,
+          currentCategoryName: currentCategoryName ?? 'Unknown Category',
+          newCategoryName: newCategoryName ?? 'Unknown Category',
+          conflictType: conflictType,
+        ) ??
+        false;
   }
 
   // Handle button action for both confirm and add task modes
@@ -1019,19 +1042,37 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
           categoryId: widget.categoryId,
         );
 
-        // Check for category conflict
+        // Check for category conflict and package-service conflict
         final cartNotifier = ref.read(cartProvider.notifier);
-        
-        if (cartNotifier.hasDifferentCategory(widget.categoryId)) {
-          // Show dialog for category conflict
+        final currentCart = ref.read(cartProvider);
+
+        // Check for conflicts (category or package-service)
+        bool hasConflict = false;
+        if (currentCart.isNotEmpty) {
+          final isNewItemPackage = widget.service?.type == "PACKAGE" ||
+              widget.packageId != null ||
+              widget.isPackageServiceBooking;
+          final hasPackagesInCart =
+              currentCart.any((item) => cartNotifier.isPackageItem(item));
+          final hasServicesInCart =
+              currentCart.any((item) => !cartNotifier.isPackageItem(item));
+
+          // Check for package-service conflict or category conflict
+          hasConflict = (isNewItemPackage && hasServicesInCart) ||
+              (!isNewItemPackage && hasPackagesInCart) ||
+              cartNotifier.hasDifferentCategory(widget.categoryId);
+        }
+
+        if (hasConflict) {
+          // Show dialog for conflict
           final shouldReplace = await _showCategoryConflictDialog();
-          
+
           if (!shouldReplace) {
             // User cancelled, don't add to cart
             _isLoadingNotifier.value = false;
             return;
           }
-          
+
           // User chose to replace, clear cart and add new item
           cartNotifier.replaceCartWithItem(cartItem);
         } else {
@@ -1041,11 +1082,11 @@ class _AddTaskDetailsState extends ConsumerState<AddTaskDetails> {
 
         // Show success message and close modal
         _isLoadingNotifier.value = false;
-        
+
         if (!mounted) return;
         // Close the modal
         Navigator.pop(context);
-        
+
         // Automatically navigate to cart
         ref.read(taskServiceProvider).navigateToCart(context);
       }
@@ -1212,7 +1253,7 @@ class AddOnsListTile extends StatelessWidget {
                             color: membershipType == MembershipType.general &&
                                         isSelected ||
                                     addon.preBookingFinalPrice?.toInt() == 0
-                                ?  Colors.white
+                                ? Colors.white
                                 : Colors.white,
                           ),
                         ),

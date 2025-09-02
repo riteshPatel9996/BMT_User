@@ -6,7 +6,8 @@ import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final cartProvider = NotifierProvider<CartNotifier, List<CartItem>>(() => CartNotifier());
+final cartProvider =
+    NotifierProvider<CartNotifier, List<CartItem>>(() => CartNotifier());
 
 class CartNotifier extends Notifier<List<CartItem>> {
   static const String _cartKey = 'cart_items';
@@ -21,17 +22,16 @@ class CartNotifier extends Notifier<List<CartItem>> {
       final prefs = ref.read(prefsProvider);
       final cartJson = prefs.getString(_cartKey);
       if (cartJson != null) {
-        
         final List<dynamic> cartList = json.decode(cartJson);
         final cartItems = cartList.map((item) {
           final serviceMap = item['service'] as Map<String, dynamic>;
           final service = ServiceModel.fromJson(serviceMap);
           final categoryId = item['category_id'];
-          
+
           final cartItem = CartItem.fromMap(item, service);
           return cartItem;
         }).toList();
-        
+
         return cartItems;
       }
     } catch (e) {
@@ -43,15 +43,17 @@ class CartNotifier extends Notifier<List<CartItem>> {
   void _saveCartToPrefs(List<CartItem> cart) {
     try {
       final prefs = ref.read(prefsProvider);
-      final cartJson = json.encode(cart.map((item) => {
-        'service': item.service.toJson(),
-        'question_option_id': item.questionOptionId,
-        'addons': item.addons.map((addon) => addon.toMap()).toList(),
-        'package_id': item.packageId,
-        'package_booking_id': item.packageBookingId,
-        'is_package_service_booking': item.isPackageServiceBooking,
-        'category_id': item.categoryId,
-      }).toList());
+      final cartJson = json.encode(cart
+          .map((item) => {
+                'service': item.service.toJson(),
+                'question_option_id': item.questionOptionId,
+                'addons': item.addons.map((addon) => addon.toMap()).toList(),
+                'package_id': item.packageId,
+                'package_booking_id': item.packageBookingId,
+                'is_package_service_booking': item.isPackageServiceBooking,
+                'category_id': item.categoryId,
+              })
+          .toList());
       prefs.setString(_cartKey, cartJson);
     } catch (e) {
       print('Error saving cart to prefs: $e');
@@ -60,12 +62,33 @@ class CartNotifier extends Notifier<List<CartItem>> {
 
   void addToCart(CartItem item) {
     final currentCart = List<CartItem>.from(state);
-    
+
+    // Check if the new item is a package
+    final isNewItemPackage = _isPackageItem(item);
+
+    // Check if cart already has packages or services
+    if (currentCart.isNotEmpty) {
+      final hasPackagesInCart =
+          currentCart.any((cartItem) => _isPackageItem(cartItem));
+      final hasServicesInCart =
+          currentCart.any((cartItem) => !_isPackageItem(cartItem));
+
+      // If adding a package and cart has services, remove all services
+      if (isNewItemPackage && hasServicesInCart) {
+        currentCart.removeWhere((cartItem) => !_isPackageItem(cartItem));
+      }
+
+      // If adding a service and cart has packages, remove all packages
+      if (!isNewItemPackage && hasPackagesInCart) {
+        currentCart.removeWhere((cartItem) => _isPackageItem(cartItem));
+      }
+    }
+
     // Check if item already exists (same service and question option)
-    final existingIndex = currentCart.indexWhere((cartItem) => 
-        cartItem.service.id == item.service.id && 
+    final existingIndex = currentCart.indexWhere((cartItem) =>
+        cartItem.service.id == item.service.id &&
         cartItem.questionOptionId == item.questionOptionId);
-    
+
     if (existingIndex >= 0) {
       // Update existing item
       currentCart[existingIndex] = item;
@@ -73,27 +96,27 @@ class CartNotifier extends Notifier<List<CartItem>> {
       // Add new item
       currentCart.add(item);
     }
-    
+
     state = currentCart;
     _saveCartToPrefs(currentCart);
   }
 
   void removeFromCart(CartItem item) {
     final currentCart = List<CartItem>.from(state);
-    currentCart.removeWhere((cartItem) => 
-        cartItem.service.id == item.service.id && 
+    currentCart.removeWhere((cartItem) =>
+        cartItem.service.id == item.service.id &&
         cartItem.questionOptionId == item.questionOptionId);
-    
+
     state = currentCart;
     _saveCartToPrefs(currentCart);
   }
 
   void removeFromCartByServiceId(int serviceId, int? questionOptionId) {
     final currentCart = List<CartItem>.from(state);
-    currentCart.removeWhere((cartItem) => 
-        cartItem.service.id == serviceId && 
+    currentCart.removeWhere((cartItem) =>
+        cartItem.service.id == serviceId &&
         cartItem.questionOptionId == questionOptionId);
-    
+
     state = currentCart;
     _saveCartToPrefs(currentCart);
   }
@@ -105,10 +128,10 @@ class CartNotifier extends Notifier<List<CartItem>> {
 
   void updateCartItem(CartItem item) {
     final currentCart = List<CartItem>.from(state);
-    final index = currentCart.indexWhere((cartItem) => 
-        cartItem.service.id == item.service.id && 
+    final index = currentCart.indexWhere((cartItem) =>
+        cartItem.service.id == item.service.id &&
         cartItem.questionOptionId == item.questionOptionId);
-    
+
     if (index >= 0) {
       currentCart[index] = item;
       state = currentCart;
@@ -117,15 +140,15 @@ class CartNotifier extends Notifier<List<CartItem>> {
   }
 
   bool isInCart(int serviceId, int? questionOptionId) {
-    return state.any((item) => 
-        item.service.id == serviceId && 
+    return state.any((item) =>
+        item.service.id == serviceId &&
         item.questionOptionId == questionOptionId);
   }
 
   CartItem? getCartItem(int serviceId, int? questionOptionId) {
     try {
-      return state.firstWhere((item) => 
-          item.service.id == serviceId && 
+      return state.firstWhere((item) =>
+          item.service.id == serviceId &&
           item.questionOptionId == questionOptionId);
     } catch (e) {
       return null;
@@ -143,9 +166,9 @@ class CartNotifier extends Notifier<List<CartItem>> {
   // Check if cart has items from a different category
   bool hasDifferentCategory(int categoryId) {
     if (state.isEmpty) return false;
-    
+
     final hasDifferent = state.any((item) => item.categoryId != categoryId);
-    
+
     return hasDifferent;
   }
 
@@ -158,7 +181,7 @@ class CartNotifier extends Notifier<List<CartItem>> {
   // Get category name for display in dialog
   String? getCartCategoryName() {
     if (state.isEmpty) return null;
-    
+
     try {
       final categories = ref.read(categoriesProvider).value;
       if (categories != null) {
@@ -171,7 +194,7 @@ class CartNotifier extends Notifier<List<CartItem>> {
     } catch (e) {
       print('Error getting category name: $e');
     }
-    
+
     // Fallback to category ID if name not found
     return "Category ${state.first.categoryId}";
   }
@@ -190,7 +213,7 @@ class CartNotifier extends Notifier<List<CartItem>> {
     } catch (e) {
       print('Error getting category name by ID: $e');
     }
-    
+
     // Fallback to category ID if name not found
     return "Category $categoryId";
   }
@@ -201,22 +224,34 @@ class CartNotifier extends Notifier<List<CartItem>> {
     _saveCartToPrefs([item]);
   }
 
+  // Helper method to determine if a cart item is a package
+  bool _isPackageItem(CartItem item) {
+    return item.service.type == "PACKAGE" ||
+        item.packageId != null ||
+        item.isPackageServiceBooking;
+  }
+
+  // Public method to check if an item is a package (for external access)
+  bool isPackageItem(CartItem item) {
+    return _isPackageItem(item);
+  }
+
   // Transform cart items to the new API format
   Map<String, dynamic> toApiFormat() {
     // Check if this is a package booking
-    final isPackageBooking = state.any((item) => 
-        item.isPackageServiceBooking || item.packageId != null);
-    
+    final isPackageBooking = state
+        .any((item) => item.isPackageServiceBooking || item.packageId != null);
+
     if (isPackageBooking) {
       // For packages, return package format
       final packageItem = state.firstWhere(
         (item) => item.isPackageServiceBooking || item.packageId != null,
         orElse: () => state.first,
       );
-      
+
       final packageId = packageItem.packageId ?? packageItem.service.id ?? 0;
       final optionId = packageItem.questionOptionId;
-      
+
       // Collect all addons from all cart items
       final allAddons = <Map<String, dynamic>>[];
       for (final item in state) {
@@ -231,7 +266,8 @@ class CartNotifier extends Notifier<List<CartItem>> {
             switch (addonType) {
               case AddonType.typeBased:
                 // For type-based addons, we need to find the selected option
-                if (addon.pricingDetails != null && addon.pricingDetails!.isNotEmpty) {
+                if (addon.pricingDetails != null &&
+                    addon.pricingDetails!.isNotEmpty) {
                   final selectedDetail = addon.pricingDetails!.first;
                   if (selectedDetail.optionId != null) {
                     addonData['selected_type_id'] = selectedDetail.optionId;
@@ -253,7 +289,8 @@ class CartNotifier extends Notifier<List<CartItem>> {
                       .map((detail) => {'service_id': detail.serviceId})
                       .toList();
                   if (selectedServices.isNotEmpty) {
-                    addonData['selected_services_under_addon'] = selectedServices;
+                    addonData['selected_services_under_addon'] =
+                        selectedServices;
                   }
                 }
                 break;
@@ -276,10 +313,13 @@ class CartNotifier extends Notifier<List<CartItem>> {
     }
 
     // For regular services, use the existing format
-    final serviceItems = state.map((item) => {
-      'service_id': item.service.id,
-      if (item.questionOptionId != null) 'question_option_id': item.questionOptionId,
-    }).toList();
+    final serviceItems = state
+        .map((item) => {
+              'service_id': item.service.id,
+              if (item.questionOptionId != null)
+                'question_option_id': item.questionOptionId,
+            })
+        .toList();
 
     // Collect all addons from all cart items, properly associated with their services
     final allAddons = <Map<String, dynamic>>[];
@@ -287,7 +327,8 @@ class CartNotifier extends Notifier<List<CartItem>> {
       for (final addon in item.addons) {
         final addonData = <String, dynamic>{
           'id': addon.id,
-          'service_id': item.service.id, // Associate addon with the service it belongs to
+          'service_id':
+              item.service.id, // Associate addon with the service it belongs to
         };
 
         // Handle different addon types
@@ -296,7 +337,8 @@ class CartNotifier extends Notifier<List<CartItem>> {
           switch (addonType) {
             case AddonType.typeBased:
               // For type-based addons, we need to find the selected option
-              if (addon.pricingDetails != null && addon.pricingDetails!.isNotEmpty) {
+              if (addon.pricingDetails != null &&
+                  addon.pricingDetails!.isNotEmpty) {
                 final selectedDetail = addon.pricingDetails!.first;
                 if (selectedDetail.optionId != null) {
                   addonData['selected_type_id'] = selectedDetail.optionId;
@@ -339,4 +381,4 @@ class CartNotifier extends Notifier<List<CartItem>> {
       'type': 'SERVICE'
     };
   }
-} 
+}

@@ -113,30 +113,52 @@ class TaskService {
     }
   }
 
-  // Check for category conflict and handle it
-  Future<bool> _handleCategoryConflict(BuildContext context, int categoryId) async {
+  // Check for category conflict and package-service conflict
+  Future<bool> _handleCategoryConflict(BuildContext context, int categoryId,
+      {bool isPackage = false}) async {
     final cartNotifier = ref.read(cartProvider.notifier);
-    
-    if (cartNotifier.hasDifferentCategory(categoryId)) {
-      final currentCategoryName = cartNotifier.getCartCategoryName();
-      final newCategoryName = cartNotifier.getCategoryNameById(categoryId);
-      
-      final shouldReplace = await CategoryConflictDialog.show(
-        context,
-        currentCategoryName: currentCategoryName ?? 'Unknown Category',
-        newCategoryName: newCategoryName ?? 'Unknown Category',
-      ) ?? false;
-      
-      if (shouldReplace) {
-        // User chose to replace, clear cart
-        cartNotifier.clearCart();
-        return true;
-      } else {
-        // User cancelled
-        return false;
+    final currentCart = ref.read(cartProvider);
+
+    // Check if cart is not empty
+    if (currentCart.isNotEmpty) {
+      // Check for package-service conflict first
+      final hasPackagesInCart =
+          currentCart.any((item) => cartNotifier.isPackageItem(item));
+      final hasServicesInCart =
+          currentCart.any((item) => !cartNotifier.isPackageItem(item));
+
+      String? conflictType;
+      if (isPackage && hasServicesInCart) {
+        conflictType = 'service_package_conflict';
+      } else if (!isPackage && hasPackagesInCart) {
+        conflictType = 'package_service_conflict';
+      }
+
+      // Handle package-service conflict or category conflict
+      if (conflictType != null ||
+          cartNotifier.hasDifferentCategory(categoryId)) {
+        final currentCategoryName = cartNotifier.getCartCategoryName();
+        final newCategoryName = cartNotifier.getCategoryNameById(categoryId);
+
+        final shouldReplace = await CategoryConflictDialog.show(
+              context,
+              currentCategoryName: currentCategoryName ?? 'Unknown Category',
+              newCategoryName: newCategoryName ?? 'Unknown Category',
+              conflictType: conflictType, // Pass the conflict type
+            ) ??
+            false;
+
+        if (shouldReplace) {
+          // User chose to replace, clear cart
+          cartNotifier.clearCart();
+          return true;
+        } else {
+          // User cancelled
+          return false;
+        }
       }
     }
-    
+
     // No conflict
     return true;
   }
@@ -180,11 +202,9 @@ class TaskService {
             serviceIdToUse = await ref
                 .read(fetchServiceIdForPackageProvider(service.id!).future);
           }
-
           ref
               .read(serviceLoadingProvider.notifier)
               .setLoading(service.id!, false);
-
           if (kIsWeb) {
             showDialog(
               context: context,
@@ -270,12 +290,18 @@ class TaskService {
           }
         } else {
           // Check for category conflict first
-          final canProceed = await _handleCategoryConflict(context, categoryId);
+          final isServicePackage = service.type == "PACKAGE" ||
+              packageId != null ||
+              isPackageServiceBooking;
+          final canProceed = await _handleCategoryConflict(context, categoryId,
+              isPackage: isServicePackage);
           if (!canProceed) {
-            ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+            ref
+                .read(serviceLoadingProvider.notifier)
+                .setLoading(service.id!, false);
             return; // User cancelled
           }
-          
+
           // For services without addons, add to cart
           final cartItem = CartItem(
             service: service,
@@ -372,17 +398,19 @@ class TaskService {
 
       if (isFromPackage && packageId != null) {
         // For packages, call bookPackageApi with new format
-        final packageResult = await ref.read(taskRepositoryProvider).bookPackageApi(
-          packageId: packageId,
-          selectedServiceOptionId: optionId,
-          pricingBreakdown: bookingData.priceBreakdown!,
-          useWallet: useWallet, // Pass useWallet parameter
-        );
+        final packageResult =
+            await ref.read(taskRepositoryProvider).bookPackageApi(
+                  packageId: packageId,
+                  selectedServiceOptionId: optionId,
+                  pricingBreakdown: bookingData.priceBreakdown!,
+                  useWallet: useWallet, // Pass useWallet parameter
+                );
 
         final packageData = packageResult.fold(
           (failure) {
             // Check if this is a slot availability error
-            if (failure.message != null && failure.message!.contains('No availability at')) {
+            if (failure.message != null &&
+                failure.message!.contains('No availability at')) {
               // Show a more user-friendly error message for slot availability
               _showSlotAvailabilityError(failure.message!);
             } else {
@@ -404,34 +432,38 @@ class TaskService {
         // For regular services, call addBookingApi
         // Get cart items for multi-service support
         final cartItems = ref.read(cartProvider);
-        final cartItemsForCategory = cartItems.where((item) => item.categoryId == categoryId).toList();
-        
+        final cartItemsForCategory =
+            cartItems.where((item) => item.categoryId == categoryId).toList();
+
         if (cartItemsForCategory.isNotEmpty) {
           // Check if this is a package booking
-          final isPackageBooking = cartItemsForCategory.any((item) => 
-              item.isPackageServiceBooking || item.packageId != null);
-          
+          final isPackageBooking = cartItemsForCategory.any(
+              (item) => item.isPackageServiceBooking || item.packageId != null);
+
           if (isPackageBooking) {
             // Handle package booking from cart
             final packageItem = cartItemsForCategory.firstWhere(
               (item) => item.isPackageServiceBooking || item.packageId != null,
               orElse: () => cartItemsForCategory.first,
             );
-            
-            final cartPackageId = packageItem.packageId ?? packageItem.service.id;
+
+            final cartPackageId =
+                packageItem.packageId ?? packageItem.service.id;
             final cartOptionId = packageItem.questionOptionId;
-            
+
             // Call bookPackageApi for package from cart
-            final packageResult = await ref.read(taskRepositoryProvider).bookPackageApi(
-              packageId: cartPackageId ?? 0, // Fix null safety issue
-              selectedServiceOptionId: cartOptionId,
-              pricingBreakdown: bookingData.priceBreakdown!,
-              useWallet: useWallet,
-            );
+            final packageResult =
+                await ref.read(taskRepositoryProvider).bookPackageApi(
+                      packageId: cartPackageId ?? 0, // Fix null safety issue
+                      selectedServiceOptionId: cartOptionId,
+                      pricingBreakdown: bookingData.priceBreakdown!,
+                      useWallet: useWallet,
+                    );
 
             final packageData = packageResult.fold(
               (failure) {
-                if (failure.message != null && failure.message!.contains('No availability at')) {
+                if (failure.message != null &&
+                    failure.message!.contains('No availability at')) {
                   _showSlotAvailabilityError(failure.message!);
                 } else {
                   _showToast('Package booking failed: ${failure.message}');
@@ -454,7 +486,7 @@ class TaskService {
               bookingData: bookingData,
               name: name,
               phone: phone,
-              addressId:  0,//0 for now testing //addressId
+              addressId: 0, //0 for now testing //addressId
               packageBookingId: packageBookingId,
               payNow: payNow, // Pass the payNow parameter
               useWallet: useWallet, // Pass the useWallet parameter
@@ -470,9 +502,10 @@ class TaskService {
                 // Debug logging to see what error we're getting
                 debugPrint('Booking error received: ${failure.message}');
                 debugPrint('Error code: ${failure.errorCode}');
-                
+
                 // Check if this is a slot availability error
-                if (failure.message != null && failure.message!.contains('No availability at')) {
+                if (failure.message != null &&
+                    failure.message!.contains('No availability at')) {
                   debugPrint('Slot availability error detected!');
                   // Show a more user-friendly error message for slot availability
                   _showSlotAvailabilityError(failure.message!);
@@ -493,13 +526,13 @@ class TaskService {
             if (result != null && !payNow) {
               // Pay Later: Direct navigation to booking confirmation
               // Don't reset state before navigation - do it after successful navigation
-              
+
               // Check if context is still valid
               if (!context.mounted) {
                 debugPrint('Context no longer mounted, cannot navigate');
                 return bookingId;
               }
-              
+
               try {
                 if (kIsWeb) {
                   Navigator.pushReplacement(
@@ -529,14 +562,16 @@ class TaskService {
                     debugPrint('Navigation error: $error');
                   });
                 } else {
-                  navigator.pushReplacement(
+                  navigator
+                      .pushReplacement(
                     MaterialPageRoute(
                       builder: (context) => BookingConfirmedScreen(
                         bookingId: bookingId!,
                         isPackage: isFromPackage, // Set to true for packages
                       ),
                     ),
-                  ).then((_) {
+                  )
+                      .then((_) {
                     // Reset state after successful navigation
                     try {
                       ref.read(bookingProvider.notifier).reset();
@@ -596,13 +631,13 @@ class TaskService {
         }
         if (isZeroPriceBooking) {
           // Don't reset state before navigation - do it after successful navigation
-          
+
           // Check if context is still valid
           if (!context.mounted) {
             debugPrint('Context no longer mounted, cannot navigate');
             return bookingId;
           }
-          
+
           try {
             if (kIsWeb) {
               Navigator.pushReplacement(
@@ -628,14 +663,16 @@ class TaskService {
                 debugPrint('Navigation error: $error');
               });
             } else {
-              navigator.pushReplacement(
+              navigator
+                  .pushReplacement(
                 MaterialPageRoute(
                   builder: (context) => BookingConfirmedScreen(
                     bookingId: bookingId,
                     isPackage: isFromPackage,
                   ),
                 ),
-              ).then((_) {
+              )
+                  .then((_) {
                 // Reset state after successful navigation
                 try {
                   ref.read(bookingProvider.notifier).reset();
@@ -720,7 +757,7 @@ class TaskService {
   }) async {
     try {
       final bookingData = ref.read(bookingProvider);
-      
+
       // Use transformed addons if provided, otherwise fall back to old format
       List<Map<String, dynamic>> addons;
       if (transformedAddons != null) {
@@ -802,7 +839,7 @@ class TaskService {
         "PACKAGE",
         packageId.toString()
       )).future);
-      
+
       ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
       return;
     } catch (e) {
@@ -818,27 +855,30 @@ class TaskService {
   }) async {
     try {
       final cartItems = ref.read(cartProvider);
-      final cartItemsForCategory = cartItems.where((item) => item.categoryId == categoryId).toList();
-      
+      final cartItemsForCategory =
+          cartItems.where((item) => item.categoryId == categoryId).toList();
+
       if (cartItemsForCategory.isEmpty) {
         print('No cart items found for category: $categoryId');
         return;
       }
 
       // Check if this is a package booking
-      final isPackageBooking = cartItemsForCategory.any((item) => 
-          item.isPackageServiceBooking || item.packageId != null);
-      
+      final isPackageBooking = cartItemsForCategory.any(
+          (item) => item.isPackageServiceBooking || item.packageId != null);
+
       if (isPackageBooking) {
         // Handle package pricing
         final packageItem = cartItemsForCategory.firstWhere(
           (item) => item.isPackageServiceBooking || item.packageId != null,
           orElse: () => cartItemsForCategory.first,
         );
-        
-        final packageId = packageItem.packageId ?? packageItem.service.id ?? 0; // Fix null safety issue
+
+        final packageId = packageItem.packageId ??
+            packageItem.service.id ??
+            0; // Fix null safety issue
         final optionId = packageItem.questionOptionId;
-        
+
         // Transform addons for package
         final packageAddons = <Map<String, dynamic>>[];
         for (final item in cartItemsForCategory) {
@@ -846,13 +886,14 @@ class TaskService {
             final addonData = <String, dynamic>{
               'id': addon.id,
             };
-            
+
             // Handle different addon types for packages
             final addonType = addon.addonType;
             if (addonType != null) {
               switch (addonType) {
                 case AddonType.typeBased:
-                  if (addon.pricingDetails != null && addon.pricingDetails!.isNotEmpty) {
+                  if (addon.pricingDetails != null &&
+                      addon.pricingDetails!.isNotEmpty) {
                     final selectedDetail = addon.pricingDetails!.first;
                     if (selectedDetail.optionId != null) {
                       addonData['selected_type_id'] = selectedDetail.optionId;
@@ -872,7 +913,8 @@ class TaskService {
                         .map((detail) => {'service_id': detail.serviceId})
                         .toList();
                     if (selectedServices.isNotEmpty) {
-                      addonData['selected_services_under_addon'] = selectedServices;
+                      addonData['selected_services_under_addon'] =
+                          selectedServices;
                     }
                   }
                   break;
@@ -880,11 +922,11 @@ class TaskService {
                   break;
               }
             }
-            
+
             packageAddons.add(addonData);
           }
         }
-        
+
         // Call package pricing breakdown
         await updatePackagePriceBreakdown(
           packageId: packageId,
@@ -899,8 +941,9 @@ class TaskService {
       print('API data for price breakdown: $apiData');
 
       // Call the new API endpoint for multi-service price breakdown
-      final breakdown = await ref.read(multiServiceBreakdownPriceProvider(apiData).future);
-      
+      final breakdown =
+          await ref.read(multiServiceBreakdownPriceProvider(apiData).future);
+
       ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
       return;
     } catch (e) {
@@ -923,7 +966,8 @@ class TaskService {
   void _showToast(String message) {
     Fluttertoast.showToast(
         msg: message,
-        toastLength: Toast.LENGTH_LONG, // Changed from LENGTH_SHORT to LENGTH_LONG
+        toastLength:
+            Toast.LENGTH_LONG, // Changed from LENGTH_SHORT to LENGTH_LONG
         gravity: ToastGravity.BOTTOM,
         timeInSecForIosWeb: 3, // Changed from 1 to 3 seconds
         backgroundColor: Colors.red,
@@ -936,14 +980,15 @@ class TaskService {
     // Show the actual error message from the API instead of overriding it
     String userMessage = message;
     String availableSlots = '';
-    
+
     if (message.contains('Available slots:')) {
       try {
         final availableSlotsStart = message.indexOf('Available slots:');
         if (availableSlotsStart != -1) {
           availableSlots = message.substring(availableSlotsStart + 16).trim();
           // Keep the original message but add available slots info if present
-          if (availableSlots.isNotEmpty && availableSlots != 'none for the day') {
+          if (availableSlots.isNotEmpty &&
+              availableSlots != 'none for the day') {
             userMessage = '$message';
           }
         }
@@ -951,14 +996,14 @@ class TaskService {
         debugPrint('Error parsing available slots: $e');
       }
     }
-    
+
     _showToast(userMessage);
-    
+
     if (availableSlots.isNotEmpty && availableSlots != 'none for the day') {
       _showSlotAvailabilityDialog(availableSlots);
     }
   }
-  
+
   void _showSlotAvailabilityDialog(String availableSlots) {
     debugPrint('Available slots for user: $availableSlots');
   }
@@ -994,7 +1039,8 @@ class TaskService {
       for (final addon in item.addons) {
         final addonData = <String, dynamic>{
           'id': addon.id,
-          'service_id': item.service.id, // Associate addon with the service it belongs to
+          'service_id':
+              item.service.id, // Associate addon with the service it belongs to
         };
 
         // Handle different addon types
@@ -1003,7 +1049,8 @@ class TaskService {
           switch (addonType) {
             case AddonType.typeBased:
               // For type-based addons, we need to find the selected option
-              if (addon.pricingDetails != null && addon.pricingDetails!.isNotEmpty) {
+              if (addon.pricingDetails != null &&
+                  addon.pricingDetails!.isNotEmpty) {
                 final selectedDetail = addon.pricingDetails!.first;
                 if (selectedDetail.optionId != null) {
                   addonData['selected_type_id'] = selectedDetail.optionId;
@@ -1040,22 +1087,24 @@ class TaskService {
 
     // Create the MultipleServiceBookingModel
     return MultipleServiceBookingModel(
-      serviceItems: cartItems.map((item) => 
-        ServiceItem(
-          serviceId: item.service.id!,
-          questionOptionId: item.questionOptionId, // Pass the actual questionOptionId, which can be null
-        )
-      ).toList(),
+      serviceItems: cartItems
+          .map((item) => ServiceItem(
+                serviceId: item.service.id!,
+                questionOptionId: item
+                    .questionOptionId, // Pass the actual questionOptionId, which can be null
+              ))
+          .toList(),
       note: bookingData.notes,
       name: name,
       phone: phone,
       addressId: addressId,
       scheduleSlot: bookingData.taskSchedule,
       pricingBreakdown: bookingData.priceBreakdown!,
-      questionOptionId: null, // This is for the overall booking, not individual services
+      questionOptionId:
+          null, // This is for the overall booking, not individual services
       addons: allAddons,
-      packageBookingId: null,  // Set to null for regular service bookings
-      packageId: null,  // Set to null for regular service bookings
+      packageBookingId: null, // Set to null for regular service bookings
+      packageId: null, // Set to null for regular service bookings
       payNow: payNow, // Include payNow in the model
       useWallet: useWallet, // Include useWallet in the model
     );

@@ -2,6 +2,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
+import 'package:bookmytask/feature/task/widgets/category_conflict_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -167,8 +168,9 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
         return selection != null && selection['count'] > 0;
       case AddonType.multipleServices:
         final selection = addonSelections[addon.id];
-        return selection != null && selection['selectedServiceIds'] != null && 
-               (selection['selectedServiceIds'] as List).isNotEmpty;
+        return selection != null &&
+            selection['selectedServiceIds'] != null &&
+            (selection['selectedServiceIds'] as List).isNotEmpty;
       default:
         return tempSelectedAddons.any((a) => a.id == addon.id);
     }
@@ -295,7 +297,8 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                                     IntrinsicWidth(
                                       child: _buildAddonWidget(addon),
                                     ),
-                                    if (index < addOns.length - 1) horizontalSpaceSmall,
+                                    if (index < addOns.length - 1)
+                                      horizontalSpaceSmall,
                                   ],
                                 );
                               }).toList(),
@@ -342,7 +345,9 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                           ),
                         )
                       : Text(
-                          widget.isYourTaskList == true ? "Confirm" : "Add task",
+                          widget.isYourTaskList == true
+                              ? "Confirm"
+                              : "Add task",
                           style: appTextTheme.bodyMedium?.copyWith(
                             color: Colors.white,
                             fontSize: kIsWeb ? 24 : 18,
@@ -373,22 +378,24 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
     switch (addonType) {
       case AddonType.direct:
         return _buildDirectAddonWidget(addon, isSelected, buttonStyling);
-      
+
       case AddonType.typeBased:
         return _buildTypeBasedAddonWidget(addon, isSelected, buttonStyling);
-      
+
       case AddonType.optionBased:
         return _buildOptionBasedAddonWidget(addon, buttonStyling);
-      
+
       case AddonType.countBased:
         return _buildCountBasedAddonWidget(addon, buttonStyling);
-      
+
       case AddonType.multipleServices:
-        return _buildMultipleServicesAddonWidget(addon, isSelected, buttonStyling);
+        return _buildMultipleServicesAddonWidget(
+            addon, isSelected, buttonStyling);
     }
   }
 
-  Widget _buildDirectAddonWidget(AddOnModel addon, bool isSelected, Map<String, dynamic> buttonStyling) {
+  Widget _buildDirectAddonWidget(
+      AddOnModel addon, bool isSelected, Map<String, dynamic> buttonStyling) {
     return AddOnsListTile(
       addon: addon,
       isSelected: isSelected,
@@ -417,7 +424,6 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
       ),
       child: Column(
         children: [
-          
           // Header with name and price
           Padding(
             padding: const EdgeInsets.all(16.0),
@@ -458,7 +464,7 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
               ],
             ),
           ),
-          
+
           // Options list (always show for type-based)
           if (addon.pricingDetails != null) ...[
             const Divider(height: 1),
@@ -472,7 +478,8 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                       data: {'selectedOptionId': detail.optionName});
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
                       Flexible(
@@ -481,7 +488,8 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                           children: [
                             Text(
                               detail.optionName ?? "Option",
-                              style: appTextTheme.bodySmall?.copyWith(color: AppColors.primary),
+                              style: appTextTheme.bodySmall
+                                  ?.copyWith(color: AppColors.primary),
                             ),
                             verticalSpaceTiny,
                             Text(
@@ -500,7 +508,9 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isOptionSelected ? AppColors.primary : Colors.grey[400]!,
+                            color: isOptionSelected
+                                ? AppColors.primary
+                                : Colors.grey[400]!,
                             width: 2,
                           ),
                           color: Colors.white,
@@ -526,7 +536,8 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
     );
   }
 
-  Widget _buildOptionBasedAddonWidget(AddOnModel addon, Map<String, dynamic> buttonStyling) {
+  Widget _buildOptionBasedAddonWidget(
+      AddOnModel addon, Map<String, dynamic> buttonStyling) {
     final buttonColor = buttonStyling['buttonColor'];
     final buttonGradient = buttonStyling['buttonGradient'];
     final selectedOptionId = addonSelections[addon.id]?['selectedOptionId'];
@@ -607,7 +618,8 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
     );
   }
 
-  Widget _buildCountBasedAddonWidget(AddOnModel addon, Map<String, dynamic> buttonStyling) {
+  Widget _buildCountBasedAddonWidget(
+      AddOnModel addon, Map<String, dynamic> buttonStyling) {
     final currentCount = addonSelections[addon.id]?['count'] ?? 0;
     final buttonColor = buttonStyling['buttonColor'];
     final buttonGradient = buttonStyling['buttonGradient'];
@@ -646,7 +658,7 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                 ],
               ),
             ),
-            
+
             // Price container
             Flexible(
               flex: 2,
@@ -686,7 +698,7 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                 ],
               ),
             ),
-            
+
             // Count controls container - Now in column
             Flexible(
               flex: 1,
@@ -699,7 +711,8 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: IconButton(
-                      onPressed: () => handleAddonSelection(addon, data: {'count': currentCount + 1}),
+                      onPressed: () => handleAddonSelection(addon,
+                          data: {'count': currentCount + 1}),
                       icon: const Icon(
                         Icons.add,
                         color: Colors.white,
@@ -712,9 +725,9 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                       ),
                     ),
                   ),
-                  
+
                   verticalSpaceTiny,
-                  
+
                   // Count display
                   Container(
                     width: 40,
@@ -733,22 +746,26 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                       ),
                     ),
                   ),
-                  
+
                   verticalSpaceTiny,
-                  
+
                   // Minus button
                   Container(
                     decoration: BoxDecoration(
-                      color: currentCount > 0 ? AppColors.primary : Colors.grey[300],
+                      color: currentCount > 0
+                          ? AppColors.primary
+                          : Colors.grey[300],
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: IconButton(
                       onPressed: currentCount > 0
-                          ? () => handleAddonSelection(addon, data: {'count': currentCount - 1})
+                          ? () => handleAddonSelection(addon,
+                              data: {'count': currentCount - 1})
                           : null,
                       icon: Icon(
                         Icons.remove,
-                        color: currentCount > 0 ? Colors.white : Colors.grey[600],
+                        color:
+                            currentCount > 0 ? Colors.white : Colors.grey[600],
                         size: 20,
                       ),
                       padding: const EdgeInsets.all(8),
@@ -797,7 +814,7 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
               ],
             ),
           ),
-          
+
           // Services list (always show for multiple services)
           if (addon.pricingDetails != null) ...[
             const Divider(height: 1),
@@ -820,7 +837,8 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                       data: {'selectedServiceIds': newSelectedIds});
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   child: Row(
                     children: [
                       Flexible(
@@ -829,7 +847,8 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
                           children: [
                             Text(
                               detail.serviceName ?? "Service",
-                              style: appTextTheme.bodySmall?.copyWith(color: AppColors.primary),
+                              style: appTextTheme.bodySmall
+                                  ?.copyWith(color: AppColors.primary),
                             ),
                             verticalSpaceTiny,
                             Text(
@@ -878,25 +897,23 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
 
   // Transform selected addons into the new format for API
   List<Map<String, dynamic>> _transformSelectedAddons() {
-    
     List<Map<String, dynamic>> transformedAddons = [];
-    
+
     for (final addon in tempSelectedAddons) {
-      
       final addonType = addon.addonType;
       final selection = addonSelections[addon.id];
-      
+
       Map<String, dynamic> addonData = {
         "id": addon.id,
       };
-      
+
       bool shouldSkipDefaultAdd = false;
-      
+
       switch (addonType) {
         case AddonType.direct:
           // For direct pricing, just send the addon id
           break;
-          
+
         case AddonType.typeBased:
           // For type-based, send the selected option_id
           if (selection != null && selection['selectedOptionId'] != null) {
@@ -908,36 +925,38 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
             );
             if (pricingDetail?.optionId != null) {
               addonData["selected_type_id"] = pricingDetail!.optionId;
-            } else {
-            }
+            } else {}
           }
           break;
-          
+
         case AddonType.optionBased:
           // For option-based, send the question_option_id
-          if (addon.pricingDetails != null && addon.pricingDetails!.isNotEmpty) {
+          if (addon.pricingDetails != null &&
+              addon.pricingDetails!.isNotEmpty) {
             final pricingDetail = addon.pricingDetails!.firstWhere(
-              (detail) => detail.questionOptionId != null && detail.questionOptionId == widget.optionId,
+              (detail) =>
+                  detail.questionOptionId != null &&
+                  detail.questionOptionId == widget.optionId,
               orElse: () => PricingDetail(),
             );
             if (pricingDetail.questionOptionId != null) {
               addonData["selected_type_id"] = pricingDetail.questionOptionId;
-            } else {
-            }
+            } else {}
           }
           break;
-          
+
         case AddonType.countBased:
           // For count-based, send the count
           if (selection != null && selection['count'] != null) {
             addonData["count"] = selection['count'];
           }
           break;
-          
+
         case AddonType.multipleServices:
           // For multiple services, create separate entries for each selected service
           if (selection != null && selection['selectedServiceIds'] != null) {
-            final selectedServiceIds = selection['selectedServiceIds'] as List<int>;
+            final selectedServiceIds =
+                selection['selectedServiceIds'] as List<int>;
             if (selectedServiceIds.isNotEmpty) {
               // Create separate entry for each selected service
               for (final serviceId in selectedServiceIds) {
@@ -952,105 +971,52 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
             }
           }
           break;
-          
+
         default:
           // For unknown types, just send the addon id
           break;
       }
-      
+
       if (!shouldSkipDefaultAdd) {
         transformedAddons.add(addonData);
       }
     }
-    
+
     return transformedAddons;
   }
 
-  // Show dialog when trying to add service from different category
+  // Show dialog when trying to add service from different category or handle package-service conflicts
   Future<bool> _showCategoryConflictDialog() async {
     final cartNotifier = ref.read(cartProvider.notifier);
+    final currentCart = ref.read(cartProvider);
     final currentCategoryName = cartNotifier.getCartCategoryName();
     final newCategoryName = cartNotifier.getCategoryNameById(widget.categoryId);
-    
-    return await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Text(
-            'Replace Cart Items',
-            style: appTextTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Your cart contains services from',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '"$currentCategoryName"',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Do you want to discard the current selection and add services from',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '"$newCategoryName"?',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(
-                'Cancel',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondary,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                'Replace',
-                style: appTextTheme.bodyMedium?.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    ) ?? false;
+
+    // Check for package-service conflict
+    String? conflictType;
+    if (currentCart.isNotEmpty) {
+      final isNewItemPackage = widget.service?.type == "PACKAGE" ||
+          widget.packageId != null ||
+          widget.isPackageServiceBooking;
+      final hasPackagesInCart =
+          currentCart.any((item) => cartNotifier.isPackageItem(item));
+      final hasServicesInCart =
+          currentCart.any((item) => !cartNotifier.isPackageItem(item));
+
+      if (isNewItemPackage && hasServicesInCart) {
+        conflictType = 'service_package_conflict';
+      } else if (!isNewItemPackage && hasPackagesInCart) {
+        conflictType = 'package_service_conflict';
+      }
+    }
+
+    return await CategoryConflictDialog.show(
+          context,
+          currentCategoryName: currentCategoryName ?? 'Unknown Category',
+          newCategoryName: newCategoryName ?? 'Unknown Category',
+          conflictType: conflictType,
+        ) ??
+        false;
   }
 
   // Handle button action for both confirm and add task modes
@@ -1078,19 +1044,37 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
           categoryId: widget.categoryId,
         );
 
-        // Check for category conflict
+        // Check for category conflict and package-service conflict
         final cartNotifier = ref.read(cartProvider.notifier);
-        
-        if (cartNotifier.hasDifferentCategory(widget.categoryId)) {
-          // Show dialog for category conflict
+        final currentCart = ref.read(cartProvider);
+
+        // Check for conflicts (category or package-service)
+        bool hasConflict = false;
+        if (currentCart.isNotEmpty) {
+          final isNewItemPackage = widget.service?.type == "PACKAGE" ||
+              widget.packageId != null ||
+              widget.isPackageServiceBooking;
+          final hasPackagesInCart =
+              currentCart.any((item) => cartNotifier.isPackageItem(item));
+          final hasServicesInCart =
+              currentCart.any((item) => !cartNotifier.isPackageItem(item));
+
+          // Check for package-service conflict or category conflict
+          hasConflict = (isNewItemPackage && hasServicesInCart) ||
+              (!isNewItemPackage && hasPackagesInCart) ||
+              cartNotifier.hasDifferentCategory(widget.categoryId);
+        }
+
+        if (hasConflict) {
+          // Show dialog for conflict
           final shouldReplace = await _showCategoryConflictDialog();
-          
+
           if (!shouldReplace) {
             // User cancelled, don't add to cart
             _isLoadingNotifier.value = false;
             return;
           }
-          
+
           // User chose to replace, clear cart and add new item
           cartNotifier.replaceCartWithItem(cartItem);
         } else {
@@ -1100,11 +1084,11 @@ class _AddTaskWebDetailsState extends ConsumerState<AddTaskWebDetails> {
 
         // Show success message and close modal
         _isLoadingNotifier.value = false;
-        
+
         if (!mounted) return;
         // Close the modal
         Navigator.pop(context);
-        
+
         // Automatically navigate to cart
         ref.read(taskServiceProvider).navigateToCart(context);
       }
@@ -1149,7 +1133,7 @@ class AddOnsListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tooltipController = SuperTooltipController();
-    
+
     return Padding(
       padding: const EdgeInsets.only(right: kIsWeb ? 16 : 0),
       child: Column(
@@ -1196,7 +1180,10 @@ class AddOnsListTile extends StatelessWidget {
                               content: Container(
                                 width: 300,
                                 child: Text(
-                                  addon.name?.toLowerCase().contains('spares procurement') == true
+                                  addon.name
+                                              ?.toLowerCase()
+                                              .contains('spares procurement') ==
+                                          true
                                       ? "To save you the trouble, our Taskman will fetch the required spare parts for you from any nearby store (30 Mins) 🛠️✨ A small convenience fee applies for the same. Please note: The cost of the spare is not included in the booking fee. You'll receive the original purchase bill from the store."
                                       : "Some tasks, like working at heights or moving heavy materials, require an extra pair of hands 🧑‍🔧👷‍♂️! For these bigger jobs, an additional helper will accompany our Lead Taskman to ensure things get done faster and more efficiently.",
                                   style: const TextStyle(

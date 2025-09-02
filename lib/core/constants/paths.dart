@@ -144,4 +144,5 @@ class AppPaths {
   static const String officeChair = 'assets/images/office_chair.png';
   static const String livingHome = 'assets/images/living_home.png';
   static const String profileImg = 'assets/images/profile.jpg';
+  static const String waveIcon = 'assets/images/wave.png';
 }

@@ -8,6 +8,7 @@ class CategoryConflictDialog extends ConsumerWidget {
   final String newCategoryName;
   final VoidCallback? onReplace;
   final VoidCallback? onCancel;
+  final String? conflictType; // NEW: To specify what type of conflict
 
   const CategoryConflictDialog({
     super.key,
@@ -15,12 +16,14 @@ class CategoryConflictDialog extends ConsumerWidget {
     required this.newCategoryName,
     this.onReplace,
     this.onCancel,
+    this.conflictType, // NEW: Optional conflict type
   });
 
   static Future<bool?> show(
     BuildContext context, {
     required String currentCategoryName,
     required String newCategoryName,
+    String? conflictType, // NEW: Optional conflict type parameter
   }) {
     return showDialog<bool>(
       context: context,
@@ -28,6 +31,7 @@ class CategoryConflictDialog extends ConsumerWidget {
       builder: (BuildContext context) => CategoryConflictDialog(
         currentCategoryName: currentCategoryName,
         newCategoryName: newCategoryName,
+        conflictType: conflictType, // NEW: Pass conflict type
       ),
     );
   }
@@ -50,7 +54,7 @@ class CategoryConflictDialog extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Your cart contains services from',
+            _getConflictMessage(),
             style: appTextTheme.bodyMedium?.copyWith(
               color: AppColors.secondary,
             ),
@@ -65,7 +69,7 @@ class CategoryConflictDialog extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Do you want to discard the current selection and add services from',
+            _getReplacementMessage(),
             style: appTextTheme.bodyMedium?.copyWith(
               color: AppColors.secondary,
             ),
@@ -115,4 +119,26 @@ class CategoryConflictDialog extends ConsumerWidget {
       ],
     );
   }
-} 
+
+  String _getConflictMessage() {
+    switch (conflictType) {
+      case 'package_service_conflict':
+        return 'Your cart contains packages from';
+      case 'service_package_conflict':
+        return 'Your cart contains services from';
+      default:
+        return 'Your cart contains services from';
+    }
+  }
+
+  String _getReplacementMessage() {
+    switch (conflictType) {
+      case 'package_service_conflict':
+        return 'Packages and services cannot be booked together. Do you want to discard the current packages and add services from';
+      case 'service_package_conflict':
+        return 'Packages and services cannot be booked together. Do you want to discard the current services and add packages from';
+      default:
+        return 'Do you want to discard the current selection and add services from';
+    }
+  }
+}

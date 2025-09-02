@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/user/model/user_model_api.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/annotations.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -13,7 +14,8 @@ import '../web_widgets/service_booking_body.dart';
 
 @RoutePage()
 class WebCartPage extends StatelessWidget {
-  const WebCartPage(
+  const 
+  WebCartPage(
       {super.key,
       required this.isLoading,
       required this.service,
@@ -23,9 +25,11 @@ class WebCartPage extends StatelessWidget {
       required this.packageId,
       required this.canEditAddons,
       this.packageBookingId,
+      required this.userData,
       required this.isPackageServiceBooking});
   final bool isLoading;
   final ServiceModel service;
+  final UserDetailsModel userData;
   final int categoryId;
   final int? optionId;
   final bool isFromPackage;
@@ -57,7 +61,7 @@ class WebCartPage extends StatelessWidget {
                           packageId: packageId,
                           canEditAddons: canEditAddons,
                           packageBookingId: packageBookingId,
-                          isPackageServiceBooking: isPackageServiceBooking),
+                          isPackageServiceBooking: isPackageServiceBooking, userData: userData,),
                       verticalSpaceLarge100,
                       verticalSpaceLarge200,
                       const AppPromotion(),
