@@ -1,11 +1,12 @@
 import 'package:bookmytask/core/extensions/string.dart';
+import 'package:bookmytask/feature/cart/addons/provider/addon_provider.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
 import 'package:bookmytask/feature/task/providers/fetch_addons_provider.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
-import 'package:bookmytask/feature/task/widgets/category_conflict_dialog.dart';
+import 'package:bookmytask/feature/cart/widgets/category_conflict_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
@@ -15,6 +16,7 @@ import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:flutter/foundation.dart';
+import '../../cart/addons/addon_screen.dart';
 import '../models/service_model.dart';
 import '../providers/cart_provider.dart';
 import '../models/cart_item.dart';
@@ -156,7 +158,7 @@ class _DynamicQuestionnaireWidgetState
                   builder: (context) => CommonWebModalSheet(
                     child: IntrinsicWidth(
                       child: IntrinsicHeight(
-                        child: AddTaskWebModelSheet(
+                        child: AddonScreenModelSheet(
                           service: widget.service,
                           isYourTaskList: false,
                           categoryId: widget.categoryId,
@@ -174,7 +176,7 @@ class _DynamicQuestionnaireWidgetState
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (context) => AddTaskModelSheet(
+                  builder: (context) => AddonScreenModelSheet(
                     service: widget.service,
                     isYourTaskList: false,
                     categoryId: widget.categoryId,
@@ -228,7 +230,7 @@ class _DynamicQuestionnaireWidgetState
                   builder: (context) => CommonWebModalSheet(
                     child: IntrinsicWidth(
                       child: IntrinsicHeight(
-                        child: AddTaskModelSheet(
+                        child: AddonScreenModelSheet(
                           service: widget.service,
                           isYourTaskList: false,
                           categoryId: widget.categoryId,
@@ -246,7 +248,7 @@ class _DynamicQuestionnaireWidgetState
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (context) => AddTaskModelSheet(
+                  builder: (context) => AddonScreenModelSheet(
                     service: widget.service,
                     isYourTaskList: false,
                     categoryId: widget.categoryId,
@@ -301,7 +303,7 @@ class _DynamicQuestionnaireWidgetState
                   builder: (context) => CommonWebModalSheet(
                     child: IntrinsicWidth(
                       child: IntrinsicHeight(
-                        child: AddTaskModelSheet(
+                        child: AddonScreenModelSheet(
                           service: widget.service,
                           isYourTaskList: false,
                           categoryId: widget.categoryId,
@@ -319,7 +321,7 @@ class _DynamicQuestionnaireWidgetState
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (context) => AddTaskModelSheet(
+                  builder: (context) => AddonScreenModelSheet(
                     service: widget.service,
                     isYourTaskList: false,
                     categoryId: widget.categoryId,

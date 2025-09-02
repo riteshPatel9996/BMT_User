@@ -1,5 +1,5 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
@@ -13,6 +13,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+
+import '../../cart/addons/addon_screen.dart';
 
 final profileTaskServiceProvider = Provider.autoDispose<ProfileTaskService>((ref) {
   return ProfileTaskService(ref: ref);
@@ -302,7 +304,7 @@ class ProfileTaskService {
         builder: (context) => CommonWebModalSheet(
           child: IntrinsicWidth(
             child: IntrinsicHeight(
-              child: AddTaskModelSheet(
+              child: AddonScreenModelSheet(
                 service: service,
                 isYourTaskList: false,
                 categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
@@ -322,7 +324,7 @@ class ProfileTaskService {
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (context) => AddTaskModelSheet(
+        builder: (context) => AddonScreenModelSheet(
           service: service,
           isYourTaskList: false,
           categoryId: userPackage.package!.categoryIds?.isNotEmpty == true

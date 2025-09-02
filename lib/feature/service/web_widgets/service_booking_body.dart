@@ -18,7 +18,6 @@ import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_wi
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/selected_addons_display.dart';
-import 'package:bookmytask/feature/task/models/addons_model.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

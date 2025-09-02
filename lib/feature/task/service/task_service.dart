@@ -1,4 +1,6 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
+import 'package:bookmytask/feature/cart/addons/provider/addon_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
@@ -20,7 +22,7 @@ import 'package:bookmytask/feature/task/widgets/add_task.dart';
 import 'package:bookmytask/feature/task/widgets/add_task_web.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/payment_processing_widget.dart';
-import 'package:bookmytask/feature/task/widgets/category_conflict_dialog.dart';
+import 'package:bookmytask/feature/cart/widgets/category_conflict_dialog.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:flutter/foundation.dart';
@@ -29,10 +31,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:bookmytask/core/config/config.dart';
+import '../../cart/addons/addon_screen.dart';
 import '../providers/fetch_booking_confirmed.dart';
 import '../screens/Booking_confirmed_screen.dart';
 import '../screens/web/web_booking_confirmation_screen.dart';
-import '../models/addons_model.dart';
 import '../models/cart_item.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
@@ -240,7 +242,7 @@ class TaskService {
               builder: (context) => CommonWebModalSheet(
                 child: IntrinsicWidth(
                   child: IntrinsicHeight(
-                    child: AddTaskWebModelSheet(
+                    child: AddonScreenModelSheet(
                       service: service,
                       isYourTaskList: false,
                       categoryId: categoryId,
@@ -257,7 +259,7 @@ class TaskService {
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
-              builder: (context) => AddTaskModelSheet(
+              builder: (context) => AddonScreenModelSheet(
                 service: service,
                 isYourTaskList: false,
                 categoryId: categoryId,
