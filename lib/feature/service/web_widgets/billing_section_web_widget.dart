@@ -1,3 +1,4 @@
+import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,35 @@ import '../../../core/utility/design_utility.dart';
 
 class BillingSectionWeb extends ConsumerWidget {
   const BillingSectionWeb({super.key});
+
+  double _getCouponDiscount(BookingData bookingData) {
+    if (bookingData.priceBreakdown?.items == null) return 0.0;
+    
+    double totalCouponDiscount = 0.0;
+    for (final item in bookingData.priceBreakdown!.items!) {
+      if (item.discountType == "COUPON" && item.discountAmount != null) {
+        totalCouponDiscount += item.discountAmount!;
+      }
+    }
+    return totalCouponDiscount;
+  }
+
+  double _getOtherDiscounts(BookingData bookingData) {
+    if (bookingData.priceBreakdown?.items == null) return 0.0;
+    
+    double totalOtherDiscounts = 0.0;
+    for (final item in bookingData.priceBreakdown!.items!) {
+      // Exclude coupon discounts and membership discounts from item discounts
+      if (item.discountType != "COUPON" && 
+          item.discountType != null && 
+          item.discountAmount != null && 
+          item.discountAmount! > 0 &&
+          item.isMembershipDiscount != true) {
+        totalOtherDiscounts += item.discountAmount!;
+      }
+    }
+    return totalOtherDiscounts;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,6 +100,36 @@ class BillingSectionWeb extends ConsumerWidget {
                 ],
               ),
               verticalSpaceSmall,
+              // Show coupon discount if available
+              if (_getCouponDiscount(bookingData) > 0) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Coupon discount',
+                      style: appTextTheme.titleSmall,
+                    ),
+                    Text('- ₹ ${_getCouponDiscount(bookingData).toStringAsFixed(0)}',
+                      style: appTextTheme.titleSmall,
+                    ),
+                  ],
+                ),
+                verticalSpaceSmall,
+              ],
+              // Show other discounts (addon, service, package discounts) if available
+              if (_getOtherDiscounts(bookingData) > 0) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Item discount',
+                      style: appTextTheme.titleSmall,
+                    ),
+                    Text('- ₹ ${_getOtherDiscounts(bookingData).toStringAsFixed(0)}',
+                      style: appTextTheme.titleSmall,
+                    ),
+                  ],
+                ),
+                verticalSpaceSmall,
+              ],
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

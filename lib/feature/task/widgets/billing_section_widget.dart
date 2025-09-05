@@ -16,9 +16,40 @@ class BillingSection extends ConsumerStatefulWidget {
 class _BillingSectionState extends ConsumerState<BillingSection> {
   bool _isExpanded = false;
 
+  double _getCouponDiscount() {
+    if (widget.breakDownPrice.items == null) return 0.0;
+
+    double totalCouponDiscount = 0.0;
+    for (final item in widget.breakDownPrice.items!) {
+      if (item.discountType == "COUPON" && item.discountAmount != null) {
+        totalCouponDiscount += item.discountAmount!;
+      }
+    }
+    return totalCouponDiscount;
+  }
+
+  double _getOtherDiscounts() {
+    if (widget.breakDownPrice.items == null) return 0.0;
+
+    double totalOtherDiscounts = 0.0;
+    for (final item in widget.breakDownPrice.items!) {
+      // Exclude coupon discounts and membership discounts from item discounts
+      if (item.discountType != "COUPON" &&
+          item.discountType != null &&
+          item.discountAmount != null &&
+          item.discountAmount! > 0 &&
+          item.isMembershipDiscount != true) {
+        totalOtherDiscounts += item.discountAmount!;
+      }
+    }
+    return totalOtherDiscounts;
+  }
+
   Widget _savingsBannerWidget() {
     // Check if any item has membership discount
-    final hasMembershipDiscount = widget.breakDownPrice.items?.any((item) => item.isMembershipDiscount == true) ?? false;
+    final hasMembershipDiscount = widget.breakDownPrice.items
+            ?.any((item) => item.isMembershipDiscount == true) ??
+        false;
     final discountAmount = hasMembershipDiscount
         ? widget.breakDownPrice.totalMembershipDiscountAvailed
         : widget.breakDownPrice.totalNonMembershipDiscountAvailed;
@@ -137,25 +168,77 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                               ),
                             ],
                           ),
+                          // Show coupon discount only if there's a discount
+                          if (_getCouponDiscount() > 0) ...[
+                            verticalSpaceSmall,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Coupon discount',
+                                  style: appTextTheme.bodySmall?.copyWith(
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                Text(
+                                  '- ₹ ${_getCouponDiscount().toStringAsFixed(0)}',
+                                  style: appTextTheme.bodySmall?.copyWith(
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          // Show other discounts (addon, service, package discounts) only if there's a discount
+                          if (_getOtherDiscounts() > 0) ...[
+                            verticalSpaceSmall,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Item discount',
+                                  style: appTextTheme.bodySmall?.copyWith(
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                Text(
+                                  '- ₹ ${_getOtherDiscounts().toStringAsFixed(0)}',
+                                  style: appTextTheme.bodySmall?.copyWith(
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                           verticalSpaceSmall,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                widget.breakDownPrice.items?.any((item) => item.isMembershipDiscount == true) ?? false
+                                widget.breakDownPrice.items?.any((item) =>
+                                            item.isMembershipDiscount ==
+                                            true) ??
+                                        false
                                     ? 'BMT Club discount'
                                     : 'General discount',
                                 style: appTextTheme.titleSmall,
                               ),
                               Builder(
                                 builder: (context) {
-                                  final hasMembershipDiscount = widget.breakDownPrice.items?.any((item) => item.isMembershipDiscount == true) ?? false;
+                                  final hasMembershipDiscount =
+                                      widget.breakDownPrice.items?.any((item) =>
+                                              item.isMembershipDiscount ==
+                                              true) ??
+                                          false;
                                   final discountAmount = hasMembershipDiscount
-                                      ? widget.breakDownPrice.totalMembershipDiscountAvailed
-                                      : widget.breakDownPrice.totalNonMembershipDiscountAvailed;
+                                      ? widget.breakDownPrice
+                                          .totalMembershipDiscountAvailed
+                                      : widget.breakDownPrice
+                                          .totalNonMembershipDiscountAvailed;
 
                                   return Text(
-                                    (discountAmount != null && discountAmount > 0)
+                                    (discountAmount != null &&
+                                            discountAmount > 0)
                                         ? '- ₹ ${discountAmount.toStringAsFixed(0)}'
                                         : '₹ 0',
                                     style: appTextTheme.titleSmall,
@@ -179,6 +262,27 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                                       ? '- ₹ ${widget.breakDownPrice.walletDeduction!.toStringAsFixed(0)}'
                                       : '₹ ${widget.breakDownPrice.walletDeduction?.toStringAsFixed(0) ?? '0'}',
                                   style: appTextTheme.titleSmall),
+                            ],
+                          ),
+                          verticalSpaceSmall,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Total discount',
+                                style: appTextTheme.bodySmall?.copyWith(
+                                  color: Colors.black,
+                                ),
+                              ),
+                              Text(
+                                widget.breakDownPrice.discountTotal != null &&
+                                        widget.breakDownPrice.discountTotal! > 0
+                                    ? '- ₹ ${widget.breakDownPrice.discountTotal!.toStringAsFixed(0)}'
+                                    : '- ₹ ${widget.breakDownPrice.discountTotal?.toStringAsFixed(0) ?? '0'}',
+                                style: appTextTheme.bodySmall?.copyWith(
+                                  color: Colors.black,
+                                ),
+                              ),
                             ],
                           ),
                           verticalSpaceSmall,

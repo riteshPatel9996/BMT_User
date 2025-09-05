@@ -302,7 +302,6 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                     children: [
                                       header(context),
                                       verticalSpaceRegular,
-
                                       // Display multiple cart items in a single card
                                       Container(
                                         padding: const EdgeInsets.all(16),
@@ -594,6 +593,22 @@ class TaskDetailsListtile extends ConsumerWidget {
   final CartItem cartItem;
   final Function()? onRemove;
 
+  double _getServicePriceFromBreakdown(BookingData bookingData, ServiceModel? service) {
+    if (bookingData.priceBreakdown?.items == null || service?.id == null) {
+      return (service?.price ?? 0).toDouble();
+    }
+    
+    // Find the item in pricing breakdown that matches this service
+    for (final item in bookingData.priceBreakdown!.items!) {
+      if (item.referenceId == service!.id && item.type == "service") {
+        return (item.amount ?? 0).toDouble();
+      }
+    }
+    
+    // Fallback to service price if not found in breakdown
+    return (service?.price ?? 0).toDouble();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
@@ -662,8 +677,8 @@ class TaskDetailsListtile extends ConsumerWidget {
             Row(
               children: [
                 Text(
-                  service?.price != null && service!.price! > 0
-                      ? '₹${service!.price!.toInt()}'
+                  _getServicePriceFromBreakdown(bookingData, service) > 0
+                      ? '₹${_getServicePriceFromBreakdown(bookingData, service).toInt()}'
                       : '',
                   style: appTextTheme.headlineSmall
                       ?.copyWith(color: AppColors.secondary, fontSize: 18),
