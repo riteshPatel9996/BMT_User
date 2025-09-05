@@ -139,6 +139,24 @@ class CartNotifier extends Notifier<List<CartItem>> {
     }
   }
 
+  // Method to update coupon for all cart items in the same category
+  void updateCouponForCategory(int categoryId, String? couponCode) {
+    final currentCart = List<CartItem>.from(state);
+    bool hasChanges = false;
+
+    for (int i = 0; i < currentCart.length; i++) {
+      if (currentCart[i].categoryId == categoryId) {
+        currentCart[i] = currentCart[i].copyWith(couponCode: couponCode);
+        hasChanges = true;
+      }
+    }
+
+    if (hasChanges) {
+      state = currentCart;
+      _saveCartToPrefs(currentCart);
+    }
+  }
+
   bool isInCart(int serviceId, int? questionOptionId) {
     return state.any((item) =>
         item.service.id == serviceId &&

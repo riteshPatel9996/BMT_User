@@ -1,60 +1,94 @@
-import 'dart:convert';
 
-class CouponModel {
-  final int? couponId;
-  final String? couponName;
+class CouponResponse {
+  final List<CouponModel> coupons;
+  final int count;
 
-  CouponModel({
-    this.couponId,
-    this.couponName,
+  CouponResponse({
+    required this.coupons,
+    required this.count,
   });
 
-  CouponModel copyWith({
-    int? couponId,
-    String? couponName,
-  }) {
-    return CouponModel(
-      couponId: couponId ?? this.couponId,
-      couponName: couponName ?? this.couponName,
+  factory CouponResponse.fromJson(Map<String, dynamic> json) {
+    return CouponResponse(
+      coupons: (json['coupons'] as List<dynamic>? ?? [])
+          .map((couponJson) => CouponModel.fromJson(couponJson))
+          .toList(),
+      count: json['count'] ?? 0,
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toJson() {
     return {
-      'coupon_id': couponId,
-      'coupon_name': couponName,
+      'coupons': coupons.map((coupon) => coupon.toJson()).toList(),
+      'count': count,
     };
   }
+}
 
-  factory CouponModel.fromMap(Map<String, dynamic> map) {
+class CouponModel {
+  final int id;
+  final String code;
+  final String name;
+  final String shortDescription;
+  final String description;
+  final String discountType;
+  final double discountValue;
+  final double? maxDiscountAmount;
+  final bool isCashback;
+  final String? cashbackType;
+  final double? cashbackValue;
+  final double? maxCashbackAmount;
+  final String? planName;
+
+  CouponModel({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.shortDescription,
+    required this.description,
+    required this.discountType,
+    required this.discountValue,
+    this.maxDiscountAmount,
+    required this.isCashback,
+    this.cashbackType,
+    this.cashbackValue,
+    this.maxCashbackAmount,
+    this.planName,
+  });
+
+  factory CouponModel.fromJson(Map<String, dynamic> json) {
     return CouponModel(
-      couponId: map['coupon_id'] as int?,
-      couponName: map['coupon_name'] as String?,
+      id: json['id'] ?? 0,
+      code: json['code'] ?? '',
+      name: json['name'] ?? '',
+      shortDescription: json['short_description'] ?? '',
+      description: json['description'] ?? '',
+      discountType: json['discount_type'] ?? 'FLAT_AMOUNT',
+      discountValue: (json['discount_value'] ?? 0).toDouble(),
+      maxDiscountAmount: json['max_discount_amount']?.toDouble(),
+      isCashback: json['is_cashback'] ?? false,
+      cashbackType: json['cashback_type'],
+      cashbackValue: json['cashback_value']?.toDouble(),
+      maxCashbackAmount: json['max_cashback_amount']?.toDouble(),
+      planName: json['plan_name'],
     );
   }
 
-  String toJson() => json.encode(toMap());
-
-  factory CouponModel.fromJson(String source) =>
-      CouponModel.fromMap(json.decode(source));
-
-  @override
-  String toString() =>
-      'CouponModel(couponId: $couponId, couponName: $couponName)';
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-
-    return other is CouponModel &&
-        other.couponId == couponId &&
-        other.couponName == couponName;
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'code': code,
+      'name': name,
+      'short_description': shortDescription,
+      'description': description,
+      'discount_type': discountType,
+      'discount_value': discountValue,
+      'max_discount_amount': maxDiscountAmount,
+      'is_cashback': isCashback,
+      'cashback_type': cashbackType,
+      'cashback_value': cashbackValue,
+      'max_cashback_amount': maxCashbackAmount,
+      'plan_name': planName,
+    };
   }
-
-  @override
-  int get hashCode => couponId.hashCode ^ couponName.hashCode;
 }
-
-
-
-

@@ -5,10 +5,12 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
+import 'package:bookmytask/feature/task/providers/coupon_provider.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/task/widgets/club_card_task.dart';
+import 'package:bookmytask/feature/task/widgets/coupon_modal_sheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/service_agrement.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
@@ -217,6 +219,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                             // Update price breakdown
                             ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(
                               categoryId: cartItem.categoryId,
+                              couponCode: cartItem.couponCode,
                             );
                           },
                         ),
@@ -364,45 +367,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           ),
         ),
         verticalSpaceMedium,
-        // Container(
-        //   padding: const EdgeInsets.all(16),
-        //   decoration: BoxDecoration(
-        //     color: const Color(0xffF2F2F2),
-        //     borderRadius: BorderRadius.circular(8),
-        //   ),
-        //   child: Row(
-        //     mainAxisAlignment: MainAxisAlignment.start,
-        //     children: [
-        //       Container(
-        //         padding: const EdgeInsets.all(10),
-        //         decoration: const BoxDecoration(
-        //           color: Color(0xffE5E5E5),
-        //           shape: BoxShape.circle,
-        //         ),
-        //         child: const Icon(
-        //           Icons.percent,
-        //           size: 21,
-        //           color: AppColors.secondary,
-        //         ),
-        //       ),
-        //       horizontalSpaceSmall,
-        //       Text(
-        //         "Apply coupons & offers",
-        //         style: appTextTheme.titleSmall
-        //             ?.copyWith(fontSize: 18, color: AppColors.secondary),
-        //       ),
-        //       const Spacer(),
-        //       Text(
-        //         "1 offer",
-        //         style: appTextTheme.titleSmall,
-        //       ),
-        //       const Icon(
-        //         Icons.keyboard_arrow_right,
-        //         color: AppColors.primary,
-        //       ),
-        //     ],
-        //   ),
-        // ),
+        CouponWidgetWeb(),
         verticalSpaceMedium,
         (widget.isPackageServiceBooking &&
                 (bookingData.priceBreakdown?.toPay == null ||
@@ -506,6 +471,117 @@ class TaskInfoCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class CouponWidgetWeb extends ConsumerWidget {
+  const CouponWidgetWeb({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final couponsAsync = ref.watch(couponsProvider);
+    final cartItems = ref.watch(cartProvider);
+    
+    // Get the applied coupon from cart items
+    final appliedCoupon = cartItems.isNotEmpty ? cartItems.first.couponCode : null;
+    final hasCoupon = appliedCoupon != null && appliedCoupon.isNotEmpty;
+    
+    return InkWell(
+      onTap: () async {
+        await showDialog(
+          context: context,
+          builder: (context) => CommonWebModalSheet(
+            child: IntrinsicWidth(
+              child: IntrinsicHeight(
+                child: const CouponModalSheet(),
+              ),
+            ),
+          ),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xffF2F2F2),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                color: Color(0xffE5E5E5),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.percent,
+                size: 21,
+                color: AppColors.secondary,
+              ),
+            ),
+            horizontalSpaceSmall,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (hasCoupon) ...[
+                    Text(
+                      "Applied: $appliedCoupon",
+                      style: appTextTheme.titleSmall?.copyWith(
+                        fontSize: 16,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      "Tap to change coupon",
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: AppColors.secondary,
+                      ),
+                    ),
+                  ] else ...[
+                    Text(
+                      "Apply coupons & offers",
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (!hasCoupon) // Only show offer count when no coupon is applied
+              couponsAsync.when(
+                data: (couponResponse) {
+                  final count = couponResponse.count;
+                  if (count > 0) {
+                    return Text(
+                      count == 1 ? "1 offer" : "$count offers",
+                      style: appTextTheme.titleSmall,
+                    );
+                  }
+                  return const SizedBox.shrink(); // Hide when count is 0
+                },
+                loading: () => const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                  ),
+                ),
+                error: (_, __) => const SizedBox.shrink(), // Hide on error
+              )
+            else
+              const SizedBox.shrink(), // Placeholder when coupon is applied
+            const Icon(
+              Icons.keyboard_arrow_right,
+              color: AppColors.primary,
+            ),
+          ],
+        ),
       ),
     );
   }

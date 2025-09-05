@@ -2,7 +2,6 @@ import 'package:bookmytask/core/extensions/string.dart';
 import 'package:bookmytask/feature/cart/addons/provider/addon_provider.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
-import 'package:bookmytask/feature/task/providers/fetch_addons_provider.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/cart/widgets/category_conflict_dialog.dart';
 import 'package:flutter/material.dart';

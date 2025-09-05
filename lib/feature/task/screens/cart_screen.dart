@@ -32,8 +32,10 @@ import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
 import '../widgets/billing_section_widget.dart';
 import '../widgets/selected_addons_display.dart';
+import '../widgets/coupon_modal_sheet_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
+import '../providers/coupon_provider.dart';
 import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
 
 class CartPage extends ConsumerStatefulWidget {
@@ -108,8 +110,12 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     // Get categoryId from the first cart item
     final categoryId = cartItems.first.categoryId;
 
+    // Get current coupon code from cart items
+    final currentCouponCode = cartItems.isNotEmpty ? cartItems.first.couponCode : null;
+    
     await ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(
           categoryId: categoryId,
+          couponCode: currentCouponCode,
         );
   }
 
@@ -166,7 +172,8 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     final cartItems = ref.watch(cartProvider);
 
     // Check if this is a package booking
-    final isPackageBooking = cartItems.any((item) => item.isPackageServiceBooking || item.packageId != null);
+    final isPackageBooking = cartItems
+        .any((item) => item.isPackageServiceBooking || item.packageId != null);
 
     if (cartItems.isEmpty) {
       return Scaffold(
@@ -330,12 +337,14 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                                           .removeFromCart(
                                                               cartItem);
                                                       // Update price breakdown
+                                                      final currentCartItems = ref.read(cartProvider);
                                                       ref
                                                           .read(
                                                               taskServiceProvider)
                                                           .updateMultiServicePriceBreakdown(
                                                             categoryId:
                                                                 categoryId,
+                                                            couponCode: currentCartItems.isNotEmpty ? currentCartItems.first.couponCode : null,
                                                           );
                                                     },
                                                   ),
@@ -387,7 +396,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                       verticalSpaceRegular,
                                       const otherServicesList(),
                                       verticalSpaceRegular,
-
+                                       CouponWidgetCart(),
                                       // Only show booking confirmation section for non-package bookings
                                       if (!isPackageBooking) ...[
                                         const BookingConfirmationSection(),
@@ -764,10 +773,12 @@ class TaskDetailsListtile extends ConsumerWidget {
                                   .updateCartItem(updatedCartItem);
 
                               // Update price breakdown
+                              final currentCartItems = ref.read(cartProvider);
                               await ref
                                   .read(taskServiceProvider)
                                   .updateMultiServicePriceBreakdown(
                                     categoryId: categoryId,
+                                    couponCode: currentCartItems.isNotEmpty ? currentCartItems.first.couponCode : null,
                                   );
                             }
                           },
@@ -1040,5 +1051,112 @@ class BookTaskPaymentButton extends StatelessWidget {
             ),
           ],
         ));
+  }
+}
+
+class CouponWidgetCart extends ConsumerWidget {
+  const CouponWidgetCart({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final couponsAsync = ref.watch(couponsProvider);
+    final cartItems = ref.watch(cartProvider);
+    
+    // Get the applied coupon from cart items
+    final appliedCoupon = cartItems.isNotEmpty ? cartItems.first.couponCode : null;
+    final hasCoupon = appliedCoupon != null && appliedCoupon.isNotEmpty;
+    
+    return InkWell(
+      onTap: () async {
+        await showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (context) => const CouponModalSheet(),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xffF2F2F2),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                color: Color(0xffE5E5E5),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.percent,
+                size: 21,
+                color: AppColors.secondary,
+              ),
+            ),
+            horizontalSpaceSmall,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (hasCoupon) ...[
+                    Text(
+                      "Applied: $appliedCoupon",
+                      style: appTextTheme.titleSmall?.copyWith(
+                        fontSize: 16,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      "Tap to change coupon",
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: AppColors.secondary,
+                      ),
+                    ),
+                  ] else ...[
+                    Text(
+                      "Apply coupons & offers",
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (!hasCoupon) // Only show offer count when no coupon is applied
+              couponsAsync.when(
+                data: (couponResponse) {
+                  final count = couponResponse.count;
+                  if (count > 0) {
+                    return Text(
+                      count == 1 ? "1 offer" : "$count offers",
+                      style: appTextTheme.titleSmall,
+                    );
+                  }
+                  return const SizedBox.shrink(); // Hide when count is 0
+                },
+                loading: () => const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                  ),
+                ),
+                error: (_, __) => const SizedBox.shrink(), // Hide on error
+              )
+            else
+              const SizedBox.shrink(), // Placeholder when coupon is applied
+            const Icon(
+              Icons.keyboard_arrow_right,
+              color: AppColors.primary,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -15,6 +15,7 @@ import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart
 import 'package:bookmytask/feature/task/models/slot_availability_model.dart';
 import 'package:bookmytask/feature/task/models/tag.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
+import 'package:bookmytask/feature/task/models/coupon_model.dart';
 import 'package:bookmytask/feature/task/repositories/supabase_task_repository.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,5 +149,12 @@ abstract class TaskRepository {
     required String date,
     required List<int> serviceIds,
     required String timezone,
+  });
+
+  Future<Either<Failure, CouponResponse>> getCouponsForBooking({
+    required String bookingType,
+    required Map<String, dynamic> breakdown,
+    required List<int> serviceIds,
+    required List<int> categoryIds,
   });
 }

@@ -10,6 +10,7 @@ class CartItem {
   final int? packageBookingId;
   final bool isPackageServiceBooking;
   final int categoryId;
+  final String? couponCode;
 
   CartItem({
     required this.service,
@@ -20,6 +21,7 @@ class CartItem {
     this.packageBookingId,
     this.isPackageServiceBooking = false,
     required this.categoryId,
+    this.couponCode,
   }) : addons = addons ?? [],
        addonSelections = addonSelections ?? {};
 
@@ -33,6 +35,7 @@ class CartItem {
       'package_booking_id': packageBookingId,
       'is_package_service_booking': isPackageServiceBooking,
       'category_id': categoryId,
+      'coupon_code': couponCode,
     };
   }
 
@@ -52,6 +55,7 @@ class CartItem {
       categoryId: map['category_id'] is int 
           ? map['category_id'] 
           : int.tryParse(map['category_id'].toString()) ?? 0,
+      couponCode: map['coupon_code'],
     );
   }
 
@@ -64,6 +68,7 @@ class CartItem {
     int? packageBookingId,
     bool? isPackageServiceBooking,
     int? categoryId,
+    String? couponCode,
   }) {
     return CartItem(
       service: service ?? this.service,
@@ -74,6 +79,7 @@ class CartItem {
       packageBookingId: packageBookingId ?? this.packageBookingId,
       isPackageServiceBooking: isPackageServiceBooking ?? this.isPackageServiceBooking,
       categoryId: categoryId ?? this.categoryId,
+      couponCode: couponCode ?? this.couponCode,
     );
   }
 

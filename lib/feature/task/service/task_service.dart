@@ -848,6 +848,7 @@ class TaskService {
   // New method for updating price breakdown with multiple services
   Future<void> updateMultiServicePriceBreakdown({
     required int categoryId,
+    String? couponCode,
   }) async {
     try {
       final cartItems = ref.read(cartProvider);
@@ -934,6 +935,12 @@ class TaskService {
 
       // Transform cart items to API format for regular services
       final apiData = ref.read(cartProvider.notifier).toApiFormat();
+      
+      // Add coupon code to API data if provided
+      if (couponCode != null && couponCode.isNotEmpty) {
+        apiData['coupon_code'] = couponCode;
+      }
+      
       print('API data for price breakdown: $apiData');
 
       // Call the new API endpoint for multi-service price breakdown
@@ -1029,6 +1036,9 @@ class TaskService {
     // Transform cart items to API format
     final apiData = ref.read(cartProvider.notifier).toApiFormat();
 
+    // Get coupon code from cart items (assuming all items in same category have same coupon)
+    final couponCode = cartItems.isNotEmpty ? cartItems.first.couponCode : null;
+
     // Collect all addons from all cart items, properly associated with their services
     final allAddons = <Map<String, dynamic>>[];
     for (final item in cartItems) {
@@ -1103,6 +1113,7 @@ class TaskService {
       packageId: null, // Set to null for regular service bookings
       payNow: payNow, // Include payNow in the model
       useWallet: useWallet, // Include useWallet in the model
+      couponCode: couponCode, // Include coupon code in the model
     );
   }
 }

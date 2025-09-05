@@ -1,7 +1,6 @@
 import 'dart:developer';
 import 'dart:convert'; // Added for json.decode
 import 'package:bookmytask/core/utility/app_utiles.dart';
-import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:bookmytask/feature/profile/model/post_booking_addons_pricing_model.dart';
 import 'package:bookmytask/feature/profile/model/reschedule_booking_model.dart';
 import 'package:bookmytask/feature/task/models/booking_model.dart';
@@ -10,11 +9,11 @@ import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
 import 'package:bookmytask/feature/task/models/multiservice_booking.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
-import 'package:bookmytask/feature/task/models/razorpay_order_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart';
 import 'package:bookmytask/feature/task/models/slot_availability_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
+import 'package:bookmytask/feature/task/models/coupon_model.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -1170,6 +1169,49 @@ class TaskRepositoryImpl implements TaskRepository {
       );
     } catch (e) {
       return Left(Failure('Exception occurred while fetching taskman availability: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, CouponResponse>> getCouponsForBooking({
+    required String bookingType,
+    required Map<String, dynamic> breakdown,
+    required List<int> serviceIds,
+    required List<int> categoryIds,
+  }) async {
+    try {
+      final requestBody = {
+        'booking_type': bookingType,
+        'breakdown': breakdown,
+        'service_ids': serviceIds,
+        'category_ids': categoryIds,
+      };
+
+      debugPrint("Get coupons request: $requestBody");
+
+      final response = await httpService.post(
+        url: '/get_coupons_for_booking',
+        data: requestBody,
+      );
+
+      return response.fold(
+        (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+        (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            final couponResponse = CouponResponse.fromJson(success.data);
+            debugPrint('Parsed ${couponResponse.count} coupons successfully');
+            return Right(couponResponse);
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred while fetching coupons: $e', 500));
     }
   }
 }
