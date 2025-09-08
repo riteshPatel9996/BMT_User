@@ -2,6 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feature/profile/screens/bmt_wallet/bmt_wallet_screen.dart';
+
 final routerProvider = Provider<AppRouter>((ref) {
   return AppRouter();
 });
@@ -42,6 +44,6 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: HelpAndSupportRoute.page),
         AutoRoute(page: AddressRoute.page),
         AutoRoute(page: ReferAndEarnRoute.page),
-        AutoRoute(page: BmtClubWalletRoute.page),
+        AutoRoute(page: BmtWalletRoute.page),
       ];
 }
