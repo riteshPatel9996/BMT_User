@@ -7,6 +7,8 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../screens/bmt_wallet/bmt_wallet_screen.dart';
+
 class RatingModalSheet extends StatelessWidget {
 
   const RatingModalSheet({
@@ -26,41 +28,44 @@ class RatingModalSheet extends StatelessWidget {
     );
   }
 
-  static Future<void> couponCode(BuildContext context,) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-      ),
-      builder: (BuildContext context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: const CouponCodeSheet(),
-      ),
-    );
-  }
+  // static Future<void> couponCode(BuildContext context,) {
+  //   return showModalBottomSheet<void>(
+  //     context: context,
+  //     isScrollControlled: true,
+  //     shape: const RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.vertical(
+  //         top: Radius.circular(20),
+  //       ),
+  //     ),
+  //     builder: (BuildContext context) => Padding(
+  //       padding: EdgeInsets.only(
+  //         bottom: MediaQuery.of(context).viewInsets.bottom,
+  //       ),
+  //       child: const CouponCodeSheet(),
+  //     ),
+  //   );
+  // }
 
-  static Future<void> successCouponCode(BuildContext context,) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-      ),
-      builder: (BuildContext context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: const CouponSuccessSheet(),
-      ),
-    );
-  }
+  // static Future<void> successCouponCode(BuildContext context, {String couponCode = 'BMT200', double amount = 200}) {
+  //   return showModalBottomSheet<void>(
+  //     context: context,
+  //     isScrollControlled: true,
+  //     shape: const RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.vertical(
+  //         top: Radius.circular(20),
+  //       ),
+  //     ),
+  //     builder: (BuildContext context) => Padding(
+  //       padding: EdgeInsets.only(
+  //         bottom: MediaQuery.of(context).viewInsets.bottom,
+  //       ),
+  //       child: CouponSuccessSheet(
+  //         couponCode: couponCode,
+  //         amount: amount,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   static Future<void> referAndEarn(BuildContext context,) {
     return showModalBottomSheet<void>(
@@ -89,60 +94,6 @@ class RatingModalSheet extends StatelessWidget {
   }
 }
 
-class CouponCodeSheet extends StatelessWidget {
-  const CouponCodeSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Apply coupon code',
-              style: appTextTheme.titleMedium,
-            ),
-            verticalSpaceMedium,
-            TextField(
-              decoration: InputDecoration(
-                hintText: 'Enter coupon code',
-                hintStyle: appTextTheme.titleSmall?.copyWith(color: AppColors.thirdColor),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-                ),
-              ),
-            ),
-            verticalSpaceMedium,
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  RatingModalSheet.successCouponCode(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: Text(
-                  "Apply",
-                  style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class ReferAndEarnSheet extends StatefulWidget {
   const ReferAndEarnSheet({super.key});
@@ -282,55 +233,3 @@ class _ReferAndEarnSheetState extends State<ReferAndEarnSheet> {
 }
 
 
-class CouponSuccessSheet extends StatelessWidget {
-  const CouponSuccessSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SvgPicture.asset(SvgPaths.couponWallet),
-            verticalSpaceMedium,
-            Text(
-              'Ka-ching! You just got richer',
-              style: appTextTheme.titleMedium?.copyWith(color: Color(0xffFF9800)),
-            ),
-            verticalSpaceSmall,
-            Text(
-              "'BMT200' has been applied successfully!",
-              style: appTextTheme.headlineSmall?.copyWith(color: const Color(0xff6A6A6A)),
-            ),
-            verticalSpaceSmall,
-            Text(
-              "₹200 added to your wallet",
-              style: appTextTheme.titleMedium?.copyWith(color: const Color(0xff6A6A6A)),
-            ),
-            verticalSpaceMedium,
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: Text(
-                  "Proceed",
-                  style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

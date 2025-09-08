@@ -3,6 +3,7 @@ import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.d
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:bookmytask/feature/profile/service/profile_service.dart';
+import 'package:bookmytask/feature/profile/widgets/redeem_coupon_modal_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -163,7 +164,14 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => const RedeemCouponModalSheet(),
+                      );
+                    },
                     child: Text(
                       'Cash in your coupon now!',
                       style: appTextTheme.bodyMedium?.copyWith(

@@ -33,9 +33,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   final TextEditingController _businessPhoneController =
       TextEditingController(text: '+91 9333938493');
   final TextEditingController _gstNumberController =
-      TextEditingController(text: '382939923 239203 23023');
+      TextEditingController(text: '07ABCDE1234F1Z5');
   final TextEditingController _msmeNumberController =
-      TextEditingController(text: '239203 23023');
+      TextEditingController(text: 'UAN1234567890');
 
   String? _tempImagePath;
   File? _selectedImage;
