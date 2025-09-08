@@ -123,6 +123,8 @@ class SvgPaths {
   static const String gradientLocalPolice = 'assets/svg/gradient_local_police.svg';
   static const String gradientGroupRupee = 'assets/svg/gradient_Group_ruppe.svg';
   static const String locationOnn2 = 'assets/svg/location_onnn.svg';
+  static const String editorChoiceIcon = 'assets/svg/editor_choice.svg';
+  static const String quoteIcon = 'assets/svg/format_quote.svg';
 }
 
 class AppPaths {

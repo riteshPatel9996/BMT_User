@@ -12,6 +12,7 @@ import 'package:bookmytask/feature/profile/provider/user_action_booking_provider
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/booking_details.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/payment_summary_page.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
+import 'package:bookmytask/feature/profile/widgets/booking_details_widgets/taskman_details_card.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
@@ -323,7 +324,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
           ),
         verticalSpaceMedium,
         // Assigned Taskman Section
-        if (bookingData.taskman != null) _buildAssignedTaskmanCard(bookingData),
+        if (bookingData.taskman != null) TaskmanDetailsCard(taskman: bookingData.taskman!),
         if (bookingData.taskman != null) verticalSpaceMedium,
         InkWell(
           onTap: () {
@@ -373,110 +374,6 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     return status?.toLowerCase() == 'cancelled';
   }
 
-  Widget _buildAssignedTaskmanCard(BookingDetailsModel bookingData) {
-    final taskman = bookingData.taskman!;
-    return Container(
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: AppColors.lightGreyColor.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Assigned Taskman",
-            style: appTextTheme.displayMedium?.copyWith(
-              color: AppColors.primary,
-            ),
-          ),
-          verticalSpaceMedium,
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.grey[300],
-                ),
-                clipBehavior: Clip.hardEdge,
-                child: Image.asset(
-                  AppPaths.profileImg,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              horizontalSpaceSmall,
-              // Taskman Details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      taskman.name ?? '',
-                      style: appTextTheme.titleSmall
-                          ?.copyWith(color: Colors.black),
-                    ),
-                    verticalSpaceSmall,
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.star,
-                          color: Color(0xffFF9800),
-                          size: 20,
-                        ),
-                        horizontalSpaceSuperTiny,
-                        Text(
-                          taskman.ratingAvg?.toStringAsFixed(1) ?? '4.8',
-                          style: appTextTheme.bodySmall?.copyWith(
-                            color: AppColors.secondary,
-                          ),
-                        ),
-                        horizontalSpaceRegular,
-                        SvgPicture.asset(SvgPaths.historyIcon,
-                            height: 20, width: 20, color: AppColors.thirdColor),
-                        horizontalSpaceTiny,
-                        Text(
-                          '${taskman.numberHoursCompleted ?? 450} hours',
-                          style: appTextTheme.bodySmall?.copyWith(
-                            color: AppColors.secondary,
-                          ),
-                        ),
-                        Spacer(),
-                        InkWell(
-                          onTap: () {
-                            // TODO: Implement taskman details modal
-                          },
-                          child: Row(
-                            children: [
-                              Text(
-                                "Know your taskman",
-                                style: appTextTheme.titleLarge?.copyWith(
-                                  color: AppColors.primary,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              horizontalSpaceLessThenRegular,
-                              const Icon(
-                                weight: 10,
-                                Icons.arrow_forward_ios,
-                                color: AppColors.primary,
-                                size: 12,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildRightSection(BookingDetailsModel bookingData) {
     return Column(

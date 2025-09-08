@@ -1,0 +1,527 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:responsive_framework/responsive_framework.dart';
+import '../../../../core/constants/paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/text_theme.dart';
+import '../../../../core/utility/design_utility.dart';
+import '../../../../core/widgets/common_model_sheet.dart';
+import '../../model/taskman_details.dart';
+
+class TaskmanScreen extends StatefulWidget {
+  final Taskman taskman;
+
+  const TaskmanScreen({
+    super.key,
+    required this.taskman,
+  });
+
+  @override
+  State<TaskmanScreen> createState() => _TaskmanScreenState();
+}
+
+class _TaskmanScreenState extends State<TaskmanScreen> {
+  late DraggableScrollableController _dragController;
+
+  @override
+  void initState() {
+    super.initState();
+    _dragController = DraggableScrollableController();
+  }
+
+  @override
+  void dispose() {
+    _dragController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+
+    double initialSize = keyboardHeight > 0 ? 0.75 : 0.7;
+    double maxSize = keyboardHeight > 0 ? 0.85 : 0.94;
+    double minSize = keyboardHeight > 0 ? 0.6 : 0.7;
+
+    if (isDesktopView) {
+      return CommonWebModalSheet(
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width * 0.4,
+          height: MediaQuery.of(context).size.height * 0.7,
+          child: TaskmanDetails(
+            scrollController: ScrollController(),
+            dragController: _dragController,
+            taskman: widget.taskman,
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: true,
+      body: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
+        child: DraggableScrollableSheet(
+          controller: _dragController,
+          initialChildSize: initialSize,
+          minChildSize: minSize,
+          maxChildSize: maxSize,
+          snap: true,
+          snapSizes: keyboardHeight > 0
+              ? [minSize, initialSize, maxSize]
+              : [0.7, 0.7, 0.94],
+          builder: (context, scrollController) {
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  top: -28,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(vertical: 12),
+                      width: 48,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: const Color(0xffEBEBEB),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                  ),
+                ),
+                TaskmanDetails(
+                  scrollController: scrollController,
+                  dragController: _dragController,
+                  taskman: widget.taskman,
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class TaskmanDetails extends StatelessWidget {
+  final ScrollController? scrollController;
+  final DraggableScrollableController? dragController;
+  final Taskman taskman;
+
+  const TaskmanDetails({
+    super.key,
+    this.scrollController,
+    this.dragController,
+    required this.taskman,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
+    return Container(
+      padding:  EdgeInsets.symmetric(horizontal: 16,vertical: 24),
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(16), topRight: Radius.circular(16)),
+        color: Colors.white,
+      ),
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              controller: scrollController,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildProfileHeader(),
+                  verticalSpaceMedium,
+                  _buildAboutSection(),
+                  verticalSpaceMedium,
+                  _buildRatingsAndReviewsSection(),
+                  verticalSpaceLarge,
+                ],
+              ),
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 16),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.orangeColor),
+                      borderRadius: BorderRadius.circular(8)),
+                  child: Center(
+                    child: Text(
+                      "Message Taskman",
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: AppColors.orangeColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              horizontalSpaceSmall,
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                     vertical: 16),
+                  decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(8)),
+                  child: Center(
+                    child: Text(
+                     "Call Taskman",
+                      style: appTextTheme.bodyMedium?.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileHeader() {
+    return Row(
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.grey[300],
+          ),
+          clipBehavior: Clip.hardEdge,
+          child: Image.asset(
+            AppPaths.profileImg,
+            fit: BoxFit.cover,
+          ),
+        ),
+        horizontalSpaceMedium,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                taskman.name ?? 'Ashish Yadav',
+                style: appTextTheme.titleMedium?.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
+              verticalSpaceSmall,
+              Text(
+                'Taskman ID #${taskman.id ?? 320233}',
+                style: appTextTheme.displaySmall?.copyWith(
+                  color: AppColors.secondary,
+                ),
+              ),
+              verticalSpaceSmall,
+              Row(
+                children: [
+                  const Icon(
+                    Icons.star,
+                    color: Color(0xFFFF9800),
+                    size: 24,
+                  ),
+                  horizontalSpaceTiny,
+                  Text(
+                    (taskman.ratingAvg ?? 4.8).toStringAsFixed(1),
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                  horizontalSpaceSmall,
+                  SvgPicture.asset(
+                    SvgPaths.verifiedBySecurity,
+                    height: 24,
+                    width: 24,
+                  ),
+                  horizontalSpaceTiny,
+                  Text(
+                    'Verified by Securitas',
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAboutSection() {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+      decoration: BoxDecoration(
+        color: const Color(0xfff2f2f2).withOpacity(.5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            taskman.description ?? "description",
+            style: appTextTheme.headlineSmall?.copyWith(
+              color: AppColors.secondary,
+            ),
+          ),
+          verticalSpaceMedium,
+          const Divider(
+            height: 0,
+            color: AppColors.thirdColor,
+          ),
+          verticalSpaceMedium,
+          Row(
+            children: [
+              SvgPicture.asset(SvgPaths.editorChoiceIcon),
+              horizontalSpaceSmall,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Professional Skillset',
+                    style: appTextTheme.titleSmall?.copyWith(
+                      fontSize: 12,
+                      color: Colors.black,
+                    ),
+                  ),
+                  verticalSpaceSmall,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: (taskman.professionalSkillset ?? ['Plumbing'])
+                        .map((skill) => Container(
+                              padding: const EdgeInsets.all(
+                                8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xffEBEBEB),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                skill,
+                                style: appTextTheme.headlineSmall?.copyWith(
+                                  color: AppColors.secondary,
+                                ),
+                              ),
+                            ))
+                        .toList(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          verticalSpaceMedium,
+          const Divider(height: 0),
+          verticalSpaceMedium,
+          Row(
+            children: [
+              SvgPicture.asset(SvgPaths.historyIcon),
+              horizontalSpaceSmall,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Number of hours completed',
+                    style: appTextTheme.titleSmall?.copyWith(
+                      fontSize: 12,
+                      color: Colors.black,
+                    ),
+                  ),
+                  verticalSpaceSmall,
+                  Text(
+                    '${taskman.numberHoursCompleted ?? 204} hours',
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      color: AppColors.secondary,
+                    ),
+                  )
+                ],
+              ),
+            ],
+          ),
+
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRatingsAndReviewsSection() {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+      decoration: BoxDecoration(
+        color: const Color(0xfff2f2f2).withOpacity(.5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Ratings & Reviews',
+            style: appTextTheme.titleMedium
+          ),
+          verticalSpaceMedium,
+          Row(
+            children: [
+              ...List.generate(5, (index) {
+                final rating = taskman.ratingAvg ?? 4.9;
+                final isFilled = index < rating.floor();
+                final isHalfFilled =
+                    index == rating.floor() && rating % 1 >= 0.5;
+                return Icon(
+                  isFilled || isHalfFilled ? Icons.star : Icons.star_border,
+                  color: const Color(0xFFFF9800),
+                  size: 32,
+                );
+              }),
+              horizontalSpaceSmall,
+              Text(
+                (taskman.ratingAvg ?? 4).toStringAsFixed(1),
+                style: appTextTheme.displayMedium?.copyWith(
+                  color: AppColors.orangeColor,
+                ),
+              ),
+            ],
+          ),
+          verticalSpaceSmall,
+          Text(
+            '${taskman.ratingCount ?? 130} Ratings',
+            style: appTextTheme.headlineSmall?.copyWith(
+              color: AppColors.secondary,
+            ),
+          ),
+          verticalSpaceMedium,
+          const Divider(height: 0),
+          verticalSpaceMedium,
+          Row(
+            children: [
+              SvgPicture.asset(SvgPaths.quoteIcon),
+              horizontalSpaceSmall,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${taskman.name ?? 'Ashish'} is often appreciated for his',
+                      style: appTextTheme.titleSmall?.copyWith(
+                        fontSize: 12,
+                        color: Colors.black,
+                      ),
+                    ),
+                    verticalSpaceSmall,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: (taskman.appreciatedFor ??
+                              ['Punctuality', 'Politeness'])
+                          .map((tag) => Container(
+                        padding: const EdgeInsets.all(
+                          8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xffEBEBEB),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                                child: Text(
+                                  tag,
+                                  style: appTextTheme.headlineSmall?.copyWith(
+                                    color: AppColors.secondary,
+                                  ),
+                                ),
+                              ))
+                          .toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          verticalSpaceMedium,
+          const Divider(height: 0),
+          verticalSpaceMedium,
+          _buildIndividualReview(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIndividualReview() {
+    return  Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.grey[300],
+              ),
+              child: Icon(
+                Icons.person,
+                color: Colors.grey[600],
+                size: 20,
+              ),
+            ),
+            horizontalSpaceSmall,
+            Text(
+              'Natasha K',
+              style: appTextTheme.titleSmall?.copyWith(
+                color: Colors.black,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const Spacer(),
+            Row(
+              children: [
+                const Icon(
+                  Icons.star,
+                  color: Color(0xFFFF9800),
+                  size: 16,
+                ),
+                horizontalSpaceTiny,
+                Text(
+                  '4.8',
+                  style: appTextTheme.bodySmall?.copyWith(
+                    color: const Color(0xFFFF9800),
+                  ),
+                ),
+                horizontalSpaceSmall,
+                Text(
+                  'Jan, 2024',
+                  style: appTextTheme.bodySmall?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        verticalSpaceSmall,
+        Text(
+          'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.',
+          style: appTextTheme.bodySmall?.copyWith(
+            color: Colors.grey[700],
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+  }
+}
