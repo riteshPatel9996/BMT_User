@@ -11,19 +11,17 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
-import '../../../widgets/contact_details_widget.dart';
-import '../../../widgets/wallet_card.dart';
-import '../help_and_support/account_related.dart';
+import '../../widgets/wallet_card.dart';
 
 @RoutePage()
-class BmtClubWalletPage extends ConsumerStatefulWidget {
-  const BmtClubWalletPage({super.key});
+class BmtWalletPage extends ConsumerStatefulWidget {
+  const BmtWalletPage({super.key});
 
   @override
-  ConsumerState<BmtClubWalletPage> createState() => _BmtClubWalletState();
+  ConsumerState<BmtWalletPage> createState() => _BmtWalletState();
 }
 
-class _BmtClubWalletState extends ConsumerState<BmtClubWalletPage> {
+class _BmtWalletState extends ConsumerState<BmtWalletPage> {
   int? expandedIndex;
   final TextEditingController _amountController = TextEditingController();
   double selectedAmount = 1000; // Default amount
@@ -70,9 +68,9 @@ class _BmtClubWalletState extends ConsumerState<BmtClubWalletPage> {
 
     try {
       await ref.read(profileServiceProvider).addMoneyToWallet(
-            amount: amount,
-            context: context,
-          );
+        amount: amount,
+        context: context,
+      );
 
       // Clear the text field after successful payment initiation
       _amountController.clear();
@@ -92,8 +90,8 @@ class _BmtClubWalletState extends ConsumerState<BmtClubWalletPage> {
   Widget build(BuildContext context) {
     final walletBalance = ref.watch(walletBalanceProvider);
     final faqWallet = ref.watch(fetchProfileFAQWithSearchProvider((
-      key: 'wallet',
-      searchQuery: '',
+    key: 'wallet',
+    searchQuery: '',
     )));
 
     return Scaffold(
@@ -103,7 +101,7 @@ class _BmtClubWalletState extends ConsumerState<BmtClubWalletPage> {
             vertical: 24,
             horizontal: 16,
             child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(
                 children: [
                   InkWell(
@@ -172,19 +170,19 @@ class _BmtClubWalletState extends ConsumerState<BmtClubWalletPage> {
                       ),
                       child: isLoading
                           ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            )
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor:
+                          AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
                           : Text(
-                              'Add money',
-                              style: appTextTheme.headlineSmall
-                                  ?.copyWith(color: Colors.white),
-                            ),
+                        'Add money',
+                        style: appTextTheme.headlineSmall
+                            ?.copyWith(color: Colors.white),
+                      ),
                     ),
                   ),
                 ),
@@ -293,7 +291,7 @@ class _BmtClubWalletState extends ConsumerState<BmtClubWalletPage> {
                                 },
                                 title: faq.question ?? "Question not available",
                                 expandedText:
-                                    faq.answer ?? "Answer not available",
+                                faq.answer ?? "Answer not available",
                               ),
                               if (index < faqList.length - 1)
                                 const Divider(

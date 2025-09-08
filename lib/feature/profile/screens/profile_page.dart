@@ -117,7 +117,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               title: "BMT wallet",
                               onTap: () {
                                 context.router
-                                    .push(const BmtClubWalletRoute());
+                                    .push(const BmtWalletRoute());
                               },
                             ),
                             verticalSpaceRegular,

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -43,7 +42,7 @@ class _TaskmanScreenState extends State<TaskmanScreen> {
 
     double initialSize = keyboardHeight > 0 ? 0.75 : 0.7;
     double maxSize = keyboardHeight > 0 ? 0.85 : 0.94;
-    double minSize = keyboardHeight > 0 ? 0.6 : 0.7;
+    double minSize = keyboardHeight > 0 ? 0.6 : 0.4;
 
     if (isDesktopView) {
       return CommonWebModalSheet(
@@ -73,7 +72,7 @@ class _TaskmanScreenState extends State<TaskmanScreen> {
           snap: true,
           snapSizes: keyboardHeight > 0
               ? [minSize, initialSize, maxSize]
-              : [0.7, 0.7, 0.94],
+              : [0.4, 0.5, 0.94],
           builder: (context, scrollController) {
             return Stack(
               clipBehavior: Clip.none,
@@ -125,7 +124,7 @@ class TaskmanDetails extends StatelessWidget {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
 
     return Container(
-      padding:  EdgeInsets.symmetric(horizontal: 16,vertical: 24),
+      padding:  const EdgeInsets.symmetric(horizontal: 16,vertical: 24),
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.only(
             topLeft: Radius.circular(16), topRight: Radius.circular(16)),
