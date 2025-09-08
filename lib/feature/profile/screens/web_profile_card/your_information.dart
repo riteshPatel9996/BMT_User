@@ -1,42 +1,71 @@
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/feature/auth/screens/otp_verification_page.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
+import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
+import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../../../core/widgets/LabeledWidget.dart';
 import '../../widgets/business_details_section.dart';
 
-class YourInformation extends StatefulWidget {
+class YourInformation extends ConsumerStatefulWidget {
   YourInformation({super.key});
 
   @override
-  State<YourInformation> createState() => _YourInformationState();
+  ConsumerState<YourInformation> createState() => _YourInformationState();
 }
 
-class _YourInformationState extends State<YourInformation> {
-  final TextEditingController _usernameController =
-      TextEditingController(text: '@Jdoe');
-  final TextEditingController _nameController =
-      TextEditingController(text: 'John Doe');
-  final TextEditingController _phoneController =
-      TextEditingController(text: '+91 8977 292839');
-  final TextEditingController _emailController =
-      TextEditingController(text: 'john@gmail.com');
+class _YourInformationState extends ConsumerState<YourInformation> {
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _businessNameController =
       TextEditingController(text: '8Masons');
   final TextEditingController _businessPhoneController =
       TextEditingController(text: '+91 9333938493');
   final TextEditingController _gstNumberController =
-      TextEditingController(text: '382939923 239203 23023');
+      TextEditingController(text: '07ABCDE1234F1Z5');
   final TextEditingController _msmeNumberController =
-      TextEditingController(text: '239203 23023');
+      TextEditingController(text: 'UAN1234567890');
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _nameController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    _businessNameController.dispose();
+    _businessPhoneController.dispose();
+    _gstNumberController.dispose();
+    _msmeNumberController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final userDetails = ref.watch(fetchCurrentUserProvider);
+
+    return userDetails.when(
+      data: (user) => _buildProfileForm(context, isTablet, isMobile, user),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) => Center(
+        child: Text('Error: $error'),
+      ),
+    );
+  }
+
+  Widget _buildProfileForm(BuildContext context, bool isTablet, bool isMobile, user) {
+    // Populate controllers with user data
+    _usernameController.text = user.userName ?? '';
+    _nameController.text = user.name ?? '';
+    _phoneController.text = user.phoneNumber ?? '';
+    _emailController.text = user.email ?? '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,15 +79,23 @@ class _YourInformationState extends State<YourInformation> {
                   Container(
                     width: 80,
                     height: 80,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xffF2F2F2),
+                      color: const Color(0xffF2F2F2),
+                      image: user.profileImage != null
+                          ? DecorationImage(
+                              image: NetworkImage(user.profileImage!),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
                     ),
-                    child: const Icon(
-                      Icons.broken_image_outlined,
-                      size: 32,
-                      color: Color(0xffCACACA),
-                    ),
+                    child: user.profileImage == null
+                        ? const Icon(
+                            Icons.broken_image_outlined,
+                            size: 32,
+                            color: Color(0xffCACACA),
+                          )
+                        : null,
                   ),
                   Positioned(
                     bottom: 2,
@@ -90,15 +127,23 @@ class _YourInformationState extends State<YourInformation> {
                       Container(
                         width: 80,
                         height: 80,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xffF2F2F2),
+                          color: const Color(0xffF2F2F2),
+                          image: user.profileImage != null
+                              ? DecorationImage(
+                                  image: NetworkImage(user.profileImage!),
+                                  fit: BoxFit.cover,
+                                )
+                              : null,
                         ),
-                        child: const Icon(
-                          Icons.broken_image_outlined,
-                          size: 32,
-                          color: Color(0xffCACACA),
-                        ),
+                        child: user.profileImage == null
+                            ? const Icon(
+                                Icons.broken_image_outlined,
+                                size: 32,
+                                color: Color(0xffCACACA),
+                              )
+                            : null,
                       ),
                       Positioned(
                         bottom: 2,
@@ -252,13 +297,7 @@ class _YourInformationState extends State<YourInformation> {
             horizontalSpaceRegular,
             ElevatedButton(
               onPressed: () {
-                showDialog(
-                  context: context,
-                  barrierDismissible: true,
-                  builder: (BuildContext context) {
-                    return const WebVerifyDialog();
-                  },
-                );
+                _updateUserDetails();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xff61007D),
@@ -274,6 +313,37 @@ class _YourInformationState extends State<YourInformation> {
           ],
         ),
       ],
+    );
+  }
+
+  Future<void> _updateUserDetails() async {
+    final userDetails = ref.read(fetchCurrentUserProvider).value;
+    if (userDetails == null) return;
+
+    final updatedUser = userDetails.copyWith(
+      userName: _usernameController.text.isNotEmpty ? _usernameController.text : null,
+      name: _nameController.text.isNotEmpty ? _nameController.text : null,
+      phoneNumber: _phoneController.text.isNotEmpty ? _phoneController.text : null,
+      email: _emailController.text.isNotEmpty ? _emailController.text : null,
+    );
+
+    final result = await ref.read(userRepositoryProvider).editUser(updatedUser);
+    result.fold(
+      (failure) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(failure.message ?? 'An error occurred')),
+          );
+        }
+      },
+      (r) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Profile updated successfully')),
+          );
+        }
+        ref.invalidate(fetchCurrentUserProvider);
+      },
     );
   }
 }
