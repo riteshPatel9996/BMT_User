@@ -69,7 +69,7 @@ class WalletCardSectionWidget extends ConsumerWidget {
                 child: walletBalanceAsync.when(
                   data: (wallet) => WalletCard(
                       onPressed: () {
-                        context.router.push(const BmtClubWalletRoute());
+                        context.router.push(const BmtWalletRoute());
                       },
                       startColor: const Color(0xffFFBB00),
                       endColor: const Color(0xffFF9800),
