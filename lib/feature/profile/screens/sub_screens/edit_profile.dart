@@ -5,6 +5,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
+import 'package:bookmytask/feature/profile/provider/enterprise_verification_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -12,7 +13,6 @@ import 'dart:io';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/widgets/LabeledWidget.dart';
 import '../../widgets/business_details_section.dart';
-import '../../widgets/wallet_card.dart';
 import '../../widgets/wallet_card_section_widget.dart';
 
 @RoutePage()
@@ -53,6 +53,12 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     super.dispose();
   }
 
+  Future<void> _refreshData() async {
+    // Refresh both user data and enterprise verification status
+    ref.invalidate(fetchCurrentUserProvider);
+    await ref.read(enterpriseVerificationProvider.notifier).fetchEnterpriseStatus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final userDetails = ref.watch(fetchCurrentUserProvider);
@@ -62,12 +68,15 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
           data: (user) => Column(
             children: [
               Expanded(
-                child: SingleChildScrollView(
-                  child: SymmetricPadding(
-                    vertical: 24,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                child: RefreshIndicator(
+                  onRefresh: _refreshData,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: SymmetricPadding(
+                      vertical: 24,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                         Row(
                           children: [
                             GestureDetector(
@@ -165,7 +174,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                         LabeledWidget(
                           label: "Your name",
                           child:
-
                           TextField(
                             controller: _nameController..text = user.name ?? '',
                             decoration: const InputDecoration(
@@ -241,10 +249,18 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                           businessPhoneController: _businessPhoneController,
                           gstNumberController: _gstNumberController,
                           msmeNumberController: _msmeNumberController,
+                          onAddressChanged: (billingAddress, shippingAddress) {
+                            // Handle address changes if needed
+                            print("Billing Address: ${billingAddress.toMap()}");
+                            if (shippingAddress != null) {
+                              print("Shipping Address: ${shippingAddress.toMap()}");
+                            }
+                          },
                         ),
                       ],
                     ),
                   ),
+                ),
                 ),
               ),
               AppUtils.ContainerActionButton(

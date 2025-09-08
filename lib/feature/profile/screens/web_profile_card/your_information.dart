@@ -215,6 +215,12 @@ class _YourInformationState extends State<YourInformation> {
                     businessPhoneController: _businessPhoneController,
                     gstNumberController: _gstNumberController,
                     msmeNumberController: _msmeNumberController,
+                    onAddressChanged: (billingAddress, shippingAddress) {
+                      print("Billing Address: ${billingAddress.toMap()}");
+                      if (shippingAddress != null) {
+                        print("Shipping Address: ${shippingAddress.toMap()}");
+                      }
+                    },
                   ),
                 ],
               ),

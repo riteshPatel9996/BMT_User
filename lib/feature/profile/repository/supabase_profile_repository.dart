@@ -13,6 +13,7 @@ import '../../task/models/faq_model.dart';
 import '../model/booking_detail_model.dart';
 import '../model/service_booking_model.dart';
 import '../model/rating_model.dart';
+import '../model/billing_shipping_address_model.dart';
 
 class SupabaseProfileRepository implements ProfileRepository {
   final Ref ref;
@@ -440,4 +441,109 @@ class SupabaseProfileRepository implements ProfileRepository {
       return Left(Failure('Exception occurred: $e', 500));
     }
   }
+
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> submitEnterpriseVerification({
+    required String businessName,
+    required String businessContactNumber,
+    required String gstNumber,
+    required String msmeNumber,
+    required BillingShippingAddressModel billingAddress,
+    BillingShippingAddressModel? shippingAddress,
+  }) async {
+    try {
+      debugPrint("Submitting enterprise verification...");
+      final requestBody = {
+        'business_name': businessName,
+        'business_contact_number': businessContactNumber,
+        'gst_number': gstNumber,
+        'msme_number': msmeNumber,
+        'billing_address': billingAddress.toMap(),
+        'shipping_address': (shippingAddress ?? billingAddress).toMap(),
+      };
+      debugPrint("Request Body: $requestBody");
+      final response = await httpService.post(
+        url: '/submit_new_enterprise_for_verification',
+        data: requestBody,
+      );
+      return response.fold(
+        (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+        (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            return Right(success.data);
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in submitEnterpriseVerification: $e");
+      return Left(Failure('Exception occurred during enterprise verification: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> fetchLatestEnterpriseStatus(
+      String userId) async {
+    try {
+      final response = await supabase
+          .from('enterprise_verification_requests')
+          .select('status')
+          .eq('user_id', userId)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .single();
+
+      return Right(response['status'] as String);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> redeemGiftVoucher({
+    required String code,
+  }) async {
+    try {
+      debugPrint("Redeeming gift voucher...");
+      final requestBody = {
+        'code': code,
+      };
+      debugPrint("Request Body: $requestBody");
+      final response = await httpService.post(
+        url: '/redeem_gift_voucher',
+        data: requestBody,
+      );
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          if (failure == 400) {
+            debugPrint('Voucher already redeemed');
+          }
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            final responseData = success.data as Map<String, dynamic>;
+            if (responseData['success'] == true) {
+              debugPrint('Gift voucher redeemed successfully. Amount: ${responseData['amount']}');
+            }
+            return Right(responseData);
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in redeemGiftVoucher: $e");
+      return Left(Failure('Exception occurred during gift voucher redemption: $e', 500));
+    }
+  }
+
 }
