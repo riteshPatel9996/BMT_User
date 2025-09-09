@@ -10,7 +10,7 @@ class CommonLoader extends StatelessWidget {
       color: Colors.transparent,
       child:      Center(
         child: Lottie.asset(
-          'assets/animations/loader.json',
+          'assets/animations/processing_loader.json',
           fit: BoxFit.cover,
         ),
       ),
