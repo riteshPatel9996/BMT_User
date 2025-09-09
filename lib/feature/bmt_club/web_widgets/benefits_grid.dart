@@ -148,12 +148,13 @@ class BenefitsGrid extends StatelessWidget {
                 GradientText(
                   text: benefit['title']!,
                   style: appTextTheme.titleMedium?.copyWith(
-                    fontSize: isMobile
-                        ? 16
-                        : isTablet
-                        ? 20
-                        : 24,
-                  ) ?? const TextStyle(fontSize: 20, height: 1.2),
+                        fontSize: isMobile
+                            ? 16
+                            : isTablet
+                                ? 20
+                                : 24,
+                      ) ??
+                      const TextStyle(fontSize: 20, height: 1.2),
                   gradientColors: const [
                     Color(0xffFFEA75),
                     Color(0xffFEE66C),
@@ -212,14 +213,14 @@ class SignUpButtonWidget extends ConsumerWidget {
             ),
           );
         }
-        
+
         final plan = plans.first; // Get the first active plan
-        
+
         // Check membership status
         return userDetails.when(
           data: (user) {
             final hasMembership = user?.membership != null;
-            
+
             if (hasMembership) {
               return Column(
                 children: [
@@ -227,11 +228,13 @@ class SignUpButtonWidget extends ConsumerWidget {
                     onTap: () async {
                       // Purchase membership (allow re-purchase)
                       try {
-                        await ref.read(bmtClubServiceProvider).purchaseMembership(
-                          planId: 2, // Use constant plan ID as requested
-                          context: context,
-                          ref: ref,
-                        );
+                        await ref
+                            .read(bmtClubServiceProvider)
+                            .purchaseMembership(
+                              planId: 2, // Use constant plan ID as requested
+                              context: context,
+                              ref: ref,
+                            );
                       } catch (e) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -252,31 +255,65 @@ class SignUpButtonWidget extends ConsumerWidget {
                         ]),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 65),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 20.0, horizontal: 65),
                         child: Column(
                           children: [
                             Text(
-                              '🎉 Welcome to BMT Club! 🎉',
+                              'Congratulations!',
                               style: appTextTheme.titleLarge?.copyWith(
-                                fontSize: isMobile ? 18 : isTablet ? 24 : 32,
+                                fontSize: isMobile
+                                    ? 18
+                                    : isTablet
+                                        ? 24
+                                        : 32,
                                 color: AppColors.primary,
                               ),
                             ),
-                            isMobile ? verticalSpaceSmall : verticalSpaceRegular,
+                            isMobile
+                                ? verticalSpaceSmall
+                                : verticalSpaceRegular,
                             Text(
-                              'You are now a ${user?.membership?.name ?? 'Club Member'}',
+                              "You’re a BMT Club Member",
                               style: appTextTheme.displayMedium?.copyWith(
-                                fontSize: isMobile ? 16 : isTablet ? 20 : 24,
+                                fontSize: isMobile
+                                    ? 16
+                                    : isTablet
+                                        ? 20
+                                        : 24,
                                 color: AppColors.primary,
                               ),
                             ),
-                            isMobile ? verticalSpaceSmall : verticalSpaceRegular,
-                            Text(
-                              'Active from: ${user?.membership?.activeFrom != null ? DateTime.parse(user!.membership!.activeFrom!).toLocal().toString().split(' ')[0] : 'N/A'}',
-                              style: appTextTheme.titleMedium?.copyWith(
-                                fontSize: isMobile ? 14 : isTablet ? 18 : 20,
-                                color: AppColors.primary,
-                              ),
+                            isMobile
+                                ? verticalSpaceSmall
+                                : verticalSpaceRegular,
+                            InkWell(
+                              onTap: (){
+
+                              },
+                              child: Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: AppColors.primary),
+                                  child: GradientText(
+                                    text: "Explore happy hour deals",
+                                    style: appTextTheme.bodyMedium!.copyWith(
+                                      fontSize: isMobile
+                                          ? 14
+                                          : isTablet
+                                              ? 18
+                                              : 20,
+                                      decorationColor: const Color(0xFFF8AF3C),
+                                    ),
+                                    gradientColors: const [
+                                      Color(0xFFFFEA75),
+                                      Color(0xFFFEE66C),
+                                      Color(0xFFFDD84E),
+                                      Color(0xFFF8AF3C),
+                                      Color(0xFFBD7611),
+                                    ],
+                                  )),
                             ),
                           ],
                         ),
@@ -293,16 +330,25 @@ class SignUpButtonWidget extends ConsumerWidget {
                       plan.promotionalTitle ?? " 🎉  Flat 80% off  🎉 ",
                       style: appTextTheme.titleLarge?.copyWith(
                         color: Colors.white,
-                        fontSize: isMobile ? 16 : isTablet ? 24 : 32,
+                        fontSize: isMobile
+                            ? 16
+                            : isTablet
+                                ? 24
+                                : 32,
                       ),
                     ),
                   ),
                   isMobile ? verticalSpaceSmall : verticalSpaceMedium,
                   FittedBox(
                     child: Text(
-                      plan.promotionalDescription ?? "Limited-time Introductory Offer—Don't miss out!",
+                      plan.promotionalDescription ??
+                          "Limited-time Introductory Offer—Don't miss out!",
                       style: appTextTheme.displayMedium?.copyWith(
-                        fontSize: isMobile ? 14 : isTablet ? 24 : 32,
+                        fontSize: isMobile
+                            ? 14
+                            : isTablet
+                                ? 24
+                                : 32,
                         color: Colors.white,
                       ),
                     ),
@@ -312,11 +358,13 @@ class SignUpButtonWidget extends ConsumerWidget {
                     onTap: () async {
                       // Purchase membership
                       try {
-                        await ref.read(bmtClubServiceProvider).purchaseMembership(
-                          planId: 2, // Use constant plan ID as requested
-                          context: context,
-                          ref: ref,
-                        );
+                        await ref
+                            .read(bmtClubServiceProvider)
+                            .purchaseMembership(
+                              planId: 2, // Use constant plan ID as requested
+                              context: context,
+                              ref: ref,
+                            );
                       } catch (e) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -337,34 +385,47 @@ class SignUpButtonWidget extends ConsumerWidget {
                         ]),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 65),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 20.0, horizontal: 65),
                         child: Column(
                           children: [
                             Text.rich(
                               TextSpan(
                                 style: appTextTheme.titleLarge?.copyWith(
-                                  fontSize: isMobile ? 18 : isTablet ? 24 : 32,
+                                  fontSize: isMobile
+                                      ? 18
+                                      : isTablet
+                                          ? 24
+                                          : 32,
                                 ),
                                 children: [
                                   const TextSpan(text: 'Sign up for just '),
                                   TextSpan(
-                                    text: '₹${plan.nonOfferPrice?.toStringAsFixed(0) ?? "999"} ',
+                                    text:
+                                        '₹${plan.nonOfferPrice?.toStringAsFixed(0) ?? "999"} ',
                                     style: const TextStyle(
                                       decoration: TextDecoration.lineThrough,
                                       color: Color(0XFFFFEA75),
                                     ),
                                   ),
                                   TextSpan(
-                                    text: '₹${plan.offerPrice?.toStringAsFixed(0) ?? "49"} for ${plan.durationMonths ?? 3} Months! ',
+                                    text:
+                                        '₹${plan.offerPrice?.toStringAsFixed(0) ?? "49"} for ${plan.durationMonths ?? 3} Months! ',
                                   ),
                                 ],
                               ),
                             ),
-                            isMobile ? verticalSpaceSmall : verticalSpaceRegular,
+                            isMobile
+                                ? verticalSpaceSmall
+                                : verticalSpaceRegular,
                             Text(
                               plan.buttonText ?? "Save over ₹12,000 a year! ",
                               style: appTextTheme.displayMedium?.copyWith(
-                                fontSize: isMobile ? 16 : isTablet ? 20 : 24,
+                                fontSize: isMobile
+                                    ? 16
+                                    : isTablet
+                                        ? 20
+                                        : 24,
                                 color: AppColors.primary,
                               ),
                             ),
@@ -417,12 +478,12 @@ class BuildServiceCard extends StatefulWidget {
 class _BuildServiceCardState extends State<BuildServiceCard> {
   final ScrollController _scrollController = ScrollController();
 
-  Widget _buildServiceCard(String title, String discount,bool isMobile) {
+  Widget _buildServiceCard(String title, String discount, bool isMobile) {
     return Column(
       children: [
         Container(
-          width:isMobile? 144 : 226,
-          height: isMobile? 144 : 226,
+          width: isMobile ? 144 : 226,
+          height: isMobile ? 144 : 226,
           margin: const EdgeInsets.only(right: 8),
           decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(5),
@@ -431,16 +492,17 @@ class _BuildServiceCardState extends State<BuildServiceCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding:  EdgeInsets.symmetric(horizontal:isMobile? 8 :16 , vertical:isMobile ? 4 :9),
+                padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 8 : 16, vertical: isMobile ? 4 : 9),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                       colors: [Color(0xffFFEA75), Color(0xffBD7611)]),
-                  borderRadius: BorderRadius.circular(isMobile ?5:8),
+                  borderRadius: BorderRadius.circular(isMobile ? 5 : 8),
                 ),
                 child: Text(
                   discount,
-                  style: appTextTheme.titleSmall
-                      ?.copyWith(color: AppColors.primary, fontSize: isMobile ?14 :16),
+                  style: appTextTheme.titleSmall?.copyWith(
+                      color: AppColors.primary, fontSize: isMobile ? 14 : 16),
                 ),
               ),
             ],
@@ -450,8 +512,7 @@ class _BuildServiceCardState extends State<BuildServiceCard> {
         Center(
           child: Text('IKEA Assembly',
               style: appTextTheme.headlineSmall?.copyWith(
-                  fontSize: isMobile? 14 : 16,
-                  color: Colors.white)),
+                  fontSize: isMobile ? 14 : 16, color: Colors.white)),
         ),
       ],
     );
@@ -459,16 +520,15 @@ class _BuildServiceCardState extends State<BuildServiceCard> {
 
   @override
   Widget build(BuildContext context) {
-
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final screenSize = MediaQuery.of(context).size;
 
     return SizedBox(
       height: isMobile ? 180 : 260,
-      child:ScrollConfiguration(
+      child: ScrollConfiguration(
         behavior: const ScrollBehavior().copyWith(
-          scrollbars: false,  // Set to true if you want visible scrollbars
+          scrollbars: false, // Set to true if you want visible scrollbars
           dragDevices: {
             PointerDeviceKind.touch,
             PointerDeviceKind.mouse,
@@ -479,7 +539,8 @@ class _BuildServiceCardState extends State<BuildServiceCard> {
           scrollDirection: Axis.horizontal,
           itemCount: 20,
           itemBuilder: (context, index) {
-            return _buildServiceCard('IKEA Assembly $index', 'Flat 30% off', isMobile);
+            return _buildServiceCard(
+                'IKEA Assembly $index', 'Flat 30% off', isMobile);
           },
         ),
       ),
