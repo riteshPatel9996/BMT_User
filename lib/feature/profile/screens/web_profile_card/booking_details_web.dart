@@ -10,6 +10,7 @@ import 'package:bookmytask/feature/profile/provider/booking_otp_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/booking_details.dart';
+import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/payment_summary_page.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/booking_details_widgets/taskman_details_card.dart';
@@ -967,7 +968,9 @@ class BmtAssuranceSection extends StatelessWidget {
         const SizedBox(
           height: 24,
         ),
-        if (isComeFromBookingDetailConfirmation == false)
+        if (isComeFromBookingDetailConfirmation == false && 
+            bookingDetails != null && 
+            bookingDetails!.status?.toLowerCase() != 'cancelled')
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 16),
@@ -976,9 +979,17 @@ class BmtAssuranceSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            onPressed: () {},
+            onPressed: () {
+              CancellationBottomSheet(
+                context: context,
+                bookingId: bookingDetails!.id,
+                onReschedule: () async {
+                  // Handle reschedule if needed
+                },
+              ).show();
+            },
             child: Text(
-              'Cancel',
+              'Cancel booking',
               style: appTextTheme.bodySmall?.copyWith(
                 color: Colors.red,
                 fontWeight: FontWeight.w400,

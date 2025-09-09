@@ -280,22 +280,18 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     ),
                                     verticalSpaceMedium,
                                     if (_isBookingCompleted(data.status) ==
-                                        false)
+                                        false && !_isBookingCancelled(data.status))
                                       OutlinedButton(
-                                        onPressed:
-                                            _isBookingCancelled(data.status)
-                                                ? null
-                                                : () {
-                                                    CancellationBottomSheet(
-                                                      context: context,
-                                                      bookingId:
-                                                          widget.bookingId,
-                                                      onReschedule: () async {
-                                                        await handleRescheduleTask(
-                                                            context, data, ref);
-                                                      },
-                                                    ).show();
-                                                  },
+                                        onPressed: () {
+                                          CancellationBottomSheet(
+                                            context: context,
+                                            bookingId: widget.bookingId,
+                                            onReschedule: () async {
+                                              await handleRescheduleTask(
+                                                  context, data, ref);
+                                            },
+                                          ).show();
+                                        },
                                         style: OutlinedButton.styleFrom(
                                           foregroundColor: Colors.red,
                                           side: const BorderSide(
@@ -306,9 +302,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                           ),
                                         ),
                                         child: Text(
-                                          _isBookingCancelled(data.status)
-                                              ? 'Cancelled'
-                                              : 'Cancel booking',
+                                          'Cancel booking',
                                           style: appTextTheme.displaySmall
                                               ?.copyWith(
                                             color: const Color(0xffD70015),
