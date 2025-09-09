@@ -1,8 +1,6 @@
-import 'package:bookmytask/core/theme/app_theme.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
@@ -65,16 +63,9 @@ class BenefitsList extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 40.w,
-                    height: 40.h,
-                    alignment: Alignment.center,
-                    child: SvgPicture.asset(
-                      benefit['icon']!,
-                      height: 32.h,
-                      width: 32.w,
-                      fit: BoxFit.contain,
-                    ),
+                  SvgPicture.asset(
+                    benefit['icon']!,
+                    fit: BoxFit.contain,
                   ),
                   const SizedBox(width: 16),
                   Expanded(

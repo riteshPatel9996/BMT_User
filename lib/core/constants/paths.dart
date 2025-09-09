@@ -20,13 +20,6 @@ class SvgPaths {
   static const String setting = 'assets/svg/setting.svg';
   static const String search = 'assets/svg/search_rupee.svg';
   static const String handRupee = 'assets/svg/hand_rupee.svg';
-  static const String gradientConcierge = 'assets/svg/gradient_concierge.svg';
-  static const String gradientStar = 'assets/svg/gradient_star_1.svg';
-  static const String gradientShopping = 'assets/svg/gradient_shopping.svg';
-  static const String gradientBookmark = 'assets/svg/gradient_bookmark_star.svg';
-  static const String gradientHome = 'assets/svg/gradient_home_repair_service.svg';
-  static const String gradientToken = 'assets/svg/gradient_token.svg';
-  static const String gradientStars = 'assets/svg/gradient_stars.svg';
   static const String book = 'assets/svg/book.svg';
   static const String exclusiveMembership = 'assets/svg/exclusive_membership.svg';
   static const String group = 'assets/svg/group.svg';
@@ -122,6 +115,13 @@ class SvgPaths {
   static const String gradientMultipleStop = 'assets/svg/gradient_multiple_stop.svg';
   static const String gradientLocalPolice = 'assets/svg/gradient_local_police.svg';
   static const String gradientGroupRupee = 'assets/svg/gradient_Group_ruppe.svg';
+  static const String gradientConcierge = 'assets/svg/gradient_concierge.svg';
+  static const String gradientStar = 'assets/svg/gradient_star_1.svg';
+  static const String gradientShopping = 'assets/svg/gradient_shopping.svg';
+  static const String gradientBookmark = 'assets/svg/gradient_bookmark_star.svg';
+  static const String gradientHome = 'assets/svg/gradient_home_repair_service.svg';
+  static const String gradientToken = 'assets/svg/gradient_token.svg';
+  static const String gradientStars = 'assets/svg/gradient_stars.svg';
   static const String locationOnn2 = 'assets/svg/location_onnn.svg';
   static const String editorChoiceIcon = 'assets/svg/editor_choice.svg';
   static const String quoteIcon = 'assets/svg/format_quote.svg';

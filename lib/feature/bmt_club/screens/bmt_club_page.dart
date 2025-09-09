@@ -7,6 +7,7 @@ import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
+import '../../../core/widgets/gradient_text_widget.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
@@ -67,16 +68,20 @@ class BmtClubPage extends ConsumerWidget {
                         onTap: () async {
                           // Purchase membership
                           try {
-                            await ref.read(bmtClubServiceProvider).purchaseMembership(
-                              planId: 2, // Use constant plan ID as requested
-                              context: context,
-                              ref: ref,
-                            );
+                            await ref
+                                .read(bmtClubServiceProvider)
+                                .purchaseMembership(
+                                  planId:
+                                      2, // Use constant plan ID as requested
+                                  context: context,
+                                  ref: ref,
+                                );
                           } catch (e) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('An unexpected error occurred: $e'),
+                                  content:
+                                      Text('An unexpected error occurred: $e'),
                                   backgroundColor: Colors.red,
                                 ),
                               );
@@ -99,8 +104,8 @@ class BmtClubPage extends ConsumerWidget {
                               children: [
                                 Text(
                                   "Join The Club!",
-                                  style: appTextTheme.titleLarge?.copyWith(
-                                      color: AppColors.primary),
+                                  style: appTextTheme.titleLarge
+                                      ?.copyWith(color: AppColors.primary),
                                 ),
                                 Text(
                                   " @Just ₹49 ",
@@ -113,7 +118,6 @@ class BmtClubPage extends ConsumerWidget {
                           ),
                         ),
                       ),
-
                   ],
                 );
               },
@@ -209,88 +213,95 @@ class BmtClubPage extends ConsumerWidget {
                               ),
                             ),
                             verticalSpaceLargest,
-                          const Padding(
-  padding: EdgeInsets.symmetric(horizontal: 16),
-  child: Column(
-    children: [
-      // Row 1
-      IntrinsicHeight(
-        child: Row(
-          children: [
-            Expanded(
-              child: AdditionalBenefit(
-                title: 'Personal RM',
-                description: 'A dedicated manager to support you with bookings and task updates. Feel the VIP love!',
-                iconPath: SvgPaths.gradientConcierge,
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: AdditionalBenefit(
-                title: 'Special Offers',
-                description: 'Get exclusive deals and promotions designed just for our awesome BMT Club members.',
-                iconPath: SvgPaths.gradientShopping,
-              ),
-            ),
-          ],
-        ),
-      ),
-      
-      SizedBox(height: 12),
-      
-      // Row 2
-      IntrinsicHeight(
-        child: Row(
-          children: [
-            Expanded(
-              child: AdditionalBenefit(
-                title: 'Priority Service',
-                description: 'Skip the wait! Enjoy priority access during high-demand times and for newly launched services.',
-                iconPath: SvgPaths.gradientBookmark,
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: AdditionalBenefit(
-                title: 'Exclusive Services',
-                description: 'Experience a little extra convenience with member only services. Because you deserve the best!',
-                iconPath: SvgPaths.gradientHome,
-              ),
-            ),
-          ],
-        ),
-      ),
-      
-      SizedBox(height: 12),
-      
-      // Row 3
-      IntrinsicHeight(
-        child: Row(
-          children: [
-            Expanded(
-              child: AdditionalBenefit(
-                title: 'Superstar Club',
-                description: 'Our most exclusive invite-only club: unmatched rewards, cashbacks, and benefits!',
-                iconPath: SvgPaths.gradientStars,
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: AdditionalBenefit(
-                title: 'Exclusive Coupons',
-                description: 'Unlock discount codes and special coupons, just for BMT Club members! Why pay full price?',
-                iconPath: SvgPaths.gradientToken,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  ),
-),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              child: Column(
+                                children: [
+                                  // Row 1
+                                  IntrinsicHeight(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: AdditionalBenefit(
+                                            title: 'Personal RM',
+                                            description:
+                                                'A dedicated manager to support you with bookings and task updates. Feel the VIP love!',
+                                            iconPath:
+                                                SvgPaths.gradientConcierge,
+                                          ),
+                                        ),
+                                        SizedBox(width: 12),
+                                        Expanded(
+                                          child: AdditionalBenefit(
+                                            title: 'Special Offers',
+                                            description:
+                                                'Get exclusive deals and promotions designed just for our awesome BMT Club members.',
+                                            iconPath: SvgPaths.gradientShopping,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  SizedBox(height: 12),
+
+                                  // Row 2
+                                  IntrinsicHeight(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: AdditionalBenefit(
+                                            title: 'Priority Service',
+                                            description:
+                                                'Skip the wait! Enjoy priority access during high-demand times and for newly launched services.',
+                                            iconPath: SvgPaths.gradientBookmark,
+                                          ),
+                                        ),
+                                        SizedBox(width: 12),
+                                        Expanded(
+                                          child: AdditionalBenefit(
+                                            title: 'Exclusive Services',
+                                            description:
+                                                'Experience a little extra convenience with member only services. Because you deserve the best!',
+                                            iconPath: SvgPaths.gradientHome,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  SizedBox(height: 12),
+
+                                  // Row 3
+                                  IntrinsicHeight(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: AdditionalBenefit(
+                                            title: 'Superstar Club',
+                                            description:
+                                                'Our most exclusive invite-only club: unmatched rewards, cashbacks, and benefits!',
+                                            iconPath: SvgPaths.gradientStars,
+                                          ),
+                                        ),
+                                        SizedBox(width: 12),
+                                        Expanded(
+                                          child: AdditionalBenefit(
+                                            title: 'Exclusive Coupons',
+                                            description:
+                                                'Unlock discount codes and special coupons, just for BMT Club members! Why pay full price?',
+                                            iconPath: SvgPaths.gradientToken,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                             verticalSpaceLargest,
                             // Testimonial Section
-                              SizedBox(
+                            SizedBox(
                               height: 231,
                               child: PageView.builder(
                                 itemCount: 7,
@@ -318,7 +329,6 @@ class BmtClubPage extends ConsumerWidget {
                                         verticalSpaceRegular,
                                         Text(
                                           "Jorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed risus. Maecenas eget con read more",
-                                 
                                           style: appTextTheme.headlineSmall
                                               ?.copyWith(
                                             color: Colors.white,
@@ -395,7 +405,8 @@ class BmtClubPage extends ConsumerWidget {
                                                 color: Colors.transparent,
                                                 border: Border.all(
                                                     width: 2,
-                                                    color: Colors.purple.shade800),
+                                                    color:
+                                                        Colors.purple.shade800),
                                               ),
                                               child: Padding(
                                                 padding:
@@ -456,33 +467,51 @@ class BmtClubPage extends ConsumerWidget {
                                 ),
                               );
                             }
-                            
-                            final plan = plans.first; // Get the first active plan
-                            
+
+                            final plan =
+                                plans.first; // Get the first active plan
+
                             // Check membership status
                             return userDetails.when(
                               data: (user) {
                                 final hasMembership = user?.membership != null;
-                                
+
                                 if (hasMembership) {
                                   return Column(
                                     children: [
                                       Text(
-                                        '🎉 Welcome to BMT Club! 🎉',
-                                        style: appTextTheme.bodyMedium
-                                            ?.copyWith(color: AppColors.primary),
+                                        'Congratulations!',
+                                        style: appTextTheme.titleMedium
+                                            ?.copyWith(
+                                                color: AppColors.primary),
                                       ),
                                       verticalSpaceSmall,
                                       Text(
-                                        'You are now a ${user?.membership?.name ?? 'Club Member'}',
-                                        style: appTextTheme.headlineSmall
-                                            ?.copyWith(color: AppColors.primary),
-                                      ),
-                                      verticalSpaceSmall,
-                                      Text(
-                                        'Active from: ${user?.membership?.activeFrom != null ? DateTime.parse(user!.membership!.activeFrom!).toLocal().toString().split(' ')[0] : 'N/A'}',
+                                        'You’re a BMT Club Member',
                                         style: appTextTheme.bodySmall
-                                            ?.copyWith(color: AppColors.primary),
+                                            ?.copyWith(
+                                                color: AppColors.primary),
+                                      ),
+                                      verticalSpaceSmall,
+                                      SizedBox(
+                                        width: double.infinity,
+                                        child: ElevatedButton(
+                                            onPressed: () {},
+                                            child: GradientText(
+                                              text: "Explore happy hour deals",
+                                              style: appTextTheme.bodyMedium!
+                                                  .copyWith(
+                                                decorationColor:
+                                                    const Color(0xFFF8AF3C),
+                                              ),
+                                              gradientColors: const [
+                                                Color(0xFFFFEA75),
+                                                Color(0xFFFEE66C),
+                                                Color(0xFFFDD84E),
+                                                Color(0xFFF8AF3C),
+                                                Color(0xFFBD7611),
+                                              ],
+                                            )),
                                       ),
                                     ],
                                   );
@@ -490,58 +519,82 @@ class BmtClubPage extends ConsumerWidget {
                                   return Column(
                                     children: [
                                       Text(
-                                        plan.promotionalTitle ?? " 🎉  Flat 80% off  🎉 ",
+                                        plan.promotionalTitle ??
+                                            " 🎉  Flat 80% off  🎉 ",
                                         style: appTextTheme.bodyMedium
-                                            ?.copyWith(color: AppColors.primary),
+                                            ?.copyWith(
+                                                color: AppColors.primary),
                                       ),
                                       verticalSpaceSmall,
                                       Text(
-                                        plan.promotionalDescription ?? "Limited-time Introductory Offer—Don't miss out!",
+                                        plan.promotionalDescription ??
+                                            "Limited-time Introductory Offer—Don't miss out!",
                                         style: appTextTheme.headlineSmall
-                                            ?.copyWith(color: AppColors.primary),
+                                            ?.copyWith(
+                                                color: AppColors.primary),
                                       ),
                                       verticalSpaceSmall,
                                       ValueListenableBuilder<bool>(
-                                        valueListenable: membershipLoadingNotifier,
+                                        valueListenable:
+                                            membershipLoadingNotifier,
                                         builder: (context, isLoading, child) {
                                           return ElevatedButton(
-                                            onPressed: isLoading ? null : () async {
-                                              // Purchase membership
-                                              try {
-                                                await ref.read(bmtClubServiceProvider).purchaseMembership(
-                                                  planId: 2, // Use constant plan ID as requested
-                                                  context: context,
-                                                  ref: ref,
-                                                );
-                                              } catch (e) {
-                                                if (context.mounted) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                    SnackBar(
-                                                      content: Text('An unexpected error occurred: $e'),
-                                                      backgroundColor: Colors.red,
-                                                    ),
-                                                  );
-                                                }
-                                              }
-                                            },
+                                            onPressed: isLoading
+                                                ? null
+                                                : () async {
+                                                    // Purchase membership
+                                                    try {
+                                                      await ref
+                                                          .read(
+                                                              bmtClubServiceProvider)
+                                                          .purchaseMembership(
+                                                            planId:
+                                                                2, // Use constant plan ID as requested
+                                                            context: context,
+                                                            ref: ref,
+                                                          );
+                                                    } catch (e) {
+                                                      if (context.mounted) {
+                                                        ScaffoldMessenger.of(
+                                                                context)
+                                                            .showSnackBar(
+                                                          SnackBar(
+                                                            content: Text(
+                                                                'An unexpected error occurred: $e'),
+                                                            backgroundColor:
+                                                                Colors.red,
+                                                          ),
+                                                        );
+                                                      }
+                                                    }
+                                                  },
                                             child: Padding(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 31),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 31),
                                               child: isLoading
                                                   ? Column(
                                                       children: [
                                                         const SizedBox(
                                                           width: 20,
                                                           height: 20,
-                                                          child: CircularProgressIndicator(
+                                                          child:
+                                                              CircularProgressIndicator(
                                                             strokeWidth: 2,
-                                                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                                            valueColor:
+                                                                AlwaysStoppedAnimation<
+                                                                        Color>(
+                                                                    Colors
+                                                                        .white),
                                                           ),
                                                         ),
-                                                        const SizedBox(height: 8),
+                                                        const SizedBox(
+                                                            height: 8),
                                                         Text(
                                                           'Processing...',
-                                                          style: appTextTheme.bodySmall?.copyWith(
+                                                          style: appTextTheme
+                                                              .bodySmall
+                                                              ?.copyWith(
                                                             color: Colors.white,
                                                           ),
                                                         ),
@@ -553,55 +606,85 @@ class BmtClubPage extends ConsumerWidget {
                                                           child: RichText(
                                                             maxLines: 1,
                                                             text: TextSpan(
-                                                              style: appTextTheme.bodyMedium?.copyWith(
-                                                                foreground: Paint()
-                                                                  ..shader = const LinearGradient(
-                                                                    colors: [
-                                                                      Color(0xffFFEA75),
-                                                                      Color(0xffFEE66C),
-                                                                      Color(0xffFDD84E),
-                                                                      Color(0xffF8AF3C),
-                                                                      Color(0xffBD7611),
-                                                                    ],
-                                                                    stops: [
-                                                                      0.0,
-                                                                      0.25,
-                                                                      0.5,
-                                                                      0.75,
-                                                                      1.0
-                                                                    ],
-                                                                  ).createShader(
-                                                                    const Rect.fromLTWH(
-                                                                        0.0, 0.0, 200.0, 70.0),
-                                                                  ),
+                                                              style: appTextTheme
+                                                                  .bodyMedium
+                                                                  ?.copyWith(
+                                                                foreground:
+                                                                    Paint()
+                                                                      ..shader =
+                                                                          const LinearGradient(
+                                                                        colors: [
+                                                                          Color(
+                                                                              0xffFFEA75),
+                                                                          Color(
+                                                                              0xffFEE66C),
+                                                                          Color(
+                                                                              0xffFDD84E),
+                                                                          Color(
+                                                                              0xffF8AF3C),
+                                                                          Color(
+                                                                              0xffBD7611),
+                                                                        ],
+                                                                        stops: [
+                                                                          0.0,
+                                                                          0.25,
+                                                                          0.5,
+                                                                          0.75,
+                                                                          1.0
+                                                                        ],
+                                                                      ).createShader(
+                                                                        const Rect
+                                                                            .fromLTWH(
+                                                                            0.0,
+                                                                            0.0,
+                                                                            200.0,
+                                                                            70.0),
+                                                                      ),
                                                               ),
                                                               children: [
-                                                                const TextSpan(text: "Sign up for just "),
+                                                                const TextSpan(
+                                                                    text:
+                                                                        "Sign up for just "),
                                                                 TextSpan(
-                                                                  text: "₹${plan.nonOfferPrice?.toStringAsFixed(0) ?? "999"} ",
-                                                                  style: const TextStyle(
-                                                                    decoration: TextDecoration.lineThrough,
-                                                                    color: Color(0XFFFFEA75),
+                                                                  text:
+                                                                      "₹${plan.nonOfferPrice?.toStringAsFixed(0) ?? "999"} ",
+                                                                  style:
+                                                                      const TextStyle(
+                                                                    decoration:
+                                                                        TextDecoration
+                                                                            .lineThrough,
+                                                                    color: Color(
+                                                                        0XFFFFEA75),
                                                                   ),
                                                                 ),
                                                                 TextSpan(
-                                                                  text: "₹${plan.offerPrice?.toStringAsFixed(0) ?? "49"} for ${plan.durationMonths ?? 3} Months! ",
+                                                                  text:
+                                                                      "₹${plan.offerPrice?.toStringAsFixed(0) ?? "49"} for ${plan.durationMonths ?? 3} Months! ",
                                                                 ),
                                                               ],
                                                             ),
                                                           ),
                                                         ),
                                                         Text(
-                                                          plan.buttonText ?? "Save over ₹12,000 a year! ",
-                                                          style: appTextTheme.bodySmall?.copyWith(
+                                                          plan.buttonText ??
+                                                              "Save over ₹12,000 a year! ",
+                                                          style: appTextTheme
+                                                              .bodySmall
+                                                              ?.copyWith(
                                                             foreground: Paint()
-                                                              ..shader = const LinearGradient(
+                                                              ..shader =
+                                                                  const LinearGradient(
                                                                 colors: [
-                                                                  Color(0xffFFEA75),
-                                                                  Color(0xffFEE66C),
-                                                                  Color(0xffFDD84E),
-                                                                  Color(0xffF8AF3C),
-                                                                  Color(0xffBD7611),
+                                                                  Color(
+                                                                      0xffFFEA75),
+                                                                  Color(
+                                                                      0xffFEE66C),
+                                                                  Color(
+                                                                      0xffFDD84E),
+                                                                  Color(
+                                                                      0xffF8AF3C),
+                                                                  Color(
+                                                                      0xffBD7611),
                                                                 ],
                                                                 stops: [
                                                                   0.0,
@@ -611,8 +694,12 @@ class BmtClubPage extends ConsumerWidget {
                                                                   1.0
                                                                 ],
                                                               ).createShader(
-                                                                const Rect.fromLTWH(
-                                                                    0.0, 0.0, 200.0, 70.0),
+                                                                const Rect
+                                                                    .fromLTWH(
+                                                                    0.0,
+                                                                    0.0,
+                                                                    200.0,
+                                                                    70.0),
                                                               ),
                                                           ),
                                                         ),
@@ -692,6 +779,16 @@ class BmtClubPage extends ConsumerWidget {
     );
   }
 }
+
+class ClubCardBodyMobile extends StatelessWidget {
+  const ClubCardBodyMobile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Placeholder();
+  }
+}
+
 
 class FrequentlyWidget extends StatefulWidget {
   const FrequentlyWidget({super.key});
@@ -809,39 +906,37 @@ class _FAQWidgetState extends State<FrequentlyWidget> {
   }
 }
 
-
 class CardWidgetMobile extends StatelessWidget {
   const CardWidgetMobile({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return  Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Stack(
           alignment: Alignment.center,
           children: [
-            Image.asset(AppPaths.card,),
+            Image.asset(
+              AppPaths.card,
+            ),
             Positioned(
               bottom: 40,
               child: Column(
                 children: [
                   Text(
                     'Got a coupon code?',
-                    style:
-                    appTextTheme.titleMedium?.copyWith(
+                    style: appTextTheme.titleMedium?.copyWith(
                       color: Colors.white,
                     ),
                   ),
                   verticalSpaceSmall,
                   Text(
                     'Redeem now',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(
+                    style: appTextTheme.headlineSmall?.copyWith(
                         fontSize: 18,
                         foreground: Paint()
-                          ..shader =
-                          const LinearGradient(
+                          ..shader = const LinearGradient(
                             colors: [
                               Color(0xffFFEA75),
                               Color(0xffFEE66C),
@@ -849,21 +944,12 @@ class CardWidgetMobile extends StatelessWidget {
                               Color(0xffF8AF3C),
                               Color(0xffBD7611),
                             ],
-                            stops: [
-                              0.0,
-                              0.25,
-                              0.5,
-                              0.75,
-                              1.0
-                            ],
+                            stops: [0.0, 0.25, 0.5, 0.75, 1.0],
                           ).createShader(
-                            const Rect.fromLTWH(
-                                0.0, 0.0, 200.0, 70.0),
+                            const Rect.fromLTWH(0.0, 0.0, 200.0, 70.0),
                           ),
-                        decoration:
-                        TextDecoration.underline,
-                        decorationColor:
-                        const Color(0xffBD7611)),
+                        decoration: TextDecoration.underline,
+                        decorationColor: const Color(0xffBD7611)),
                   ),
                 ],
               ),
@@ -884,8 +970,7 @@ class CardWidgetMobile extends StatelessWidget {
                         Color(0xff61007D),
                       ])),
               child: const Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 24),
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                 child: FrequentlyWidget(),
               )),
         ),
@@ -904,11 +989,10 @@ class CardWidgetMobile extends StatelessWidget {
                         Color(0xffaf01e4),
                       ])),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 24),
+                padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                 child: Row(
-                  mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       "Terms & Conditions",
