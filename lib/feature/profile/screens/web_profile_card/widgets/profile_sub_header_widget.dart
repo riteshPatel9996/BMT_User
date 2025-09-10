@@ -85,34 +85,34 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
     );
   }
 
-  Widget _buildNotificationBadge({double iconSize = 20, double? iconWidth}) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        IconButton(
-          onPressed: () {},
-          icon: SvgPicture.asset(
-            SvgPaths.checklist,
-            height: iconSize,
-            width: iconWidth ?? iconSize,
-            color: AppColors.primary,
-          ),
-        ),
-        Positioned(
-          right: -4,
-          top: -2,
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: const BoxDecoration(
-              color: Color(0xffFF9800),
-              shape: BoxShape.circle,
-            ),
-            child: Text('2', style: appTextTheme.headlineSmall),
-          ),
-        ),
-      ],
-    );
-  }
+  // Widget _buildNotificationBadge({double iconSize = 20, double? iconWidth}) {
+  //   return Stack(
+  //     clipBehavior: Clip.none,
+  //     children: [
+  //       IconButton(
+  //         onPressed: () {},
+  //         icon: SvgPicture.asset(
+  //           SvgPaths.checklistPurple,
+  //           height: iconSize,
+  //           width: iconWidth ?? iconSize,
+  //           color: AppColors.primary,
+  //         ),
+  //       ),
+  //       Positioned(
+  //         right: -4,
+  //         top: -2,
+  //         child: Container(
+  //           padding: const EdgeInsets.all(6),
+  //           decoration: const BoxDecoration(
+  //             color: Color(0xffFF9800),
+  //             shape: BoxShape.circle,
+  //           ),
+  //           child: Text('2', style: appTextTheme.headlineSmall),
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildProfileIcon(bool isMobile,bool isTablet) {
     return InkWell(
@@ -178,7 +178,8 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
                             _buildAllServicesButton(isMobile,isTablet),
                             _buildSpacing(isMobile),
                             const CartIconWithCount(),
-                            _buildSpacing(isMobile),
+                            horizontalSpaceRegular,
+                            // _buildSpacing(isMobile),
                             _buildProfileIcon(isMobile, isTablet),
                           ],
                         ),
@@ -195,7 +196,8 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
                   _buildAllServicesButton(isMobile,isTablet),
                   _buildSpacing(isMobile),
                   const CartIconWithCount(),
-                  _buildSpacing(isMobile),
+                  horizontalSpaceRegular,
+                  // _buildSpacing(isMobile),
                   _buildProfileIcon(isMobile, isTablet),
                 ],
               )
@@ -227,7 +229,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
             _buildAllServicesButton(isMobile,isTablet),
             horizontalSpaceMedium,
             const CartIconWithCount(),
-            horizontalSpaceSmall,
+            horizontalSpaceMedium,
             _buildProfileIcon(isMobile,isTablet),
           ],
         )

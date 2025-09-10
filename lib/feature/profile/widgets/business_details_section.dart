@@ -289,18 +289,19 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
                     popupDirection: TooltipDirection.down,
                     arrowLength: 20,
                     arrowBaseWidth: 40,
-                    borderColor: Color(0xFFEBEBEB),
+                    borderColor: const Color(0xFFEBEBEB),
                     arrowTipDistance: 15,
-                    borderRadius: 10,
+                    borderRadius: 8,
                     hasShadow: false,
-                    shadowColor: Color(0xFFEBEBEB),
-                    shadowBlurRadius: 10,
+                    shadowColor: const Color(0xFFEBEBEB),
+                    shadowBlurRadius: 8,
                     content: Container(
-                      width: 300,
+                      padding: const EdgeInsets.all(6), // Add explicit padding
+                      width: 288,
                       child: RichText(
                         text: TextSpan(
                           style: appTextTheme.displaySmall?.copyWith(
-                            color: Color(0xFF6A6A6A),
+                            color: const Color(0xFF6A6A6A),
                           ) ,
                           children: [
                              const TextSpan(
@@ -338,7 +339,7 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
                       ? Icons.remove_circle_outline_rounded
                       : Icons.add_circle_outline_rounded,
                   size: isMobile ? 24 : 32,
-                  color: Colors.grey,
+                  color: Color(0xffCACACA),
                 ),
               ],
             ),
