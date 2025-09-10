@@ -12,6 +12,7 @@ import '../../../../core/constants/paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
+import '../../../../core/widgets/common_faq_widget.dart';
 
 class BmtWalletWeb extends ConsumerStatefulWidget {
   final VoidCallback? onWalletTap;
@@ -160,15 +161,15 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TextButton(
-                    onPressed: () {},
-                    child: Text(
-                      'Got a sweet deal?',
-                      style: appTextTheme.bodyMedium?.copyWith(
-                        color: AppColors.secondary,
-                      ),
-                    ),
-                  ),
+                  // TextButton(
+                  //   onPressed: () {},
+                  //   child: Text(
+                  //     'Got a sweet deal?',
+                  //     style: appTextTheme.bodyMedium?.copyWith(
+                  //       color: AppColors.secondary,
+                  //     ),
+                  //   ),
+                  // ),
                   TextButton(
                     onPressed: () {
                       showModalBottomSheet(
@@ -191,42 +192,19 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
             ],
           ),
 verticalSpaceSemiLarge,
-          // FAQ Section
-          Text(
-            'Frequently Asked Questions',
-            style: appTextTheme.titleMedium
-                ?.copyWith(
-                fontSize:  isMobile ? 20:isTablet ? 22:24,
-                color: const Color(0xff6A6A6A)),
-          ),
-          verticalSpaceMedium,
+          // FAQ Section using CommonFaqWidget
           faqWallet.when(
             data: (faqList) {
-              if (faqList.isEmpty) {
-                return const SizedBox.shrink();
-              }
-
-              return Column(
-                children: [
-                  ...faqList.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final faq = entry.value;
-                    
-                    return Column(
-                      children: [
-                        _buildFAQItem(
-                          question: faq.question ?? "Question not available",
-                          answer: faq.answer ?? "Answer not available",
-                        ),
-                        if (index < faqList.length - 1)
-                          const Divider(
-                            color: Color(0xffCACACA),
-                            thickness: 1,
-                          ),
-                      ],
-                    );
-                  }).toList(),
-                ],
+              return CommonFaqWidget(
+                faqList: faqList,
+                title: 'Frequently Asked Questions',
+                titleStyle: appTextTheme.titleMedium?.copyWith(
+                  fontSize: isMobile ? 20 : isTablet ? 22 : 24,
+                  color: const Color(0xff6A6A6A),
+                ),
+                useExpansionTile: true,
+                dividerColor: const Color(0xffCACACA),
+                dividerThickness: 1.0,
               );
             },
             loading: () => const Center(

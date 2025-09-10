@@ -1,6 +1,7 @@
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/faq_widget.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:flutter/services.dart';
@@ -8,18 +9,20 @@ import '../../../../core/constants/paths.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../../../core/utility/app_utiles.dart';
+import '../../../../core/widgets/common_faq_widget.dart';
+import '../../provider/fetch_profile_faq_provider.dart';
 
-class ReferAndEarnWeb extends StatefulWidget {
+class ReferAndEarnWeb extends ConsumerStatefulWidget {
   final VoidCallback? onWalletTap;
   final VoidCallback? onReferEarnTap;
   
   const ReferAndEarnWeb({super.key, this.onWalletTap, this.onReferEarnTap});
 
   @override
-  State<ReferAndEarnWeb> createState() => _ReferAndEarnWebState();
+  ConsumerState<ReferAndEarnWeb> createState() => _ReferAndEarnWebState();
 }
 
-class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
+class _ReferAndEarnWebState extends ConsumerState<ReferAndEarnWeb> {
   final TextEditingController _phoneController = TextEditingController();
   int? expandedIndex;
   bool _isInviting = false;
@@ -100,6 +103,10 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+    final faqWallet = ref.watch(fetchProfileFAQWithSearchProvider((
+    key: 'refer and earn',
+    searchQuery: '',
+    )));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,12 +271,28 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
           ),
         ),
         verticalSpaceLarge,
-        Text(
-          "Frequently Asked Questions",
-          style: appTextTheme.titleMedium?.copyWith(color: Color(0xff6A6A6A)),
+        faqWallet.when(
+          data: (faqList) {
+            return CommonFaqWidget(
+              faqList: faqList,
+              title: 'Frequently Asked Questions',
+              titleStyle: appTextTheme.titleMedium?.copyWith(
+                fontSize: isMobile ? 20 : isTablet ? 22 : 24,
+                color: const Color(0xff6A6A6A),
+              ),
+              useExpansionTile: true,
+              dividerColor: const Color(0xffCACACA),
+              dividerThickness: 1.0,
+            );
+          },
+          loading: () => const Center(
+            child: CircularProgressIndicator(),
+          ),
+          error: (error, stack) => Text(
+            "Error loading FAQs: ${error.toString()}",
+            style: const TextStyle(color: Colors.red),
+          ),
         ),
-        verticalSpaceMedium,
-        FAQWidget()
       ],
     );
   }

@@ -200,12 +200,13 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
               ),
               verticalSpaceRegular,
               Row(
+
                 children: [
-                  Text(
-                    "Got a sweet deal? ",
-                    style: appTextTheme.titleSmall
-                        ?.copyWith(color: Color(0xff6A6A6A)),
-                  ),
+                  // Text(
+                  //   "Got a sweet deal? ",
+                  //   style: appTextTheme.titleSmall
+                  //       ?.copyWith(color: Color(0xff6A6A6A)),
+                  // ),
                   InkWell(
                     onTap: () {
                       showModalBottomSheet(

@@ -56,7 +56,7 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
           verticalSpaceRegular,
           _buildSupportCard(
             isMobile: isMobile,
-            icon: Icons.checklist_rtl_outlined,
+            icon: SvgPaths.checklistPurple,
             title: "Chat with us",
             content: "Next support executive is available in 2 min",
           ),
@@ -446,7 +446,7 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
   }
 
   Widget _buildSupportCard(
-      {required IconData icon,
+      {required dynamic icon,
       required String title,
       required String content,
       required bool isMobile,
@@ -459,9 +459,25 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: const Color(0XFFCACACA),
-            child: Icon(icon, color: Colors.white),
+          Container(
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color(0XFFCACACA),
+            ),
+
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: icon is IconData 
+                  ? Icon(icon, size: 24, color: Colors.white)
+                  : SvgPicture.asset(
+                      icon,
+                      color: Colors.white,
+                      height: 24,
+                      width: 24,
+                    ),
+              ),
+            ),
           ),
           horizontalSpaceSmall,
           Column(
@@ -472,13 +488,35 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
                 style: appTextTheme.bodyMedium?.copyWith(
                     fontSize: isMobile ? 16 : 18, color: Colors.black),
               ),
-              isMobile ? horizontalSpaceTiny : horizontalSpaceRegular,
-              Text(
-                content,
-                style: appTextTheme.titleSmall?.copyWith(
-                    color: const Color(0xFF6A6A6A),
-                    fontSize: isMobile ? 14 : 16),
-              ),
+              isMobile ? verticalSpaceSmall : verticalSpaceSmall,
+              content.contains("+91 82938 39384") 
+                ? RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "Ashish Dave | ",
+                          style: appTextTheme.titleSmall?.copyWith(
+                            color: const Color(0xFF6A6A6A),
+                            fontSize: isMobile ? 14 : 16,
+                          ),
+                        ),
+                        TextSpan(
+                          text: "+91 82938 39384",
+                          style: appTextTheme.titleSmall?.copyWith(
+                            color: const Color(0xFF6A6A6A),
+                            fontSize: isMobile ? 14 : 16,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Text(
+                    content,
+                    style: appTextTheme.titleSmall?.copyWith(
+                        color: const Color(0xFF6A6A6A),
+                        fontSize: isMobile ? 14 : 16),
+                  ),
             ],
           ),
         ],
