@@ -194,7 +194,7 @@ class _YourInformationState extends ConsumerState<YourInformation> {
                       ),
                     ],
                   ),
-            horizontalSpaceRegular,
+            isMobile ?horizontalSpaceRegular : horizontalSpaceSemiLarge ,
             Expanded(
               child: Column(
                 children: [
@@ -450,7 +450,7 @@ class _YourInformationState extends ConsumerState<YourInformation> {
         );
       }
     }
-    
+
     ref.invalidate(fetchCurrentUserProvider);
   }
 }
