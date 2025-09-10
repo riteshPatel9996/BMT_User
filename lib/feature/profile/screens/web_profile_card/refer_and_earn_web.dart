@@ -1,4 +1,3 @@
-import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/faq_widget.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
