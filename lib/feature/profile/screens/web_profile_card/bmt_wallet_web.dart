@@ -14,7 +14,10 @@ import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
 
 class BmtWalletWeb extends ConsumerStatefulWidget {
-  const BmtWalletWeb({super.key});
+  final VoidCallback? onWalletTap;
+  final VoidCallback? onReferEarnTap;
+  
+  const BmtWalletWeb({super.key, this.onWalletTap, this.onReferEarnTap});
 
   @override
   ConsumerState<BmtWalletWeb> createState() => _BmtWalletWebState();
@@ -69,7 +72,10 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
-          const WalletScreenWidgets(),
+          WalletScreenWidgets(
+            onWalletTap: widget.onWalletTap,
+            onReferEarnTap: widget.onReferEarnTap,
+          ),
           verticalSpaceSemiLarge,
            isMobile || isTablet ? isMobileView(isMobile,isTablet, walletBalanceText, isLoadingBalance) :isDesktop(isMobile,isTablet, walletBalanceText, isLoadingBalance),
           verticalSpaceSemiLarge,

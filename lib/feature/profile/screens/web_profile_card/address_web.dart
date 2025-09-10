@@ -10,7 +10,10 @@ import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
 
 class AddressPageWeb extends ConsumerStatefulWidget {
-  const AddressPageWeb({super.key});
+  final VoidCallback? onWalletTap;
+  final VoidCallback? onReferEarnTap;
+  
+  const AddressPageWeb({super.key, this.onWalletTap, this.onReferEarnTap});
 
   @override
   ConsumerState<AddressPageWeb> createState() => _AddressPageWebState();
@@ -27,7 +30,10 @@ class _AddressPageWebState extends ConsumerState<AddressPageWeb> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
-        const WalletScreenWidgets(),
+        WalletScreenWidgets(
+          onWalletTap: widget.onWalletTap,
+          onReferEarnTap: widget.onReferEarnTap,
+        ),
         verticalSpaceRegular,
         Align(
           alignment: Alignment.topRight,

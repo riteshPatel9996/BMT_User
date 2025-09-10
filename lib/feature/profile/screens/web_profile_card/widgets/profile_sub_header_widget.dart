@@ -122,7 +122,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
       onTap: (){
         final currentRoute = context.router.current.name;
         if (currentRoute != ProfileRoute.name) {
-          context.router.replaceAll([const ProfileRoute()]);
+          context.router.replaceAll([ProfileRoute()]);
         }
       },
       child: Icon(

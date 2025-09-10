@@ -10,7 +10,10 @@ import '../../../../core/utility/design_utility.dart';
 import '../../../../core/utility/app_utiles.dart';
 
 class ReferAndEarnWeb extends StatefulWidget {
-  const ReferAndEarnWeb({super.key});
+  final VoidCallback? onWalletTap;
+  final VoidCallback? onReferEarnTap;
+  
+  const ReferAndEarnWeb({super.key, this.onWalletTap, this.onReferEarnTap});
 
   @override
   State<ReferAndEarnWeb> createState() => _ReferAndEarnWebState();
@@ -102,7 +105,10 @@ class _ReferAndEarnWebState extends State<ReferAndEarnWeb> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
-        const WalletScreenWidgets(),
+          WalletScreenWidgets(
+            onWalletTap: widget.onWalletTap,
+            onReferEarnTap: widget.onReferEarnTap,
+          ),
         verticalSpaceSemiLarge,
         isMobile
             ? isMobileView(isMobile)

@@ -1,5 +1,5 @@
 
-import 'package:bookmytask/feature/profile/enterprise_verification/model/enterprise_verification_model.dart' hide BillingShippingAddressModel;
+import 'package:bookmytask/feature/profile/model/enterprise_verification_model.dart' hide BillingShippingAddressModel;
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/profile/model/billing_shipping_address_model.dart';

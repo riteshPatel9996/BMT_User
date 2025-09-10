@@ -10,7 +10,10 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/utility/design_utility.dart';
 
 class HelpAndSupportWeb extends ConsumerStatefulWidget {
-  const HelpAndSupportWeb({ super.key});
+  final VoidCallback? onWalletTap;
+  final VoidCallback? onReferEarnTap;
+  
+  const HelpAndSupportWeb({super.key, this.onWalletTap, this.onReferEarnTap});
 
   @override
   ConsumerState<HelpAndSupportWeb> createState() => _HelpAndSupportWebState();
@@ -39,7 +42,10 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
-          const WalletScreenWidgets(),
+          WalletScreenWidgets(
+            onWalletTap: widget.onWalletTap,
+            onReferEarnTap: widget.onReferEarnTap,
+          ),
           verticalSpaceSemiLarge,
           _buildSupportCard(
             isMobile: isMobile,

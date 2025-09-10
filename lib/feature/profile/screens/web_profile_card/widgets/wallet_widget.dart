@@ -1,16 +1,19 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:bookmytask/core/router/app_router.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
-import '../../../../bmt_club/screens/bmt_club_page.dart';
 import '../../../widgets/wallet_card.dart';
 
 class WalletScreenWidgets extends StatelessWidget {
+  final VoidCallback? onWalletTap;
+  final VoidCallback? onReferEarnTap;
+  
   const WalletScreenWidgets({
     super.key,
+    this.onWalletTap,
+    this.onReferEarnTap,
   });
 
   @override
@@ -28,8 +31,7 @@ class WalletScreenWidgets extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            context.router.push(BmtClubRoute());
-
+                            context.router.push(const BmtClubRoute());
                           },
                           child: WalletCard(
                             startColor: const Color(0xff61007D),
@@ -45,16 +47,19 @@ class WalletScreenWidgets extends StatelessWidget {
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: WalletCard(
-                          startColor: const Color(0xffFFBB00),
-                          endColor: const Color(0xffFF9800),
-                          title: "Your wallet balance",
-                          subtitle: "₹0",
-                          action: "Add money",
-                          icon: Icons.chevron_right,
-                          isTrue: false,
-                          isPrice: false,
-                          isTitle: false,
+                        child: InkWell(
+                          onTap: onWalletTap,
+                          child: WalletCard(
+                            startColor: const Color(0xffFFBB00),
+                            endColor: const Color(0xffFF9800),
+                            title: "Your wallet balance",
+                            subtitle: "₹0",
+                            action: "Add money",
+                            icon: Icons.chevron_right,
+                            isTrue: false,
+                            isPrice: false,
+                            isTitle: false,
+                          ),
                         ),
                       ),
                     ],
@@ -62,17 +67,20 @@ class WalletScreenWidgets extends StatelessWidget {
                   verticalSpaceRegular,
                   Row(
                     children: [
-                      Expanded(
-                        child: WalletCard(
-                          startColor: const Color(0xffF2F2F2),
-                          endColor: const Color(0xffF2F2F2),
-                          title: "Earned via referrals",
-                          subtitle: "₹0",
-                          action: "Start earning",
-                          icon: Icons.chevron_right,
-                          isTrue: false,
-                          isTitle: true,
-                          isPrice: false,
+                      InkWell(
+                        onTap: onReferEarnTap,
+                        child: Expanded(
+                          child: WalletCard(
+                            startColor: const Color(0xffF2F2F2),
+                            endColor: const Color(0xffF2F2F2),
+                            title: "Earned via referrals",
+                            subtitle: "₹0",
+                            action: "Start earning",
+                            icon: Icons.chevron_right,
+                            isTrue: false,
+                            isTitle: true,
+                            isPrice: false,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -113,30 +121,36 @@ class WalletScreenWidgets extends StatelessWidget {
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: WalletCard(
-                      startColor: const Color(0xffFFBB00),
-                      endColor: const Color(0xffFF9800),
-                      title: "Your wallet balance",
-                      subtitle: "₹0",
-                      action: "Add money",
-                      icon: Icons.chevron_right,
-                      isTrue: false,
-                      isPrice: false,
-                      isTitle: false,
+                    child: InkWell(
+                      onTap: onWalletTap,
+                      child: WalletCard(
+                        startColor: const Color(0xffFFBB00),
+                        endColor: const Color(0xffFF9800),
+                        title: "Your wallet balance",
+                        subtitle: "₹0",
+                        action: "Add money",
+                        icon: Icons.chevron_right,
+                        isTrue: false,
+                        isPrice: false,
+                        isTitle: false,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: WalletCard(
-                      startColor: const Color(0xffF2F2F2),
-                      endColor: const Color(0xffF2F2F2),
-                      title: "Earned via referrals",
-                      subtitle: "₹0",
-                      action: "Start earning",
-                      icon: Icons.chevron_right,
-                      isTrue: false,
-                      isTitle: true,
-                      isPrice: false,
+                    child: InkWell(
+                      onTap: onReferEarnTap,
+                      child: WalletCard(
+                        startColor: const Color(0xffF2F2F2),
+                        endColor: const Color(0xffF2F2F2),
+                        title: "Earned via referrals",
+                        subtitle: "₹0",
+                        action: "Start earning",
+                        icon: Icons.chevron_right,
+                        isTrue: false,
+                        isTitle: true,
+                        isPrice: false,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),

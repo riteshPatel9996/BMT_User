@@ -12,7 +12,10 @@ import '../../../../core/widgets/LabeledWidget.dart';
 import '../../widgets/business_details_section.dart';
 
 class YourInformation extends ConsumerStatefulWidget {
-  YourInformation({super.key});
+  final VoidCallback? onWalletTap;
+  final VoidCallback? onReferEarnTap;
+  
+  YourInformation({super.key, this.onWalletTap, this.onReferEarnTap});
 
   @override
   ConsumerState<YourInformation> createState() => _YourInformationState();
@@ -71,7 +74,10 @@ class _YourInformationState extends ConsumerState<YourInformation> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
-        const WalletScreenWidgets(),
+        WalletScreenWidgets(
+          onWalletTap: widget.onWalletTap,
+          onReferEarnTap: widget.onReferEarnTap,
+        ),
         verticalSpaceSemiLarge,
         isMobile
             ? Stack(

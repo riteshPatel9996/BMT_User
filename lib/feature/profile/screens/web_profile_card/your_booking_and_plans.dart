@@ -9,7 +9,10 @@ import '../../widgets/booking_card.dart';
 import '../../widgets/sub_widgets/plan_list_widget.dart';
 
 class YourBookingAndPlansCardWeb extends StatefulWidget {
-  const YourBookingAndPlansCardWeb({ super.key});
+  final VoidCallback? onWalletTap;
+  final VoidCallback? onReferEarnTap;
+  
+  const YourBookingAndPlansCardWeb({super.key, this.onWalletTap, this.onReferEarnTap});
 
   @override
   State<YourBookingAndPlansCardWeb> createState() =>
@@ -42,7 +45,10 @@ class _YourBookingAndPlansCardWebState extends State<YourBookingAndPlansCardWeb>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         isMobile  || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
-        const WalletScreenWidgets(),
+        WalletScreenWidgets(
+          onWalletTap: widget.onWalletTap,
+          onReferEarnTap: widget.onReferEarnTap,
+        ),
         verticalSpaceSemiLarge,
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
