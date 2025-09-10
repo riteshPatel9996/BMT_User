@@ -7,9 +7,9 @@ import 'package:super_tooltip/super_tooltip.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
-import '../../../core/utility/app_utiles.dart';
 import '../../../core/widgets/LabeledWidget.dart';
 import '../../../core/widgets/symmetric_padding.dart';
+import '../../../core/widgets/custom_checkbox.dart';
 import '../model/billing_shipping_address_model.dart';
 import '../provider/enterprise_verification_provider.dart';
 import 'address_form_widget.dart';
@@ -132,16 +132,8 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final verificationState = ref.watch(enterpriseVerificationProvider);
     
-    // Listen to state changes and show snackbars
-    ref.listen<EnterpriseVerificationState>(enterpriseVerificationProvider, (previous, next) {
-      if (previous?.status != next.status) {
-        if (next.status == EnterpriseVerificationStatus.pending && next.message != null) {
-          context.showSuccessSnackbar(next.message!);
-        } else if (next.status == EnterpriseVerificationStatus.error && next.message != null) {
-          context.showErrorSnackbar(next.message!);
-        }
-      }
-    });
+    // Note: Removed automatic snackbar display to prevent showing on page load
+    // Snackbars are now handled by the parent components during update operations
 
     // Show loading indicator if refreshing
     if (verificationState.isLoading) {
@@ -179,7 +171,7 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(5),
-          color: const Color(0xffF2F2F2),
+          color: const Color(0xffF2F2F2).withOpacity(.5),
         ),
         child: SymmetricPadding(
           vertical: 24,
@@ -276,12 +268,11 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
             },
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    "Add business details to receive a GST invoice",
-                    style: appTextTheme.titleSmall?.copyWith(
-                      color: const Color(0xff6A6A6A),
-                    ),
+                Text(
+                  kIsWeb ?"Add business details to receive a GST invoice" :  "Add business details to receive a \nGST invoice",
+                  style: appTextTheme.titleSmall?.copyWith(
+                    fontSize:kIsWeb ? 18:16,
+                    color: const Color(0xff6A6A6A),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -308,14 +299,11 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
                       width: 300,
                       child: RichText(
                         text: TextSpan(
-                          style: const TextStyle(
-                            fontSize: 16,
-                            height: 1.5,
+                          style: appTextTheme.displaySmall?.copyWith(
                             color: Color(0xFF6A6A6A),
-                            fontWeight: FontWeight.w400,
-                          ),
+                          ) ,
                           children: [
-                            const TextSpan(
+                             const TextSpan(
                               text:
                               "Add your business details to receive a GST invoice for all your bookings. Not just that! Avail exclusive discounts by simply providing us with your MSME number. Know more ",
                             ),
@@ -344,7 +332,7 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
                   ),
                 )
                     : const SizedBox.shrink(),
-
+                const Spacer(),
                 Icon(
                   _isExpanded
                       ? Icons.remove_circle_outline_rounded
@@ -688,7 +676,7 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
                       )
                     ],
                   ),
-                  verticalSpaceMedium,
+                  verticalSpaceRegular,
                   AddressFormWidget(
                     title: "Billing Address",
                     addressController: _billingAddressController,
@@ -697,26 +685,27 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
                     countryController: _billingCountryController,
                     onChanged: _onAddressChanged,
                   ),
-                  verticalSpaceMedium,
+                  verticalSpaceRegular,
                   // Same Address Checkbox
                   Row(
                     children: [
-                      Checkbox(
+                      CustomCheckbox(
                         value: _useSameAddress,
                         onChanged: _onSameAddressChanged,
-                        activeColor: AppColors.primary,
+                        size: 18.0,
                       ),
+                      horizontalSpaceSmall,
                       Expanded(
                         child: Text(
                           "Use same address for shipping",
-                          style: appTextTheme.titleSmall?.copyWith(
+                          style: appTextTheme.displaySmall?.copyWith(
                             color: const Color(0xff6A6A6A),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  verticalSpaceMedium,
+                  verticalSpaceRegular,
                   if (!_useSameAddress)
                     AddressFormWidget(
                       title: "Shipping Address",
@@ -729,34 +718,6 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
                 ],
               ),
             ),
-            verticalSpaceMedium,
-            // Submit Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: verificationState.isLoading ? null : _submitEnterpriseVerification,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: verificationState.isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(
-                        "Submit for Verification",
-                        style: appTextTheme.bodyMedium,
-                      ),
-              ),
-            ),
             verticalSpaceSmall,
           ],
         ],
@@ -766,20 +727,29 @@ class _BusinessDetailsSectionState extends ConsumerState<BusinessDetailsSection>
     );
   }
 
-  void _submitEnterpriseVerification() {
-    // Validate form
-    if (_formKey.currentState!.validate()) {
-      final billingAddress = _getBillingAddress();
-      final shippingAddress = _useSameAddress ? null : _getShippingAddress();
-      // Submit the verification using the provider
-      ref.read(enterpriseVerificationProvider.notifier).submitEnterpriseVerification(
-        businessName: widget.businessNameController.text,
-        businessContactNumber: widget.businessPhoneController.text,
-        gstNumber: widget.gstNumberController.text,
-        msmeNumber: widget.msmeNumberController.text,
-        billingAddress: billingAddress,
-        shippingAddress: shippingAddress,
-      );
+  // Method to submit enterprise verification - can be called from parent
+  Future<bool> submitEnterpriseVerification() async {
+    // Only submit if form is expanded and valid
+    if (!_isExpanded || !_formKey.currentState!.validate()) {
+      return false;
     }
+    
+    final billingAddress = _getBillingAddress();
+    final shippingAddress = _useSameAddress ? null : _getShippingAddress();
+    
+    // Submit the verification using the provider
+    ref.read(enterpriseVerificationProvider.notifier).submitEnterpriseVerification(
+      businessName: widget.businessNameController.text,
+      businessContactNumber: widget.businessPhoneController.text,
+      gstNumber: widget.gstNumberController.text,
+      msmeNumber: widget.msmeNumberController.text,
+      billingAddress: billingAddress,
+      shippingAddress: shippingAddress,
+    );
+    
+    return true;
   }
+  
+  // Method to check if business details form is expanded and has data
+  bool get isBusinessDetailsExpanded => _isExpanded;
 }

@@ -121,7 +121,7 @@ class EnterpriseVerificationNotifier extends StateNotifier<EnterpriseVerificatio
         state = state.copyWith(
           isLoading: false,
           status: EnterpriseVerificationStatus.pending,
-          message: 'Verification request submitted successfully',
+          message: 'Your enterprise request has been submitted and is under verification. We will let you know once the verification is done.',
           requestId: success['request_id']?.toString(),
         );
       },
