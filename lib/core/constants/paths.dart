@@ -32,6 +32,8 @@ class SvgPaths {
   static const String person = 'assets/svg/person.svg';
   static const String visa1 = 'assets/svg/visa.svg';
   static const String credit_card = 'assets/svg/credit_card.svg';
+  static const String creditCard = 'assets/svg/creditCard.svg';
+  static const String payments = 'assets/svg/payments.svg';
   static const String rupeeIcon = 'assets/svg/currency_rupee.svg';
   static const String diversity = 'assets/svg/diversity_1.svg';
   static const String balance = 'assets/svg/balance.svg';

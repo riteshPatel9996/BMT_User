@@ -6,6 +6,8 @@ class CustomCheckbox extends StatelessWidget {
   final ValueChanged<bool?>? onChanged;
   final double size;
   final Color? activeColor;
+  final Color? activeBorderColor;
+  final Color? inactiveBorderColor;
   final Color? inactiveColor;
   final Color? checkColor;
   final double borderRadius;
@@ -16,6 +18,8 @@ class CustomCheckbox extends StatelessWidget {
     this.onChanged,
     this.size = 20.0,
     this.activeColor,
+    this.activeBorderColor,
+    this.inactiveBorderColor,
     this.inactiveColor,
     this.checkColor,
     this.borderRadius = 3.0,
@@ -34,13 +38,13 @@ class CustomCheckbox extends StatelessWidget {
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
               color: value 
-                  ? (activeColor ?? AppColors.primary) 
-                  : (inactiveColor ?? Colors.grey[400]!),
+                  ? (activeBorderColor ?? AppColors.primary)
+                  : (inactiveBorderColor ?? Colors.grey[400]!),
               width: 2,
             ),
             color: value 
                 ? (activeColor ?? AppColors.primary) 
-                : Colors.white,
+                : (inactiveColor ??  Colors.white),
           ),
           child: value
               ? Icon(

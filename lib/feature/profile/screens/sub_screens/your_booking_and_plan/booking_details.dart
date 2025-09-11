@@ -31,7 +31,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 // Add these imports for reschedule functionality
 import '../../../../task/providers/booking_notifier.dart';
 import '../../../../task/widgets/sub_widget/task_schedule_widget.dart';
-import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/payment_summary_page.dart';
+import '../../payment_summary/payment_summary_screen.dart';
 
 @RoutePage()
 class BookingDetailsPage extends ConsumerStatefulWidget {

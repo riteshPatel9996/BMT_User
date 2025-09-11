@@ -114,7 +114,8 @@ flutter:
     - assets/fonts/
     - assets/svg/
     - assets/video/
-    - assets/animations/loader.json
+    - assets/gif/
+    - assets/animations/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

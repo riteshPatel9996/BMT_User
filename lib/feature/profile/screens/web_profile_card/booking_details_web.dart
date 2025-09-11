@@ -9,9 +9,9 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/booking_otp_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
+import 'package:bookmytask/feature/profile/screens/payment_summary/payment_summary_screen.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/booking_details.dart';
 import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
-import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/payment_summary_page.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/booking_details_widgets/taskman_details_card.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
@@ -329,19 +329,10 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
         if (bookingData.taskman != null) verticalSpaceMedium,
         InkWell(
           onTap: () {
-            showDialog(
-              context: context,
-              builder: (context) => CommonWebModalSheet(
-                paddding: 10,
-                child: SizedBox(
-                  width: 500,
-                  height: 500,
-                  child: PaymentSummaryPage(
-                    bookingId: widget.bookingId,
-                  ),
-                ),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context)=>PaymentSummaryPage(
+              bookingId: widget.bookingId,
+            ),));
+
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
