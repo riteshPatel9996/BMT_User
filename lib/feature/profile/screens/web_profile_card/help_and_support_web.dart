@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utility/design_utility.dart';
 
 class HelpAndSupportWeb extends ConsumerStatefulWidget {
@@ -348,10 +349,8 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
         Text(
           'Search Results for "${_searchQuery}"',
           style: appTextTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 16),
         ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -388,9 +387,8 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
                 Expanded(
                   child: Text(
                     faq['question'] ?? "Unknown Question",
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: const Color(0xff6A6A6A),
-                    ),
+                      style:appTextTheme.bodySmall?.copyWith(color:Color(0xff222222))
+
                   ),
                 ),
                 Icon(
@@ -408,9 +406,8 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
               faq['answer'] ?? "No answer available",
-              style: appTextTheme.headlineSmall?.copyWith(
-                color: const Color(0xff6A6A6A),
-              ),
+                style:appTextTheme.headlineSmall?.copyWith(color:AppColors.secondary)
+
             ),
           ),
       ],
@@ -455,7 +452,7 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFF2F2F2),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [

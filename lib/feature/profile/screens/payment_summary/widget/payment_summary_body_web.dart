@@ -130,7 +130,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
                 ],
               ),
             ),
-            verticalSpaceRegular,
+            verticalSpaceMedium,
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 121),
               child: Row(
@@ -558,7 +558,8 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
         text: isMembershipDiscount
             ? "You saved ₹${membershipDiscount.toStringAsFixed(0)} with BMT club! "
             : "You saved ₹${nonMembershipDiscount.toStringAsFixed(0)}! ",
-        style: appTextTheme.bodyMedium!.copyWith(
+        style: appTextTheme.titleSmall!.copyWith(
+          fontSize: 14,
           decorationColor: const Color(0xFFF8AF3C),
         ),
         gradientColors: const [

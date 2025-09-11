@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.dart';
@@ -137,18 +138,12 @@ class _FaqDialogWidgetState extends ConsumerState<FaqDialogWidget> {
                           const SizedBox(height: 16),
                           Text(
                             'No questions found for "${_searchQuery}"',
-                            style: const TextStyle(
-                              color: Color(0xff6A6A6A),
-                              fontSize: 16,
-                            ),
+                            style:appTextTheme.bodySmall?.copyWith(color:Color(0xff222222))
                           ),
                           const SizedBox(height: 8),
-                          const Text(
+                           Text(
                             'Try searching with different keywords',
-                            style: TextStyle(
-                              color: Color(0xFF9E9E9E),
-                              fontSize: 14,
-                            ),
+                              style:appTextTheme.headlineSmall?.copyWith(color:AppColors.secondary)
                           ),
                         ],
                       ),
@@ -227,9 +222,8 @@ class ExpandableSection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: appTextTheme.bodySmall?.copyWith(
-                      color: const Color(0xff6A6A6A),
-                    ),
+                      style:appTextTheme.bodySmall?.copyWith(color:const Color(0xff222222))
+
                   ),
                 ),
                 Icon(
@@ -247,9 +241,7 @@ class ExpandableSection extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
               expandedText,
-              style: appTextTheme.bodySmall?.copyWith(
-                color: const Color(0xff6A6A6A),
-              ),
+                style:appTextTheme.headlineSmall?.copyWith(color:AppColors.secondary)
             ),
           ),
       ],
