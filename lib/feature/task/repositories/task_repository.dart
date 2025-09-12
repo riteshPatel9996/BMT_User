@@ -128,10 +128,6 @@ abstract class TaskRepository {
 
   Future<Either<Failure, ServiceModel>> fetchServiceById(int serviceId);
 
-  Stream<BookingModel?> streamBookingStatus(int bookingId);
-
-  Stream<UserPackage?> streamPackageStatus(int packageId);
-
   Future<Either<Failure, Map<String, dynamic>>> initiateAddonPaymentApi({
     required int bookingId,
     required bool useWallet,

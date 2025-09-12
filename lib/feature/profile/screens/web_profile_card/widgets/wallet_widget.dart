@@ -119,7 +119,7 @@ class WalletScreenWidgets extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  horizontalSpaceSmall,
                   Expanded(
                     child: InkWell(
                       onTap: onWalletTap,
@@ -136,7 +136,7 @@ class WalletScreenWidgets extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  horizontalSpaceSmall,
                   Expanded(
                     child: InkWell(
                       onTap: onReferEarnTap,
@@ -153,7 +153,7 @@ class WalletScreenWidgets extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  horizontalSpaceSmall,
                   Expanded(
                     child: WalletCard(
                       startColor: const Color(0xffDFC9E4),

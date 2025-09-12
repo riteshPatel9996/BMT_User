@@ -22,6 +22,7 @@ import '../../home/widgets/web_footer_section.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/profile_menu_item.dart';
 import '../widgets/feedback_modelsheet.dart';
+import '../../payment/widgets/payment_processing_sheet.dart';
 
 @RoutePage()
 class ProfilePage extends ConsumerStatefulWidget {
@@ -207,7 +208,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             ProfileMenuItem(
                               icon: SvgPaths.heartCheck,
                               title: "Trust, safety, & reliability",
-                              onTap: () {},
+                              onTap: () {
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  builder: (context) => const PaymentProcessingSheet(),
+                                );
+                              },
                             ),
                             verticalSpaceRegular,
                             const Divider(

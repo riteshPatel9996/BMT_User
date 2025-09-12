@@ -16,7 +16,7 @@ import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
-import 'package:bookmytask/feature/task/widgets/payment_processing_widget.dart';
+import 'package:bookmytask/feature/payment/widgets/payment_processing_sheet.dart';
 import 'package:bookmytask/feature/cart/widgets/category_conflict_dialog.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
@@ -689,15 +689,18 @@ class TaskService {
           return bookingId;
         }
 
-        // Show payment processing dialog only for Pay Now bookings
+        // Show payment processing sheet only for Pay Now bookings
         if (context.mounted && payNow) {
-          showDialog(
+          showModalBottomSheet(
             context: context,
-            barrierDismissible: false,
-            useSafeArea: true,
-            builder: (dialogContext) => PaymentProcessingDialog(
+            isDismissible: false,
+            enableDrag: false,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (dialogContext) => PaymentProcessingSheet(
               bookingId: bookingId!,
               isPackage: isFromPackage,
+              paymentType: 'booking',
               onPaymentCompleted: () {
                 ref.read(bookingProvider.notifier).reset();
                 ref.invalidate(fetchAllServiceBookingProvider);
