@@ -1,14 +1,16 @@
+import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/models/coupon_model.dart';
 import 'package:bookmytask/feature/task/providers/coupon_provider.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
-import 'package:bookmytask/feature/task/widgets/coupon_details_modal_sheet_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 
 class CouponModalSheet extends StatefulWidget {
   const CouponModalSheet({super.key});
@@ -113,7 +115,8 @@ class _CouponContentState extends ConsumerState<CouponContent> {
   final TextEditingController _couponController = TextEditingController();
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   final FocusNode _focusNode = FocusNode();
-  
+  final Set<String> _expandedCoupons = <String>{};
+
   String? _selectedCouponCode;
 
   @override
@@ -141,31 +144,34 @@ class _CouponContentState extends ConsumerState<CouponContent> {
 
   // Method to check if entered coupon code is valid
   bool _isValidCoupon(String code, List<CouponModel> coupons) {
-    return coupons.any((coupon) => coupon.code.toLowerCase() == code.toLowerCase());
+    return coupons
+        .any((coupon) => coupon.code.toLowerCase() == code.toLowerCase());
   }
 
   // Method to apply coupon and update pricing
   Future<void> _applyCoupon() async {
     if (_selectedCouponCode == null) return;
-    
+
     _isLoadingNotifier.value = true;
-    
+
     try {
       final cartItems = ref.read(cartProvider);
       if (cartItems.isNotEmpty) {
         final categoryId = cartItems.first.categoryId;
-        
+
         // Update coupon in cart
-        ref.read(cartProvider.notifier).updateCouponForCategory(categoryId, _selectedCouponCode);
-        
+        ref
+            .read(cartProvider.notifier)
+            .updateCouponForCategory(categoryId, _selectedCouponCode);
+
         // Update pricing breakdown with coupon code
         await ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(
-          categoryId: categoryId,
-          couponCode: _selectedCouponCode,
-        );
-        
+              categoryId: categoryId,
+              couponCode: _selectedCouponCode,
+            );
+
         // Coupon applied successfully
-        
+
         // Close the modal
         if (mounted) {
           Navigator.pop(context, _selectedCouponCode);
@@ -189,7 +195,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
   @override
   Widget build(BuildContext context) {
     final couponsAsync = ref.watch(couponsProvider);
-    
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
@@ -198,73 +204,129 @@ class _CouponContentState extends ConsumerState<CouponContent> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          verticalSpaceMedium,
+          Padding(
+            padding: const EdgeInsets.only(left: 32, right: 32, top: 32),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    SvgPicture.asset(
+                      SvgPaths.percenetageIcon,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Apply coupons & offers",
+                      style: appTextTheme.displayMedium?.copyWith(
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: SingleChildScrollView(
               controller: widget.scrollController,
               child: Padding(
                 padding: kIsWeb
-                    ? const EdgeInsets.all(24.0)
+                    ? const EdgeInsets.only(left: 32, right: 32, top: 24)
                     : const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Title
-                    Text(
-                      "Apply coupons & offers",
-                      style: appTextTheme.titleMedium?.copyWith(
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    verticalSpaceMedium,
-                    // Coupon input field
-                    TextField(
-                      controller: _couponController,
-                      focusNode: _focusNode,
-                      onChanged: (value) {
-                        // Update selected coupon when typing
-                        couponsAsync.whenData((couponResponse) {
-                          final coupons = couponResponse.coupons;
-                          final enteredCode = value.trim();
-                          if (_isValidCoupon(enteredCode, coupons)) {
-                            setState(() {
-                              _selectedCouponCode = enteredCode;
-                            });
-                          } else {
-                            setState(() {
-                              _selectedCouponCode = null;
-                            });
-                          }
-                        });
-                      },
-                      decoration: InputDecoration(
-                        hintText: "Enter coupon code",
-                        hintStyle: TextStyle(
-                          color: Colors.grey[400],
-                          fontSize: 16,
-                        ),
-                        filled: true,
-                        fillColor: Colors.grey[50],
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey[300]!),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey[300]!),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: AppColors.primary,
-                            width: 2,
+                    // Coupon input field with Apply button
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _couponController,
+                            focusNode: _focusNode,
+                            onChanged: (value) {
+                              // Update selected coupon when typing
+                              couponsAsync.whenData((couponResponse) {
+                                final coupons = couponResponse.coupons;
+                                final enteredCode = value.trim();
+                                if (_isValidCoupon(enteredCode, coupons)) {
+                                  setState(() {
+                                    _selectedCouponCode = enteredCode;
+                                  });
+                                } else {
+                                  setState(() {
+                                    _selectedCouponCode = null;
+                                  });
+                                }
+                              });
+                            },
+                            decoration: InputDecoration(
+                              hintText: "Enter coupon code",
+                              hintStyle: appTextTheme.bodySmall
+                                  ?.copyWith(fontSize: 18),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                    width: 1.2, color: AppColors.thirdColor),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                    width: 1.2, color: AppColors.thirdColor),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.primary,
+                                  width: 2,
+                                ),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                            ),
+                            textCapitalization: TextCapitalization.characters,
                           ),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
+                        horizontalSpaceMedium,
+                        ValueListenableBuilder<bool>(
+                          valueListenable: _isLoadingNotifier,
+                          builder: (context, isLoading, _) {
+                            final hasValidCoupon =
+                                _selectedCouponCode != null &&
+                                    _selectedCouponCode!.isNotEmpty;
+
+                            return ElevatedButton(
+                              onPressed: isLoading || !hasValidCoupon
+                                  ? null
+                                  : _applyCoupon,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 20),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: isLoading
+                                  ? const SizedBox(
+                                      height: 16,
+                                      width: 16,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2.0,
+                                      ),
+                                    )
+                                  : Text(
+                                      "Apply",
+                                      style: appTextTheme.bodySmall
+                                          ?.copyWith(fontSize: 18),
+                                    ),
+                            );
+                          },
                         ),
-                      ),
-                      textCapitalization: TextCapitalization.characters,
+                      ],
                     ),
                     verticalSpaceMedium,
                     // Offers for you section
@@ -301,21 +363,29 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                           );
                         }
                         return Column(
-                          children: coupons.asMap().entries.map((entry) {
-                            final index = entry.key;
-                            final coupon = entry.value;
-                            return Column(
-                              children: [
-                                _buildCouponTile(coupon),
-                                if (index < coupons.length - 1) // Add divider except for last item
-                                  const Divider(
-                                    height: 1,
-                                    thickness: 1,
-                                    color: Color(0xFFE0E0E0),
-                                  ),
-                              ],
-                            );
-                          }).toList(),
+                          children: [
+                            Column(
+                              children: coupons.asMap().entries.map((entry) {
+                                final index = entry.key;
+                                final coupon = entry.value;
+                                return Column(
+                                  children: [
+                                    _buildCouponTile(coupon),
+                                    if (index < coupons.length - 1) ...[
+                                      verticalSpaceRegular,
+                                      const Divider(
+                                        height: 1,
+                                        thickness: 1,
+                                        color: Color(0xFFE0E0E0),
+                                      ),
+                                      verticalSpaceRegular,
+                                    ],
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                            verticalSpaceMediumLarge,
+                          ],
                         );
                       },
                       loading: () => const Center(
@@ -349,50 +419,6 @@ class _CouponContentState extends ConsumerState<CouponContent> {
               ),
             ),
           ),
-          
-          // Apply button
-          Padding(
-            padding: kIsWeb ? const EdgeInsets.all(24.0) : const EdgeInsets.all(16.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _isLoadingNotifier,
-                builder: (context, isLoading, _) {
-                  final hasSelectedCoupon = _selectedCouponCode != null && _selectedCouponCode!.isNotEmpty;
-                  
-                  return ElevatedButton(
-                    onPressed: isLoading || !hasSelectedCoupon
-                        ? null
-                        : _applyCoupon,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2.0,
-                            ),
-                          )
-                        : Text(
-                            "Apply",
-                            style: appTextTheme.titleMedium?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 18,
-                            ),
-                          ),
-                  );
-                },
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -400,79 +426,142 @@ class _CouponContentState extends ConsumerState<CouponContent> {
 
   Widget _buildCouponTile(CouponModel coupon) {
     final isSelected = _selectedCouponCode == coupon.code;
-    
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedCouponCode = coupon.code;
-          _couponController.text = coupon.code;
-        });
-      },
-      child: Container(
-        color:isSelected ?AppColors.primary.withOpacity(.08) : Colors.white,
-        padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 8),
-        child: Row(
+    final isExpanded = _expandedCoupons.contains(coupon.code);
+
+    return Column(
+      children: [
+        Row(
           children: [
-            // Amazon Pay logo placeholder
-            const Icon(Icons.discount,color: AppColors.primary,),
-        horizontalSpaceSmall,
-        Expanded(
+            // Discount icon
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.discount,
+                color: AppColors.primary,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    coupon.code,
-                    style: appTextTheme.titleSmall?.copyWith(
-                      color: AppColors.primary,
-                      fontSize: 16,
-                    ),
-                  ),
-                  Text(
                     coupon.name,
-                    style: appTextTheme.titleSmall?.copyWith(
-                      color: Colors.black,
-                      fontSize: 14,
-                    ),
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(color: AppColors.blackColor),
                   ),
-                  verticalSpaceTiny,
+                  const SizedBox(height: 4),
                   Text(
                     coupon.shortDescription,
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color:  Colors.black,
-                    ),
+                    style: appTextTheme.bodySmall
+                        ?.copyWith(color: AppColors.blackColor),
                   ),
+                  verticalSpaceSmall,
+                  if (!isExpanded)
+                    InkWell(
+                      onTap: () {
+                        setState(() {
+                          if (isExpanded) {
+                            _expandedCoupons.remove(coupon.code);
+                          } else {
+                            _expandedCoupons.add(coupon.code);
+                          }
+                        });
+                      },
+                      child: Text(
+                        "View details",
+                        style: appTextTheme.bodyMedium?.copyWith(
+                            color: AppColors.secondary, fontSize: 12),
+                      ),
+                    ),
                 ],
               ),
             ),
-            horizontalSpaceSmall,
-              InkWell(
-                onTap: () {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) => CouponDetailsModalSheet(coupon: coupon),
-                  );
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xfff2f2f2),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    "View details",
-                    style: appTextTheme.bodySmall?.copyWith(
-                      color: Colors.grey[600],
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+            const SizedBox(width: 12),
+            // Apply button
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _selectedCouponCode = coupon.code;
+                  _couponController.text = coupon.code;
+                });
+                _applyCoupon();
+              },
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.thirdColor.withOpacity(0.3),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
+              child: Text(
+                "Apply",
+                style: appTextTheme.displaySmall?.copyWith(
+                  color: AppColors.secondary,
+                ),
+              ),
+            ),
           ],
         ),
-      ),
+        // Expandable details section
+        if (isExpanded) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 1,
+                  color: Colors.grey[200],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  "Offer Details:",
+                  style: appTextTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[700],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "${coupon.description}",
+                  style: appTextTheme.bodySmall?.copyWith(
+                    color: Colors.grey[600],
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (isExpanded)
+          Align(
+            alignment: Alignment.bottomLeft,
+            child: InkWell(
+              onTap: () {
+                setState(() {
+                  if (isExpanded) {
+                    _expandedCoupons.remove(coupon.code);
+                  } else {
+                    _expandedCoupons.add(coupon.code);
+                  }
+                });
+              },
+              child: Text(
+                "Hide details",
+                style: appTextTheme.bodyMedium
+                    ?.copyWith(color: AppColors.secondary, fontSize: 12),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

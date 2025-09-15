@@ -17,10 +17,11 @@ import '../../user/model/address_model.dart';
 import '../model/service_booking_model.dart';
 import '../model/billing_shipping_address_model.dart';
 
-final profileRepositoryProvider = Provider(
-  (ref) => SupabaseProfileRepository(ref, ref.watch(supabaseDatabaseProvider), ref.watch(httpServiceProvider)));
+final profileRepositoryProvider = Provider((ref) => SupabaseProfileRepository(
+    ref, ref.watch(supabaseDatabaseProvider), ref.watch(httpServiceProvider)));
 
 abstract class ProfileRepository {
+  Future<void> addTaskmanRating(RatingModel rating);
 
   Future<void> saveAddress(AddressModel address);
 
@@ -33,19 +34,21 @@ abstract class ProfileRepository {
   Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(
       String userId);
 
-  Future<Either<Failure, List<UserPackage>>> fetchUserPackageBookingDetails(int? packageId,
-      String userId);
+  Future<Either<Failure, List<UserPackage>>> fetchUserPackageBookingDetails(
+      int? packageId, String userId);
 
-  Future<Either<Failure, List<MultipleServiceBookingModel>>> fetchServicesBookings(int? packageId,
-      String userId);
+  Future<Either<Failure, List<MultipleServiceBookingModel>>>
+      fetchServicesBookings(int? packageId, String userId);
 
   Future<void> addRating(RatingModel rating);
 
-  Future<void> updateNote({ required int bookingId,required String userId,required String note});
+  Future<void> updateNote(
+      {required int bookingId, required String userId, required String note});
 
   Future<Either<Failure, List<FaqModel>>> fetchFAQsByKey(String key);
 
-  Future<Either<Failure, List<FaqModel>>> fetchFAQsByKeyWithSearch(String key, String searchQuery);
+  Future<Either<Failure, List<FaqModel>>> fetchFAQsByKeyWithSearch(
+      String key, String searchQuery);
 
   Future<Either<Failure, Map<String, dynamic>>> addMoneyToWalletApi({
     required double amount,
@@ -57,7 +60,8 @@ abstract class ProfileRepository {
 
   Future<Either<Failure, List<UserPackage>>> getUserPackageBookingsApi();
 
-  Future<Either<Failure, Map<String, dynamic>>> getPackageBookingDetails(int packageBookingId);
+  Future<Either<Failure, Map<String, dynamic>>> getPackageBookingDetails(
+      int packageBookingId);
 
   Future<Either<Failure, BookingDetailsModel>> getBookingDetails(int bookingId);
 

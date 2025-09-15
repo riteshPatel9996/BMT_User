@@ -64,26 +64,39 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16 : 121,
+        horizontal: isMobile
+            ? 16
+            : isTablet
+                ? 32
+                : 121,
       ),
       child: Column(
         children: [
-          _buildDesktopLayout(
-              isMobile,
-              widget.service,
-              widget.categoryId,
-              widget.optionId,
-              widget.isFromPackage,
-              widget.packageId,
-              widget.canEditAddons,
-              widget.isPackageServiceBooking),
+          isTablet
+              ? _buildMobileLayout()
+              : _buildDesktopLayout(
+                  isMobile,
+                  widget.service,
+                  widget.categoryId,
+                  widget.optionId,
+                  widget.isFromPackage,
+                  widget.packageId,
+                  widget.canEditAddons,
+                  widget.isPackageServiceBooking),
           verticalSpaceLarge,
         ],
       ),
+    );
+  }
+
+  Widget _buildMobileLayout() {
+    return const Column(
+      children: [],
     );
   }
 
@@ -172,7 +185,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
       bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
     final cartItems = ref.watch(cartProvider);
-
+    
     return Column(
       children: [
         Container(
@@ -489,6 +502,7 @@ class CouponWidgetWeb extends ConsumerWidget {
         await showDialog(
           context: context,
           builder: (context) => CommonWebModalSheet(
+            paddding: 0,
             child: IntrinsicWidth(
               child: IntrinsicHeight(
                 child: const CouponModalSheet(),
@@ -782,166 +796,6 @@ class _PaymentRowState extends State<PaymentRow> {
 
     return Column(
       children: [
-        // Payment Options
-        // Container(
-        //   padding: const EdgeInsets.all(16),
-        //   decoration: BoxDecoration(
-        //     color: const Color(0XFFF2F2F2),
-        //     borderRadius: BorderRadius.circular(8),
-        //   ),
-        //   child: Column(
-        //     crossAxisAlignment: CrossAxisAlignment.start,
-        //     children: [
-        //       Text(
-        //         "Payment Options",
-        //           style: appTextTheme.titleSmall,
-        //           overflow: TextOverflow.ellipsis,
-        //       ),
-        //       verticalSpaceMedium,
-        //
-        //       // Payment checkboxes
-        //       Column(
-        //         crossAxisAlignment: CrossAxisAlignment.start,
-        //         children: [
-        //           Row(
-        //             children: [
-        //               // Custom Checkbox for Pay Later
-        //               GestureDetector(
-        //                 onTap: () {
-        //                   _updatePaymentOptions(false, false);
-        //                 },
-        //                 child: MouseRegion(
-        //                   cursor: SystemMouseCursors.click,
-        //                   child: Container(
-        //                     width: 20,
-        //                     height: 20,
-        //                     decoration: BoxDecoration(
-        //                       borderRadius: BorderRadius.circular(3),
-        //                       border: Border.all(
-        //                         color: !_payNow
-        //                             ? AppColors.primary
-        //                             : Colors.grey[400]!,
-        //                         width: 2,
-        //                       ),
-        //                       color: !_payNow
-        //                           ? AppColors.primary
-        //                           : Colors.white,
-        //                     ),
-        //                     child: !_payNow
-        //                         ? const Icon(
-        //                       Icons.check,
-        //                       size: 14,
-        //                       color: Colors.white,
-        //                     )
-        //                         : null,
-        //                   ),
-        //                 ),
-        //               ),
-        //               horizontalSpaceSmall,
-        //               Text(
-        //                 "Pay Later",
-        //                 style: appTextTheme.headlineSmall?.copyWith(
-        //                     fontSize: 16, color: Colors.black),
-        //               ),
-        //             ],
-        //           ),
-        //           verticalSpaceSmall,
-        //           Row(
-        //             children: [
-        //               // Custom Checkbox for Pay Now
-        //               GestureDetector(
-        //                 onTap: () {
-        //                   _updatePaymentOptions(true, _useWallet);
-        //                 },
-        //                 child: MouseRegion(
-        //                   cursor: SystemMouseCursors.click,
-        //                   child: Container(
-        //                     width: 20,
-        //                     height: 20,
-        //                     decoration: BoxDecoration(
-        //                       borderRadius: BorderRadius.circular(3),
-        //                       border: Border.all(
-        //                         color: _payNow
-        //                             ? AppColors.primary
-        //                             : Colors.grey[400]!,
-        //                         width: 2,
-        //                       ),
-        //                       color: _payNow
-        //                           ? AppColors.primary
-        //                           : Colors.white,
-        //                     ),
-        //                     child: _payNow
-        //                         ? const Icon(
-        //                       Icons.check,
-        //                       size: 14,
-        //                       color: Colors.white,
-        //                     )
-        //                         : null,
-        //                   ),
-        //                 ),
-        //               ),
-        //               horizontalSpaceSmall,
-        //               Text(
-        //                 "Pay Now ₹${widget.bookingData.priceBreakdown?.toPay ?? '0'}",
-        //                 style: appTextTheme.headlineSmall
-        //                     ?.copyWith(fontSize: 16, color: Colors.black),
-        //               ),
-        //             ],
-        //           ),
-        //           // Add Use Wallet Money checkbox below Pay Now
-        //           if (_payNow) ...[
-        //             verticalSpaceSmall,
-        //             Row(
-        //               children: [
-        //                 // Custom Checkbox for Use Wallet
-        //                 GestureDetector(
-        //                   onTap: () {
-        //                     _updatePaymentOptions(_payNow, !_useWallet);
-        //                   },
-        //                   child: MouseRegion(
-        //                     cursor: SystemMouseCursors.click,
-        //                     child: Container(
-        //                       width: 20,
-        //                       height: 20,
-        //                       decoration: BoxDecoration(
-        //                         borderRadius: BorderRadius.circular(3),
-        //                         border: Border.all(
-        //                           color: _useWallet
-        //                               ? AppColors.primary
-        //                               : Colors.grey[400]!,
-        //                           width: 2,
-        //                         ),
-        //                         color: _useWallet
-        //                             ? AppColors.primary
-        //                             : Colors.white,
-        //                       ),
-        //                       child: _useWallet
-        //                           ? const Icon(
-        //                         Icons.check,
-        //                         size: 14,
-        //                         color: Colors.white,
-        //                       )
-        //                           : null,
-        //                     ),
-        //                   ),
-        //                 ),
-        //                 horizontalSpaceSmall,
-        //                 Text(
-        //                   "Use Wallet Money",
-        //                   style: appTextTheme.headlineSmall?.copyWith(
-        //                       fontSize: 16, color: Colors.black),
-        //                 ),
-        //               ],
-        //             ),
-        //           ],
-        //         ],
-        //       ),
-        //     ],
-        //   ),
-        // ),
-        // verticalSpaceMedium,
-
-        // Existing Pay Button
         TaskInfoCard(
           iconWidget: true,
           iconPath: null,

@@ -332,7 +332,13 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
           ),
         verticalSpaceMedium,
         // Assigned Taskman Section
-        if (bookingData.taskman != null) TaskmanDetailsCard(taskman: bookingData.taskman!),
+        if (bookingData.taskman != null)
+          TaskmanDetailsCard(
+            taskman: bookingData.taskman!,
+            rating: null,
+            isTaskCompleted: false,
+            bookingId: bookingData.id ?? 0,
+          ),
         if (bookingData.taskman != null) verticalSpaceMedium,
         InkWell(
           onTap: () {
@@ -372,7 +378,6 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
   bool _isBookingCancelled(String? status) {
     return status?.toLowerCase() == 'cancelled';
   }
-
 
   Widget _buildRightSection(BookingDetailsModel bookingData) {
     return Column(
@@ -444,12 +449,11 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
             ],
           ),
           verticalSpaceMediumLarge,
-          if (bookingData.services != null &&
-              bookingData.services!.isNotEmpty) ...[
-            ...bookingData.services!.asMap().entries.map((entry) {
+          if (bookingData.services != null &&bookingData.services!.isNotEmpty) ...[...bookingData.services!.asMap().entries.map((entry) {
               final index = entry.key;
               final service = entry.value;
               final isLast = index == bookingData.services!.length - 1;
+              // final int lengthOfAddons= bookingData;
 
               return Column(
                 children: [
@@ -466,47 +470,104 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              service.name ?? 'Electrical Service',
-                              style: appTextTheme.titleSmall
-                                  ?.copyWith(color: Colors.black, fontSize: 16),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  bookingData.categories?.isNotEmpty == true
+                                      ? bookingData.categories![0].name ?? ''
+                                      : '',
+                                  style: appTextTheme.titleSmall?.copyWith(
+                                      color: Colors.black, fontSize: 16),
+                                ),
+                                Text(
+                                  '₹${service.amountPaid ?? 0}',
+                                  style: appTextTheme.bodySmall
+                                      ?.copyWith(color: AppColors.secondary),
+                                ),
+                              ],
                             ),
                             verticalSpaceSmall,
                             Row(
                               children: [
                                 Text(
-                                  'Service',
+                                  service.name ?? '',
                                   style: appTextTheme.headlineSmall?.copyWith(
                                     color: const Color(0xFF6A6A6A),
                                   ),
                                 ),
+                                horizontalSpaceSmall,
                                 Text(
                                   ' | ',
                                   style: appTextTheme.headlineSmall?.copyWith(
-                                    color: const Color(0xFF6A6A6A),
+                                    color: AppColors.thirdColor,
                                   ),
                                 ),
+                                horizontalSpaceSmall,
                                 Text(
-                                  '${service.avgDuration ?? 1} hour',
+                                  service.avgDuration == 0
+                                      ? '30 minutes'
+                                      : '${service.avgDuration ?? 1} hour',
                                   style: appTextTheme.headlineSmall?.copyWith(
                                     color: const Color(0xFF6A6A6A),
                                   ),
                                 ),
                               ],
                             ),
+                            verticalSpaceSmall,
+                            Column(
+                              children: [
+                                ...bookingData.addons?.map((addon) {
+                                      if (addon.addons?.serviceId ==
+                                          service.id) {
+                                        return Column(
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text(
+                                                  addon.addons?.name ?? '',
+                                                  style: appTextTheme.bodySmall
+                                                      ?.copyWith(
+                                                    color: AppColors.secondary,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  addon.amountPaid.toString() ==
+                                                          "0"
+                                                      ? "Free"
+                                                      : "₹${addon.amountPaid.toString()}",
+                                                  style: appTextTheme.bodySmall
+                                                      ?.copyWith(
+                                                    color: AppColors.secondary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            verticalSpaceSmall,
+                                          ],
+                                        );
+                                      }
+                                      return const SizedBox.shrink();
+                                    }) ??
+                                    [],
+                              ],
+                            )
                           ],
                         ),
                       ),
                     ],
                   ),
                   if (!isLast) ...[
-                    verticalSpaceSmall,
+                    verticalSpaceRegular,
                     const Divider(
                       height: 1,
                       thickness: 1,
                       color: Color(0xFFE0E0E0),
                     ),
-                    verticalSpaceSmall,
+                    verticalSpaceRegular,
                   ],
                 ],
               );

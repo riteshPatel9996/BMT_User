@@ -1,5 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/model/taskman_details.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
@@ -80,8 +81,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
   Widget build(BuildContext context) {
     // final bookingConfirmDetails = ref.watch(bookingConfirmedProvider(widget.bookingId ?? 0));
 
-    final bookingConfirmDetails =
-        ref.watch(getServiceBookingDetailsProvider(widget.bookingId));
+    final bookingConfirmDetails =ref.watch(getServiceBookingDetailsProvider(widget.bookingId));
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
     final pendingAddonActions =
@@ -110,8 +110,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                   return RefreshIndicator(
                     onRefresh: () async {
                       // Invalidate the provider to refresh data
-                      ref.invalidate(
-                          getServiceBookingDetailsProvider(widget.bookingId));
+                      ref.invalidate(getServiceBookingDetailsProvider(widget.bookingId));
                     },
                     color: AppColors.primary,
                     child: SingleChildScrollView(
@@ -170,7 +169,11 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                 verticalSpaceMedium,
                                 // Taskman Details Container
                                 TaskmanDetailsCard(
-                                    taskman: data.taskman ?? Taskman()),
+                                  taskman: data.taskman ?? Taskman(),
+                                  rating: data.taskman?.rating,
+                                  isTaskCompleted: data.status == "completed",
+                                  bookingId: data.id ?? 0,
+                                ),
                                 verticalSpaceMedium,
                                 const ClubCard(),
                                 verticalSpaceMedium,

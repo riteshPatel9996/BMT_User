@@ -9,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 class CartIconWithCount extends ConsumerWidget {
-  const CartIconWithCount({super.key});
+  const CartIconWithCount({super.key, this.comeFromCart = false});
+  final bool comeFromCart;
+
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,6 +20,7 @@ class CartIconWithCount extends ConsumerWidget {
     
     return InkWell(
       onTap: () {
+        if(comeFromCart) return;
         ref.read(taskServiceProvider).navigateToCart(context);
       },
       child: Stack(

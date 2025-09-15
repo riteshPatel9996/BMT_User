@@ -8,7 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 class TodayDiscountedServices extends ConsumerWidget {
-  const TodayDiscountedServices({super.key});
+  const TodayDiscountedServices({super.key, this.isComeFromCart = false});
+  final bool isComeFromCart;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +35,9 @@ class TodayDiscountedServices extends ConsumerWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    "Today's discounted tasks",
+                    isComeFromCart
+                        ? "Explore today’s discounted tasks"
+                        : "Today's discounted tasks",
                     style: appTextTheme.titleLarge?.copyWith(
                       fontSize: isMobileDevice
                           ? 18
@@ -79,7 +82,7 @@ class TodayDiscountedServices extends ConsumerWidget {
               // ),
             ],
           ),
-         isMobileDevice? verticalSpaceMedium:  verticalSpaceSemiLarge,
+          isMobileDevice ? verticalSpaceMedium : verticalSpaceSemiLarge,
           if (isMobileDevice || isTablet)
             SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -120,9 +123,7 @@ class TodayDiscountedServices extends ConsumerWidget {
                     (index) => const Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: 16.0, bottom: 16.0),
-                        child: TaskCard(
-                            isMobile: false,
-                            isDiscounted: true),
+                        child: TaskCard(isMobile: false, isDiscounted: true),
                       ),
                     ),
                   ),
@@ -134,9 +135,7 @@ class TodayDiscountedServices extends ConsumerWidget {
                     (index) => const Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: 16.0),
-                        child: TaskCard(
-                            isMobile: false,
-                            isDiscounted: true),
+                        child: TaskCard(isMobile: false, isDiscounted: true),
                       ),
                     ),
                   ),

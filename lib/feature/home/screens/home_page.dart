@@ -36,7 +36,8 @@ const double kDesktopBreakpoint = 1024.0;
 
 // Simple video controller manager to prevent memory leaks
 class VideoControllerManager {
-  static final VideoControllerManager _instance = VideoControllerManager._internal();
+  static final VideoControllerManager _instance =
+      VideoControllerManager._internal();
   factory VideoControllerManager() => _instance;
   VideoControllerManager._internal();
 
@@ -51,8 +52,10 @@ class VideoControllerManager {
 
     try {
       // Create controllers only once
-      _testimonialController = VideoPlayerController.asset('assets/video/video.mp4');
-      _expertiseController = VideoPlayerController.asset('assets/video/video.mp4');
+      _testimonialController =
+          VideoPlayerController.asset('assets/video/video.mp4');
+      _expertiseController =
+          VideoPlayerController.asset('assets/video/video.mp4');
 
       // Initialize both controllers
       await Future.wait([
@@ -94,7 +97,8 @@ class VideoControllerManager {
 
   VideoPlayerController? get testimonialController => _testimonialController;
   VideoPlayerController? get expertiseController => _expertiseController;
-  ChewieController? get testimonialChewieController => _testimonialChewieController;
+  ChewieController? get testimonialChewieController =>
+      _testimonialChewieController;
   ChewieController? get expertiseChewieController => _expertiseChewieController;
   bool get isInitialized => _isInitialized;
 
@@ -118,7 +122,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   final GlobalKey _pageWrapperKey = GlobalKey();
   final VideoControllerManager _videoManager = VideoControllerManager();
   bool _videosInitialized = false;
-  
+
   @override
   void initState() {
     super.initState();
@@ -173,7 +177,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                             verticalSpaceMediumLarge,
                             Padding(
                               padding: EdgeInsets.symmetric(
-                                horizontal: isMobile ? 20  :isTablet? 40: 267,
+                                horizontal: isMobile
+                                    ? 20
+                                    : isTablet
+                                        ? 40
+                                        : 267,
                               ),
                               child: const SearchBarHome(),
                             ),
@@ -196,10 +204,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                               child: _videosInitialized
                                   ? TerminologyAndExerciseWidget(
                                       width: constraints.maxWidth,
-                                      testimonialChewieController:
-                                          _videoManager.testimonialChewieController!,
-                                      expertiseChewieController:
-                                          _videoManager.expertiseChewieController!,
+                                      testimonialChewieController: _videoManager
+                                          .testimonialChewieController!,
+                                      expertiseChewieController: _videoManager
+                                          .expertiseChewieController!,
                                       isTestimonialMuted: true,
                                       isExpertiseMuted: true,
                                     )
@@ -302,8 +310,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 ? RunningVideoCard(
                                     screenWidth:
                                         MediaQuery.of(context).size.width,
-                                    chewieController:
-                                        _videoManager.expertiseChewieController!,
+                                    chewieController: _videoManager
+                                        .expertiseChewieController!,
                                     isMuted: true,
                                     isMobile: isMobile)
                                 : Container(
@@ -332,44 +340,43 @@ class _HomePageState extends ConsumerState<HomePage> {
                               screenWidth: MediaQuery.of(context).size.width,
                               isMobile: isMobile),
                           verticalSpaceLarge,
-                          SizedBox(
-                            height: 309,
-                            child: _videosInitialized
-                                ? ListView.separated(
-                                    scrollDirection: Axis.horizontal,
-                                    itemBuilder: (context, index) {
-                                      return Padding(
-                                        padding: EdgeInsets.only(
-                                            left: index == 0 ? 16 : 0,
-                                            right: index == 9 ? 16 : 0),
-                                        child: RunningVideoCardWithRating(
-                                          screenWidth:
-                                              MediaQuery.of(context).size.width,
-                                          chewieController:
-                                              _videoManager.testimonialChewieController!,
-                                          isMuted: true,
-                                          isMobile: isMobile,
-                                        ),
-                                      );
-                                    },
-                                    itemCount: 10,
-                                    separatorBuilder:
-                                        (BuildContext context, int index) {
-                                      return horizontalSpaceSmall;
-                                    },
-                                  )
-                                : const Center(
-                                    child: CircularProgressIndicator(
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                          ),
+                          // SizedBox(
+                          //   height: 309,
+                          //   child: _videosInitialized
+                          //       ? ListView.separated(
+                          //           scrollDirection: Axis.horizontal,
+                          //           itemBuilder: (context, index) {
+                          //             return Padding(
+                          //               padding: EdgeInsets.only(
+                          //                   left: index == 0 ? 16 : 0,
+                          //                   right: index == 9 ? 16 : 0),
+                          //               child: RunningVideoCardWithRating(
+                          //                 screenWidth:
+                          //                     MediaQuery.of(context).size.width,
+                          //                 chewieController:
+                          //                     _videoManager.testimonialChewieController!,
+                          //                 isMuted: true,
+                          //                 isMobile: isMobile,
+                          //               ),
+                          //             );
+                          //           },
+                          //           itemCount: 10,
+                          //           separatorBuilder:
+                          //               (BuildContext context, int index) {
+                          //             return horizontalSpaceSmall;
+                          //           },
+                          //         )
+                          //       : const Center(
+                          //           child: CircularProgressIndicator(
+                          //             color: Colors.grey,
+                          //           ),
+                          //         ),
+                          // ),
                           verticalSpaceLarge,
                           const TodayDiscountedServices(),
                           verticalSpaceLarge,
                           AnimatedTextCarousel(
-                              isMobileDevice: isMobile,
-                              isTablet: isTablet),
+                              isMobileDevice: isMobile, isTablet: isTablet),
                           verticalSpaceLarge,
                           ScrollingServices(
                               width: MediaQuery.of(context).size.width),

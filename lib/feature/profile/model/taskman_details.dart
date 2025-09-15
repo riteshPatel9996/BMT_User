@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import 'package:bookmytask/feature/profile/model/rating_model.dart';
+
 class Taskman {
   final int? id;
   final String? name;
   final String? email;
-  final double? rating;
+  final RatingModel? rating;
   final String? authId;
   final String? createdAt;
   final double? ratingAvg;
@@ -37,7 +39,7 @@ class Taskman {
     int? id,
     String? name,
     String? email,
-    double? rating,
+    RatingModel? rating,
     String? authId,
     String? createdAt,
     double? ratingAvg,
@@ -74,7 +76,7 @@ class Taskman {
     id: (json["id"] as num?)?.toInt(),
     name: json["name"],
     email: json["email"],
-    rating: (json["rating"] as num?)?.toDouble(),
+    rating: json["rating"] != null ? RatingModel.fromJson(json["rating"]) : null,
     authId: json["auth_id"],
     createdAt: json["created_at"],
     ratingAvg: (json["rating_avg"] as num?)?.toDouble(),
@@ -91,7 +93,7 @@ class Taskman {
     "id": id,
     "name": name,
     "email": email,
-    "rating": rating,
+    "rating": rating?.toJson(),
     "auth_id": authId,
     "created_at": createdAt,
     "rating_avg": ratingAvg,

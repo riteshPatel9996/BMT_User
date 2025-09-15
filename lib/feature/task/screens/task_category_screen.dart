@@ -21,7 +21,8 @@ import '../widgets/cart_icon_with_count.dart';
 
 @RoutePage()
 class TaskCategoriesPage extends ConsumerStatefulWidget {
-   TaskCategoriesPage({required this.categoryName,required this.categoryId,super.key});
+  TaskCategoriesPage(
+      {required this.categoryName, required this.categoryId, super.key});
   final int categoryId;
   final String categoryName;
 
@@ -33,12 +34,17 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
   @override
   Widget build(BuildContext context) {
     final selectedTagId = ref.watch(selectedTagProvider);
-    final tagIdToPass = (selectedTagId == null || selectedTagId == allTagId) ? null : selectedTagId;
-    
+    final tagIdToPass = (selectedTagId == null || selectedTagId == allTagId)
+        ? null
+        : selectedTagId;
+
     return Scaffold(
       backgroundColor: Colors.white,
       resizeToAvoidBottomInset: true,
-      body: ServicesListWidget(tagIdToPass: tagIdToPass, categoryName: widget.categoryName, categoryId: widget.categoryId),
+      body: ServicesListWidget(
+          tagIdToPass: tagIdToPass,
+          categoryName: widget.categoryName,
+          categoryId: widget.categoryId),
     );
   }
 }
@@ -62,7 +68,7 @@ class ServicesListWidget extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-               TaskCategoryAppBar(categoryName),
+              TaskCategoryAppBar(categoryName),
               // Category Filter Bar
               const TaskCategoryFilterWidget(),
               Expanded(
@@ -78,10 +84,13 @@ class ServicesListWidget extends StatelessWidget {
                         verticalSpaceRegular,
                         const TaskCategoryBanner(),
                         verticalSpaceRegular,
-                        const SymmetricPadding.horizontal(child: BmTaskAssuranceCard()),
+                        const SymmetricPadding.horizontal(
+                            child: BmTaskAssuranceCard()),
                         verticalSpaceRegular,
-                         ServicesList(categoryId: categoryId,tagId: tagIdToPass),
-                        AnotherServicesListings(width: MediaQuery.of(context).size.width),
+                        ServicesList(
+                            categoryId: categoryId, tagId: tagIdToPass),
+                        AnotherServicesListings(
+                            width: MediaQuery.of(context).size.width),
                         const DemandTaskWidget(),
                       ],
                     ),
@@ -198,11 +207,12 @@ class TaskCategoryBanner extends StatelessWidget {
 }
 
 class TaskCategoryAppBar extends ConsumerWidget {
-  const TaskCategoryAppBar(this.categoryName);
+  TaskCategoryAppBar(this.categoryName, {this.comeFromCart = false});
   final String categoryName;
+  bool comeFromCart;
 
   @override
-  Widget build(BuildContext context,WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.only(
         left: 16,
@@ -225,16 +235,17 @@ class TaskCategoryAppBar extends ConsumerWidget {
                 ),
               ),
               horizontalSpaceSmall,
-              Text('$categoryName in Mumbai', style: appTextTheme.titleSmall),
+              Text(comeFromCart ? "Your task list" : '$categoryName in Mumbai',
+                  style: appTextTheme.titleSmall),
             ],
           ),
           const Spacer(),
           Row(
             children: [
-              CartIconWithCount(),
+              CartIconWithCount(comeFromCart: comeFromCart),
               horizontalSpaceMedium,
               InkWell(
-                onTap: (){
+                onTap: () {
                   // final currentRoute = context.router.current.name;
                   // if (currentRoute != ProfileRoute.name) {
                   //   context.router.replaceAll([const ProfileRoute()]);

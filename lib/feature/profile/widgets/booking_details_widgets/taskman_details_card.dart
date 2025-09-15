@@ -1,5 +1,7 @@
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/screens/taskman/taskman_screen.dart';
+import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_model_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -10,21 +12,26 @@ import '../../model/taskman_details.dart';
 
 class TaskmanDetailsCard extends StatelessWidget {
   final Taskman taskman;
+  final RatingModel? rating;
+  final bool isTaskCompleted;
+  final int bookingId;
 
   const TaskmanDetailsCard({
     required this.taskman,
+    required this.rating,
+    required this.isTaskCompleted,
+    required this.bookingId,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
-    
+
     return Container(
       padding: EdgeInsets.all(isDesktopView ? 32 : 16),
       decoration: BoxDecoration(
-        color: 
-           const Color(0XFFF2F2F2),
+        color: const Color(0XFFF2F2F2),
         borderRadius: BorderRadius.circular(isDesktopView ? 8 : 12),
       ),
       child: Column(
@@ -32,7 +39,7 @@ class TaskmanDetailsCard extends StatelessWidget {
         children: [
           Text(
             "Assigned Taskman",
-            style: isDesktopView 
+            style: isDesktopView
                 ? appTextTheme.displayMedium?.copyWith(color: AppColors.primary)
                 : appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
           ),
@@ -60,70 +67,20 @@ class TaskmanDetailsCard extends StatelessWidget {
                     Text(
                       taskman.name ?? (isDesktopView ? '' : 'Taskman Name'),
                       style: isDesktopView
-                          ? appTextTheme.titleSmall?.copyWith(color: Colors.black)
-                          : appTextTheme.titleSmall?.copyWith(color: Colors.black),
+                          ? appTextTheme.titleSmall
+                              ?.copyWith(color: Colors.black)
+                          : appTextTheme.titleSmall
+                              ?.copyWith(color: Colors.black),
                     ),
                     verticalSpaceSmall,
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.star,
-                          color: isDesktopView ? const Color(0xffFF9800) : AppColors.orangeColor,
-                          size: isDesktopView ? 20 : 24,
-                        ),
-                        horizontalSpaceTiny,
-                        Text(
-                          taskman.ratingAvg?.toStringAsFixed(1) ?? (isDesktopView ? '4.8' : '0.0'),
-                          style: isDesktopView
-                              ? appTextTheme.bodySmall?.copyWith(color: AppColors.secondary)
-                              : appTextTheme.headlineSmall?.copyWith(color: AppColors.secondary),
-                        ),
-                        horizontalSpaceRegular,
-                        SvgPicture.asset(
-                          SvgPaths.historyIcon,
-                          height: isDesktopView ? 20 : null,
-                          width: isDesktopView ? 20 : null,
-                          color: isDesktopView ? AppColors.thirdColor : null,
-                        ),
-                        horizontalSpaceTiny,
-                        Text(
-                          '${taskman.numberHoursCompleted ?? (isDesktopView ? 450 : 0)} hours',
-                          style: isDesktopView
-                              ? appTextTheme.bodySmall?.copyWith(color: AppColors.secondary)
-                              : appTextTheme.headlineSmall?.copyWith(color: Colors.grey[600]),
-                        ),
-                        if (isDesktopView) ...[
-                          const Spacer(),
-                          InkWell(
-                            onTap: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) => TaskmanScreen(taskman: taskman),
-                              );
-                            },
-                            child: Row(
-                              children: [
-                                Text(
-                                  "Know your taskman",
-                                  style: appTextTheme.titleLarge?.copyWith(
-                                    color: AppColors.primary,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                horizontalSpaceLessThenRegular,
-                                const Icon(
-                                  weight: 10,
-                                  Icons.arrow_forward_ios,
-                                  color: AppColors.primary,
-                                  size: 12,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (!isDesktopView) ...[
+                    RatingStatusWithContent(
+                        isDesktopView: isDesktopView,
+                        taskman: taskman,
+                        isTaskCompleted: isTaskCompleted,
+                        rating: rating, bookingId: bookingId),
+                    if (!isDesktopView &&
+                        !isTaskCompleted &&
+                        rating == null) ...[
                       verticalSpaceSmall,
                       InkWell(
                         onTap: () {
@@ -131,13 +88,14 @@ class TaskmanDetailsCard extends StatelessWidget {
                             context: context,
                             isScrollControlled: true,
                             backgroundColor: Colors.transparent,
-                            builder: (context) => TaskmanScreen(taskman: taskman),
+                            builder: (context) =>
+                                TaskmanScreen(taskman: taskman),
                           );
                         },
                         child: Text(
                           "Know your taskman >",
-                          style: appTextTheme.titleSmall
-                              ?.copyWith(color: AppColors.primary, fontSize: 14),
+                          style: appTextTheme.titleSmall?.copyWith(
+                              color: AppColors.primary, fontSize: 14),
                         ),
                       ),
                     ],
@@ -149,5 +107,123 @@ class TaskmanDetailsCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class RatingStatusWithContent extends StatelessWidget {
+  const RatingStatusWithContent({
+    super.key,
+    required this.isDesktopView,
+    required this.taskman,
+    required this.isTaskCompleted,
+    required this.rating,
+    required this.bookingId,
+  });
+
+  final bool isDesktopView;
+  final Taskman taskman;
+  final bool isTaskCompleted;
+  final RatingModel? rating;
+  final int bookingId;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isTaskCompleted) {
+      return Row(
+        children: [
+          Icon(
+            Icons.star,
+            color: AppColors.thirdColor,
+            size: isDesktopView ? 20 : 24,
+          ),
+          horizontalSpaceTiny,
+          Text(
+            taskman.ratingAvg?.toStringAsFixed(1) ??
+                (isDesktopView ? '4.8' : '0.0'),
+            style: isDesktopView
+                ? appTextTheme.bodySmall?.copyWith(color: AppColors.secondary)
+                : appTextTheme.headlineSmall
+                    ?.copyWith(color: AppColors.secondary),
+          ),
+          horizontalSpaceRegular,
+          SvgPicture.asset(
+            SvgPaths.historyIcon,
+            height: isDesktopView ? 20 : null,
+            width: isDesktopView ? 20 : null,
+            color: isDesktopView ? AppColors.thirdColor : null,
+          ),
+          horizontalSpaceTiny,
+          Text(
+            '${taskman.numberHoursCompleted ?? (isDesktopView ? 450 : 0)} hours',
+            style: isDesktopView
+                ? appTextTheme.bodySmall?.copyWith(color: AppColors.secondary)
+                : appTextTheme.headlineSmall?.copyWith(color: Colors.grey[600]),
+          ),
+          if (isDesktopView) ...[
+            const Spacer(),
+            InkWell(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => TaskmanScreen(taskman: taskman),
+                );
+              },
+              child: Row(
+                children: [
+                  Text(
+                    "Know your taskman",
+                    style: appTextTheme.titleLarge?.copyWith(
+                      color: AppColors.primary,
+                      fontSize: 14,
+                    ),
+                  ),
+                  horizontalSpaceLessThenRegular,
+                  const Icon(
+                    weight: 10,
+                    Icons.arrow_forward_ios,
+                    color: AppColors.primary,
+                    size: 12,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      );
+    } else if (isTaskCompleted && rating == null) {
+      return Column(
+        children: [
+          Row(
+            children: List.generate(
+                5,
+                (index) => const Icon(Icons.star_border,
+                    color: AppColors.thirdColor, size: 24)),
+          ),
+          verticalSpaceTiny,
+          GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (context) => RatingModelSheet(
+                    bookingId: bookingId,
+                    isPackage: false,
+                    taskmanId: taskman.id),
+              );
+            },
+            child: Row(
+              children: [
+                Text("Rate your taskman",
+                    style: appTextTheme.titleSmall?.copyWith(fontSize: 14)),
+                horizontalSpaceSmall,
+                const Icon(Icons.arrow_forward_ios,
+                    color: AppColors.primary, size: 12),
+              ],
+            ),
+          )
+        ],
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }
