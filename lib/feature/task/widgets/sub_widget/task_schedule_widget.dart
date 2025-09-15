@@ -811,25 +811,19 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
-                                      Icons.schedule,
-                                      size: 48,
-                                      color: Colors.grey[400],
-                                    ),
-                                    verticalSpaceSmall,
                                     Text(
-                                      'No time slots available for this date',
-                                      style: appTextTheme.bodyMedium?.copyWith(
-                                        color: Colors.grey[600],
+                                      'Whoops!',
+                                      style: appTextTheme.titleMedium?.copyWith(
+                                        color: AppColors.primary,
                                       ),
                                       textAlign: TextAlign.center,
                                     ),
-                                    verticalSpaceTiny,
+                                    verticalSpaceRegular,
                                     Text(
-                                      'Please select a different date',
-                                      style: appTextTheme.bodySmall?.copyWith(
-                                        color: Colors.grey[500],
-                                        fontSize: 12,
+                                      'Looks like there are no taskman available on this day.',
+                                      style: appTextTheme.headlineSmall?.copyWith(
+                                        color: Colors.grey[600],
+                                        fontWeight: FontWeight.w500,
                                       ),
                                       textAlign: TextAlign.center,
                                     ),
@@ -1677,26 +1671,19 @@ class _TaskScheduleWebContentState
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.schedule,
-                          size: 64,
-                          color: Colors.grey[400],
-                        ),
-                        verticalSpaceMedium,
                         Text(
-                          'No time slots available for this date',
-                          style: appTextTheme.bodyLarge?.copyWith(
-                            color: Colors.grey[600],
-                            fontSize: 18,
+                          'Whoops!',
+                          style: appTextTheme.titleMedium?.copyWith(
+                            color: AppColors.primary,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        verticalSpaceSmall,
+                        verticalSpaceRegular,
                         Text(
-                          'Please select a different date',
-                          style: appTextTheme.bodyMedium?.copyWith(
-                            color: Colors.grey[500],
-                            fontSize: 14,
+                          'Looks like there are no taskman available on this day.',
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.w500,
                           ),
                           textAlign: TextAlign.center,
                         ),

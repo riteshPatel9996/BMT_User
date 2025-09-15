@@ -133,25 +133,37 @@ class EmptyCartScreen extends StatelessWidget {
                 ],
               )
             : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TaskCategoryAppBar("Your task list", comeFromCart: true),
-                  SvgPicture.asset(SvgPaths.bmtassurance),
-                  Center(
-                      child: Text('Good job!',
-                          style:
-                              appTextTheme.titleLarge?.copyWith(fontSize: 48))),
-                  verticalSpaceSmall,
-                  Text('Looks like all you’ve \n completed all your tasks!',
-                      textAlign: TextAlign.center,
-                      style: appTextTheme.bodyMedium
-                          ?.copyWith(color: AppColors.secondary)),
-                  verticalSpaceMedium,
-                  const TodayDiscountedServices(
-                    isComeFromCart: true,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TaskCategoryAppBar("Your task list", comeFromCart: true),
+                          verticalSpaceLargest,
+                          SvgPicture.asset(SvgPaths.bmtassurance),
+                          verticalSpaceRegular,
+                          Center(
+                              child: Text('Good job!',
+                                  style:
+                                      appTextTheme.titleLarge?.copyWith(fontSize: 48))),
+                          verticalSpaceRegular,
+                          Text('Looks like all you’ve \n completed all your tasks!',
+                              textAlign: TextAlign.center,
+                              style: appTextTheme.bodyMedium
+                                  ?.copyWith(color: AppColors.secondary)),
+                          verticalSpaceLargest,
+                          const TodayDiscountedServices(
+                            isComeFromCart: true,
+                          ),
+                  
+                        ],
+                      ),
                   ),
-                  verticalSpaceMedium,
-                  SymmetricPadding(
+                ),
+                SymmetricPadding(
+                  child: SizedBox(
+                    width: double.infinity,
                     child: ElevatedButton(
                         onPressed: () {},
                         child: Text(
@@ -159,8 +171,10 @@ class EmptyCartScreen extends StatelessWidget {
                           style: appTextTheme.bodyMedium,
                         )),
                   ),
-                ],
-              ),
+                ),
+                verticalSpaceSemiLarge
+              ],
+            ),
       ),
     );
   }
