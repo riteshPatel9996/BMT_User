@@ -10,6 +10,7 @@ import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 import 'package:bookmytask/feature/task/screens/web/web_task_details_page.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -394,11 +395,32 @@ class _ServiceBodyState extends ConsumerState<ServiceBody> {
                     width: 112,
                     height: 112,
                     decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        image: const DecorationImage(
-                          fit: BoxFit.cover,
-                          image: AssetImage(AppPaths.carPersonIcon),
-                        )),
+                        borderRadius: BorderRadius.circular(5)),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: service.imageUrl != null && service.imageUrl!.isNotEmpty
+                          ? CachedNetworkImage(
+                              imageUrl: service.imageUrl!,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) => Container(
+                                color: Colors.grey[200],
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    color: AppColors.primary,
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                              errorWidget: (context, url, error) => Image.asset(
+                                AppPaths.carPersonIcon,
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          : Image.asset(
+                              AppPaths.carPersonIcon,
+                              fit: BoxFit.cover,
+                            ),
+                    ),
                   ),
                   horizontalSpaceRegular,
                   Expanded(
