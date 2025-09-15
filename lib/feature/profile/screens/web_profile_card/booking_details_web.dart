@@ -9,8 +9,9 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/booking_otp_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
+import 'package:bookmytask/feature/profile/screens/payment_summary/payment_summary_screen.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/booking_details.dart';
-import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/payment_summary_page.dart';
+import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/booking_details_widgets/taskman_details_card.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
@@ -252,11 +253,19 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
         // OTP Container - show based on booking status
         if (!_isBookingCancelled(bookingData.status))
           Container(
-            padding: const EdgeInsets.all(16),
+            padding:
+            const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+            width: double.infinity,
             decoration: BoxDecoration(
-              color: Colors.white,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 8.0,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+              color: Color(0xffFF9800),
             ),
             child: startBooking.when(
               data: (startOtp) {
@@ -292,18 +301,17 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
                       children: [
                         Text(
                           title,
-                          style: appTextTheme.bodyMedium?.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w500,
-                          ),
+                      style: appTextTheme.labelMedium
+                          ?.copyWith(color:Colors.white),
                         ),
                         Text(
-                          otpValue,
-                          style: appTextTheme.bodyMedium?.copyWith(
-                            color: otpColor,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
+                          otpValue.length == 6 && otpValue != "✓ Done" && otpValue != "Pending..." && otpValue != "Waiting..."
+                              ? '${otpValue.substring(0, 3)} ${otpValue.substring(3)}'
+                              : otpValue,
+                          style: appTextTheme.titleMedium
+                              ?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white),
                         ),
                       ],
                     );
@@ -334,36 +342,27 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
         if (bookingData.taskman != null) verticalSpaceMedium,
         InkWell(
           onTap: () {
-            showDialog(
-              context: context,
-              builder: (context) => CommonWebModalSheet(
-                paddding: 10,
-                child: SizedBox(
-                  width: 500,
-                  height: 500,
-                  child: PaymentSummaryPage(
-                    bookingId: widget.bookingId,
-                  ),
-                ),
-              ),
-            );
+            Navigator.push(context, MaterialPageRoute(builder: (context)=>PaymentSummaryPage(
+              bookingId: widget.bookingId,
+            ),));
+
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(12),
+              color: const Color(0xffF2F2F2).withOpacity(.5),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   "View Payment Summary",
-                  style: appTextTheme.titleSmall?.copyWith(color: Colors.white),
+                  style: appTextTheme.titleSmall?.copyWith(color: AppColors.primary),
                 ),
                 const Icon(
                   Icons.arrow_forward_ios,
-                  color: Colors.white,
+                  color: AppColors.primary,
                   size: 16,
                 ),
               ],
@@ -1028,7 +1027,9 @@ class BmtAssuranceSection extends StatelessWidget {
         const SizedBox(
           height: 24,
         ),
-        if (isComeFromBookingDetailConfirmation == false)
+        if (isComeFromBookingDetailConfirmation == false && 
+            bookingDetails != null && 
+            bookingDetails!.status?.toLowerCase() != 'cancelled')
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 16),
@@ -1037,9 +1038,17 @@ class BmtAssuranceSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            onPressed: () {},
+            onPressed: () {
+              CancellationBottomSheet(
+                context: context,
+                bookingId: bookingDetails!.id,
+                onReschedule: () async {
+                  // Handle reschedule if needed
+                },
+              ).show();
+            },
             child: Text(
-              'Cancel',
+              'Cancel booking',
               style: appTextTheme.bodySmall?.copyWith(
                 color: Colors.red,
                 fontWeight: FontWeight.w400,

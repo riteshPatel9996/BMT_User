@@ -72,34 +72,6 @@ class ClubRepositoryImpl implements ClubRepository {
   }
 
   @override
-  Stream<Map<String, dynamic>?> streamMembershipPaymentStatus() {
-    // Use a polling approach to check payment status every 2 seconds
-    return Stream.periodic(const Duration(seconds: 2)).asyncMap((_) async {
-      try {
-        final userId = supabaseDatabase.auth.currentUser?.id;
-        if (userId == null) return null;
-
-        final data = await supabaseDatabase
-            .from('payments')
-            .select()
-            .eq('user_id', userId)
-            .eq('payment_for', 'membership')
-            .order('created_at', ascending: false)
-            .limit(1);
-        
-        if (data == null || (data is List && data.isEmpty)) {
-          return null;
-        }
-
-        final paymentData = data.first;
-        return paymentData;
-      } catch (e) {
-        return null;
-      }
-    });
-  }
-
-  @override
   Future<Either<Failure, UserDetailsModel>> getUserDetails() async {
     try {
       final response = await httpService.get(

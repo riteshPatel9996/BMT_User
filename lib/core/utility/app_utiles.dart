@@ -3,7 +3,6 @@ import 'package:bookmytask/core/services/appsflyer_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
-import '../theme/app_colors.dart';
 import '../theme/text_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12,7 +11,7 @@ import 'design_utility.dart';
 class AppUtils {
 
   static String formatStatus(String status) {
-    if (status == "pending_payment" || status == "payment_completed") {
+    if (status == "pending_payment" || status == "payment_completed" ||  status ==  "pay_later") {
       return "Booked";
     }
     if (status.isEmpty) return "Booked";

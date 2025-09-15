@@ -32,7 +32,7 @@ class BookingCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final double displayRating = (booking.ratings?.rating ?? 0).toDouble();
-    final String formattedStatus = _formatStatus(booking.status ?? '');
+    final String formattedStatus =AppUtils.formatStatus(booking.status ??" ");
     final bool isCompleted = booking.status == "completed";
     final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
 
@@ -293,7 +293,7 @@ class BookingCard extends ConsumerWidget {
   }
 
   String _formatStatus(String status) {
-    if (status == "pending_payment" || status == "payment_completed") {
+    if (status == "pending_payment" || status == "payment_completed" || status =="pay_later") {
       return "Booked";
     }
     if (status.isEmpty) return status;

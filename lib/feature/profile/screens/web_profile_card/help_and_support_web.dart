@@ -7,10 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utility/design_utility.dart';
 
 class HelpAndSupportWeb extends ConsumerStatefulWidget {
-  const HelpAndSupportWeb({ super.key});
+  final VoidCallback? onWalletTap;
+  final VoidCallback? onReferEarnTap;
+  
+  const HelpAndSupportWeb({super.key, this.onWalletTap, this.onReferEarnTap});
 
   @override
   ConsumerState<HelpAndSupportWeb> createState() => _HelpAndSupportWebState();
@@ -39,7 +43,10 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
-          const WalletScreenWidgets(),
+          WalletScreenWidgets(
+            onWalletTap: widget.onWalletTap,
+            onReferEarnTap: widget.onReferEarnTap,
+          ),
           verticalSpaceSemiLarge,
           _buildSupportCard(
             isMobile: isMobile,
@@ -50,7 +57,7 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
           verticalSpaceRegular,
           _buildSupportCard(
             isMobile: isMobile,
-            icon: Icons.checklist_rtl_outlined,
+            icon: SvgPaths.checklistPurple,
             title: "Chat with us",
             content: "Next support executive is available in 2 min",
           ),
@@ -342,10 +349,8 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
         Text(
           'Search Results for "${_searchQuery}"',
           style: appTextTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 16),
         ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -382,9 +387,8 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
                 Expanded(
                   child: Text(
                     faq['question'] ?? "Unknown Question",
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: const Color(0xff6A6A6A),
-                    ),
+                      style:appTextTheme.bodySmall?.copyWith(color:Color(0xff222222))
+
                   ),
                 ),
                 Icon(
@@ -402,9 +406,8 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
               faq['answer'] ?? "No answer available",
-              style: appTextTheme.headlineSmall?.copyWith(
-                color: const Color(0xff6A6A6A),
-              ),
+                style:appTextTheme.headlineSmall?.copyWith(color:AppColors.secondary)
+
             ),
           ),
       ],
@@ -440,7 +443,7 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
   }
 
   Widget _buildSupportCard(
-      {required IconData icon,
+      {required dynamic icon,
       required String title,
       required String content,
       required bool isMobile,
@@ -449,13 +452,29 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFF2F2F2),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: const Color(0XFFCACACA),
-            child: Icon(icon, color: Colors.white),
+          Container(
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color(0XFFCACACA),
+            ),
+
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: icon is IconData 
+                  ? Icon(icon, size: 24, color: Colors.white)
+                  : SvgPicture.asset(
+                      icon,
+                      color: Colors.white,
+                      height: 24,
+                      width: 24,
+                    ),
+              ),
+            ),
           ),
           horizontalSpaceSmall,
           Column(
@@ -466,13 +485,35 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
                 style: appTextTheme.bodyMedium?.copyWith(
                     fontSize: isMobile ? 16 : 18, color: Colors.black),
               ),
-              isMobile ? horizontalSpaceTiny : horizontalSpaceRegular,
-              Text(
-                content,
-                style: appTextTheme.titleSmall?.copyWith(
-                    color: const Color(0xFF6A6A6A),
-                    fontSize: isMobile ? 14 : 16),
-              ),
+              isMobile ? verticalSpaceSmall : verticalSpaceSmall,
+              content.contains("+91 82938 39384") 
+                ? RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "Ashish Dave | ",
+                          style: appTextTheme.titleSmall?.copyWith(
+                            color: const Color(0xFF6A6A6A),
+                            fontSize: isMobile ? 14 : 16,
+                          ),
+                        ),
+                        TextSpan(
+                          text: "+91 82938 39384",
+                          style: appTextTheme.titleSmall?.copyWith(
+                            color: const Color(0xFF6A6A6A),
+                            fontSize: isMobile ? 14 : 16,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Text(
+                    content,
+                    style: appTextTheme.titleSmall?.copyWith(
+                        color: const Color(0xFF6A6A6A),
+                        fontSize: isMobile ? 14 : 16),
+                  ),
             ],
           ),
         ],

@@ -17,6 +17,7 @@ class WalletCard extends StatelessWidget {
   bool? isTitle;
   bool? isPrice;
   Function()? onPressed;
+  Function()? textOnTap;
 
   WalletCard({
     super.key,
@@ -29,7 +30,8 @@ class WalletCard extends StatelessWidget {
     this.isTitle,
     this.isPrice,
     this.subtitle,
-    this.onPressed
+    this.onPressed,
+    this.textOnTap
   });
 
   @override
@@ -89,7 +91,7 @@ class WalletCard extends StatelessWidget {
                     ),
               verticalSpaceRegular,
               InkWell(
-                onTap: () {},
+                onTap: textOnTap,
                 child: FittedBox(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

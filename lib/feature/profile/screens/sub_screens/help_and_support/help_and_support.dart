@@ -8,6 +8,10 @@ import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/wallet_card_section_widget.dart';
 import 'account_related.dart';
+import 'getting_your_task_done.dart';
+import 'payment_and_billing.dart';
+import 'club_membership.dart';
+import 'bmt_assurance.dart';
 
 @RoutePage()
 class HelpAndSupportPage extends StatelessWidget {
@@ -47,7 +51,7 @@ class HelpAndSupportPage extends StatelessWidget {
                 ),
                 verticalSpaceSmall,
                 _buildSupportCard(
-                  icon: Icons.chat_outlined,
+                  icon: SvgPaths.checklistPurple,
                   title: "Chat with us",
                   content: "Next support executive is available in 2 min",
                 ),
@@ -57,9 +61,11 @@ class HelpAndSupportPage extends StatelessWidget {
                   SvgPaths.person,
                   () {
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => const AccountRelated()));
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AccountRelated(),
+                      ),
+                    );
                   },
                 ),
                 const Divider(
@@ -69,7 +75,14 @@ class HelpAndSupportPage extends StatelessWidget {
                 _buildHelpCategory(
                   'Getting your task done',
                   SvgPaths.book,
-                  () {},
+                  () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const GettingYourTaskDone(),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(
                   height: 0,
@@ -78,7 +91,14 @@ class HelpAndSupportPage extends StatelessWidget {
                 _buildHelpCategory(
                   'Payments & billing related',
                   SvgPaths.wallet,
-                  () {},
+                  () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const PaymentAndBilling(),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(
                   height: 0,
@@ -87,7 +107,14 @@ class HelpAndSupportPage extends StatelessWidget {
                 _buildHelpCategory(
                   'Club membership',
                   SvgPaths.tickIcon,
-                  () {},
+                  () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ClubMembership(),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(
                   height: 0,
@@ -96,7 +123,14 @@ class HelpAndSupportPage extends StatelessWidget {
                 _buildHelpCategory(
                   'BMT Assurance',
                   SvgPaths.local_police,
-                  () {},
+                  () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const BmtAssurance(),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(
                   height: 0,
@@ -126,7 +160,7 @@ class HelpAndSupportPage extends StatelessWidget {
   }
 
   Widget _buildSupportCard({
-    required IconData icon,
+    required dynamic icon,
     required String title,
     required String content,
   }) {
@@ -144,7 +178,14 @@ class HelpAndSupportPage extends StatelessWidget {
               color: const Color(0XFFCACACA),
               borderRadius: BorderRadius.circular(100),
             ),
-            child: Icon(icon, color: Colors.white,size: 20,),
+            child: icon is IconData 
+              ? Icon(icon, color: Colors.white, size: 20)
+              : SvgPicture.asset(
+                  icon,
+                  color: Colors.white,
+                  height: 20,
+                  width: 20,
+                ),
           ),
           horizontalSpaceSmall,
           Column(
@@ -156,11 +197,33 @@ class HelpAndSupportPage extends StatelessWidget {
                     ?.copyWith(fontSize: 14, color: Colors.black),
               ),
               verticalSpaceTiny,
-              Text(
-                content,
-                style: appTextTheme.titleSmall
-                    ?.copyWith(color: const Color(0xFF6A6A6A), fontSize: 14),
-              ),
+              content.contains("+91 82938 39384") 
+                ? RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "Ashish | ",
+                          style: appTextTheme.titleSmall?.copyWith(
+                            color: const Color(0xFF6A6A6A),
+                            fontSize: 14,
+                          ),
+                        ),
+                        TextSpan(
+                          text: "+91 82938 39384",
+                          style: appTextTheme.titleSmall?.copyWith(
+                            color: const Color(0xFF6A6A6A),
+                            fontSize: 14,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Text(
+                    content,
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(color: const Color(0xFF6A6A6A), fontSize: 14),
+                  ),
             ],
           ),
         ],
@@ -200,4 +263,5 @@ class HelpAndSupportPage extends StatelessWidget {
       ),
     );
   }
+
 }

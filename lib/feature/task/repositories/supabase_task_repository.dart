@@ -921,45 +921,6 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  Stream<BookingModel?> streamBookingStatus(int bookingId) {
-    return supabaseDatabase
-        .from('bookings')
-        .stream(primaryKey: ['id'])
-        .eq('id', bookingId)
-        .map((data) {
-          if (data.isEmpty) {
-            return null;
-          }
-          final bookingData = data.first;
-          return BookingModel.fromJson(bookingData);
-        })
-        .handleError((error) {
-          debugPrint('Error in real-time streamBookingStatus: $error');
-          return null;
-        });
-  }
-
-  @override
-  Stream<UserPackage?> streamPackageStatus(int packageId) {
-    return supabaseDatabase
-        .from('user_package_bookings')
-        .stream(primaryKey: ['id'])
-        .eq('id', packageId)
-        .map((data) {
-      if (data.isEmpty) {
-        return null;
-      }
-      final packageData = data.first;
-      debugPrint('Got package status: ${packageData['status']}');
-      return UserPackage.fromJson(packageData);
-    })
-        .handleError((error) {
-      debugPrint('Error in real-time streamPackageStatus: $error');
-      return null;
-    });
-  }
-
-  @override
   Future<Either<Failure, Map<String, dynamic>>> initiateAddonPaymentApi({
     required int bookingId,
     required bool useWallet,

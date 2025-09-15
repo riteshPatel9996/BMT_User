@@ -17,6 +17,8 @@ import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.
 import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:bookmytask/feature/user/model/user_model_api.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
+import 'package:bookmytask/core/widgets/custom_checkbox.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -161,16 +163,13 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                   padding: const EdgeInsets.only(
                       left: 7, top: 8, bottom: 8, right: 5),
                   child: SvgPicture.asset(
-                    SvgPaths.logo,
-                    color: Colors.white,
-                    height: 20,
-                    width: 20,
+                    SvgPaths.whiteLogo,
                   ),
                 ),
               ),
               if (!isLast)
                 SizedBox(
-                  height: 90,
+                  height: 80,
                   child: CustomPaint(
                     painter: DottedLinePainter(color: lineColor),
                   ),
@@ -186,7 +185,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
       bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
     final cartItems = ref.watch(cartProvider);
-
+    
     return Column(
       children: [
         Container(
@@ -386,14 +385,16 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
 class TaskInfoCard extends StatelessWidget {
   const TaskInfoCard(
       {super.key,
-      required this.icon,
+      this.iconPath,
       this.title,
       this.subTitle,
       this.description,
       required this.onTap,
       this.widget,
-      this.isPay = false});
-  final IconData icon;
+      this.isPay = false,
+      this.iconWidget = false});
+  final bool iconWidget;
+  final String? iconPath;
   final String? title;
   final String? subTitle;
   final String? description;
@@ -412,18 +413,21 @@ class TaskInfoCard extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: Color(0xffE5E5E5),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 32,
-              color: AppColors.secondary,
-            ),
-          ),
+          iconWidget
+              ? const SizedBox.shrink()
+              : Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: const BoxDecoration(
+                    color: Color(0xffE5E5E5),
+                    shape: BoxShape.circle,
+                  ),
+                  child: SvgPicture.asset(
+                    iconPath!,
+                    height: 32,
+                    width: 32,
+                    color: AppColors.secondary,
+                  ),
+                ),
           horizontalSpaceSmall,
           Expanded(
             child: Row(
@@ -654,14 +658,13 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final bookingData = ref.watch(bookingProvider);
     final isLoading = ref.watch(isLoadingBookingProvider);
     return Column(
       children: [
         if (widget.isFromPackage == false) ...[
           TaskInfoCard(
-              icon: Icons.person_outline_outlined,
+              iconPath: SvgPaths.person,
               title: "Booking for",
               subTitle: "${bookingData.name} | +91 ${bookingData.phoneNumber}",
               onTap: () {
@@ -669,26 +672,17 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
                     context: context,
                     builder: (dialogContext) =>
                         Builder(builder: (builderContext) {
-                          final isTablet =
-                              ResponsiveBreakpoints.of(builderContext)
-                                  .smallerThan(DESKTOP);
                           return CommonWebModalSheet(
                               child: SizedBox(
-                                  width: isTablet
-                                      ? MediaQuery.of(builderContext)
-                                              .size
-                                              .width *
-                                          0.8
-                                      : MediaQuery.of(builderContext)
-                                              .size
-                                              .width *
+                                  width:
+                                      MediaQuery.of(builderContext).size.width *
                                           0.35,
                                   child: const UserDetailsModelSheet()));
                         }));
               }),
           verticalSpaceRegular,
           TaskInfoCard(
-              icon: Icons.location_on_outlined,
+              iconPath: SvgPaths.locationOn,
               title: "Address",
               subTitle: bookingData.address?.addressName ?? '',
               description:
@@ -698,19 +692,10 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
                     context: context,
                     builder: (dialogContext) =>
                         Builder(builder: (builderContext) {
-                          final isTablet =
-                              ResponsiveBreakpoints.of(builderContext)
-                                  .smallerThan(DESKTOP);
                           return CommonWebModalSheet(
                               child: SizedBox(
-                                  width: isTablet
-                                      ? MediaQuery.of(builderContext)
-                                              .size
-                                              .width *
-                                          0.6
-                                      : MediaQuery.of(builderContext)
-                                              .size
-                                              .width *
+                                  width:
+                                      MediaQuery.of(builderContext).size.width *
                                           0.35,
                                   height: MediaQuery.of(builderContext)
                                           .size
@@ -721,7 +706,7 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
               }),
           verticalSpaceRegular,
           TaskInfoCard(
-              icon: Icons.calendar_today_outlined,
+              iconPath: SvgPaths.calenderClock,
               title: "Task scheduled for",
               subTitle: bookingData.taskSchedule != null
                   ? AppUtils.formatScheduleDateTime(bookingData.taskSchedule!)
@@ -731,9 +716,6 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
                     context: context,
                     builder: (dialogContext) =>
                         Builder(builder: (builderContext) {
-                          final isTablet =
-                              ResponsiveBreakpoints.of(builderContext)
-                                  .smallerThan(DESKTOP);
                           return const TaskScheduleModelSheet();
                         }));
               }),
@@ -785,21 +767,22 @@ class PaymentRow extends StatefulWidget {
 }
 
 class _PaymentRowState extends State<PaymentRow> {
-  late bool _payNow;
   late bool _useWallet;
+  bool _isPaymentOptionsExpanded = false;
+  String? _selectedPaymentMethod = "Pay online";
 
   @override
   void initState() {
     super.initState();
     // Initialize with passed values
-    _payNow = widget.payNow;
     _useWallet = widget.useWallet;
+    _selectedPaymentMethod = widget.payNow ? "Pay online" : "Pay on arrival";
   }
 
   void _updatePaymentOptions(bool payNow, bool useWallet) {
     setState(() {
-      _payNow = payNow;
       _useWallet = useWallet;
+      _selectedPaymentMethod = payNow ? "Pay online" : "Pay on arrival";
     });
     // Call the callback to update parent
     widget.onPaymentOptionsChanged?.call(payNow, useWallet);
@@ -813,207 +796,226 @@ class _PaymentRowState extends State<PaymentRow> {
 
     return Column(
       children: [
-        // Payment Options
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0XFFF2F2F2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Payment Options",
-                style: appTextTheme.titleSmall,
-                overflow: TextOverflow.ellipsis,
-              ),
-              verticalSpaceMedium,
-
-              // Payment checkboxes
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      // Custom Checkbox for Pay Later
-                      GestureDetector(
-                        onTap: () {
-                          _updatePaymentOptions(false, false);
-                        },
-                        child: MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: Container(
-                            width: 20,
-                            height: 20,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(3),
-                              border: Border.all(
-                                color: !_payNow
-                                    ? AppColors.primary
-                                    : Colors.grey[400]!,
-                                width: 2,
-                              ),
-                              color:
-                                  !_payNow ? AppColors.primary : Colors.white,
-                            ),
-                            child: !_payNow
-                                ? const Icon(
-                                    Icons.check,
-                                    size: 14,
-                                    color: Colors.white,
-                                  )
-                                : null,
-                          ),
-                        ),
-                      ),
-                      horizontalSpaceSmall,
-                      Text(
-                        "Pay Later",
-                        style: appTextTheme.headlineSmall
-                            ?.copyWith(fontSize: 16, color: Colors.black),
-                      ),
-                    ],
-                  ),
-                  verticalSpaceSmall,
-                  Row(
-                    children: [
-                      // Custom Checkbox for Pay Now
-                      GestureDetector(
-                        onTap: () {
-                          _updatePaymentOptions(true, _useWallet);
-                        },
-                        child: MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: Container(
-                            width: 20,
-                            height: 20,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(3),
-                              border: Border.all(
-                                color: _payNow
-                                    ? AppColors.primary
-                                    : Colors.grey[400]!,
-                                width: 2,
-                              ),
-                              color: _payNow ? AppColors.primary : Colors.white,
-                            ),
-                            child: _payNow
-                                ? const Icon(
-                                    Icons.check,
-                                    size: 14,
-                                    color: Colors.white,
-                                  )
-                                : null,
-                          ),
-                        ),
-                      ),
-                      horizontalSpaceSmall,
-                      Text(
-                        "Pay Now ₹${widget.bookingData.priceBreakdown?.toPay ?? '0'}",
-                        style: appTextTheme.headlineSmall
-                            ?.copyWith(fontSize: 16, color: Colors.black),
-                      ),
-                    ],
-                  ),
-                  // Add Use Wallet Money checkbox below Pay Now
-                  if (_payNow) ...[
-                    verticalSpaceSmall,
-                    Row(
-                      children: [
-                        // Custom Checkbox for Use Wallet
-                        GestureDetector(
-                          onTap: () {
-                            _updatePaymentOptions(_payNow, !_useWallet);
-                          },
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: Container(
-                              width: 20,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(3),
-                                border: Border.all(
-                                  color: _useWallet
-                                      ? AppColors.primary
-                                      : Colors.grey[400]!,
-                                  width: 2,
-                                ),
-                                color: _useWallet
-                                    ? AppColors.primary
-                                    : Colors.white,
-                              ),
-                              child: _useWallet
-                                  ? const Icon(
-                                      Icons.check,
-                                      size: 14,
-                                      color: Colors.white,
-                                    )
-                                  : null,
-                            ),
-                          ),
-                        ),
-                        horizontalSpaceSmall,
-                        Text(
-                          "Use Wallet Money",
-                          style: appTextTheme.headlineSmall
-                              ?.copyWith(fontSize: 16, color: Colors.black),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-        ),
-        verticalSpaceMedium,
-
-        // Existing Pay Button
         TaskInfoCard(
-          icon: Icons.account_balance_wallet_rounded,
+          iconWidget: true,
+          iconPath: null,
           isPay: true,
-          widget: GestureDetector(
-            onTap: widget.onTap,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: widget.bookingData.taskSchedule != null ||
-                      widget.isFromPackage
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      gradient: const LinearGradient(
-                        colors: [Color(0xff61007D), Color(0xffB000E3)],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ))
-                  : BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: AppColors.thirdColor,
-                    ),
-              child: Center(
-                  child: widget.isLoading
-                      ? const SizedBox(
-                          width: 25,
-                          height: 25,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
+          widget: Column(
+            children: [
+              if (_isPaymentOptionsExpanded) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Column(
+                    children: [
+                      verticalSpaceMedium,
+                      _buildPaymentOption(
+                        path: SvgPaths.creditCard,
+                        title: "Pay online",
+                        isSelected: _selectedPaymentMethod == "Pay online",
+                      ),
+                      verticalSpaceRegular,
+                      _buildPaymentOption(
+                        path: SvgPaths.payments,
+                        title: "Pay on arrival",
+                        isSelected: _selectedPaymentMethod == "Pay on arrival",
+                      ),
+                      verticalSpaceRegular,
+                      Consumer(
+                        builder: (context, ref, child) {
+                          final walletBalanceAsync =
+                              ref.watch(walletBalanceProvider);
+                          return walletBalanceAsync.when(
+                            data: (wallet) {
+                              final walletBalance = wallet.balance ?? 0.0;
+                              if (walletBalance <= 0) {
+                                return const SizedBox.shrink();
+                              }
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 16, horizontal: 8),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xffFFBB00),
+                                      Color(0xffFF9800)
+                                    ],
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    CustomCheckbox(
+                                      size: 24,
+                                      activeBorderColor: Colors.white,
+                                      inactiveBorderColor: Colors.white,
+                                      activeColor: Colors.transparent,
+                                      inactiveColor: Colors.transparent,
+                                      value: _useWallet,
+                                      onChanged: (value) {
+                                        setState(() {
+                                          _useWallet = value ?? false;
+                                        });
+                                        _updatePaymentOptions(
+                                            _selectedPaymentMethod ==
+                                                "Pay online",
+                                            _useWallet);
+                                      },
+                                    ),
+                                    horizontalSpaceSmall,
+                                    Text(
+                                      "Use your wallet balance of ₹${walletBalance.toStringAsFixed(0)}",
+                                      style: appTextTheme.labelMedium
+                                          ?.copyWith(color: Colors.white),
+                                    )
+                                  ],
+                                ),
+                              );
+                            },
+                            loading: () => const SizedBox.shrink(),
+                            error: (error, stack) => const SizedBox.shrink(),
+                          );
+                        },
+                      )
+                    ],
+                  ),
+                ),
+                verticalSpaceMedium,
+                const Divider(
+                  height: 1,
+                  color: Color(0xffCACACA),
+                ),
+                verticalSpaceMedium
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        setState(() {
+                          _isPaymentOptionsExpanded =
+                              !_isPaymentOptionsExpanded;
+                        });
+                      },
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: const BoxDecoration(
+                              color: Color(0xffE5E5E5),
+                              shape: BoxShape.circle,
+                            ),
+                            child: SvgPicture.asset(
+                              _selectedPaymentMethod == "Pay online"
+                                  ? SvgPaths.creditCard
+                                  : SvgPaths.payments,
+                              height: 32,
+                              width: 32,
+                              color: AppColors.secondary,
+                            ),
                           ),
-                        )
-                      : Text(
-                          shouldHidePaymentRow
-                              ? "Book Now"
-                              : _payNow
-                                  ? "Pay ₹${widget.bookingData.priceBreakdown?.toPay?.toStringAsFixed(0) ?? '0'}"
-                                  : "Book Task",
-                          style: appTextTheme.labelMedium
-                              ?.copyWith(color: Colors.white),
-                        )),
-            ),
+                          horizontalSpaceSmall,
+                          Text(
+                            _selectedPaymentMethod ?? "Pay online",
+                            style: appTextTheme.bodyMedium
+                                ?.copyWith(color: Colors.black),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                          ),
+                          horizontalSpaceTiny,
+                          Icon(
+                            _isPaymentOptionsExpanded
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                             color: Colors.black,
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Pay button
+                  ElevatedButton(
+                    onPressed: widget.isLoading ? null : widget.onTap,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 40, vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: widget.isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.0,
+                              ),
+                            ),
+                          )
+                        : Text(
+                            shouldHidePaymentRow
+                                ? "Book Now"
+                                : _selectedPaymentMethod == "Pay on arrival"
+                                    ? "Book task"
+                                    : "Pay ₹${widget.bookingData.priceBreakdown?.toPay?.toStringAsFixed(0) ?? '0'}",
+                            style: appTextTheme.labelMedium?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                  ),
+                ],
+              )
+            ],
           ),
           onTap: () {},
         ),
       ],
+    );
+  }
+
+  Widget _buildPaymentOption({
+    required String title,
+    required String path,
+    bool isSelected = false,
+  }) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _selectedPaymentMethod = title;
+          _isPaymentOptionsExpanded = false;
+          _updatePaymentOptions(title == "Pay online", _useWallet);
+        });
+      },
+      child: Row(
+        children: [
+          SvgPicture.asset(
+            path,
+            height: 32,
+            width: 32,
+          ),
+          horizontalSpaceSmall,
+          Expanded(
+            child: Text(
+              title,
+              style: appTextTheme.labelMedium?.copyWith(
+                color: AppColors.secondary,
+              ),
+            ),
+          ),
+          const Icon(
+            Icons.arrow_forward_ios_rounded,
+            color: Color(0xffD9D9D9),
+            size: 20,
+          ),
+        ],
+      ),
     );
   }
 }

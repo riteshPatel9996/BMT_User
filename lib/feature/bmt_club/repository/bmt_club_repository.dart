@@ -21,9 +21,6 @@ abstract class ClubRepository {
     required int planId,
   });
 
-  /// Stream membership payment status for monitoring
-  Stream<Map<String, dynamic>?> streamMembershipPaymentStatus();
-  
   /// Get current user details including membership information
   Future<Either<Failure, UserDetailsModel>> getUserDetails();
 }

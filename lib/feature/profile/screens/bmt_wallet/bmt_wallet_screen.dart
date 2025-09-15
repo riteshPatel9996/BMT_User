@@ -4,6 +4,7 @@ import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.d
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/service/profile_service.dart';
 import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
+import 'package:bookmytask/feature/profile/widgets/redeem_coupon_modal_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -199,15 +200,23 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
               ),
               verticalSpaceRegular,
               Row(
+
                 children: [
-                  Text(
-                    "Got a sweet deal? ",
-                    style: appTextTheme.titleSmall
-                        ?.copyWith(color: Color(0xff6A6A6A)),
-                  ),
+                  // Text(
+                  //   "Got a sweet deal? ",
+                  //   style: appTextTheme.titleSmall
+                  //       ?.copyWith(color: Color(0xff6A6A6A)),
+                  // ),
                   InkWell(
                     onTap: () {
-                      // RatingModalSheet.couponCode(context);
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => RedeemCouponContent(
+                          scrollController: ScrollController(),
+                        ),
+                      );
                     },
                     child: Text(
                       "Cash in your coupon now!",
@@ -399,3 +408,4 @@ class ExpandableSection extends StatelessWidget {
     );
   }
 }
+

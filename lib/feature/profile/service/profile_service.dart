@@ -1,18 +1,17 @@
 import 'dart:async';
 import 'package:bookmytask/core/config/config.dart';
-import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
+import 'package:bookmytask/feature/profile/provider/post_booking_addons_pricing.dart';
+import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
-import 'package:bookmytask/feature/profile/widgets/sub_widgets/dialog_processing_payment_widget_wallet.dart';
+import 'package:bookmytask/feature/payment/widgets/payment_processing_sheet.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../provider/post_booking_addons_pricing.dart';
 
 final profileServiceProvider = Provider.autoDispose<ProfileService>((ref) {
   final service = ProfileService(ref: ref);
@@ -89,37 +88,6 @@ class ProfileService {
     }
   }
 
-  /// Stream to check wallet payment status
-  Stream<Map<String, dynamic>?> streamWalletPaymentStatus() {
-    // Use a polling approach to check payment status every 2 seconds
-    return Stream.periodic(const Duration(seconds: 2)).asyncMap((_) async {
-      try {
-        // Get the latest wallet top-up payment for the current user
-        final userId = Supabase.instance.client.auth.currentUser?.id;
-        if (userId == null) return null;
-
-        final data = await Supabase.instance.client
-            .from('payments')
-            .select()
-            .eq('user_id', userId)
-            .eq('payment_for', 'wallet_topup')
-            .order('created_at', ascending: false)
-            .limit(1);
-        
-        if (data == null || (data is List && data.isEmpty)) {
-          return null;
-        }
-
-        final paymentData = data.first;
-        debugPrint('Wallet payment status: ${paymentData['status']} for user: $userId');
-        return paymentData;
-      } catch (e) {
-        debugPrint('Error in streamWalletPaymentStatus: $e');
-        return null;
-      }
-    });
-  }
-
   /// Add money to wallet
   Future<void> addMoneyToWallet({
     required double amount,
@@ -139,14 +107,17 @@ class ProfileService {
           final razorpayOrderId = data['razorpay_order_id'];
           
           if (razorpayOrderId != null) {
-            // Show payment processing dialog
+            // Show payment processing sheet
             if (context.mounted) {
-              showDialog(
+              showModalBottomSheet(
                 context: context,
-                barrierDismissible: false,
-                useSafeArea: true,
-                builder: (dialogContext) => WalletPaymentProcessingDialog(
+                isDismissible: false,
+                enableDrag: false,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (dialogContext) => PaymentProcessingSheet(
                   amount: amount,
+                  paymentType: 'wallet',
                   onPaymentCompleted: () {
                     debugPrint('Wallet top-up payment completed successfully');
                     ref.invalidate(walletBalanceProvider);
@@ -203,9 +174,12 @@ class ProfileService {
             return;
           }
 
-          // Check if wallet payment was successful
+          // Check if wallet payment was successful (complete wallet payment)
           if (data['payment_method'] == 'wallet' || order['type'] == 'wallet') {
             _showToast('Payment completed successfully using wallet!');
+            // Invalidate providers after successful wallet payment
+            ref.invalidate(fetchPostBookingPriceProvider(bookingId));
+            ref.invalidate(getServiceBookingDetailsProvider(bookingId));
             Navigator.of(context).pop();
             return;
           }
@@ -213,7 +187,39 @@ class ProfileService {
           // Get Razorpay order ID and open payment
           final razorpayOrderId = order['razorpay_order_id'] ?? order['id'];
           if (razorpayOrderId != null) {
+            // Show payment processing sheet for Razorpay payments
+            if (context.mounted) {
+              showModalBottomSheet(
+                context: context,
+                isDismissible: false,
+                enableDrag: false,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (dialogContext) => PaymentProcessingSheet(
+                  amount: (order['amount'] ?? 0).toDouble(),
+                  paymentType: 'complete_payment',
+                  bookingId: bookingId,
+                  onPaymentCompleted: () {
+                    debugPrint('Complete payment completed successfully');
+                    // Invalidate providers after successful payment
+                    ref.invalidate(fetchPostBookingPriceProvider(bookingId));
+                    ref.invalidate(getServiceBookingDetailsProvider(bookingId));
+                  },
+                  onRetryPayment: () async {
+                    // Retry the payment
+                    await initiateFinalPayment(
+                      bookingId: bookingId,
+                      useWallet: useWallet,
+                      context: context,
+                    );
+                  },
+                ),
+              );
+            }
+
+            // Open Razorpay for payment
             Future.delayed(Duration(milliseconds: 700), () {
+              debugPrint('Opening Razorpay payment gateway for complete payment');
               _openRazorpayCheckout(
                 orderId: razorpayOrderId,
                 description: 'Complete Payment',

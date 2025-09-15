@@ -32,7 +32,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 // Add these imports for reschedule functionality
 import '../../../../task/providers/booking_notifier.dart';
 import '../../../../task/widgets/sub_widget/task_schedule_widget.dart';
-import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/payment_summary_page.dart';
+import '../../payment_summary/payment_summary_screen.dart';
 
 @RoutePage()
 class BookingDetailsPage extends ConsumerStatefulWidget {
@@ -228,8 +228,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 16, vertical: 16),
                                     decoration: BoxDecoration(
-                                      color: AppColors.primary,
-                                      borderRadius: BorderRadius.circular(12),
+                                      color:const Color(0xffF2F2F2),
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
@@ -238,11 +238,11 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                         Text(
                                           "View Payment Summary",
                                           style: appTextTheme.titleSmall
-                                              ?.copyWith(color: Colors.white),
+                                              ?.copyWith(color: AppColors.primary),
                                         ),
                                         const Icon(
                                           Icons.arrow_forward_ios,
-                                          color: Colors.white,
+                                          color: AppColors.primary,
                                           size: 16,
                                         ),
                                       ],
@@ -283,22 +283,18 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     ),
                                     verticalSpaceMedium,
                                     if (_isBookingCompleted(data.status) ==
-                                        false)
+                                        false && !_isBookingCancelled(data.status))
                                       OutlinedButton(
-                                        onPressed:
-                                            _isBookingCancelled(data.status)
-                                                ? null
-                                                : () {
-                                                    CancellationBottomSheet(
-                                                      context: context,
-                                                      bookingId:
-                                                          widget.bookingId,
-                                                      onReschedule: () async {
-                                                        await handleRescheduleTask(
-                                                            context, data, ref);
-                                                      },
-                                                    ).show();
-                                                  },
+                                        onPressed: () {
+                                          CancellationBottomSheet(
+                                            context: context,
+                                            bookingId: widget.bookingId,
+                                            onReschedule: () async {
+                                              await handleRescheduleTask(
+                                                  context, data, ref);
+                                            },
+                                          ).show();
+                                        },
                                         style: OutlinedButton.styleFrom(
                                           foregroundColor: Colors.red,
                                           side: const BorderSide(
@@ -309,9 +305,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                           ),
                                         ),
                                         child: Text(
-                                          _isBookingCancelled(data.status)
-                                              ? 'Cancelled'
-                                              : 'Cancel booking',
+                                          'Cancel booking',
                                           style: appTextTheme.displaySmall
                                               ?.copyWith(
                                             color: const Color(0xffD70015),
@@ -375,7 +369,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                         offset: const Offset(0, 4),
                       ),
                     ],
-                    color: Colors.white,
+                    color: Color(0xffFF9800),
                   ),
                   child: startBooking.when(
                       data: (startOtp) {
@@ -383,7 +377,6 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                             data: (endOtp) {
                               String title = "OTP to start the service";
                               String otpValue = "Waiting...";
-                              Color otpColor = AppColors.primary;
 
                               if (startOtp != null) {
                                 if (startOtp.status != 'used') {
@@ -397,7 +390,6 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     } else {
                                       title = "Service completed";
                                       otpValue = "✓ Done";
-                                      otpColor = Colors.green;
                                     }
                                   } else {
                                     title = "Waiting for end OTP";
@@ -412,13 +404,17 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                 children: [
                                   Text(
                                     title,
-                                    style: appTextTheme.bodyMedium
-                                        ?.copyWith(color: AppColors.primary),
+                                    style: appTextTheme.labelMedium
+                                        ?.copyWith(color:Colors.white),
                                   ),
                                   Text(
-                                    otpValue,
-                                    style: appTextTheme.bodyMedium
-                                        ?.copyWith(color: otpColor),
+                                    otpValue.length == 6 && otpValue != "✓ Done" && otpValue != "Pending..." && otpValue != "Waiting..."
+                                        ? '${otpValue.substring(0, 3)} ${otpValue.substring(3)}'
+                                        : otpValue,
+                                    style: appTextTheme.titleMedium
+                                        ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white),
                                   ),
                                 ],
                               );

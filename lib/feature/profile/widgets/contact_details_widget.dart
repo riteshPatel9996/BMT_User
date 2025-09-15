@@ -4,11 +4,9 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:bookmytask/feature/profile/widgets/verify_modal_sheet.dart';
-import 'package:bookmytask/feature/task/models/booking_model.dart';
+import 'package:bookmytask/core/widgets/loader.dart';
+import 'package:bookmytask/feature/profile/widgets/cancellation_success_modal.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
-import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
-import 'package:bookmytask/feature/auth/screens/otp_verification_page.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:flutter/foundation.dart';
@@ -667,11 +665,12 @@ class _CancelBottomSheetState extends ConsumerState<CancelBottomSheet> {
         },
         (success) {
           if (success.success == true) {
-            _showSuccessMessage('Booking canceled successfully!');
+            // Close the current modal first
+            Navigator.of(context).pop();
+            // Show success modal with detailed information
+            CancellationSuccessModal.show(context, success);
             // Invalidate the provider to refresh booking data
             ref.invalidate(bookingConfirmedProvider(widget.bookingId));
-            // Close the modal
-            Navigator.of(context).pop();
             // Call the callback if provided after a small delay
             Future.delayed(const Duration(milliseconds: 100), () {
               widget.onBookingCanceled?.call();
@@ -897,8 +896,8 @@ class PlanDetailsSection extends StatelessWidget {
             children: [
               Text(
                 kIsWeb
-                    ? service ?? "Electrical / Plumbing / Gardening / Carpentry"
-                    : price ?? "₹1100",
+                    ? service
+                    : price,
                 style: appTextTheme.headlineSmall
                     ?.copyWith(color: Color(0xff6A6A6A)),
               ),

@@ -15,9 +15,7 @@ import '../../../../../core/constants/paths.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../widgets/profile_menu_item.dart';
-import '../paymentCard.dart';
 import '../your_information.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class ProfileBody extends ConsumerStatefulWidget {
   const ProfileBody({ super.key});
@@ -32,21 +30,42 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
   Widget _getSelectedContent() {
     switch (selectedIndex) {
       case 0:
-        return const YourBookingAndPlansCardWeb();
+        return YourBookingAndPlansCardWeb(
+          onWalletTap: () => setState(() => selectedIndex = 1),
+          onReferEarnTap: () => setState(() => selectedIndex = 3),
+        );
       case 1:
-        return const BmtWalletWeb();
+        return BmtWalletWeb(
+          onWalletTap: () => setState(() => selectedIndex = 1),
+          onReferEarnTap: () => setState(() => selectedIndex = 3),
+        );
       case 2:
-        return YourInformation();
+        return YourInformation(
+          onWalletTap: () => setState(() => selectedIndex = 1),
+          onReferEarnTap: () => setState(() => selectedIndex = 3),
+        );
       case 3:
-        return const ReferAndEarnWeb();
+        return ReferAndEarnWeb(
+          onWalletTap: () => setState(() => selectedIndex = 1),
+          onReferEarnTap: () => setState(() => selectedIndex = 3),
+        );
       // case 4:
       //   return PaymentCard();
       case 4:
-        return const AddressPageWeb();
+        return AddressPageWeb(
+          onWalletTap: () => setState(() => selectedIndex = 1),
+          onReferEarnTap: () => setState(() => selectedIndex = 3),
+        );
       case 5:
-        return const HelpAndSupportWeb();
+        return HelpAndSupportWeb(
+          onWalletTap: () => setState(() => selectedIndex = 1),
+          onReferEarnTap: () => setState(() => selectedIndex = 3),
+        );
       default:
-        return YourInformation();
+        return YourInformation(
+          onWalletTap: () => setState(() => selectedIndex = 1),
+          onReferEarnTap: () => setState(() => selectedIndex = 3),
+        );
     }
   }
 

@@ -3,6 +3,7 @@ import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.d
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:bookmytask/feature/profile/service/profile_service.dart';
+import 'package:bookmytask/feature/profile/widgets/redeem_coupon_modal_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -11,9 +12,13 @@ import '../../../../core/constants/paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
+import '../../../../core/widgets/common_faq_widget.dart';
 
 class BmtWalletWeb extends ConsumerStatefulWidget {
-  const BmtWalletWeb({super.key});
+  final VoidCallback? onWalletTap;
+  final VoidCallback? onReferEarnTap;
+  
+  const BmtWalletWeb({super.key, this.onWalletTap, this.onReferEarnTap});
 
   @override
   ConsumerState<BmtWalletWeb> createState() => _BmtWalletWebState();
@@ -68,7 +73,10 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           isMobile || isTablet ? verticalSpaceRegular : const SizedBox.shrink(),
-          const WalletScreenWidgets(),
+          WalletScreenWidgets(
+            onWalletTap: widget.onWalletTap,
+            onReferEarnTap: widget.onReferEarnTap,
+          ),
           verticalSpaceSemiLarge,
            isMobile || isTablet ? isMobileView(isMobile,isTablet, walletBalanceText, isLoadingBalance) :isDesktop(isMobile,isTablet, walletBalanceText, isLoadingBalance),
           verticalSpaceSemiLarge,
@@ -153,17 +161,24 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // TextButton(
+                  //   onPressed: () {},
+                  //   child: Text(
+                  //     'Got a sweet deal?',
+                  //     style: appTextTheme.bodyMedium?.copyWith(
+                  //       color: AppColors.secondary,
+                  //     ),
+                  //   ),
+                  // ),
                   TextButton(
-                    onPressed: () {},
-                    child: Text(
-                      'Got a sweet deal?',
-                      style: appTextTheme.bodyMedium?.copyWith(
-                        color: AppColors.secondary,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => const RedeemCouponModalSheet(),
+                      );
+                    },
                     child: Text(
                       'Cash in your coupon now!',
                       style: appTextTheme.bodyMedium?.copyWith(
@@ -177,42 +192,19 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
             ],
           ),
 verticalSpaceSemiLarge,
-          // FAQ Section
-          Text(
-            'Frequently Asked Questions',
-            style: appTextTheme.titleMedium
-                ?.copyWith(
-                fontSize:  isMobile ? 20:isTablet ? 22:24,
-                color: const Color(0xff6A6A6A)),
-          ),
-          verticalSpaceMedium,
+          // FAQ Section using CommonFaqWidget
           faqWallet.when(
             data: (faqList) {
-              if (faqList.isEmpty) {
-                return const SizedBox.shrink();
-              }
-
-              return Column(
-                children: [
-                  ...faqList.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final faq = entry.value;
-                    
-                    return Column(
-                      children: [
-                        _buildFAQItem(
-                          question: faq.question ?? "Question not available",
-                          answer: faq.answer ?? "Answer not available",
-                        ),
-                        if (index < faqList.length - 1)
-                          const Divider(
-                            color: Color(0xffCACACA),
-                            thickness: 1,
-                          ),
-                      ],
-                    );
-                  }).toList(),
-                ],
+              return CommonFaqWidget(
+                faqList: faqList,
+                title: 'Frequently Asked Questions',
+                titleStyle: appTextTheme.titleMedium?.copyWith(
+                  fontSize: isMobile ? 20 : isTablet ? 22 : 24,
+                  color: const Color(0xff6A6A6A),
+                ),
+                useExpansionTile: true,
+                dividerColor: const Color(0xffCACACA),
+                dividerThickness: 1.0,
               );
             },
             loading: () => const Center(

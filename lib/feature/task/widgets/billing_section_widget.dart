@@ -252,7 +252,9 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text('BMT Wallet Balance',
-                                  style: appTextTheme.titleSmall),
+                                  style: appTextTheme.titleSmall?.copyWith(
+                                    color: Colors.black,
+                                  )),
                               Text(
                                   widget.breakDownPrice.walletDeduction !=
                                               null &&
@@ -261,7 +263,9 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                                               0
                                       ? '- ₹ ${widget.breakDownPrice.walletDeduction!.toStringAsFixed(0)}'
                                       : '₹ ${widget.breakDownPrice.walletDeduction?.toStringAsFixed(0) ?? '0'}',
-                                  style: appTextTheme.titleSmall),
+                                  style: appTextTheme.titleSmall?.copyWith(
+                                    color: Colors.black,
+                                  )),
                             ],
                           ),
                           verticalSpaceSmall,

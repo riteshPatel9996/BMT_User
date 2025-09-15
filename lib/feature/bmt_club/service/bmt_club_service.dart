@@ -3,7 +3,7 @@ import 'package:bookmytask/core/config/config.dart';
 import 'package:bookmytask/feature/bmt_club/provider/loading_provider.dart';
 import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
 import 'package:bookmytask/feature/bmt_club/repository/bmt_club_repository.dart';
-import 'package:bookmytask/feature/bmt_club/widgets/membership_payment_processing_dialog.dart';
+import 'package:bookmytask/feature/payment/widgets/payment_processing_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -113,21 +113,24 @@ class BmtClubService {
           final amount = order['amount'];
           
           if (razorpayOrderId != null) {
-            // Show payment processing dialog
+            // Show payment processing sheet
             if (context.mounted) {
-              showDialog(
+              showModalBottomSheet(
                 context: context,
-                barrierDismissible: false,
-                useSafeArea: true,
-                builder: (dialogContext) => MembershipPaymentProcessingDialog(
+                isDismissible: false,
+                enableDrag: false,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (dialogContext) => PaymentProcessingSheet(
                   planId: planId,
                   amount: amount / 100, // Convert from paise to rupees
                   plan: plan,
+                  paymentType: 'membership',
                   onPaymentCompleted: () {
                     // Invalidate user details to refresh membership status
                     ref.invalidate(userDetailsProvider);
                     
-                    // Close the dialog
+                    // Close the sheet
                     Navigator.of(dialogContext).pop();
                     
                     // Show success message

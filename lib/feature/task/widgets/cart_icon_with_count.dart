@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -14,6 +15,9 @@ class CartIconWithCount extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final cartItems = ref.watch(cartProvider);
+    final cartCount = cartItems.length;
+    
     return InkWell(
       onTap: () {
         if(comeFromCart) return;
@@ -23,32 +27,31 @@ class CartIconWithCount extends ConsumerWidget {
         clipBehavior: Clip.none,
         children: [
           SvgPicture.asset(
-            SvgPaths.checklist,
-            color: AppColors.secondary,
+            height: kIsWeb ?32 : 24,
+            width:  kIsWeb ?32 : 24,
+            SvgPaths.checklistPurple,
+            color: cartCount > 0 ? AppColors.primary : AppColors.secondary,
           ),
           Positioned(
-            top: -10,
-            right: -8,
-            child: Consumer(
-              builder: (context, ref, child) {
-                final cartCount = ref.watch(cartProvider).length;
-                return cartCount > 0
-                    ? Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: AppColors.orangeColor,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '$cartCount',
-                          style: appTextTheme.bodySmall?.copyWith(
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink();
-              },
-            ),
+            top:kIsWeb ? -11: -5,
+            right:kIsWeb?-14 : -8,
+            child: cartCount > 0
+                ? Container(
+                    padding: const EdgeInsets.all(kIsWeb ? 8 :4),
+                    decoration:  BoxDecoration(
+                      border: Border.all(color: Colors.white),
+                      color: AppColors.orangeColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$cartCount',
+                      style: appTextTheme.headlineSmall?.copyWith(
+                        fontSize: kIsWeb ?14 :12,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),
