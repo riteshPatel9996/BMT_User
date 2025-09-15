@@ -27,8 +27,8 @@ class ServiceListingCard extends StatelessWidget {
             children: [
               Text(
                 "Task details",
-                style: appTextTheme.bodyMedium
-                    ?.copyWith(color: AppColors.primary),
+                style:
+                    appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
               ),
               Text(
                 "Booking ID #${data.id.toString()}",
@@ -54,8 +54,8 @@ class ServiceListingCard extends StatelessWidget {
           ],
         ],
       );
-    } else if (data.pricingBreakdown?.items != null && 
-               data.pricingBreakdown!.items!.isNotEmpty) {
+    } else if (data.pricingBreakdown?.items != null &&
+        data.pricingBreakdown!.items!.isNotEmpty) {
       // Fallback: Extract service info from pricing breakdown
       return Column(
         children: [
@@ -83,12 +83,21 @@ class ServiceListingCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                service.name ?? 'Service Name',
-                style: appTextTheme.titleSmall
-                    ?.copyWith(
-                        color: AppColors.primary,
-                        fontSize: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    service.name ?? 'Service Name',
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(color: AppColors.primary, fontSize: 16),
+                  ),
+                  Text(
+                    '₹250',
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                ],
               ),
               verticalSpaceTiny,
               Row(
@@ -97,22 +106,19 @@ class ServiceListingCard extends StatelessWidget {
                     data.categories?.isNotEmpty == true
                         ? data.categories![0].name ?? 'Category'
                         : 'Category',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(
+                    style: appTextTheme.headlineSmall?.copyWith(
                       color: const Color(0xFF6A6A6A),
                     ),
                   ),
                   Text(
                     ' | ',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(
+                    style: appTextTheme.headlineSmall?.copyWith(
                       color: const Color(0xFF6A6A6A),
                     ),
                   ),
                   Text(
                     '${service.avgDuration ?? 1} hour',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(
+                    style: appTextTheme.headlineSmall?.copyWith(
                       color: const Color(0xFF6A6A6A),
                     ),
                   ),
@@ -142,31 +148,26 @@ class ServiceListingCard extends StatelessWidget {
               Text(
                 item.name ?? 'Service Name',
                 style: appTextTheme.titleSmall
-                    ?.copyWith(
-                        color: AppColors.primary,
-                        fontSize: 18),
+                    ?.copyWith(color: AppColors.primary, fontSize: 18),
               ),
               verticalSpaceTiny,
               Row(
                 children: [
                   Text(
                     'Service',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(
+                    style: appTextTheme.headlineSmall?.copyWith(
                       color: const Color(0xFF6A6A6A),
                     ),
                   ),
                   Text(
                     ' | ',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(
+                    style: appTextTheme.headlineSmall?.copyWith(
                       color: const Color(0xFF6A6A6A),
                     ),
                   ),
                   Text(
                     '1 hour',
-                    style: appTextTheme.headlineSmall
-                        ?.copyWith(
+                    style: appTextTheme.headlineSmall?.copyWith(
                       color: const Color(0xFF6A6A6A),
                     ),
                   ),
@@ -196,15 +197,12 @@ class ServiceListingCard extends StatelessWidget {
               Text(
                 'Service information not available',
                 style: appTextTheme.titleSmall
-                    ?.copyWith(
-                        color: AppColors.primary,
-                        fontSize: 18),
+                    ?.copyWith(color: AppColors.primary, fontSize: 18),
               ),
               verticalSpaceTiny,
               Text(
                 'Please contact support for assistance',
-                style: appTextTheme.headlineSmall
-                    ?.copyWith(
+                style: appTextTheme.headlineSmall?.copyWith(
                   color: const Color(0xFF6A6A6A),
                 ),
               ),
@@ -214,4 +212,4 @@ class ServiceListingCard extends StatelessWidget {
       ],
     );
   }
-} 
+}

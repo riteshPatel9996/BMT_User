@@ -80,7 +80,7 @@ dependencies:
   lottie: any
   razorpay_flutter: ^1.4.0
   flutter_contacts: ^1.1.9+2
-#  razorpay_web: ^3.0.0
+  razorpay_web: ^3.0.0
   appsflyer_sdk: ^6.16.21
   flutter_hooks: ^0.21.2
   file_picker: ^10.3.1
@@ -114,7 +114,7 @@ flutter:
     - assets/fonts/
     - assets/svg/
     - assets/video/
-    - assets/animations/loader.json
+    - assets/animations/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

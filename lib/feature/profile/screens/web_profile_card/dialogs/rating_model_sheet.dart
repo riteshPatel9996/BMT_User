@@ -16,11 +16,13 @@ import '../../../model/rating_model.dart';
 class RatingModelSheet extends StatefulWidget {
   final int bookingId;
   bool? isPackage;
+  int? taskmanId;
 
   RatingModelSheet({
     super.key,
     required this.bookingId,
     this.isPackage = false,
+    this.taskmanId,
   });
 
   @override
@@ -106,6 +108,7 @@ class _RatingModelSheetState extends State<RatingModelSheet> {
                   dragController: _dragController,
                   bookingId: widget.bookingId,
                   isPackage: widget.isPackage,
+                  taskmanId: widget.taskmanId,
                 ),
               ],
             );
@@ -122,6 +125,7 @@ class RatingDetails extends ConsumerStatefulWidget {
     this.dragController,
     required this.bookingId,
     this.isPackage,
+    this.taskmanId,
     super.key,
   });
 
@@ -129,7 +133,7 @@ class RatingDetails extends ConsumerStatefulWidget {
   final DraggableScrollableController? dragController;
   final int bookingId;
   bool? isPackage;
-
+  int? taskmanId;
   @override
   ConsumerState<RatingDetails> createState() => _RatingDialogDetailsState();
 }
@@ -238,7 +242,7 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
         userId: userId,
         bookingId: widget.isPackage == true ? null : widget.bookingId,
         packageBookingId: widget.isPackage == true ? widget.bookingId : null,
-        // taskmanId: widget.isPackage == true ? null : 1,
+        taskmanId: widget.taskmanId,
         quickOptions: _selectedTags,
         description: _feedbackController.text.isNotEmpty
             ? _feedbackController.text

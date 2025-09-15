@@ -136,6 +136,14 @@ class SupabaseProfileRepository implements ProfileRepository {
       throw Failure(e.toString(), 0);
     }
   }
+  @override
+  Future<void> addTaskmanRating(RatingModel rating) async {
+    try {
+      await supabase.from('taskman_ratings').insert(rating.toJson());
+    } catch (e) {
+      throw Failure(e.toString(), 0);
+    }
+  }
 
   @override
   Future<void> updateNote({ required int bookingId,required String userId,required String note}) async {

@@ -1,5 +1,10 @@
+import 'package:bookmytask/core/utility/app_utiles.dart';
+import 'package:bookmytask/feature/profile/screens/taskman/model/taskman_rating_model.dart';
+import 'package:bookmytask/feature/profile/screens/taskman/provider/get_taskman_ratings_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/constants/paths.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -107,7 +112,7 @@ class _TaskmanScreenState extends State<TaskmanScreen> {
   }
 }
 
-class TaskmanDetails extends StatelessWidget {
+class TaskmanDetails extends ConsumerWidget {
   final ScrollController? scrollController;
   final DraggableScrollableController? dragController;
   final Taskman taskman;
@@ -120,76 +125,79 @@ class TaskmanDetails extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    final ratings = ref.watch(getTaskmanRatingsProvider(taskman.id ?? 0));
 
-    return Container(
-      padding:  const EdgeInsets.symmetric(horizontal: 16,vertical: 24),
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(16), topRight: Radius.circular(16)),
-        color: Colors.white,
-      ),
-      child: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              controller: scrollController,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildProfileHeader(),
-                  verticalSpaceMedium,
-                  _buildAboutSection(),
-                  verticalSpaceMedium,
-                  _buildRatingsAndReviewsSection(),
-                  verticalSpaceLarge,
-                ],
+    return ratings.when(
+      data: (ratings) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        decoration: const BoxDecoration(
+          borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(16), topRight: Radius.circular(16)),
+          color: Colors.white,
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                controller: scrollController,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildProfileHeader(),
+                    verticalSpaceMedium,
+                    _buildAboutSection(),
+                    verticalSpaceMedium,
+                    _buildRatingsAndReviewsSection(ratings),
+                    verticalSpaceLarge,
+                  ],
+                ),
               ),
             ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 16),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.orangeColor),
-                      borderRadius: BorderRadius.circular(8)),
-                  child: Center(
-                    child: Text(
-                      "Message Taskman",
-                      style: appTextTheme.bodySmall?.copyWith(
-                        color: AppColors.orangeColor,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.orangeColor),
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Center(
+                      child: Text(
+                        "Message Taskman",
+                        style: appTextTheme.bodySmall?.copyWith(
+                          color: AppColors.orangeColor,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              horizontalSpaceSmall,
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                     vertical: 16),
-                  decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(8)),
-                  child: Center(
-                    child: Text(
-                     "Call Taskman",
-                      style: appTextTheme.bodyMedium?.copyWith(
-                        color: Colors.white,
+                horizontalSpaceSmall,
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Center(
+                      child: Text(
+                        "Call Taskman",
+                        style: appTextTheme.bodyMedium?.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          )
-        ],
+              ],
+            )
+          ],
+        ),
       ),
+      error: (error, stackTrace) => Center(child: Text(error.toString())),
+      loading: () => const Center(child: CircularProgressIndicator()),
     );
   }
 
@@ -354,13 +362,12 @@ class TaskmanDetails extends StatelessWidget {
               ),
             ],
           ),
-
         ],
       ),
     );
   }
 
-  Widget _buildRatingsAndReviewsSection() {
+  Widget _buildRatingsAndReviewsSection(List<TaskmanRatingModel> ratings) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       decoration: BoxDecoration(
@@ -370,10 +377,7 @@ class TaskmanDetails extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Ratings & Reviews',
-            style: appTextTheme.titleMedium
-          ),
+          Text('Ratings & Reviews', style: appTextTheme.titleMedium),
           verticalSpaceMedium,
           Row(
             children: [
@@ -429,13 +433,13 @@ class TaskmanDetails extends StatelessWidget {
                       children: (taskman.appreciatedFor ??
                               ['Punctuality', 'Politeness'])
                           .map((tag) => Container(
-                        padding: const EdgeInsets.all(
-                          8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xffEBEBEB),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                                padding: const EdgeInsets.all(
+                                  8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xffEBEBEB),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                                 child: Text(
                                   tag,
                                   style: appTextTheme.headlineSmall?.copyWith(
@@ -453,14 +457,23 @@ class TaskmanDetails extends StatelessWidget {
           verticalSpaceMedium,
           const Divider(height: 0),
           verticalSpaceMedium,
-          _buildIndividualReview(),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: ratings.length,
+            itemBuilder: (context, index) =>
+                _buildIndividualReview(ratings[index]),
+            separatorBuilder: (BuildContext context, int index) {
+              return verticalSpaceRegular;
+            },
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildIndividualReview() {
-    return  Column(
+  Widget _buildIndividualReview(TaskmanRatingModel rating) {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
@@ -480,7 +493,7 @@ class TaskmanDetails extends StatelessWidget {
             ),
             horizontalSpaceSmall,
             Text(
-              'Natasha K',
+              rating.userName,
               style: appTextTheme.titleSmall?.copyWith(
                 color: Colors.black,
                 fontWeight: FontWeight.w600,
@@ -496,14 +509,14 @@ class TaskmanDetails extends StatelessWidget {
                 ),
                 horizontalSpaceTiny,
                 Text(
-                  '4.8',
+                  rating.rating.toString(),
                   style: appTextTheme.bodySmall?.copyWith(
                     color: const Color(0xFFFF9800),
                   ),
                 ),
                 horizontalSpaceSmall,
                 Text(
-                  'Jan, 2024',
+                  DateFormat('MMM, yyyy').format(rating.createdAt),
                   style: appTextTheme.bodySmall?.copyWith(
                     color: Colors.grey[600],
                   ),
@@ -514,7 +527,7 @@ class TaskmanDetails extends StatelessWidget {
         ),
         verticalSpaceSmall,
         Text(
-          'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.',
+          rating.description,
           style: appTextTheme.bodySmall?.copyWith(
             color: Colors.grey[700],
             height: 1.4,

@@ -186,7 +186,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
       bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
     final cartItems = ref.watch(cartProvider);
-    
+
     return Column(
       children: [
         Container(
@@ -207,7 +207,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                     children: [
                       verticalSpaceMedium,
                       Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: TaskDetailsListtile(
                           cartItem: cartItem,
                           canEditAddons: canEditAddons,
@@ -215,12 +215,16 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                           categoryId: cartItem.categoryId,
                           onRemove: () {
                             // Remove the service from cart
-                            ref.read(cartProvider.notifier).removeFromCart(cartItem);
+                            ref
+                                .read(cartProvider.notifier)
+                                .removeFromCart(cartItem);
                             // Update price breakdown
-                            ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(
-                              categoryId: cartItem.categoryId,
-                              couponCode: cartItem.couponCode,
-                            );
+                            ref
+                                .read(taskServiceProvider)
+                                .updateMultiServicePriceBreakdown(
+                                  categoryId: cartItem.categoryId,
+                                  couponCode: cartItem.couponCode,
+                                );
                           },
                         ),
                       ),
@@ -235,7 +239,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                     ],
                   );
                 }).toList(),
-                
+
                 // Note about booking
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -483,16 +487,18 @@ class CouponWidgetWeb extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final couponsAsync = ref.watch(couponsProvider);
     final cartItems = ref.watch(cartProvider);
-    
+
     // Get the applied coupon from cart items
-    final appliedCoupon = cartItems.isNotEmpty ? cartItems.first.couponCode : null;
+    final appliedCoupon =
+        cartItems.isNotEmpty ? cartItems.first.couponCode : null;
     final hasCoupon = appliedCoupon != null && appliedCoupon.isNotEmpty;
-    
+
     return InkWell(
       onTap: () async {
         await showDialog(
           context: context,
           builder: (context) => CommonWebModalSheet(
+            paddding: 0,
             child: IntrinsicWidth(
               child: IntrinsicHeight(
                 child: const CouponModalSheet(),
@@ -569,7 +575,8 @@ class CouponWidgetWeb extends ConsumerWidget {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 ),
                 error: (_, __) => const SizedBox.shrink(), // Hide on error
@@ -803,7 +810,7 @@ class _PaymentRowState extends State<PaymentRow> {
     final shouldHidePaymentRow = widget.isPackageServiceBooking &&
         (widget.bookingData.priceBreakdown?.toPay == null ||
             (widget.bookingData.priceBreakdown?.toPay ?? 0) <= 0);
-    
+
     return Column(
       children: [
         // Payment Options
@@ -818,11 +825,11 @@ class _PaymentRowState extends State<PaymentRow> {
             children: [
               Text(
                 "Payment Options",
-                  style: appTextTheme.titleSmall,
-                  overflow: TextOverflow.ellipsis,
+                style: appTextTheme.titleSmall,
+                overflow: TextOverflow.ellipsis,
               ),
               verticalSpaceMedium,
-              
+
               // Payment checkboxes
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -847,16 +854,15 @@ class _PaymentRowState extends State<PaymentRow> {
                                     : Colors.grey[400]!,
                                 width: 2,
                               ),
-                              color: !_payNow
-                                  ? AppColors.primary
-                                  : Colors.white,
+                              color:
+                                  !_payNow ? AppColors.primary : Colors.white,
                             ),
                             child: !_payNow
                                 ? const Icon(
-                              Icons.check,
-                              size: 14,
-                              color: Colors.white,
-                            )
+                                    Icons.check,
+                                    size: 14,
+                                    color: Colors.white,
+                                  )
                                 : null,
                           ),
                         ),
@@ -864,8 +870,8 @@ class _PaymentRowState extends State<PaymentRow> {
                       horizontalSpaceSmall,
                       Text(
                         "Pay Later",
-                        style: appTextTheme.headlineSmall?.copyWith(
-                            fontSize: 16, color: Colors.black),
+                        style: appTextTheme.headlineSmall
+                            ?.copyWith(fontSize: 16, color: Colors.black),
                       ),
                     ],
                   ),
@@ -890,16 +896,14 @@ class _PaymentRowState extends State<PaymentRow> {
                                     : Colors.grey[400]!,
                                 width: 2,
                               ),
-                              color: _payNow
-                                  ? AppColors.primary
-                                  : Colors.white,
+                              color: _payNow ? AppColors.primary : Colors.white,
                             ),
                             child: _payNow
                                 ? const Icon(
-                              Icons.check,
-                              size: 14,
-                              color: Colors.white,
-                            )
+                                    Icons.check,
+                                    size: 14,
+                                    color: Colors.white,
+                                  )
                                 : null,
                           ),
                         ),
@@ -941,10 +945,10 @@ class _PaymentRowState extends State<PaymentRow> {
                               ),
                               child: _useWallet
                                   ? const Icon(
-                                Icons.check,
-                                size: 14,
-                                color: Colors.white,
-                              )
+                                      Icons.check,
+                                      size: 14,
+                                      color: Colors.white,
+                                    )
                                   : null,
                             ),
                           ),
@@ -952,8 +956,8 @@ class _PaymentRowState extends State<PaymentRow> {
                         horizontalSpaceSmall,
                         Text(
                           "Use Wallet Money",
-                          style: appTextTheme.headlineSmall?.copyWith(
-                              fontSize: 16, color: Colors.black),
+                          style: appTextTheme.headlineSmall
+                              ?.copyWith(fontSize: 16, color: Colors.black),
                         ),
                       ],
                     ),
@@ -964,7 +968,7 @@ class _PaymentRowState extends State<PaymentRow> {
           ),
         ),
         verticalSpaceMedium,
-        
+
         // Existing Pay Button
         TaskInfoCard(
           icon: Icons.account_balance_wallet_rounded,
@@ -974,7 +978,8 @@ class _PaymentRowState extends State<PaymentRow> {
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: widget.bookingData.taskSchedule != null || widget.isFromPackage
+              decoration: widget.bookingData.taskSchedule != null ||
+                      widget.isFromPackage
                   ? BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       gradient: const LinearGradient(
@@ -998,7 +1003,7 @@ class _PaymentRowState extends State<PaymentRow> {
                       : Text(
                           shouldHidePaymentRow
                               ? "Book Now"
-                              : _payNow 
+                              : _payNow
                                   ? "Pay ₹${widget.bookingData.priceBreakdown?.toPay?.toStringAsFixed(0) ?? '0'}"
                                   : "Book Task",
                           style: appTextTheme.labelMedium

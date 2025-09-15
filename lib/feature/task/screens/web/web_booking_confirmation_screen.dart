@@ -197,17 +197,17 @@ class _WebBookingConfirmationScreenState
                     verticalSpaceMedium,
                     Row(
                       children: [
-                         const Expanded(
+                        const Expanded(
                           child: SupportButton(
                               icon: SvgPaths.whatsapp, text: "Whatsapp us"),
                         ),
                         horizontalSpaceSuperTiny,
-                         const Expanded(
+                        const Expanded(
                           child: SupportButton(
                               icon: SvgPaths.call, text: "1800 3000 5149"),
                         ),
                         horizontalSpaceSuperTiny,
-                         const Expanded(
+                        const Expanded(
                           child: SupportButton(
                               icon: SvgPaths.chat_bubble,
                               text: "24 x 7 Chat Support"),
@@ -219,9 +219,8 @@ class _WebBookingConfirmationScreenState
                       userPackage: packageDetails,
                       bookingDetails: bookingDetails,
                       isComeFromBookingDetailConfirmation:
-                      isComeFromBookingDetailConfirmation,
+                          isComeFromBookingDetailConfirmation,
                     )
-
                   ],
                 ),
               ),
@@ -325,13 +324,13 @@ class TaskDetailsCard extends StatelessWidget {
                 ),
               ],
             ),
-          ] else if (bookingDetails != null && bookingDetails!.services != null) ...[
+          ] else if (bookingDetails != null &&
+              bookingDetails!.services != null) ...[
             // Multiple services display for regular bookings
             ...bookingDetails!.services!.asMap().entries.map((entry) {
               final index = entry.key;
               final service = entry.value;
               final isLast = index == bookingDetails!.services!.length - 1;
-
               return Column(
                 children: [
                   Row(
@@ -340,59 +339,111 @@ class TaskDetailsCard extends StatelessWidget {
                       const Icon(
                         Icons.electrical_services_rounded,
                         color: Color(0xffD9D9D9),
+                        size: 32,
                       ),
                       horizontalSpaceSmall,
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              maxLines: 3,
-                              overflow: TextOverflow.visible,
-                              service.name ?? 'Electrical Service',
-                              style: appTextTheme.titleSmall
-                                  ?.copyWith(color: AppColors.primary, fontSize: 18),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  bookingDetails?.categories?.isNotEmpty == true
+                                      ? bookingDetails?.categories![0].name ?? ''
+                                      : '',
+                                  style: appTextTheme.titleSmall?.copyWith(
+                                      color: Colors.black, fontSize: 16),
+                                ),
+                                Text(
+                                  '₹${service.amountPaid ?? 0}',
+                                  style: appTextTheme.bodySmall
+                                      ?.copyWith(color: AppColors.secondary),
+                                ),
+                              ],
                             ),
-                            verticalSpaceTiny,
+                            verticalSpaceSmall,
                             Row(
                               children: [
                                 Text(
-                                  'Service',
+                                  service.name ?? '',
                                   style: appTextTheme.headlineSmall?.copyWith(
                                     color: const Color(0xFF6A6A6A),
                                   ),
                                 ),
+                                horizontalSpaceSmall,
                                 Text(
                                   ' | ',
                                   style: appTextTheme.headlineSmall?.copyWith(
-                                    color: const Color(0xFF6A6A6A),
+                                    color: AppColors.thirdColor,
                                   ),
                                 ),
+                                horizontalSpaceSmall,
                                 Text(
-                                  '${service.avgDuration ?? 1} hour',
+                                  service.avgDuration == 0
+                                      ? '30 minutes'
+                                      : '${service.avgDuration ?? 1} hour',
                                   style: appTextTheme.headlineSmall?.copyWith(
                                     color: const Color(0xFF6A6A6A),
                                   ),
                                 ),
                               ],
                             ),
+                            verticalSpaceSmall,
+                            Column(
+                              children: [
+                                ...bookingDetails?.addons?.map((addon) {
+                                      if (addon.addons?.serviceId ==
+                                          service.id) {
+                                        return Column(
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text(
+                                                  addon.addons?.name ?? '',
+                                                  style: appTextTheme.bodySmall
+                                                      ?.copyWith(
+                                                    color: AppColors.secondary,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  addon.amountPaid.toString() ==
+                                                          "0"
+                                                      ? "Free"
+                                                      : "₹${addon.amountPaid.toString()}",
+                                                  style: appTextTheme.bodySmall
+                                                      ?.copyWith(
+                                                    color: AppColors.secondary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            verticalSpaceSmall,
+                                          ],
+                                        );
+                                      }
+                                      return const SizedBox.shrink();
+                                    }) ??
+                                    [],
+                              ],
+                            )
                           ],
                         ),
-                      ),
-                      Text(
-                        '₹${bookingDetails?.pricingBreakdown?.total?.toInt() ?? 250}',
-                        style: appTextTheme.headlineSmall
-                            ?.copyWith(color: AppColors.secondary, fontSize: 18),
                       ),
                     ],
                   ),
                   if (!isLast) ...[
+                    verticalSpaceRegular,
                     const Divider(
                       height: 1,
                       thickness: 1,
                       color: Color(0xFFE0E0E0),
                     ),
-                    verticalSpaceSmall,
+                    verticalSpaceRegular,
                   ],
                 ],
               );
@@ -508,4 +559,3 @@ class ServiceProcessScreen extends StatelessWidget {
     );
   }
 }
-

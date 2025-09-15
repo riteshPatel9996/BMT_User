@@ -4,7 +4,7 @@ class RatingModel {
   final String? userId;
   final int? bookingId;
   final DateTime? createdAt;
-  // final int? taskmanId;
+  final int? taskmanId;
   final String? description;
   final List<String>? quickOptions;
   final int? packageBookingId;
@@ -15,7 +15,7 @@ class RatingModel {
     this.userId,
     this.bookingId,
     this.createdAt,
-    // this.taskmanId,
+    this.taskmanId,
     this.description,
     this.quickOptions,
     this.packageBookingId,
@@ -30,7 +30,7 @@ class RatingModel {
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'])?.toLocal()
           : null,
-      // taskmanId: json['taskman_id'] as int?,
+      taskmanId: json['taskman_id'] as int?,
       description: json['description'] as String?,
       quickOptions: json['quick_options'] != null
           ? List<String>.from(json['quick_options'])
@@ -41,14 +41,24 @@ class RatingModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
+    final Map<String, dynamic> json = {
       'rating': rating,
       'user_id': userId,
       'booking_id': bookingId,
-      // 'taskman_id': taskmanId,
       'description': description,
       'quick_options': quickOptions,
       'package_booking_id': packageBookingId,
     };
+
+    if (taskmanId != null) {
+      json['taskman_id'] = taskmanId;
+    }
+
+    return json;
   }
+}
+
+enum RatingStatus {
+  ratingNotGiven,
+  ratingGiven,
 }

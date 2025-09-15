@@ -125,6 +125,8 @@ class SvgPaths {
   static const String locationOnn2 = 'assets/svg/location_onnn.svg';
   static const String editorChoiceIcon = 'assets/svg/editor_choice.svg';
   static const String quoteIcon = 'assets/svg/format_quote.svg';
+  static const String bmtassurance = 'assets/svg/bmt_assurance_icon.svg';
+  static const String percenetageIcon = 'assets/svg/percentage_icon.svg';
 }
 
 class AppPaths {

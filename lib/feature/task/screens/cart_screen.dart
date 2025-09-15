@@ -15,6 +15,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
+import 'package:bookmytask/feature/task/screens/empty_cart_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/booking_confimation_section.dart';
@@ -111,8 +112,9 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     final categoryId = cartItems.first.categoryId;
 
     // Get current coupon code from cart items
-    final currentCouponCode = cartItems.isNotEmpty ? cartItems.first.couponCode : null;
-    
+    final currentCouponCode =
+        cartItems.isNotEmpty ? cartItems.first.couponCode : null;
+
     await ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(
           categoryId: categoryId,
           couponCode: currentCouponCode,
@@ -176,52 +178,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
         .any((item) => item.isPackageServiceBooking || item.packageId != null);
 
     if (cartItems.isEmpty) {
-      return Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          child: SymmetricPadding(
-            vertical: 22,
-            child: Column(
-              children: [
-                header(context),
-                Container(
-                  width: 200,
-                  height: 200,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[50],
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                  child: Icon(
-                    Icons.shopping_cart_outlined,
-                    size: 80,
-                    color: Colors.grey[400],
-                  ),
-                ),
-                verticalSpaceLarge,
-                Text(
-                  "Your cart is empty",
-                  style: appTextTheme.headlineMedium?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                verticalSpaceSmall,
-
-                // Subtitle message
-                Text(
-                  "Looks like you haven't added any services yet.\nStart exploring and add your first service to get started!",
-                  style: appTextTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
+      return const EmptyCartScreen();
     }
 
     // Get categoryId from the first cart item
@@ -336,14 +293,21 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                                           .removeFromCart(
                                                               cartItem);
                                                       // Update price breakdown
-                                                      final currentCartItems = ref.read(cartProvider);
+                                                      final currentCartItems =
+                                                          ref.read(
+                                                              cartProvider);
                                                       ref
                                                           .read(
                                                               taskServiceProvider)
                                                           .updateMultiServicePriceBreakdown(
                                                             categoryId:
                                                                 categoryId,
-                                                            couponCode: currentCartItems.isNotEmpty ? currentCartItems.first.couponCode : null,
+                                                            couponCode: currentCartItems
+                                                                    .isNotEmpty
+                                                                ? currentCartItems
+                                                                    .first
+                                                                    .couponCode
+                                                                : null,
                                                           );
                                                     },
                                                   ),
@@ -395,7 +359,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                       verticalSpaceRegular,
                                       const otherServicesList(),
                                       verticalSpaceRegular,
-                                       CouponWidgetCart(),
+                                      CouponWidgetCart(),
                                       // Only show booking confirmation section for non-package bookings
                                       if (!isPackageBooking) ...[
                                         const BookingConfirmationSection(),
@@ -593,18 +557,19 @@ class TaskDetailsListtile extends ConsumerWidget {
   final CartItem cartItem;
   final Function()? onRemove;
 
-  double _getServicePriceFromBreakdown(BookingData bookingData, ServiceModel? service) {
+  double _getServicePriceFromBreakdown(
+      BookingData bookingData, ServiceModel? service) {
     if (bookingData.priceBreakdown?.items == null || service?.id == null) {
       return (service?.price ?? 0).toDouble();
     }
-    
+
     // Find the item in pricing breakdown that matches this service
     for (final item in bookingData.priceBreakdown!.items!) {
       if (item.referenceId == service!.id && item.type == "service") {
         return (item.amount ?? 0).toDouble();
       }
     }
-    
+
     // Fallback to service price if not found in breakdown
     return (service?.price ?? 0).toDouble();
   }
@@ -793,7 +758,9 @@ class TaskDetailsListtile extends ConsumerWidget {
                                   .read(taskServiceProvider)
                                   .updateMultiServicePriceBreakdown(
                                     categoryId: categoryId,
-                                    couponCode: currentCartItems.isNotEmpty ? currentCartItems.first.couponCode : null,
+                                    couponCode: currentCartItems.isNotEmpty
+                                        ? currentCartItems.first.couponCode
+                                        : null,
                                   );
                             }
                           },
@@ -1076,11 +1043,12 @@ class CouponWidgetCart extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final couponsAsync = ref.watch(couponsProvider);
     final cartItems = ref.watch(cartProvider);
-    
+
     // Get the applied coupon from cart items
-    final appliedCoupon = cartItems.isNotEmpty ? cartItems.first.couponCode : null;
+    final appliedCoupon =
+        cartItems.isNotEmpty ? cartItems.first.couponCode : null;
     final hasCoupon = appliedCoupon != null && appliedCoupon.isNotEmpty;
-    
+
     return InkWell(
       onTap: () async {
         await showModalBottomSheet(
@@ -1158,7 +1126,8 @@ class CouponWidgetCart extends ConsumerWidget {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 ),
                 error: (_, __) => const SizedBox.shrink(), // Hide on error
