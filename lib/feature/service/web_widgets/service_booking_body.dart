@@ -11,7 +11,7 @@ import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart'
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/task/widgets/club_card_task.dart';
 import 'package:bookmytask/feature/task/widgets/coupon_modal_sheet_widget.dart';
-import 'package:bookmytask/feature/task/widgets/service_agrement.dart';
+import 'package:bookmytask/feature/task/widgets/cart_widget/service_agrement.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
@@ -61,6 +61,7 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
 class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
   bool agreeToProvide = true;
   bool pledgeDignity = true;
+  bool _isDignityPledgeAccepted = false; // Add dignity pledge state
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +124,12 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           packageId,
           widget.packageBookingId,
           isPackageServiceBooking,
+          isDignityPledgeAccepted: _isDignityPledgeAccepted,
+          onDignityPledgeAccepted: () {
+            setState(() {
+              _isDignityPledgeAccepted = true;
+            });
+          },
         )),
         horizontalSpaceMedium,
         Expanded(child: serviceBookingInfo(isMobile, service, canEditAddons)),
@@ -607,7 +614,9 @@ class DetailsForBooking extends ConsumerStatefulWidget {
       this.packageId,
       this.packageBookingId,
       this.isPackageServiceBooking,
-      {super.key});
+      {super.key,
+      this.isDignityPledgeAccepted = false,
+      this.onDignityPledgeAccepted});
   final int categoryId;
   final ServiceModel? service;
   final int? optionId;
@@ -615,6 +624,8 @@ class DetailsForBooking extends ConsumerStatefulWidget {
   final int? packageId;
   final int? packageBookingId;
   final bool isPackageServiceBooking;
+  final bool isDignityPledgeAccepted;
+  final VoidCallback? onDignityPledgeAccepted;
 
   @override
   ConsumerState<DetailsForBooking> createState() => _DetailsForBookingState();
@@ -725,16 +736,20 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
           isLoading: isLoading,
           isFromPackage: widget.isFromPackage,
           bookingData: bookingData,
-          onTap: bookingData.taskSchedule != null || widget.isFromPackage
+          onTap: (bookingData.taskSchedule != null || widget.isFromPackage) && widget.isDignityPledgeAccepted
               ? _handleBookTask
               : null,
           isPackageServiceBooking: widget.isPackageServiceBooking,
           payNow: _payNow,
           useWallet: _useWallet,
+          isDignityPledgeAccepted: widget.isDignityPledgeAccepted,
           onPaymentOptionsChanged: _onPaymentOptionsChanged,
         ),
         verticalSpaceMediumLarge,
-        const ServiceAgreementList(),
+        ServiceAgreementList(
+          isDignityPledgeAccepted: widget.isDignityPledgeAccepted,
+          onPledgeAccepted: widget.onDignityPledgeAccepted,
+        ),
         verticalSpaceMedium,
         const CancellationPolicyWidget(),
       ],
@@ -752,6 +767,7 @@ class PaymentRow extends StatefulWidget {
       required this.isPackageServiceBooking,
       required this.payNow,
       required this.useWallet,
+      required this.isDignityPledgeAccepted,
       required this.onPaymentOptionsChanged});
   final bool isLoading;
   final bool isFromPackage;
@@ -760,6 +776,7 @@ class PaymentRow extends StatefulWidget {
   final bool isPackageServiceBooking;
   final bool payNow;
   final bool useWallet;
+  final bool isDignityPledgeAccepted;
   final void Function(bool, bool)? onPaymentOptionsChanged;
 
   @override
@@ -940,7 +957,7 @@ class _PaymentRowState extends State<PaymentRow> {
                   ElevatedButton(
                     onPressed: widget.isLoading ? null : widget.onTap,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: widget.isDignityPledgeAccepted ? AppColors.primary : Colors.grey,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 40, vertical: 16),
                       shape: RoundedRectangleBorder(

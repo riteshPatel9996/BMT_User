@@ -5,7 +5,7 @@ import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
-import 'package:bookmytask/feature/task/widgets/service_agrement.dart';
+import 'package:bookmytask/feature/task/widgets/cart_widget/service_agrement.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
@@ -168,8 +168,7 @@ class BookingConfirmationSection extends ConsumerWidget {
             ],
           ),
         ),
-        verticalSpaceMedium,
-        const ServiceAgreementList()
+
       ],
     );
   }
