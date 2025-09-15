@@ -182,6 +182,7 @@ Thank you for being a part of the BMT family and helping us lead with compassion
                        """,
                     style: appTextTheme.displaySmall?.copyWith(
                       color: AppColors.secondary,
+                      fontSize: kIsWeb ?14 :12
                     ),
                   ),
                   verticalSpaceMedium,
