@@ -34,93 +34,101 @@ class EmptyCartScreen extends StatelessWidget {
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Column(
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 121),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
                                   children: [
-                                    SvgPicture.asset(SvgPaths.bmtassurance),
-                                    Center(
-                                        child: Text('Good job!',
-                                            style: appTextTheme.titleLarge
-                                                ?.copyWith(fontSize: 48))),
-                                    verticalSpaceSmall,
-                                    Text(
-                                        'Looks like all you’ve \n completed all your tasks!',
-                                        textAlign: TextAlign.center,
-                                        style: appTextTheme.bodyMedium
-                                            ?.copyWith(
-                                                color: AppColors.secondary)),
-                                    verticalSpaceMedium,
-                                    SymmetricPadding(
-                                      child: ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.primary,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 16,
-                                              vertical: 16,
-                                            ),
+                                    Expanded(
+                                      child: Column(
+                                        children: [
+                                          SvgPicture.asset(SvgPaths.bmtassurance),
+                                          verticalSpaceSmall,
+                                          Center(
+                                              child: Text('Good job!',
+                                                  style: appTextTheme.titleLarge
+                                                      ?.copyWith(fontSize: 48))),
+                                          verticalSpaceMedium,
+                                          Text(
+                                              'Looks like all you’ve \n completed all your tasks!',
+                                              textAlign: TextAlign.center,
+                                              style: appTextTheme.bodyMedium
+                                                  ?.copyWith(
+                                                  color: AppColors.secondary)),
+                                          verticalSpaceMedium,
+                                          SymmetricPadding(
+                                            child: ElevatedButton(
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: AppColors.primary,
+                                                  padding: const EdgeInsets.symmetric(
+                                                    horizontal: 16,
+                                                    vertical: 16,
+                                                  ),
+                                                ),
+                                                onPressed: () {},
+                                                child: Text(
+                                                  'Explore happy hour deals',
+                                                  style: appTextTheme.bodyMedium,
+                                                )),
                                           ),
-                                          onPressed: () {},
-                                          child: Text(
-                                            'Explore happy hour deals',
-                                            style: appTextTheme.bodyMedium,
-                                          )),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Container(
+                                        padding: const EdgeInsets.only(
+                                            left: 16, right: 16, top: 16),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0XFFF2F2F2),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              "Tasks often booked together",
+                                              style: appTextTheme.bodyMedium
+                                                  ?.copyWith(
+                                                  fontSize: 24,
+                                                  color: AppColors.primary),
+                                            ),
+                                            verticalSpaceMedium,
+                                            SizedBox(
+                                              height: 217,
+                                              child: ListView.builder(
+                                                physics:
+                                                const BouncingScrollPhysics(),
+                                                scrollDirection: Axis.horizontal,
+                                                itemCount: 10,
+                                                itemBuilder: (context, index) {
+                                                  return const Padding(
+                                                    padding: EdgeInsets.only(
+                                                        right: kIsWeb ? 8 : 16),
+                                                    child: SizedBox(
+                                                      width: 160,
+                                                      child: TaskCard(
+                                                        isMobile:
+                                                        kIsWeb ? false : true,
+                                                        addIcon: true,
+                                                        isDiscounted: false,
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.only(
-                                      left: 16, right: 16, top: 16),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0XFFF2F2F2),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        "Tasks often booked together",
-                                        style: appTextTheme.bodyMedium
-                                            ?.copyWith(
-                                                fontSize: 24,
-                                                color: AppColors.primary),
-                                      ),
-                                      verticalSpaceMedium,
-                                      SizedBox(
-                                        height: 217,
-                                        child: ListView.builder(
-                                          physics:
-                                              const BouncingScrollPhysics(),
-                                          scrollDirection: Axis.horizontal,
-                                          itemCount: 10,
-                                          itemBuilder: (context, index) {
-                                            return const Padding(
-                                              padding: EdgeInsets.only(
-                                                  right: kIsWeb ? 8 : 16),
-                                              child: SizedBox(
-                                                width: 160,
-                                                child: TaskCard(
-                                                  isMobile:
-                                                      kIsWeb ? false : true,
-                                                  addIcon: true,
-                                                  isDiscounted: false,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                           verticalSpaceLarge,
                           const AppPromotion(),
@@ -129,7 +137,8 @@ class EmptyCartScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ),
+                  )
+
                 ],
               )
             : Column(
