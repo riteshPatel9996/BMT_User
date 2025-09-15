@@ -106,10 +106,14 @@ class BillingSectionWeb extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Coupon discount',
-                      style: appTextTheme.titleSmall,
+                      style: appTextTheme.titleSmall?.copyWith(
+                        color: Colors.black,
+                      ),
                     ),
                     Text('- ₹ ${_getCouponDiscount(bookingData).toStringAsFixed(0)}',
-                      style: appTextTheme.titleSmall,
+                      style: appTextTheme.titleSmall?.copyWith(
+                        color: Colors.black,
+                      ),
                     ),
                   ],
                 ),
@@ -121,10 +125,14 @@ class BillingSectionWeb extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Item discount',
-                      style: appTextTheme.titleSmall,
+                      style: appTextTheme.titleSmall?.copyWith(
+                        color: Colors.black,
+                      ),
                     ),
                     Text('- ₹ ${_getOtherDiscounts(bookingData).toStringAsFixed(0)}',
-                      style: appTextTheme.titleSmall,
+                      style: appTextTheme.titleSmall?.copyWith(
+                        color: Colors.black,
+                      ),
                     ),
                   ],
                 ),
@@ -162,13 +170,38 @@ class BillingSectionWeb extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('BMT Wallet Balance', style: appTextTheme.titleSmall),
+                  Text('BMT Wallet Balance', style: appTextTheme.titleSmall?.copyWith(
+                        color: Colors.black,
+                      )),
                   Text(
                       bookingData.priceBreakdown?.walletDeduction != null &&
                               bookingData.priceBreakdown!.walletDeduction! > 0
                           ? '- ₹ ${bookingData.priceBreakdown?.walletDeduction!.toStringAsFixed(0)}'
                           : '₹ ${bookingData.priceBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}',
-                      style: appTextTheme.titleSmall),
+                      style: appTextTheme.titleSmall?.copyWith(
+                        color: Colors.black,
+                      )),
+                ],
+              ),
+              verticalSpaceSmall,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Total discount',
+                    style: appTextTheme.bodySmall?.copyWith(
+                      color: Colors.black,
+                    ),
+                  ),
+                  Text(
+                    bookingData.priceBreakdown?.discountTotal != null &&
+                            (bookingData.priceBreakdown?.discountTotal ?? 0) > 0
+                        ? '- ₹ ${bookingData.priceBreakdown?.discountTotal!.toStringAsFixed(0)}'
+                        : '- ₹ ${bookingData.priceBreakdown?.discountTotal?.toStringAsFixed(0) ?? '0'}',
+                    style: appTextTheme.bodySmall?.copyWith(
+                      color: Colors.black,
+                    ),
+                  ),
                 ],
               ),
               verticalSpaceRegular,

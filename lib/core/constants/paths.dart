@@ -53,6 +53,7 @@ class SvgPaths {
   static const String pay = 'assets/svg/payu.svg';
   static const String incomplete = 'assets/svg/incomplete.svg';
   static const String logo = 'assets/svg/logo.svg';
+  static const String whiteLogo = 'assets/svg/cartWhiteLogo.svg';
   static const String partner = 'assets/svg/partner.svg';
   static const String idCard = 'assets/svg/id_card.svg';
   static const String accountBalance = 'assets/svg/account_balance.svg';

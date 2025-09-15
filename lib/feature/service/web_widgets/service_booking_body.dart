@@ -72,15 +72,15 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
       ),
       child: Column(
         children: [
-      _buildDesktopLayout(
-                  isMobile,
-                  widget.service,
-                  widget.categoryId,
-                  widget.optionId,
-                  widget.isFromPackage,
-                  widget.packageId,
-                  widget.canEditAddons,
-                  widget.isPackageServiceBooking),
+          _buildDesktopLayout(
+              isMobile,
+              widget.service,
+              widget.categoryId,
+              widget.optionId,
+              widget.isFromPackage,
+              widget.packageId,
+              widget.canEditAddons,
+              widget.isPackageServiceBooking),
           verticalSpaceLarge,
         ],
       ),
@@ -150,10 +150,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                   padding: const EdgeInsets.only(
                       left: 7, top: 8, bottom: 8, right: 5),
                   child: SvgPicture.asset(
-                    SvgPaths.logo,
-                    color: Colors.white,
-                    height: 20,
-                    width: 20,
+                    SvgPaths.whiteLogo,
                   ),
                 ),
               ),
@@ -375,15 +372,14 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
 class TaskInfoCard extends StatelessWidget {
   const TaskInfoCard(
       {super.key,
-        this.iconPath,
-        this.title,
-        this.subTitle,
-        this.description,
-        required this.onTap,
-        this.widget,
-        this.isPay = false,
-        this.iconWidget = false
-        });
+      this.iconPath,
+      this.title,
+      this.subTitle,
+      this.description,
+      required this.onTap,
+      this.widget,
+      this.isPay = false,
+      this.iconWidget = false});
   final bool iconWidget;
   final String? iconPath;
   final String? title;
@@ -404,20 +400,21 @@ class TaskInfoCard extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          iconWidget ?const SizedBox.shrink() :
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: Color(0xffE5E5E5),
-              shape: BoxShape.circle,
-            ),
-            child: SvgPicture.asset(
-              iconPath!,
-              height: 32,
-              width: 32,
-              color: AppColors.secondary,
-            ),
-          ),
+          iconWidget
+              ? const SizedBox.shrink()
+              : Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: const BoxDecoration(
+                    color: Color(0xffE5E5E5),
+                    shape: BoxShape.circle,
+                  ),
+                  child: SvgPicture.asset(
+                    iconPath!,
+                    height: 32,
+                    width: 32,
+                    color: AppColors.secondary,
+                  ),
+                ),
           horizontalSpaceSmall,
           Expanded(
             child: Row(
@@ -946,7 +943,7 @@ class _PaymentRowState extends State<PaymentRow> {
 
         // Existing Pay Button
         TaskInfoCard(
-          iconWidget: true ,
+          iconWidget: true,
           iconPath: null,
           isPay: true,
           widget: Column(
@@ -1067,16 +1064,17 @@ class _PaymentRowState extends State<PaymentRow> {
                           horizontalSpaceSmall,
                           Text(
                             _selectedPaymentMethod ?? "Pay online",
-                            style: appTextTheme.labelMedium?.copyWith(
-                              color: AppColors.secondary,
-                            ),
+                            style: appTextTheme.bodyMedium
+                                ?.copyWith(color: Colors.black),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
                           ),
                           horizontalSpaceTiny,
                           Icon(
                             _isPaymentOptionsExpanded
                                 ? Icons.keyboard_arrow_up
                                 : Icons.keyboard_arrow_down,
-                            color: AppColors.secondary,
+                             color: Colors.black,
                             size: 20,
                           ),
                         ],
