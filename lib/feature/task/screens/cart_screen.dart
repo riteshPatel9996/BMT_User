@@ -26,8 +26,10 @@ import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/custom_checkbox.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
 import '../widgets/billing_section_widget.dart';
@@ -37,6 +39,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/booking_notifier.dart';
 import '../providers/coupon_provider.dart';
 import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class CartPage extends ConsumerStatefulWidget {
   CartPage({
@@ -51,6 +55,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   bool _payNow = true;
   bool _useWallet = false; // Add new state for wallet usage
+  String? _selectedPaymentMethod = "Pay online";
 
   @override
   void initState() {
@@ -138,7 +143,13 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     final isPackageBooking =
         firstItem.isPackageServiceBooking || firstItem.packageId != null;
 
-    final bookingId = await ref.read(taskServiceProvider).bookTask(
+    // Update payment logic based on selected payment method
+    final payNow = _selectedPaymentMethod == "Pay online";
+    final useWallet = _useWallet && payNow; // Only use wallet for online payments
+
+
+
+    await ref.read(taskServiceProvider).bookTask(
         categoryId: firstItem.categoryId,
         serviceId: firstItem.service.id,
         optionId: firstItem.questionOptionId,
@@ -146,9 +157,8 @@ class _YourTaskListState extends ConsumerState<CartPage> {
         packageId: firstItem.packageId,
         packageBookingId: firstItem.packageBookingId,
         context: context,
-        payNow: _payNow,
-        useWallet: _useWallet); // Pass the useWallet parameter
-
+        payNow: payNow,
+        useWallet: useWallet); 
     _isLoadingNotifier.value = false;
   }
 
@@ -166,7 +176,6 @@ class _YourTaskListState extends ConsumerState<CartPage> {
     final userDetails = ref.watch(userDetailsProvider);
     final isLoading = ref.watch(isLoadingProvider) || userDetails.isLoading;
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
-    final isTablet = ResponsiveBreakpoints.of(context).between(MOBILE, DESKTOP);
     final userData = userDetails.value;
     // Get cart items
     final cartItems = ref.watch(cartProvider);
@@ -419,17 +428,17 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                               ),
                             ),
                           ),
-                          BookTaskPaymentButton(
+                          BookTaskNewPaymentButton(
                             bookingData: bookingData,
                             isLoadingNotifier: _isLoadingNotifier,
                             handleBookTask: _handleBookTask,
-                            isPackageServiceBooking:
-                                isPackageBooking, // Pass the detected package status
+                            isPackageServiceBooking: isPackageBooking,
                             payNow: _payNow,
-                            useWallet: _useWallet, // Pass the useWallet state
+                            useWallet: _useWallet,
                             onPayNowChanged: (value) {
                               setState(() {
                                 _payNow = value;
+                                _selectedPaymentMethod = value ? "Pay online" : "Pay on arrival";
                                 // Reset wallet usage when switching to Pay Later
                                 if (!value) {
                                   _useWallet = false;
@@ -829,17 +838,17 @@ class TaskDetailsListtile extends ConsumerWidget {
   }
 }
 
-class BookTaskPaymentButton extends StatelessWidget {
-  const BookTaskPaymentButton(
+class BookTaskNewPaymentButton extends ConsumerStatefulWidget {
+  const BookTaskNewPaymentButton(
       {super.key,
-      required this.bookingData,
-      required this.isLoadingNotifier,
-      required this.handleBookTask,
-      this.isPackageServiceBooking = false,
-      required this.payNow,
-      required this.useWallet,
-      required this.onPayNowChanged,
-      required this.onUseWalletChanged});
+        required this.bookingData,
+        required this.isLoadingNotifier,
+        required this.handleBookTask,
+        this.isPackageServiceBooking = false,
+        required this.payNow,
+        required this.useWallet,
+        required this.onPayNowChanged,
+        required this.onUseWalletChanged});
   final BookingData bookingData;
   final ValueNotifier<bool> isLoadingNotifier;
   final Function()? handleBookTask;
@@ -850,222 +859,263 @@ class BookTaskPaymentButton extends StatelessWidget {
   final Function(bool) onUseWalletChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final shouldHidePaymentRow = isPackageServiceBooking &&
-        (bookingData.priceBreakdown?.toPay == null ||
-            (bookingData.priceBreakdown?.toPay ?? 0) <= 0);
+  ConsumerState<BookTaskNewPaymentButton> createState() => _BookTaskNewPaymentButtonState();
+}
 
-    return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(30), topRight: Radius.circular(30)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 8.0,
-              offset: const Offset(0, 4),
+class _BookTaskNewPaymentButtonState extends ConsumerState<BookTaskNewPaymentButton> {
+  bool _isPaymentOptionsExpanded = false;
+  String? _selectedPaymentMethod = "Pay online";
+  bool _useWallet = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _useWallet = widget.useWallet;
+    _selectedPaymentMethod = widget.payNow ? "Pay online" : "Pay on arrival";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          top: -16,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Container(
+              height: 8,
+              width: 48,
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  color: Color(0xffEBEBEB)),
             ),
-          ],
+          ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            shouldHidePaymentRow
-                ? const SizedBox.shrink()
-                : Row(
+        verticalSpaceSmall,
+        Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.only(
+                topRight: Radius.circular(16), topLeft: Radius.circular(16)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.secondary,
+                blurRadius: 8,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              if (_isPaymentOptionsExpanded) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Column(
                     children: [
-                      // SvgPicture.asset(SvgPaths.visaColor),
-                      horizontalSpaceSmall,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (!isPackageServiceBooking) ...[
-                                    Row(
-                                      children: [
-                                        // Custom Checkbox for Pay Later
-                                        GestureDetector(
-                                          onTap: () {
-                                            onPayNowChanged(
-                                                false); // Set to Pay Later
-                                          },
-                                          child: MouseRegion(
-                                            cursor: SystemMouseCursors.click,
-                                            child: Container(
-                                              width: 20,
-                                              height: 20,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(3),
-                                                border: Border.all(
-                                                  color: !payNow
-                                                      ? AppColors.primary
-                                                      : Colors.grey[400]!,
-                                                  width: 2,
-                                                ),
-                                                color: !payNow
-                                                    ? AppColors.primary
-                                                    : Colors.white,
-                                              ),
-                                              child: !payNow
-                                                  ? const Icon(
-                                                      Icons.check,
-                                                      size: 14,
-                                                      color: Colors.white,
-                                                    )
-                                                  : null,
-                                            ),
-                                          ),
-                                        ),
-                                        horizontalSpaceSmall,
-                                        Text(
-                                          "Pay Later ",
-                                          style: appTextTheme.headlineSmall
-                                              ?.copyWith(
-                                                  fontSize: 16,
-                                                  color: Colors.black),
-                                        ),
-                                      ],
-                                    ),
-                                    verticalSpaceSmall,
-                                  ],
-                                  Row(
-                                    children: [
-                                      // Custom Checkbox for Pay Now
-                                      GestureDetector(
-                                        onTap: () {
-                                          onPayNowChanged(
-                                              true); // Set to Pay Now
-                                        },
-                                        child: MouseRegion(
-                                          cursor: SystemMouseCursors.click,
-                                          child: Container(
-                                            width: 20,
-                                            height: 20,
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(3),
-                                              border: Border.all(
-                                                color: payNow
-                                                    ? AppColors.primary
-                                                    : Colors.grey[400]!,
-                                                width: 2,
-                                              ),
-                                              color: payNow
-                                                  ? AppColors.primary
-                                                  : Colors.white,
-                                            ),
-                                            child: payNow
-                                                ? const Icon(
-                                                    Icons.check,
-                                                    size: 14,
-                                                    color: Colors.white,
-                                                  )
-                                                : null,
-                                          ),
-                                        ),
-                                      ),
-                                      horizontalSpaceSmall,
-                                      Text(
-                                        "Pay Now ₹${bookingData.priceBreakdown?.toPay ?? '0'}",
-                                        style: appTextTheme.headlineSmall
-                                            ?.copyWith(
-                                                fontSize: 16,
-                                                color: Colors.black),
-                                      ),
+                      verticalSpaceMedium,
+                      _buildPaymentOption(
+                        path: SvgPaths.creditCard,
+                        title: "Pay online",
+                        isSelected: _selectedPaymentMethod == "Pay online",
+                      ),
+                      verticalSpaceRegular,
+                      _buildPaymentOption(
+                        path: SvgPaths.payments,
+                        title: "Pay on arrival",
+                        isSelected: _selectedPaymentMethod == "Pay on arrival",
+                      ),
+                      verticalSpaceRegular,
+                      Consumer(
+                        builder: (context, ref, child) {
+                          final walletBalanceAsync =
+                          ref.watch(walletBalanceProvider);
+                          return walletBalanceAsync.when(
+                            data: (wallet) {
+                              final walletBalance = wallet.balance ?? 0.0;
+                              if (walletBalance <= 0) {
+                                return const SizedBox.shrink();
+                              }
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 8),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xffFFBB00),
+                                      Color(0xffFF9800)
                                     ],
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
                                   ),
-                                  // Add Use Wallet Money checkbox below Pay Now
-                                  if (payNow) ...[
-                                    verticalSpaceSmall,
-                                    Row(
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            onUseWalletChanged(!useWallet);
-                                          },
-                                          child: MouseRegion(
-                                            cursor: SystemMouseCursors.click,
-                                            child: Container(
-                                              width: 20,
-                                              height: 20,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(3),
-                                                border: Border.all(
-                                                  color: useWallet
-                                                      ? AppColors.primary
-                                                      : Colors.grey[400]!,
-                                                  width: 2,
-                                                ),
-                                                color: useWallet
-                                                    ? AppColors.primary
-                                                    : Colors.white,
-                                              ),
-                                              child: useWallet
-                                                  ? const Icon(
-                                                      Icons.check,
-                                                      size: 14,
-                                                      color: Colors.white,
-                                                    )
-                                                  : null,
-                                            ),
-                                          ),
-                                        ),
-                                        horizontalSpaceSmall,
-                                        Text(
-                                          "Use Wallet Money",
-                                          style: appTextTheme.headlineSmall
-                                              ?.copyWith(
-                                                  fontSize: 16,
-                                                  color: Colors.black),
-                                        ),
-                                      ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    CustomCheckbox(
+                                      size: 18,
+                                      activeBorderColor: Colors.white,
+                                      inactiveBorderColor: Colors.white,
+                                      activeColor: Colors.transparent,
+                                      inactiveColor: Colors.transparent,
+                                      value: _useWallet,
+                                      onChanged: (value) {
+                                        setState(() {
+                                          _useWallet = value ?? false;
+                                        });
+                                        widget.onUseWalletChanged(_useWallet);
+                                      },
                                     ),
+                                    horizontalSpaceSmall,
+                                    Text(
+                                      "Use your wallet balance of ₹${walletBalance.toStringAsFixed(0)}",
+                                      style: appTextTheme.labelMedium
+                                          ?.copyWith(color: Colors.white),
+                                    )
                                   ],
-                                ],
+                                ),
+                              );
+                            },
+                            loading: () => const SizedBox.shrink(),
+                            error: (error, stack) => const SizedBox.shrink(),
+                          );
+                        },
+                      )
+                    ],
+                  ),
+                ),
+                verticalSpaceMedium,
+                const Divider(
+                  height: 1,
+                  color: Color(0xffCACACA),
+                ),
+              ],
+              // Main payment section - only when there are pending payments
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 24),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          onTap: () {
+                            setState(() {
+                              _isPaymentOptionsExpanded =
+                              !_isPaymentOptionsExpanded;
+                            });
+                          },
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.payment,
+                                color: AppColors.orangeColor,
+                                size: 28,
+                              ),
+                              horizontalSpaceSmall,
+                              Text(
+                                _selectedPaymentMethod ?? "Pay online",
+                                style: appTextTheme.labelMedium?.copyWith(
+                                  color: AppColors.secondary,
+                                ),
+                              ),
+                              horizontalSpaceTiny,
+                              Icon(
+                                _isPaymentOptionsExpanded
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color: const Color(0xffD9D9D9),
+                                size: 16,
                               ),
                             ],
                           ),
-                        ],
+                        ),
+                      ),
+                      // Pay button
+                      ValueListenableBuilder<bool>(
+                        valueListenable: widget.isLoadingNotifier,
+                        builder: (context, isLoading, _) {
+                          return ElevatedButton(
+                            onPressed: isLoading ? null : widget.handleBookTask,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 40, vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.0,
+                                ),
+                              ),
+                            )
+                                : Text(
+                              _selectedPaymentMethod == "Pay on arrival"
+                                  ? "Book task"
+                                  : "Pay ₹${widget.bookingData.priceBreakdown?.toPay ?? '0'}",
+                              style: appTextTheme.bodyMedium?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
-            // !shouldHidePaymentRow?  const SizedBox.shrink() :  const Spacer()  ,
-            Flexible(
-              fit: shouldHidePaymentRow ? FlexFit.tight : FlexFit.loose,
-              child: ValueListenableBuilder<bool>(
-                  valueListenable: isLoadingNotifier,
-                  builder: (context, isLoading, _) {
-                    return ElevatedButton(
-                        onPressed: isLoading ? null : handleBookTask,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 40.0),
-                          child: isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2.0,
-                                  ),
-                                )
-                              : Text(
-                                  "Book task",
-                                  style: appTextTheme.bodyMedium,
-                                ),
-                        ));
-                  }),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPaymentOption({
+    required String title,
+    required String path,
+    bool isSelected = false,
+  }) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _selectedPaymentMethod = title;
+          _isPaymentOptionsExpanded = false;
+          // Update parent state
+          widget.onPayNowChanged(title == "Pay online");
+        });
+      },
+      child: Row(
+        children: [
+          SvgPicture.asset(
+            path,
+            height: 16,
+            width: 16,
+          ),
+          horizontalSpaceSmall,
+          Expanded(
+            child: Text(
+              title,
+              style: appTextTheme.labelMedium?.copyWith(
+                color: AppColors.secondary,
+              ),
             ),
-          ],
-        ));
+          ),
+          const Icon(
+            Icons.arrow_forward_ios_rounded,
+            color: Color(0xffD9D9D9),
+            size: 16,
+          ),
+        ],
+      ),
+    );
   }
 }
 

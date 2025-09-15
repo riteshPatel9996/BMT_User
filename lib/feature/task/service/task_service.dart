@@ -2,6 +2,8 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:bookmytask/feature/cart/addons/provider/addon_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
+import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
+import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
@@ -704,6 +706,8 @@ class TaskService {
               onPaymentCompleted: () {
                 ref.read(bookingProvider.notifier).reset();
                 ref.invalidate(fetchAllServiceBookingProvider);
+                ref.invalidate(userServiceBookingsProvider);
+                ref.invalidate(getUserPackageBookingsApiProvider);
                 // Clear the cart after successful payment completion
                 ref.read(cartProvider.notifier).clearCart();
                 // Invalidate wallet balance if wallet was used

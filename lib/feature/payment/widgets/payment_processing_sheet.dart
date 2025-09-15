@@ -147,6 +147,20 @@ class _PaymentProcessingSheetState extends ConsumerState<PaymentProcessingSheet>
           if (mounted) _updatePaymentState(PaymentState.failed);
         },
       );
+    } else if (widget.paymentType == 'complete_payment') {
+      _walletPaymentSubscription = ref
+          .read(paymentRepositoryProvider)
+          .streamPaymentStatus(PaymentType.completePayment)
+          .listen(
+            (payment) {
+          debugPrint('Complete payment stream update received: ${payment?['status']}');
+          _handleCompletePaymentUpdate(payment);
+        },
+        onError: (error) {
+          debugPrint('Error in complete payment stream: $error');
+          if (mounted) _updatePaymentState(PaymentState.failed);
+        },
+      );
     }
   }
 
@@ -211,6 +225,25 @@ class _PaymentProcessingSheetState extends ConsumerState<PaymentProcessingSheet>
 
     final status = payment['status'] as String?;
     debugPrint('Processing membership payment update with status: $status');
+
+    if (status == 'created') {
+      _updatePaymentState(PaymentState.pending);
+    } else if (status == 'captured') {
+      _updatePaymentState(PaymentState.completed);
+    } else if (status == 'failed') {
+      _updatePaymentState(PaymentState.failed);
+    } else {
+      _updatePaymentState(PaymentState.processing);
+    }
+  }
+
+  void _handleCompletePaymentUpdate(Map<String, dynamic>? payment) {
+    if (payment == null || !mounted) return;
+
+    setState(() => _paymentData = payment);
+
+    final status = payment['status'] as String?;
+    debugPrint('Processing complete payment update with status: $status');
 
     if (status == 'created') {
       _updatePaymentState(PaymentState.pending);
@@ -297,8 +330,8 @@ class _PaymentProcessingSheetState extends ConsumerState<PaymentProcessingSheet>
     }
 
 
-    // For wallet and membership payments, just close the sheet
-    if (widget.paymentType == 'wallet' || widget.paymentType == 'membership') {
+    // For wallet, membership, and complete_payment, just close the sheet
+    if (widget.paymentType == 'wallet' || widget.paymentType == 'membership' || widget.paymentType == 'complete_payment') {
       Navigator.of(context).pop();
       return;
     }

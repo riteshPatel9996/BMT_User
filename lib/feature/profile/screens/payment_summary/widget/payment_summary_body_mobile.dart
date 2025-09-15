@@ -86,6 +86,8 @@ class _PaymentSummaryMobileBodyState
         final finalAmount = pricingData.breakdown?.toPay ?? 0.0;
         final totalMembershipDiscount =
             pricingData.breakdown?.totalMembershipDiscountAvailed ?? 0.0;
+        final totalWalletDeducted =
+            pricingData.breakdown?.walletDeduction ?? 0.0;
         final totalNonMembershipDiscount =
             pricingData.breakdown?.totalNonMembershipDiscountAvailed ?? 0.0;
         final totalHappyHourDiscount =
@@ -159,6 +161,7 @@ class _PaymentSummaryMobileBodyState
                           pendingAmount: pendingAmount,
                           paidAmount: paidAmount,
                           pendingAmountFromItems: pendingAmountFromItems,
+                          totalWalletDeducted: totalWalletDeducted,
                         ),
                         verticalSpaceMedium,
                       ] else ...[
@@ -313,6 +316,7 @@ class _PaymentSummaryMobileBodyState
     required double finalAmount,
     required double pendingAmount,
     required double paidAmount,
+    required double totalWalletDeducted,
     required double pendingAmountFromItems,
   }) {
     return Container(
@@ -408,40 +412,20 @@ class _PaymentSummaryMobileBodyState
                   ),
 
                 // Wallet balance display
-                Consumer(
-                  builder: (context, ref, child) {
-                    final walletBalanceAsync =
-                        ref.watch(walletBalanceProvider);
-                    return walletBalanceAsync.when(
-                      data: (wallet) {
-                        final walletBalance = wallet.balance ?? 0.0;
-                        if (walletBalance > 0) {
-                          return Column(
-                            children: [
-                              verticalSpaceSmall,
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text('BMT Wallet Balance',
-                                      style: appTextTheme.titleSmall?.copyWith(fontSize: 14)),
-                                  Text(
-                                      '₹ ${walletBalance.toStringAsFixed(0)}',
-                                    style: appTextTheme.headlineSmall?.copyWith(
-                                      color: AppColors.primary,
-                                    ),)
-                                ],
-                              ),
-                            ],
-                          );
-                        }
-                        return const SizedBox.shrink();
-                      },
-                      loading: () => const SizedBox.shrink(),
-                      error: (error, stack) => const SizedBox.shrink(),
-                    );
-                  },
-                ),
+                (paidAmount > 0) && totalWalletDeducted != null ?
+                Row(
+                  mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('BMT Wallet Balance',
+                        style: appTextTheme.titleSmall?.copyWith(fontSize: 14)),
+                    Text(
+                      '- ₹ ${totalWalletDeducted.toStringAsFixed(0)}',
+                      style: appTextTheme.headlineSmall?.copyWith(
+                        color: AppColors.primary,
+                      ),)
+                  ],
+                ) :const SizedBox(),
               ],
             ),
           ],

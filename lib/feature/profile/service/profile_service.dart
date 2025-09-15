@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:bookmytask/core/config/config.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
+import 'package:bookmytask/feature/profile/provider/post_booking_addons_pricing.dart';
+import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/payment/widgets/payment_processing_sheet.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
@@ -9,7 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 
 final profileServiceProvider = Provider.autoDispose<ProfileService>((ref) {
@@ -173,9 +174,12 @@ class ProfileService {
             return;
           }
 
-          // Check if wallet payment was successful
+          // Check if wallet payment was successful (complete wallet payment)
           if (data['payment_method'] == 'wallet' || order['type'] == 'wallet') {
             _showToast('Payment completed successfully using wallet!');
+            // Invalidate providers after successful wallet payment
+            ref.invalidate(fetchPostBookingPriceProvider(bookingId));
+            ref.invalidate(getServiceBookingDetailsProvider(bookingId));
             Navigator.of(context).pop();
             return;
           }
@@ -183,7 +187,39 @@ class ProfileService {
           // Get Razorpay order ID and open payment
           final razorpayOrderId = order['razorpay_order_id'] ?? order['id'];
           if (razorpayOrderId != null) {
+            // Show payment processing sheet for Razorpay payments
+            if (context.mounted) {
+              showModalBottomSheet(
+                context: context,
+                isDismissible: false,
+                enableDrag: false,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (dialogContext) => PaymentProcessingSheet(
+                  amount: (order['amount'] ?? 0).toDouble(),
+                  paymentType: 'complete_payment',
+                  bookingId: bookingId,
+                  onPaymentCompleted: () {
+                    debugPrint('Complete payment completed successfully');
+                    // Invalidate providers after successful payment
+                    ref.invalidate(fetchPostBookingPriceProvider(bookingId));
+                    ref.invalidate(getServiceBookingDetailsProvider(bookingId));
+                  },
+                  onRetryPayment: () async {
+                    // Retry the payment
+                    await initiateFinalPayment(
+                      bookingId: bookingId,
+                      useWallet: useWallet,
+                      context: context,
+                    );
+                  },
+                ),
+              );
+            }
+
+            // Open Razorpay for payment
             Future.delayed(Duration(milliseconds: 700), () {
+              debugPrint('Opening Razorpay payment gateway for complete payment');
               _openRazorpayCheckout(
                 orderId: razorpayOrderId,
                 description: 'Complete Payment',
