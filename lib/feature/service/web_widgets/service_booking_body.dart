@@ -193,6 +193,9 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
     final bookingData = ref.watch(bookingProvider);
     final cartItems = ref.watch(cartProvider);
     
+    // Use the same package booking detection as DetailsForBooking
+    final isPackageBooking = widget.isPackageServiceBooking;
+    
     return Column(
       children: [
         Container(
@@ -246,17 +249,19 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                   );
                 }).toList(),
 
-                // Note about booking
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: AppColors.secondary,
+                // Note about booking - only show for non-package bookings
+                if (!isPackageBooking) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+                      style: appTextTheme.headlineSmall?.copyWith(
+                        color: AppColors.secondary,
+                      ),
                     ),
                   ),
-                ),
-                verticalSpaceMedium,
+                  verticalSpaceMedium,
+                ],
               ] else ...[
                 verticalSpaceMedium,
                 Padding(
@@ -286,57 +291,60 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           ),
         ),
         verticalSpaceMedium,
-        InkWell(
-          onTap: () {
-            showDialog(
-                context: context,
-                builder: (dialogContext) => Builder(builder: (builderContext) {
-                      return CommonWebModalSheet(
-                          child: IntrinsicHeight(
-                        child: SizedBox(
-                            width:
-                                MediaQuery.of(builderContext).size.width * 0.35,
-                            child: const AddNoteModelSheet()),
-                      ));
-                    }));
-          },
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xffF2F2F2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 11, vertical: 11),
-                    decoration: const BoxDecoration(
-                      color: Color(0xffD9D9D9),
-                      shape: BoxShape.circle,
+        // Only show note widget for non-package bookings
+        if (!isPackageBooking) ...[
+          InkWell(
+            onTap: () {
+              showDialog(
+                  context: context,
+                  builder: (dialogContext) => Builder(builder: (builderContext) {
+                        return CommonWebModalSheet(
+                            child: IntrinsicHeight(
+                          child: SizedBox(
+                              width:
+                                  MediaQuery.of(builderContext).size.width * 0.35,
+                              child: const AddNoteModelSheet()),
+                        ));
+                      }));
+            },
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xffF2F2F2),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 11, vertical: 11),
+                      decoration: const BoxDecoration(
+                        color: Color(0xffD9D9D9),
+                        shape: BoxShape.circle,
+                      ),
+                      child: SvgPicture.asset(
+                        SvgPaths.editIcon,
+                        width: 18,
+                        height: 18,
+                        color: AppColors.secondary,
+                      )),
+                  horizontalSpaceSmall,
+                  Expanded(
+                    child: Text(
+                      bookingData.notes != null && bookingData.notes!.isNotEmpty
+                          ? bookingData.notes!
+                          : "Add a note for the Service Executive",
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(fontSize: 18, color: AppColors.secondary),
                     ),
-                    child: SvgPicture.asset(
-                      SvgPaths.editIcon,
-                      width: 18,
-                      height: 18,
-                      color: AppColors.secondary,
-                    )),
-                horizontalSpaceSmall,
-                Expanded(
-                  child: Text(
-                    bookingData.notes != null && bookingData.notes!.isNotEmpty
-                        ? bookingData.notes!
-                        : "Add a note for the Service Executive",
-                    style: appTextTheme.titleSmall
-                        ?.copyWith(fontSize: 18, color: AppColors.secondary),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        verticalSpaceMedium,
+          verticalSpaceMedium,
+        ],
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -673,7 +681,8 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
     final isLoading = ref.watch(isLoadingBookingProvider);
     return Column(
       children: [
-        if (widget.isFromPackage == false) ...[
+        // Only show booking details for non-package bookings
+        if (widget.isFromPackage == false && !widget.isPackageServiceBooking) ...[
           TaskInfoCard(
               iconPath: SvgPaths.person,
               title: "Booking for",
@@ -793,13 +802,23 @@ class _PaymentRowState extends State<PaymentRow> {
     super.initState();
     // Initialize with passed values
     _useWallet = widget.useWallet;
-    _selectedPaymentMethod = widget.payNow ? "Pay online" : "Pay on arrival";
+    // For package bookings, always default to "Pay online"
+    if (widget.isPackageServiceBooking) {
+      _selectedPaymentMethod = "Pay online";
+    } else {
+      _selectedPaymentMethod = widget.payNow ? "Pay online" : "Pay on arrival";
+    }
   }
 
   void _updatePaymentOptions(bool payNow, bool useWallet) {
     setState(() {
       _useWallet = useWallet;
-      _selectedPaymentMethod = payNow ? "Pay online" : "Pay on arrival";
+      // For package bookings, always use "Pay online"
+      if (widget.isPackageServiceBooking) {
+        _selectedPaymentMethod = "Pay online";
+      } else {
+        _selectedPaymentMethod = payNow ? "Pay online" : "Pay on arrival";
+      }
     });
     // Call the callback to update parent
     widget.onPaymentOptionsChanged?.call(payNow, useWallet);
@@ -830,12 +849,15 @@ class _PaymentRowState extends State<PaymentRow> {
                         title: "Pay online",
                         isSelected: _selectedPaymentMethod == "Pay online",
                       ),
-                      verticalSpaceRegular,
-                      _buildPaymentOption(
-                        path: SvgPaths.payments,
-                        title: "Pay on arrival",
-                        isSelected: _selectedPaymentMethod == "Pay on arrival",
-                      ),
+                      // Only show "Pay on arrival" for non-package bookings
+                      if (!widget.isPackageServiceBooking) ...[
+                        verticalSpaceRegular,
+                        _buildPaymentOption(
+                          path: SvgPaths.payments,
+                          title: "Pay on arrival",
+                          isSelected: _selectedPaymentMethod == "Pay on arrival",
+                        ),
+                      ],
                       verticalSpaceRegular,
                       Consumer(
                         builder: (context, ref, child) {

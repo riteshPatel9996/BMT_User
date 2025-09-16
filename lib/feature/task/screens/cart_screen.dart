@@ -206,11 +206,11 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                     ? cartItems.first.service
                     : ServiceModel(),
                 categoryId: categoryId,
-                isFromPackage: false,
-                optionId: null,
-                packageId: null,
-                packageBookingId: null,
-                isPackageServiceBooking: false,
+                isFromPackage: isPackageBooking,
+                optionId: cartItems.isNotEmpty ? cartItems.first.questionOptionId : null,
+                packageId: cartItems.isNotEmpty ? cartItems.first.packageId : null,
+                packageBookingId: cartItems.isNotEmpty ? cartItems.first.packageBookingId : null,
+                isPackageServiceBooking: isPackageBooking,
                 userData: userData ?? UserDetailsModel(),
               )
             : isLoading
@@ -374,17 +374,17 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                       // Only show booking confirmation section for non-package bookings
                                       if (!isPackageBooking) ...[
                                         const BookingConfirmationSection(),
-                                        verticalSpaceMedium,
-                                        ServiceAgreementList(
-                                          isDignityPledgeAccepted: _isDignityPledgeAccepted,
-                                          onPledgeAccepted: () {
-                                            setState(() {
-                                              _isDignityPledgeAccepted = true;
-                                            });
-                                          },
-                                        ),
-                                        verticalSpaceRegular,
                                       ],
+                                      verticalSpaceMedium,
+                                      ServiceAgreementList(
+                                        isDignityPledgeAccepted: _isDignityPledgeAccepted,
+                                        onPledgeAccepted: () {
+                                          setState(() {
+                                            _isDignityPledgeAccepted = true;
+                                          });
+                                        },
+                                      ),
+                                      verticalSpaceRegular,
 
                                       const Divider(
                                         color: AppColors.secondary,
@@ -857,7 +857,12 @@ class _BookTaskNewPaymentButtonState extends ConsumerState<BookTaskNewPaymentBut
   void initState() {
     super.initState();
     _useWallet = widget.useWallet;
-    _selectedPaymentMethod = widget.payNow ? "Pay online" : "Pay on arrival";
+    // For package bookings, always default to "Pay online"
+    if (widget.isPackageServiceBooking) {
+      _selectedPaymentMethod = "Pay online";
+    } else {
+      _selectedPaymentMethod = widget.payNow ? "Pay online" : "Pay on arrival";
+    }
   }
 
   @override
@@ -906,12 +911,14 @@ class _BookTaskNewPaymentButtonState extends ConsumerState<BookTaskNewPaymentBut
                         title: "Pay online",
                         isSelected: _selectedPaymentMethod == "Pay online",
                       ),
-                      verticalSpaceRegular,
-                      _buildPaymentOption(
-                        path: SvgPaths.payments,
-                        title: "Pay on arrival",
-                        isSelected: _selectedPaymentMethod == "Pay on arrival",
-                      ),
+                      if (!widget.isPackageServiceBooking) ...[
+                        verticalSpaceRegular,
+                        _buildPaymentOption(
+                          path: SvgPaths.payments,
+                          title: "Pay on arrival",
+                          isSelected: _selectedPaymentMethod == "Pay on arrival",
+                        ),
+                      ],
                       verticalSpaceRegular,
                       Consumer(
                         builder: (context, ref, child) {
@@ -1022,7 +1029,9 @@ class _BookTaskNewPaymentButtonState extends ConsumerState<BookTaskNewPaymentBut
                         valueListenable: widget.isLoadingNotifier,
                         builder: (context, isLoading, _) {
                           final isSlotSelected = widget.bookingData.taskSchedule != null;
-                          final isButtonEnabled = !isLoading && widget.isDignityPledgeAccepted && isSlotSelected;
+                          // For package bookings, don't require slot selection
+                          final isButtonEnabled = !isLoading && widget.isDignityPledgeAccepted && 
+                              (widget.isPackageServiceBooking || isSlotSelected);
                           
                           return ElevatedButton(
                             onPressed: isButtonEnabled ? widget.handleBookTask : null,
