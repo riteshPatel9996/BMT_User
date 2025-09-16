@@ -49,18 +49,21 @@ class _RedeemCouponModalSheetState extends State<RedeemCouponModalSheet> {
       });
     }
 
-    final initialSize = _isKeyboardVisible ? 0.6 : 0.3;
+    final initialSize = _isKeyboardVisible ? 0.60 : 0.3;
 
     if (kIsWeb) {
-      final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+      final isDesktopView =
+          ResponsiveBreakpoints.of(context).largerThan(TABLET);
       if (isDesktopView) {
         return CommonWebModalSheet(
+          paddding: 0,
           child: SizedBox(
             width: MediaQuery.of(context).size.width * 0.35,
-            height: MediaQuery.of(context).size.height * 0.35,
-            child: RedeemCouponContent(
-              scrollController: ScrollController(),
-              isKeyboardVisible: _isKeyboardVisible,
+            child: IntrinsicHeight(
+              child: RedeemCouponContent(
+                scrollController: ScrollController(),
+                isKeyboardVisible: _isKeyboardVisible,
+              ),
             ),
           ),
         );
@@ -73,9 +76,9 @@ class _RedeemCouponModalSheetState extends State<RedeemCouponModalSheet> {
       resizeToAvoidBottomInset: true,
       body: DraggableScrollableSheet(
         initialChildSize: initialSize,
-        minChildSize: 0.2,
-        maxChildSize: 0.7,
-        snapSizes: const [0.2, 0.3, 0.5, 0.7],
+        minChildSize: 0.60,
+        maxChildSize: 0.61,
+        snapSizes: const [0.61],
         snap: true,
         builder: (context, scrollController) {
           return Stack(
@@ -129,7 +132,8 @@ class RedeemCouponContent extends ConsumerStatefulWidget {
   final bool isKeyboardVisible;
 
   @override
-  ConsumerState<RedeemCouponContent> createState() => _RedeemCouponContentState();
+  ConsumerState<RedeemCouponContent> createState() =>
+      _RedeemCouponContentState();
 }
 
 class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
@@ -162,24 +166,27 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
     _isLoadingNotifier.value = true;
 
     try {
-      final result = await ref.read(profileRepositoryProvider).redeemGiftVoucher(
-        code: couponCode,
-      );
+      final result =
+          await ref.read(profileRepositoryProvider).redeemGiftVoucher(
+                code: couponCode,
+              );
 
       result.fold(
         (failure) {
           if (mounted) {
             setState(() {
-              _errorMessage = failure.message ?? 'Oops! This code doesn\'t seem to be valid. Please try again';
+              _errorMessage = failure.message ??
+                  'Oops! This code doesn\'t seem to be valid. Please try again';
             });
           }
         },
         (success) {
           if (mounted) {
             // Extract data from success response
-            final couponCode = success['code']?.toString() ?? _couponController.text.trim();
+            final couponCode =
+                success['code']?.toString() ?? _couponController.text.trim();
             final amount = (success['amount'] ?? 0).toDouble();
-            
+
             // Close the current modal
             ref.invalidate(walletBalanceProvider);
             Navigator.pop(context);
@@ -191,7 +198,8 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'Oops! This code doesn\'t seem to be valid. Please try again';
+          _errorMessage =
+              'Oops! This code doesn\'t seem to be valid. Please try again';
         });
       }
     } finally {
@@ -199,10 +207,11 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
     }
   }
 
-  void _showSuccessModal(BuildContext context, String couponCode, double amount) {
+  void _showSuccessModal(
+      BuildContext context, String couponCode, double amount) {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
+      isScrollControlled: false,
       backgroundColor: Colors.transparent,
       builder: (context) => CouponSuccessSheet(
         couponCode: couponCode,
@@ -219,6 +228,8 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
+          bottomRight: kIsWeb ? Radius.circular(20) : Radius.circular(0),
+          bottomLeft: kIsWeb ? Radius.circular(20) : Radius.circular(0),
         ),
       ),
       child: SingleChildScrollView(
@@ -234,16 +245,27 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Redeem coupon code',
-                style: appTextTheme.titleMedium,
+              Row(
+                children: [
+                  SvgPicture.asset(SvgPaths.discountPercentageIcon),
+                  horizontalSpaceSmall,
+                  Text(
+                    'Apply coupon code',
+                    style: appTextTheme.titleMedium,
+                  ),
+                ],
               ),
               verticalSpaceMedium,
               TextField(
                 controller: _couponController,
                 decoration: InputDecoration(
                   hintText: 'Enter coupon code',
-                  hintStyle: appTextTheme.titleSmall?.copyWith(color: AppColors.thirdColor),
+                  hintStyle: kIsWeb
+                      ? appTextTheme.displayMedium?.copyWith(
+                          fontSize: 18,
+                        )
+                      : appTextTheme.titleSmall
+                          ?.copyWith(color: AppColors.thirdColor),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
@@ -285,7 +307,11 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
                             )
                           : Text(
                               "Apply",
-                              style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+                              style: appTextTheme.bodyMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: kIsWeb
+                                      ? FontWeight.w400
+                                      : FontWeight.w500),
                             ),
                     );
                   },
@@ -302,7 +328,7 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
 class CouponSuccessSheet extends StatefulWidget {
   final String couponCode;
   final double amount;
-  
+
   const CouponSuccessSheet({
     super.key,
     required this.couponCode,
@@ -344,26 +370,25 @@ class _CouponSuccessSheetState extends State<CouponSuccessSheet> {
       });
     }
 
-    final initialSize = _isKeyboardVisible ? 0.6 : 0.3;
+    final initialSize = _isKeyboardVisible ? 0.6 : 0.56;
 
     if (kIsWeb) {
-      final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+      final isDesktopView =
+          ResponsiveBreakpoints.of(context).largerThan(TABLET);
       if (isDesktopView) {
         return CommonWebModalSheet(
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width * 0.35,
-            height: MediaQuery.of(context).size.height * 0.35,
-            child: CouponSuccessContent(
-              scrollController: ScrollController(),
-              couponCode: widget.couponCode,
-              amount: widget.amount,
-              isKeyboardVisible: _isKeyboardVisible,
+          child: IntrinsicHeight(
+            child: IntrinsicWidth(
+              child: CouponSuccessContent(
+                couponCode: widget.couponCode,
+                amount: widget.amount,
+                isKeyboardVisible: _isKeyboardVisible,
+              ),
             ),
           ),
         );
       }
       return CouponSuccessContent(
-        scrollController: ScrollController(),
         couponCode: widget.couponCode,
         amount: widget.amount,
       );
@@ -372,64 +397,52 @@ class _CouponSuccessSheetState extends State<CouponSuccessSheet> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: true,
-      body: DraggableScrollableSheet(
-        initialChildSize: initialSize,
-        minChildSize: 0.2,
-        maxChildSize: 0.7,
-        snapSizes: const [0.2, 0.3, 0.5, 0.7],
-        snap: true,
-        builder: (context, scrollController) {
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                top: -28,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 12),
-                    width: 48,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: AppColors.thirdColor,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
+      body: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: -28,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                width: 48,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: AppColors.thirdColor,
+                  borderRadius: BorderRadius.circular(24),
                 ),
               ),
-              Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                  ),
-                ),
-                child: CouponSuccessContent(
-                  scrollController: scrollController,
-                  couponCode: widget.couponCode,
-                  amount: widget.amount,
-                  isKeyboardVisible: _isKeyboardVisible,
-                ),
+            ),
+          ),
+          Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
               ),
-            ],
-          );
-        },
+            ),
+            child: CouponSuccessContent(
+              couponCode: widget.couponCode,
+              amount: widget.amount,
+              isKeyboardVisible: _isKeyboardVisible,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class CouponSuccessContent extends StatelessWidget {
-  final ScrollController scrollController;
   final String couponCode;
   final double amount;
   final bool isKeyboardVisible;
 
   const CouponSuccessContent({
     super.key,
-    required this.scrollController,
     required this.couponCode,
     required this.amount,
     this.isKeyboardVisible = false,
@@ -437,56 +450,136 @@ class CouponSuccessContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      controller: scrollController,
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 24,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SvgPicture.asset(SvgPaths.couponWallet),
-            verticalSpaceMedium,
-            Text(
-              'Ka-ching! You just got richer',
-              style: appTextTheme.titleMedium?.copyWith(color: Color(0xffFF9800)),
-            ),
-            verticalSpaceSmall,
-            Text(
-              "'$couponCode' has been applied successfully!",
-              style: appTextTheme.headlineSmall?.copyWith(color: const Color(0xff6A6A6A)),
-            ),
-            verticalSpaceSmall,
-            Text(
-              "₹${amount.toInt()} added to your wallet",
-              style: appTextTheme.titleMedium?.copyWith(color: const Color(0xff6A6A6A)),
-            ),
-            verticalSpaceMedium,
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+    return Padding(
+      padding: EdgeInsets.only(
+        left: kIsWeb ? 0 : 24,
+        right: kIsWeb ? 0 : 24,
+        top: kIsWeb ? 0 : 24,
+        bottom: kIsWeb ? 0 : MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: kIsWeb
+          ? CoupanSuccessWebContent(
+              couponCode: couponCode,
+              amount: amount,
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SvgPicture.asset(SvgPaths.moneyWalletIcon),
+                CouponSuccessBody(
+                  couponCode: couponCode,
+                  amount: amount,
+                ),
+                verticalSpaceRegular,
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      "Proceed",
+                      style: appTextTheme.bodyMedium
+                          ?.copyWith(color: Colors.white),
+                    ),
                   ),
                 ),
-                child: Text(
-                  "Proceed",
-                  style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-                ),
-              ),
+              ],
+            ),
+    );
+  }
+}
+
+class CoupanSuccessWebContent extends StatelessWidget {
+  const CoupanSuccessWebContent({
+    super.key,
+    required this.couponCode,
+    required this.amount,
+  });
+  final String couponCode;
+  final double amount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Row(
+          children: [
+            SvgPicture.asset(SvgPaths.moneyWalletIcon),
+            horizontalSpaceMedium,
+            CouponSuccessBody(
+              couponCode: couponCode,
+              amount: amount,
             ),
           ],
         ),
-      ),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: Text(
+              "Proceed",
+              style: appTextTheme.bodyMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: kIsWeb ? FontWeight.w400 : FontWeight.w500,
+                  fontSize: kIsWeb ? 24 : 18),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class CouponSuccessBody extends StatelessWidget {
+  const CouponSuccessBody({
+    super.key,
+    required this.couponCode,
+    required this.amount,
+  });
+  final String couponCode;
+  final double amount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment:
+          kIsWeb ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      children: [
+        verticalSpaceMediumLarge,
+        Text(
+          'Ka-ching! You just got richer',
+          style:
+              appTextTheme.titleMedium?.copyWith(color: AppColors.orangeColor),
+        ),
+        kIsWeb ? verticalSpaceLessThanRegular : verticalSpaceSmall,
+        Text(
+          "'$couponCode' has been applied successfully!",
+          style:
+              appTextTheme.headlineSmall?.copyWith(color: AppColors.secondary),
+        ),
+        kIsWeb ? verticalSpaceSmall : verticalSpaceSmall,
+        Text(
+          "₹${amount.toInt()} added to your wallet",
+          style: appTextTheme.titleMedium?.copyWith(color: AppColors.secondary),
+        ),
+        kIsWeb ? verticalSpaceMedium : SizedBox(),
+      ],
     );
   }
 }

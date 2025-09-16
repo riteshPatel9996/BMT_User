@@ -185,7 +185,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
       bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
     final cartItems = ref.watch(cartProvider);
-    
+
     return Column(
       children: [
         Container(
@@ -503,11 +503,10 @@ class CouponWidgetWeb extends ConsumerWidget {
           context: context,
           builder: (context) => CommonWebModalSheet(
             paddding: 0,
-            child: IntrinsicWidth(
-              child: IntrinsicHeight(
-                child: const CouponModalSheet(),
-              ),
-            ),
+            child: SizedBox(
+                height: MediaQuery.of(context).size.height * 0.60,
+                width: MediaQuery.of(context).size.width * 0.40,
+                child: const CouponModalSheet()),
           ),
         );
       },
@@ -928,7 +927,7 @@ class _PaymentRowState extends State<PaymentRow> {
                             _isPaymentOptionsExpanded
                                 ? Icons.keyboard_arrow_up
                                 : Icons.keyboard_arrow_down,
-                             color: Colors.black,
+                            color: Colors.black,
                             size: 20,
                           ),
                         ],

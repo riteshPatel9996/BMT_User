@@ -196,9 +196,9 @@ class _SearchBarHomeState extends ConsumerState<SearchBarHome> {
             ],
           ),
           child: searchResultsAsync.when(
-            loading: () => const _SearchLoadingWidget(),
-            error: (error, _) => _SearchErrorWidget(error: error.toString()),
-            data: (searchResults) => _SearchResultsList(
+            loading: () => const SearchLoadingWidget(),
+            error: (error, _) => SearchErrorWidget(error: error.toString()),
+            data: (searchResults) => SearchResultsList(
               searchResults: searchResults,
               searchQuery: _searchController.text,
               onSearchComplete: _onSearchComplete,
@@ -210,8 +210,8 @@ class _SearchBarHomeState extends ConsumerState<SearchBarHome> {
   }
 }
 
-class _SearchLoadingWidget extends StatelessWidget {
-  const _SearchLoadingWidget();
+class SearchLoadingWidget extends StatelessWidget {
+  const SearchLoadingWidget();
 
   @override
   Widget build(BuildContext context) {
@@ -228,10 +228,10 @@ class _SearchLoadingWidget extends StatelessWidget {
   }
 }
 
-class _SearchErrorWidget extends StatelessWidget {
+class SearchErrorWidget extends StatelessWidget {
   final String error;
 
-  const _SearchErrorWidget({required this.error});
+  const SearchErrorWidget({required this.error});
 
   @override
   Widget build(BuildContext context) {
@@ -303,12 +303,12 @@ class _RequestServiceWidget extends StatelessWidget {
   }
 }
 
-class _SearchResultsList extends ConsumerWidget {
+class SearchResultsList extends ConsumerWidget {
   final List<Map<String, dynamic>> searchResults;
   final String searchQuery;
   final VoidCallback onSearchComplete;
 
-  const _SearchResultsList({
+  const SearchResultsList({
     required this.searchResults,
     required this.searchQuery,
     required this.onSearchComplete,
@@ -357,7 +357,7 @@ class _SearchResultsList extends ConsumerWidget {
                     },
                   );
                 } else {
-                  return _SearchResultItem(
+                  return SearchResultItem(
                     result: result,
                     onSearchComplete: onSearchComplete,
                     searchQuery: searchQuery,
@@ -433,12 +433,12 @@ class GradientCategoryButton extends StatelessWidget {
   }
 }
 
-class _SearchResultItem extends ConsumerWidget {
+class SearchResultItem extends ConsumerWidget {
   final Map<String, dynamic> result;
   final VoidCallback onSearchComplete;
   final String searchQuery;
 
-  const _SearchResultItem({
+  const SearchResultItem({
     required this.result,
     required this.onSearchComplete,
     required this.searchQuery,
@@ -462,7 +462,7 @@ class _SearchResultItem extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    return _SearchResultTile(
+    return SearchResultTile(
       name: name,
       categoryName: categoryName,
       onTap: () {
@@ -480,13 +480,13 @@ class _SearchResultItem extends ConsumerWidget {
   }
 }
 
-class _SearchResultTile extends StatefulWidget {
+class SearchResultTile extends StatefulWidget {
   final String name;
   final String categoryName;
   final VoidCallback onTap;
   final String searchQuery;
 
-  const _SearchResultTile({
+  const SearchResultTile({
     required this.name,
     required this.categoryName,
     required this.onTap,
@@ -494,10 +494,10 @@ class _SearchResultTile extends StatefulWidget {
   });
 
   @override
-  State<_SearchResultTile> createState() => _SearchResultTileState();
+  State<SearchResultTile> createState() => _SearchResultTileState();
 }
 
-class _SearchResultTileState extends State<_SearchResultTile> {
+class _SearchResultTileState extends State<SearchResultTile> {
   bool isHovered = false;
 
   @override
