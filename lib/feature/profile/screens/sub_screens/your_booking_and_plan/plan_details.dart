@@ -79,18 +79,51 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   child:
                   packageDetailsAsync.when(
-                    data: (packageData) {
-                      // Extract the package_booking data from the response
-                      final packageBookingData = packageData['package_booking'] as Map<String, dynamic>?;
+                    data: (packageDetails) {
                       
-                      if (packageBookingData == null) {
+                      if (packageDetails.packageBooking == null) {
                         return const Center(
                           child: Text('No package booking details found.'),
                         );
                       }
                       
-                      // Create a UserPackage object from the API response
-                      final userPackage = UserPackage.fromJson(packageBookingData);
+                      // Create a UserPackage object from the parsed data
+                      final userPackage = UserPackage(
+                        id: packageDetails.packageBooking?.id,
+                        createdAt: packageDetails.packageBooking?.createdAt,
+                        updatedAt: packageDetails.packageBooking?.updatedAt,
+                        userId: packageDetails.packageBooking?.userId,
+                        packageId: packageDetails.packageBooking?.packageId,
+                        primaryTotal: packageDetails.packageBooking?.primaryTotal,
+                        primaryUsed: packageDetails.packageBooking?.primaryUsed,
+                        primaryUnit: packageDetails.packageBooking?.primaryUnit,
+                        secondaryTotal: packageDetails.packageBooking?.secondaryTotal,
+                        secondaryUsed: packageDetails.packageBooking?.secondaryUsed,
+                        secondaryUnit: packageDetails.packageBooking?.secondaryUnit,
+                        isActive: packageDetails.packageBooking?.isActive,
+                        selectedServiceOptionId: packageDetails.packageBooking?.selectedServiceOptionId,
+                        razorpayOrderId: packageDetails.packageBooking?.razorpayOrderId,
+                        razorpayPaymentId: packageDetails.packageBooking?.razorpayPaymentId,
+                        status: packageDetails.packageBooking?.status,
+                        intendedWalletDeduction: packageDetails.packageBooking?.intendedWalletDeduction,
+                        categoryId: packageDetails.packageBooking?.categoryId,
+                        planId: packageDetails.packageBooking?.planId,
+                        expiryAt: packageDetails.expiryOn,
+                        pricingBreakdown: packageDetails.pricingBreakdown,
+                        package: packageDetails.package != null ? Package(
+                          id: packageDetails.package?.id,
+                          name: packageDetails.package?.name,
+                          description: packageDetails.package?.description,
+                          packageType: packageDetails.package?.packageType,
+                          servingCategories: packageDetails.package?.servingCategories?.map((cat) => 
+                            ServingCategory(
+                              id: cat.id,
+                              name: cat.name,
+                              description: cat.description,
+                            )
+                          ).toList(),
+                        ) : null,
+                      );
                       final expiryDate = userPackage.expiryAt;
                       final isExpired = expiryDate != null && expiryDate.isBefore(DateTime.now());
                       final isCompleted = (userPackage.primaryTotal == userPackage.primaryUsed) ||
@@ -280,11 +313,45 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
               ),
             ),
             packageDetailsAsync.when(
-              data: (packageData) {
-                final packageBookingData = packageData['package_booking'] as Map<String, dynamic>?;
-                if (packageBookingData == null) return const SizedBox.shrink();
+              data: (packageDetails) {
+                if (packageDetails.packageBooking == null) return const SizedBox.shrink();
                 
-                final userPackage = UserPackage.fromJson(packageBookingData);
+                final userPackage = UserPackage(
+                  id: packageDetails.packageBooking?.id,
+                  createdAt: packageDetails.packageBooking?.createdAt,
+                  updatedAt: packageDetails.packageBooking?.updatedAt,
+                  userId: packageDetails.packageBooking?.userId,
+                  packageId: packageDetails.packageBooking?.packageId,
+                  primaryTotal: packageDetails.packageBooking?.primaryTotal,
+                  primaryUsed: packageDetails.packageBooking?.primaryUsed,
+                  primaryUnit: packageDetails.packageBooking?.primaryUnit,
+                  secondaryTotal: packageDetails.packageBooking?.secondaryTotal,
+                  secondaryUsed: packageDetails.packageBooking?.secondaryUsed,
+                  secondaryUnit: packageDetails.packageBooking?.secondaryUnit,
+                  isActive: packageDetails.packageBooking?.isActive,
+                  selectedServiceOptionId: packageDetails.packageBooking?.selectedServiceOptionId,
+                  razorpayOrderId: packageDetails.packageBooking?.razorpayOrderId,
+                  razorpayPaymentId: packageDetails.packageBooking?.razorpayPaymentId,
+                  status: packageDetails.packageBooking?.status,
+                  intendedWalletDeduction: packageDetails.packageBooking?.intendedWalletDeduction,
+                  categoryId: packageDetails.packageBooking?.categoryId,
+                  planId: packageDetails.packageBooking?.planId,
+                  expiryAt: packageDetails.expiryOn,
+                  pricingBreakdown: packageDetails.pricingBreakdown,
+                  package: packageDetails.package != null ? Package(
+                    id: packageDetails.package?.id,
+                    name: packageDetails.package?.name,
+                    description: packageDetails.package?.description,
+                    packageType: packageDetails.package?.packageType,
+                    servingCategories: packageDetails.package?.servingCategories?.map((cat) => 
+                      ServingCategory(
+                        id: cat.id,
+                        name: cat.name,
+                        description: cat.description,
+                      )
+                    ).toList(),
+                  ) : null,
+                );
                 final isExpired = userPackage.expiryAt != null && 
                                 userPackage.expiryAt!.isBefore(DateTime.now());
                 final isCompleted = (userPackage.primaryTotal == userPackage.primaryUsed) ||
