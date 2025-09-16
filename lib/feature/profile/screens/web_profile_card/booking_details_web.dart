@@ -26,6 +26,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../home/widgets/top_nav_bar_web.dart';
 import '../../model/booking_detail_model.dart';
+import '../../widgets/cancelation_widgets_sheet/cancelation_sheet.dart';
 import '../../widgets/contact_details_widget.dart';
 
 class BookingDetailsWeb extends ConsumerWidget {

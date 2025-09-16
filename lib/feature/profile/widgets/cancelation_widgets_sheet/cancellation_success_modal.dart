@@ -59,19 +59,23 @@ class _CancellationSuccessModalState extends State<CancellationSuccessModal> {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
 
-    double initialSize = keyboardHeight > 0 ? 0.75 : 0.6;
+    double initialSize = keyboardHeight > 0 ? 0.75 : 0.7;
     double maxSize = keyboardHeight > 0 ? 0.85 : 0.94;
-    double minSize = keyboardHeight > 0 ? 0.6 : 0.4;
+    double minSize = keyboardHeight > 0 ? 0.7 : 0.4;
 
     if (isDesktopView) {
       return CommonWebModalSheet(
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width * 0.4,
-          height: MediaQuery.of(context).size.height * 0.6,
-          child: CancellationSuccessContent(
-            scrollController: ScrollController(),
-            dragController: _dragController,
-            response: widget.response,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.4,
+            maxHeight: MediaQuery.of(context).size.height * 0.6,
+          ),
+          child: SingleChildScrollView(
+            child: CancellationSuccessContent(
+              scrollController: ScrollController(),
+              dragController: _dragController,
+              response: widget.response,
+            ),
           ),
         ),
       );
@@ -91,7 +95,7 @@ class _CancellationSuccessModalState extends State<CancellationSuccessModal> {
           snap: true,
           snapSizes: keyboardHeight > 0
               ? [minSize, initialSize, maxSize]
-              : [0.4, 0.6, 0.94],
+              : [0.4, 0.7, 0.94],
           builder: (context, scrollController) {
             return Stack(
               clipBehavior: Clip.none,
@@ -140,8 +144,10 @@ class CancellationSuccessContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
     return Container(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 24, bottom: 8),
+      padding: isDesktopView ? null :const EdgeInsets.only(left: 16, right: 16, top: 24, bottom: 8),
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.only(
             topLeft: Radius.circular(16), topRight: Radius.circular(16)),
@@ -171,7 +177,7 @@ class CancellationSuccessContent extends StatelessWidget {
           if (response.refundDetails != null)
             _buildRefundDetails(response.refundDetails!),
           
-          const Spacer(),
+          verticalSpaceMedium,
           
           // Close Button
           _buildCloseButton(context),
@@ -244,7 +250,7 @@ class CancellationSuccessContent extends StatelessWidget {
         children: [
           Text(
             service.serviceName,
-            style: appTextTheme.bodyMedium,
+            style: appTextTheme.bodyMedium?.copyWith(color: AppColors.secondary),
           ),
           verticalSpaceTiny,
           Row(
@@ -334,13 +340,23 @@ class CancellationSuccessContent extends StatelessWidget {
   }
 
   Widget _buildCloseButton(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.white,
+          side: const BorderSide(color: Colors.red),
+          padding:  EdgeInsets.symmetric(vertical:isDesktopView ? 18 : 14 ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
         onPressed: () => Navigator.of(context).pop(),
         child: Text(
           'Close',
-          style: appTextTheme.bodyMedium,
+          style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
         ),
       ),
     );

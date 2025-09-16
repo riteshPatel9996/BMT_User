@@ -220,7 +220,7 @@ class ServiceDetail {
   String toRawJson() => json.encode(toJson());
 
   factory ServiceDetail.fromJson(Map<String, dynamic> json) => ServiceDetail(
-    id: json["id"],
+    id: (json["id"] as num?)?.toInt(),
     name: json["name"],
     avgDuration: (json["avg_duration"] as num?)?.toDouble(),
   );
@@ -260,9 +260,9 @@ class CategoryDetail {
   String toRawJson() => json.encode(toJson());
 
   factory CategoryDetail.fromJson(Map<String, dynamic> json) => CategoryDetail(
-    id: json["id"],
+    id: (json["id"] as num?)?.toInt(),
     name: json["name"],
-    serviceId: json["service_id"],
+    serviceId: (json["service_id"] as num?)?.toInt(),
   );
 
   Map<String, dynamic> toJson() => {
