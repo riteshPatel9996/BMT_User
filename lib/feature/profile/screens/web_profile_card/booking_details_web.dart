@@ -712,8 +712,8 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
             icon: SvgPicture.asset(SvgPaths.person,
                 height: 24, width: 24, color: AppColors.thirdColor),
             title: "Contact details",
-            content:
-                "${widget.bookingDetails.name ?? 'N/A'}  |  ${widget.bookingDetails.phone ?? ''}",
+            content: Text(
+                "${widget.bookingDetails.name ?? 'N/A'}  |  ${widget.bookingDetails.phone ?? ''}"),
           ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -722,8 +722,8 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
             icon: SvgPicture.asset(SvgPaths.locationOnn2,
                 height: 24, width: 24, color: AppColors.thirdColor),
             title: "Address",
-            content:
-                "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
+            content: Text(
+                "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}"),
           ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -733,11 +733,11 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                   icon: SvgPicture.asset(SvgPaths.calenderClock,
                       height: 24, width: 24, color: AppColors.thirdColor),
                   title: "Task scheduled for",
-                  content: AppUtils.formatScheduleDateTime(
+                  content: Text(AppUtils.formatScheduleDateTime(
                       widget.bookingDetails.scheduleSlot != null
                           ? DateTime.parse(widget.bookingDetails.scheduleSlot!)
                               .toLocal()
-                          : DateTime.now()),
+                          : DateTime.now())),
                   editOntap: ((!_isBookingCancelled(
                               widget.bookingDetails.status) &&
                           !_isBookingCompleted(widget.bookingDetails.status)) &&
@@ -755,8 +755,8 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                   icon: SvgPicture.asset(SvgPaths.locationOnn2,
                       height: 24, width: 24, color: AppColors.thirdColor),
                   title: "Address",
-                  content:
-                      "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
+                  content: Text(
+                      "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}"),
                 ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -771,8 +771,8 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
               title: "Note for the task man",
               content: widget.bookingDetails.note != null &&
                       widget.bookingDetails.note!.isNotEmpty
-                  ? widget.bookingDetails.note!
-                  : "",
+                  ? Text(widget.bookingDetails.note!)
+                  : const SizedBox.shrink(),
               editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
                       !_isBookingCompleted(widget.bookingDetails.status)) &&
                   widget.isComeFromBookingDetailConfirmation == false),
@@ -825,7 +825,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
   Widget _buildInfoRow({
     required Widget icon,
     required String title,
-    required String content,
+    required Widget content,
     Widget? action,
     bool? editOntap,
     bool addNote = false,
@@ -855,12 +855,18 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                content,
-                style:
-                    appTextTheme.bodySmall?.copyWith(color: Color(0xff6A6A6A)),
-              ),
+              content is String
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 4),
+                        Text(
+                          content as String,
+                          style: appTextTheme.bodySmall?.copyWith(color: Color(0xff6A6A6A)),
+                        ),
+                      ],
+                    )
+                  : content,
               if (editOntap == true) ...[
                 verticalSpaceSmall,
                 InkWell(
@@ -869,7 +875,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                     children: [
                       Text(
                         addNote
-                            ? (content == "N/A" ? "Add note" : "Edit note")
+                            ? (content is String && (content as String) == "N/A" ? "Add note" : "Edit note")
                             : "Reschedule task",
                         style: appTextTheme.titleSmall?.copyWith(
                           color: AppColors.primary,

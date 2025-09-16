@@ -6,7 +6,6 @@ import '../../../../../core/utility/app_utiles.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../feature/user/model/address_model.dart';
 import '../../model/booking_detail_model.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 class BookingInformationCard extends ConsumerWidget {
   final BookingDetailsModel data;
@@ -30,7 +29,7 @@ class BookingInformationCard extends ConsumerWidget {
           context,
           Icons.person_outline_outlined,
           "Contact details",
-          "${data.name} | ${data.phone}",
+          Text("${data.name} | ${data.phone}"),
         ),
         verticalSpaceSmall,
         const Divider(),
@@ -39,7 +38,7 @@ class BookingInformationCard extends ConsumerWidget {
           context,
           Icons.location_on_outlined,
           "Address",
-          _formatAddress(),
+          Text(_formatAddress()),
         ),
         verticalSpaceSmall,
         const Divider(),
@@ -48,7 +47,7 @@ class BookingInformationCard extends ConsumerWidget {
           context,
           Icons.calendar_today_outlined,
           "Task scheduled for",
-          _formatScheduleDateTime(),
+          Text(_formatScheduleDateTime()),
           editOntap: !_isBookingCancelled(data.status) &&
               !_isBookingCompleted(data.status),
           addNote: false,
@@ -64,7 +63,7 @@ class BookingInformationCard extends ConsumerWidget {
           context,
           Icons.edit_outlined,
           "Note for the task man",
-          data.note ?? "",
+          _buildNoteContent(),
           editOntap: !_isBookingCancelled(data.status) &&
               !_isBookingCompleted(data.status),
           addNote: true,
@@ -77,11 +76,19 @@ class BookingInformationCard extends ConsumerWidget {
     );
   }
 
+  Widget _buildNoteContent() {
+    if (data.note != null && data.note!.isNotEmpty) {
+      return Text(data.note!);
+    } else {
+      return const SizedBox.shrink();
+    }
+  }
+
   Widget _buildInfoCard(
     BuildContext context,
     IconData icon,
     String title,
-    String body, {
+    Widget body, {
     bool? editOntap,
     bool addNote = false,
     VoidCallback? onTap,
@@ -104,11 +111,13 @@ class BookingInformationCard extends ConsumerWidget {
                     ?.copyWith(color: Colors.black, fontSize: 14),
               ),
               verticalSpaceSmall,
-              Text(
-                body.isEmpty ? "N/A" : body,
-                style: appTextTheme.headlineSmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 16),
-              ),
+              body is String
+                  ? Text(
+                      (body as String).isEmpty ? "N/A" : body as String,
+                      style: appTextTheme.headlineSmall
+                          ?.copyWith(color: AppColors.secondary, fontSize: 16),
+                    )
+                  : body,
               if (editOntap == true) ...[
                 verticalSpaceSmall,
                 InkWell(
