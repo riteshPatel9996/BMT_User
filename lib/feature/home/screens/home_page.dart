@@ -340,38 +340,38 @@ class _HomePageState extends ConsumerState<HomePage> {
                               screenWidth: MediaQuery.of(context).size.width,
                               isMobile: isMobile),
                           verticalSpaceLarge,
-                          // SizedBox(
-                          //   height: 309,
-                          //   child: _videosInitialized
-                          //       ? ListView.separated(
-                          //           scrollDirection: Axis.horizontal,
-                          //           itemBuilder: (context, index) {
-                          //             return Padding(
-                          //               padding: EdgeInsets.only(
-                          //                   left: index == 0 ? 16 : 0,
-                          //                   right: index == 9 ? 16 : 0),
-                          //               child: RunningVideoCardWithRating(
-                          //                 screenWidth:
-                          //                     MediaQuery.of(context).size.width,
-                          //                 chewieController:
-                          //                     _videoManager.testimonialChewieController!,
-                          //                 isMuted: true,
-                          //                 isMobile: isMobile,
-                          //               ),
-                          //             );
-                          //           },
-                          //           itemCount: 10,
-                          //           separatorBuilder:
-                          //               (BuildContext context, int index) {
-                          //             return horizontalSpaceSmall;
-                          //           },
-                          //         )
-                          //       : const Center(
-                          //           child: CircularProgressIndicator(
-                          //             color: Colors.grey,
-                          //           ),
-                          //         ),
-                          // ),
+                          SizedBox(
+                            height: 309,
+                            child: _videosInitialized
+                                ? ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    itemBuilder: (context, index) {
+                                      return Padding(
+                                        padding: EdgeInsets.only(
+                                            left: index == 0 ? 16 : 0,
+                                            right: index == 9 ? 16 : 0),
+                                        child: RunningVideoCardWithRating(
+                                          screenWidth:
+                                              MediaQuery.of(context).size.width,
+                                          chewieController:
+                                              _videoManager.testimonialChewieController!,
+                                          isMuted: true,
+                                          isMobile: isMobile,
+                                        ),
+                                      );
+                                    },
+                                    itemCount: 10,
+                                    separatorBuilder:
+                                        (BuildContext context, int index) {
+                                      return horizontalSpaceSmall;
+                                    },
+                                  )
+                                : const Center(
+                                    child: CircularProgressIndicator(
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                          ),
                           verticalSpaceLarge,
                           const TodayDiscountedServices(),
                           verticalSpaceLarge,

@@ -5,6 +5,7 @@ class ServiceModel {
   String? packageSubtype;
   String? name;
   String? description;
+  String? imageUrl;
   num? price;
   num? startingPrice;
   String? discountType;
@@ -27,6 +28,7 @@ class ServiceModel {
     this.packageSubtype,
     this.name,
     this.description,
+    this.imageUrl,
     this.price,
     this.startingPrice,
     this.discountType,
@@ -51,6 +53,7 @@ class ServiceModel {
       packageSubtype: json['sub_type'],
       name: json['name'],
       description: json['description'],
+      imageUrl: json['image_url'],
       price: json['price'],
       startingPrice: json['starting_price'],
       discountType: json['discount_type'],
@@ -80,6 +83,7 @@ class ServiceModel {
       'sub_type': packageSubtype,
       'name': name,
       'description': description,
+      'image_url': imageUrl,
       'price': price,
       'starting_price': startingPrice,
       'discount_type': discountType,

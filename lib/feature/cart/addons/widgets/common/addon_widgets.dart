@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:super_tooltip/super_tooltip.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
@@ -17,7 +18,8 @@ class AddonWidgetBuilder {
   }) {
     final isSelected = handler.isAddonSelected(addon);
     final membershipType = addon.membershipType;
-    final buttonStyling = handler.getButtonStylingByMembershipType(membershipType);
+    final buttonStyling =
+        handler.getButtonStylingByMembershipType(membershipType);
 
     final addonType = addon.addonType;
     if (addonType == null) {
@@ -50,7 +52,8 @@ class AddonWidgetBuilder {
           addon: addon,
           isSelected: isSelected,
           buttonStyling: buttonStyling,
-          selectedOptionId: handler.addonSelections[addon.id]?['selectedOptionId'],
+          selectedOptionId: handler.addonSelections[addon.id]
+              ?['selectedOptionId'],
           onOptionSelected: (optionName) => handler.handleAddonSelection(
             addon,
             data: {'selectedOptionId': optionName},
@@ -83,7 +86,9 @@ class AddonWidgetBuilder {
           addon: addon,
           isSelected: isSelected,
           buttonStyling: buttonStyling,
-          selectedServiceIds: handler.addonSelections[addon.id]?['selectedServiceIds'] ?? <int>[],
+          selectedServiceIds: handler.addonSelections[addon.id]
+                  ?['selectedServiceIds'] ??
+              <int>[],
           onServicesChanged: (serviceIds) => handler.handleAddonSelection(
             addon,
             data: {'selectedServiceIds': serviceIds},
@@ -154,127 +159,92 @@ class TypeBasedAddonWidget extends StatelessWidget {
         color: Colors.white,
         border: Border.all(width: 1, color: const Color(0xffCACACA)),
       ),
-      child: Column(
-        children: [
-          // Header with name and price
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: isWeb
-                ? Row(
-                    children: [
-                      Expanded(child: _buildHeader()),
-                    ],
-                  )
-                : _buildHeader(),
-          ),
-
-          // Options list
-          if (addon.pricingDetails != null) ...[
-            const Divider(height: 1),
-            ...addon.pricingDetails!
-                .where((detail) => detail.optionName != null)
-                .map((detail) => _buildOption(detail)),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          addon.name ?? "Type Based Addon",
-          style: appTextTheme.titleSmall,
-        ),
-        if (isWeb) ...[
-          verticalSpaceRegular,
-          Row(
-            children: [
-              Text(
-                "₹${addon.price?.toInt() ?? 0}",
-                style: appTextTheme.headlineSmall?.copyWith(
-                  decoration: TextDecoration.lineThrough,
-                  color: AppColors.secondary,
-                  fontSize: 14,
-                ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header with name
+            Text(
+              addon.name ?? "Type Based Addon",
+              style: appTextTheme.titleMedium?.copyWith(
+                color: AppColors.primary,
               ),
-              horizontalSpaceSmall,
-              Text(
-                "₹${addon.preBookingFinalPrice?.toInt() ?? 0}",
-                style: appTextTheme.headlineSmall?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 14,
-                ),
-              ),
+            ),
+            verticalSpaceMedium,
+            if (addon.pricingDetails != null) ...[
+              ...addon.pricingDetails!
+                  .where((detail) => detail.optionName != null)
+                  .map((detail) => _buildOption(detail)),
             ],
-          ),
-        ] else
-          verticalSpaceRegular,
-      ],
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildOption(PricingDetail detail) {
     final isOptionSelected = selectedOptionId == detail.optionName;
-    
+
     return GestureDetector(
       onTap: () => onOptionSelected(detail.optionName!),
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: isWeb ? 8 : 8,
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: isOptionSelected ? const Color(0xff616161) : Colors.white,
+          border: Border.all(width: 1, color: const Color(0xffCACACA)),
         ),
         child: Row(
           children: [
-            isWeb
-                ? Flexible(child: _buildOptionContent(detail))
-                : Expanded(child: _buildOptionContent(detail)),
-            // Custom Radio Button
             Container(
-              width: 20,
-              height: 20,
+              padding: const EdgeInsets.all(2),
+              width: 16,
+              height: 16,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
+                color:
+                    isOptionSelected ? Colors.transparent : Colors.white,
                 border: Border.all(
-                  color: isOptionSelected ? AppColors.primary : Colors.grey[400]!,
+                  color: isOptionSelected
+                      ?  Colors.white
+                      : const Color(0xffCACACA),
                   width: 2,
                 ),
-                color: Colors.white,
               ),
-              child: isOptionSelected
-                  ? Container(
-                      margin: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.primary,
-                      ),
-                    )
-                  : null,
+              child: isOptionSelected ?Container(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                ),
+              ) : null,
+            ),
+
+            horizontalSpaceSmall,
+
+            // Option content
+            Expanded(
+              child: Text(
+                detail.optionName ?? "Option",
+                style: appTextTheme.titleSmall?.copyWith(
+                  color:
+                      isOptionSelected ? Colors.white : AppColors.primary,
+                ),
+              ),
+            ),
+
+            // Price
+            Text(
+              "₹${detail.preBookingFinalPrice?.toInt() ?? 0}",
+              style: appTextTheme.bodySmall?.copyWith(
+                color:
+                    isOptionSelected ? Colors.white : AppColors.primary,
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildOptionContent(PricingDetail detail) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          detail.optionName ?? "Option",
-          style: appTextTheme.bodySmall?.copyWith(color: AppColors.primary),
-        ),
-        verticalSpaceTiny,
-        Text(
-          "₹${detail.preBookingFinalPrice?.toInt() ?? 0}",
-          style: appTextTheme.displaySmall?.copyWith(
-            color: AppColors.primary,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -320,22 +290,23 @@ class OptionBasedAddonWidget extends StatelessWidget {
                           isWeb
                               ? Flexible(child: _buildContent(detail))
                               : Expanded(child: _buildContent(detail)),
-                                              Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 16),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: buttonColor,
-                        gradient: buttonGradient,
-                      ),
-                      child: Text(
-                        "Selected",
-                        style: appTextTheme.headlineSmall?.copyWith(
-                          fontSize: 14,
-                          color: buttonStyling['textColor'] ?? Colors.white,
-                        ),
-                      ),
-                    ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 16),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: buttonColor,
+                              gradient: buttonGradient,
+                            ),
+                            child: Text(
+                              "Selected",
+                              style: appTextTheme.headlineSmall?.copyWith(
+                                fontSize: 14,
+                                color:
+                                    buttonStyling['textColor'] ?? Colors.white,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     )),
@@ -351,7 +322,7 @@ class OptionBasedAddonWidget extends StatelessWidget {
       children: [
         Text(
           addon.name ?? "Option Based Addon",
-          style: appTextTheme.titleSmall,
+          style: appTextTheme.titleMedium,
         ),
         verticalSpaceTiny,
         Row(
@@ -378,7 +349,7 @@ class OptionBasedAddonWidget extends StatelessWidget {
 }
 
 /// Count Based Addon Widget - Increment/decrement counter
-class CountBasedAddonWidget extends StatelessWidget {
+class CountBasedAddonWidget extends StatefulWidget {
   final AddOnModel addon;
   final Map<String, dynamic> buttonStyling;
   final int currentCount;
@@ -395,6 +366,13 @@ class CountBasedAddonWidget extends StatelessWidget {
   });
 
   @override
+  State<CountBasedAddonWidget> createState() => _CountBasedAddonWidgetState();
+}
+
+class _CountBasedAddonWidgetState extends State<CountBasedAddonWidget> {
+  final SuperTooltipController tooltipController = SuperTooltipController();
+
+  @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -405,84 +383,151 @@ class CountBasedAddonWidget extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  addon.name ?? "Count Based Addon",
-                  style: appTextTheme.titleSmall,
-                ),
-                Row(
-                  children: [
-                    Text(
-                      "₹${addon.price?.toInt() ?? 0}",
-                      style: appTextTheme.headlineSmall?.copyWith(
-                        decoration: TextDecoration.lineThrough,
-                        color: AppColors.secondary,
-                        fontSize: 14,
-                      ),
-                    ),
-                    horizontalSpaceSmall,
-                    Text(
-                      "₹${addon.preBookingFinalPrice?.toInt() ?? 0}",
-                      style: appTextTheme.headlineSmall?.copyWith(
-                        color: AppColors.primary,
-                        fontSize: 14,
-                      ),
-                    ),
-                    if (addon.unitLabel != null) ...[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
                       Text(
-                        "/${addon.unitLabel}",
+                        widget.addon.name ?? "Count Based Addon",
+                        style: appTextTheme.titleSmall?.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      horizontalSpaceTiny,
+                      _buildTooltip(tooltipController),
+                    ],
+                  ),
+                  verticalSpaceRegular,
+                  Row(
+                    children: [
+                      Text(
+                        "₹${widget.addon.price?.toInt() ?? 0}",
                         style: appTextTheme.headlineSmall?.copyWith(
+                          decoration: TextDecoration.lineThrough,
                           color: AppColors.secondary,
                           fontSize: 14,
                         ),
                       ),
-                    ]
-                  ],
-                )
-              ],
+                      horizontalSpaceSmall,
+                      Text(
+                        "₹${widget.addon.preBookingFinalPrice?.toInt() ?? 0}",
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          color: AppColors.primary,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            verticalSpaceRegular,
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                InkWell(
-                  onTap: currentCount > 0 ? () => onCountChanged(currentCount - 1) : null,
-                  child: Icon(
-                    Icons.remove,
-                    color: currentCount > 0
-                        ? const Color(0xff6A6A6A)
-                        : const Color(0xffEBEBEB),
+                GestureDetector(
+                  onTap: widget.currentCount > 0
+                      ? () => widget.onCountChanged(widget.currentCount - 1)
+                      : null,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: widget.currentCount > 0
+                          ? const Color(0xffE0E0E0)
+                          : const Color(0xffE0E0E0),
+                    ),
+                    child: Icon(
+                      Icons.remove,
+                      size: 18,
+                      color: widget.currentCount > 0
+                          ? const Color(0xffB0B0B0)
+                          : const Color(0xffB0B0B0),
+                    ),
                   ),
                 ),
                 horizontalSpaceSmall,
                 Text(
-                  "${currentCount.toString()} ${addon.unitLabel ?? ''}",
-                  style: appTextTheme.bodySmall?.copyWith(
-                    color: AppColors.primary,
+                  widget.currentCount.toString(),
+                  style: appTextTheme.labelMedium?.copyWith(
+                    color: AppColors.secondary,
                   ),
                 ),
                 horizontalSpaceSmall,
-                InkWell(
-                  onTap: () => onCountChanged(currentCount + 1),
-                  child: Icon(
-                    Icons.add,
-                    color: currentCount > 0
-                        ? AppColors.primary
-                        : const Color(0xff6A6A6A),
+                GestureDetector(
+                  onTap: () => widget.onCountChanged(widget.currentCount + 1),
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: const Color(0xff606060),
+                    ),
+                    child: const Icon(
+                      Icons.add,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
-            )
+            ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildTooltip(SuperTooltipController tooltipController) {
+    return GestureDetector(
+      onTap: () async {
+        await tooltipController.showTooltip();
+      },
+      child: SuperTooltip(
+        controller: tooltipController,
+        showBarrier: true,
+        barrierColor: Colors.transparent,
+        backgroundColor: const Color(0xFFEBEBEB),
+        popupDirection: TooltipDirection.down,
+        arrowLength: 20,
+        arrowBaseWidth: 40,
+        borderColor: const Color(0xFFEBEBEB),
+        arrowTipDistance: 15,
+        borderRadius: 10,
+        hasShadow: false,
+        shadowColor: const Color(0xFFEBEBEB),
+        shadowBlurRadius: 10,
+        content: Container(
+          width: 300,
+          child: Text(
+            _getTooltipText(),
+            style: const TextStyle(
+              fontSize: 16,
+              height: 1.5,
+              color: Color(0xFF6A6A6A),
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
+        child: const Icon(
+          Icons.info_outline,
+          color: AppColors.secondary,
+          size: 16,
+        ),
+      ),
+    );
+  }
+
+  String _getTooltipText() {
+    if (widget.addon.name?.toLowerCase().contains('spares procurement') ==
+        true) {
+      return "To save you the trouble, our Taskman will fetch the required spare parts for you from any nearby store (30 Mins) 🛠️✨ A small convenience fee applies for the same. Please note: The cost of the spare is not included in the booking fee. You'll receive the original purchase bill from the store.";
+    } else {
+      return "Some tasks, like working at heights or moving heavy materials, require an extra pair of hands 🧑‍🔧👷‍♂️! For these bigger jobs, an additional helper will accompany our Lead Taskman to ensure things get done faster and more efficiently.";
+    }
   }
 }
 
@@ -514,36 +559,30 @@ class MultipleServicesAddonWidget extends StatelessWidget {
         color: Colors.white,
         border: Border.all(width: 1, color: const Color(0xffCACACA)),
       ),
-      child: Column(
-        children: [
-          // Header with name
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    addon.name ?? "Multiple Services Addon",
-                    style: appTextTheme.titleSmall,
-                  ),
-                ),
-              ],
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              addon.name ?? "Multiple Services Addon",
+              style: appTextTheme.titleMedium?.copyWith(
+                color: AppColors.primary,
+              ),
             ),
-          ),
-
-          // Services list
-          if (addon.pricingDetails != null) ...[
-            const Divider(height: 1),
-            ...addon.pricingDetails!.map((detail) => _buildService(detail)),
+            verticalSpaceRegular,
+            if (addon.pricingDetails != null) ...[
+              ...addon.pricingDetails!.map((detail) => _buildService(detail)),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildService(PricingDetail detail) {
     final isServiceSelected = selectedServiceIds.contains(detail.serviceId);
-    
+
     return GestureDetector(
       onTap: () {
         List<int> newSelectedIds = List.from(selectedServiceIds);
@@ -559,23 +598,27 @@ class MultipleServicesAddonWidget extends StatelessWidget {
         onServicesChanged(newSelectedIds);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: isServiceSelected ? AppColors.secondary : Colors.white,
+          border: Border.all(width: 1, color: const Color(0xffCACACA)),
+        ),
         child: Row(
           children: [
-            isWeb
-                ? Flexible(child: _buildServiceContent(detail))
-                : Expanded(child: _buildServiceContent(detail)),
-            // Custom Checkbox
+            // Custom Checkbox - Filled Container with Tick Mark
             Container(
-              width: 20,
-              height: 20,
+              width: 16,
+              height: 16,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(3),
+                shape: BoxShape.circle,
                 border: Border.all(
-                  color: isServiceSelected ? AppColors.primary : Colors.grey[400]!,
-                  width: 2,
+                  color: isServiceSelected
+                      ? Colors.white
+                      : const Color(0xffCACACA),
+                  width: 1,
                 ),
-                color: isServiceSelected ? AppColors.primary : Colors.white,
               ),
               child: isServiceSelected
                   ? const Icon(
@@ -585,28 +628,30 @@ class MultipleServicesAddonWidget extends StatelessWidget {
                     )
                   : null,
             ),
+
+            horizontalSpaceSmall,
+
+            // Service content
+            Expanded(
+              child: Text(
+                detail.serviceName ?? "Service",
+                style: appTextTheme.titleSmall?.copyWith(
+                  color: isServiceSelected ? Colors.white : AppColors.primary,
+                ),
+              ),
+            ),
+
+            // Price
+            Text(
+              "₹${detail.preBookingFinalPrice?.toInt() ?? 0}",
+              style: appTextTheme.titleSmall?.copyWith(
+                color: isServiceSelected ? Colors.white : AppColors.primary,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildServiceContent(PricingDetail detail) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          detail.serviceName ?? "Service",
-          style: appTextTheme.bodySmall?.copyWith(color: AppColors.primary),
-        ),
-        verticalSpaceTiny,
-        Text(
-          "₹${detail.preBookingFinalPrice?.toInt() ?? 0}",
-          style: appTextTheme.displaySmall?.copyWith(
-            color: AppColors.primary,
-          ),
-        ),
-      ],
     );
   }
 }

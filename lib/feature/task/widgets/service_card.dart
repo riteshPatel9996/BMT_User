@@ -5,8 +5,11 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../core/constants/paths.dart';
 
 class CategoryServiceCard extends StatefulWidget {
   const CategoryServiceCard({
@@ -112,11 +115,32 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                         width: 96,
                         decoration: BoxDecoration(
                             border: Border.all(color: AppColors.secondary),
-                            borderRadius: BorderRadius.circular(8),
-                            image: const DecorationImage(
-                                image: NetworkImage(
-                                    'https://img.freepik.com/premium-vector/service-vector-flat-icon-design-illustration-symbol-white-background-eps-10-file_848977-1434.jpg?semt=ais_hybrid'),
-                                fit: BoxFit.cover)),
+                            borderRadius: BorderRadius.circular(8)),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: widget.service.imageUrl != null && widget.service.imageUrl!.isNotEmpty
+                              ? CachedNetworkImage(
+                                  imageUrl: widget.service.imageUrl!,
+                                  fit: BoxFit.cover,
+                                  placeholder: (context, url) => Container(
+                                    color: Colors.grey[200],
+                                    child: const Center(
+                                      child: CircularProgressIndicator(
+                                        color: AppColors.primary,
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                  ),
+                                  errorWidget: (context, url, error) => Image.asset(
+                                    AppPaths.carPersonIcon,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              : Image.asset(
+                                  AppPaths.carPersonIcon,
+                                  fit: BoxFit.cover,
+                                ),
+                        ),
                       ),
                       horizontalSpaceSmall,
                       Expanded(

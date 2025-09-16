@@ -64,7 +64,7 @@ class BookingInformationCard extends ConsumerWidget {
           context,
           Icons.edit_outlined,
           "Note for the task man",
-          data.note ?? "N/A",
+          data.note ?? "",
           editOntap: !_isBookingCancelled(data.status) &&
               !_isBookingCompleted(data.status),
           addNote: true,

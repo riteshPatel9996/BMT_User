@@ -31,7 +31,8 @@ class AddonScreenModelSheet extends StatelessWidget {
   Widget build(BuildContext context) {
 
     if(kIsWeb) {
-       return IntrinsicHeight(
+       return SizedBox(
+         height: MediaQuery.of(context).size.height*.4,
        child: AddTaskDetailsWeb(
          isYourTaskList: isYourTaskList,
          service: service,

@@ -16,6 +16,7 @@ import '../../task/models/user_package.dart';
 import '../../user/model/address_model.dart';
 import '../model/service_booking_model.dart';
 import '../model/billing_shipping_address_model.dart';
+import '../model/user_package_details_model.dart';
 
 final profileRepositoryProvider = Provider((ref) => SupabaseProfileRepository(
     ref, ref.watch(supabaseDatabaseProvider), ref.watch(httpServiceProvider)));
@@ -60,8 +61,7 @@ abstract class ProfileRepository {
 
   Future<Either<Failure, List<UserPackage>>> getUserPackageBookingsApi();
 
-  Future<Either<Failure, Map<String, dynamic>>> getPackageBookingDetails(
-      int packageBookingId);
+  Future<Either<Failure, PackageBookingDetailsResponse>> getUserPackageBookingDetailsApi(int packageBookingId);
 
   Future<Either<Failure, BookingDetailsModel>> getBookingDetails(int bookingId);
 

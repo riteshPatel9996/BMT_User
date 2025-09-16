@@ -12,6 +12,7 @@ import 'package:bookmytask/feature/task/models/user_package.dart';
 
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -69,16 +70,50 @@ class _BookingConfirmationContentState
           child: SingleChildScrollView(
               child: widget.isPackage
                   ? packageBookingConfirmDetails.when(
-                      data: (details) {
-                        // Extract the package_booking data from the response
-                        final packageBookingData = details['package_booking'] as Map<String, dynamic>?;
-                        if (packageBookingData == null) {
+                      data: (packageDetails) {
+                        if (packageDetails.packageBooking == null) {
                           return const Center(
                             child: Text('No package booking details found.'),
                           );
                         }
-                        // Create a UserPackage object from the API response
-                        final userPackage = UserPackage.fromJson(packageBookingData);
+                        
+                        final userPackage = UserPackage(
+                          id: packageDetails.packageBooking?.id,
+                          createdAt: packageDetails.packageBooking?.createdAt,
+                          updatedAt: packageDetails.packageBooking?.updatedAt,
+                          userId: packageDetails.packageBooking?.userId,
+                          packageId: packageDetails.packageBooking?.packageId,
+                          primaryTotal: packageDetails.packageBooking?.primaryTotal,
+                          primaryUsed: packageDetails.packageBooking?.primaryUsed,
+                          primaryUnit: packageDetails.packageBooking?.primaryUnit,
+                          secondaryTotal: packageDetails.packageBooking?.secondaryTotal,
+                          secondaryUsed: packageDetails.packageBooking?.secondaryUsed,
+                          secondaryUnit: packageDetails.packageBooking?.secondaryUnit,
+                          isActive: packageDetails.packageBooking?.isActive,
+                          selectedServiceOptionId: packageDetails.packageBooking?.selectedServiceOptionId,
+                          razorpayOrderId: packageDetails.packageBooking?.razorpayOrderId,
+                          razorpayPaymentId: packageDetails.packageBooking?.razorpayPaymentId,
+                          status: packageDetails.packageBooking?.status,
+                          intendedWalletDeduction: packageDetails.packageBooking?.intendedWalletDeduction,
+                          categoryId: packageDetails.packageBooking?.categoryId,
+                          planId: packageDetails.packageBooking?.planId,
+                          expiryAt: packageDetails.expiryOn,
+                          pricingBreakdown: packageDetails.pricingBreakdown,
+                          package: packageDetails.package != null ? Package(
+                            id: packageDetails.package?.id,
+                            name: packageDetails.package?.name,
+                            description: packageDetails.package?.description,
+                            packageType: packageDetails.package?.packageType,
+                            servingCategories: packageDetails.package?.servingCategories?.map((cat) => 
+                              ServingCategory(
+                                id: cat.id,
+                                name: cat.name,
+                                description: cat.description,
+                              )
+                            ).toList(),
+                          ) : null,
+                        );
+                        
                         return bookingBody(
                             context: context,
                             isPackage: true,
@@ -156,8 +191,8 @@ class _BookingConfirmationContentState
               SvgPicture.asset(
                 SvgPaths.logo,
                 color: const Color(0xffFF9800),
-                height: 45,
-                width: 45,
+                height:kIsWeb ? 56: 45,
+                width: kIsWeb ? 56: 45,
               ),
               horizontalSpaceSmall,
               Column(
@@ -257,7 +292,7 @@ class _BookingConfirmationContentState
                           color: const Color(0xffCACACA),
                         ),
                         "Note for the task man",
-                        bookingDetails?.note ?? "N/A",
+                        bookingDetails?.note ?? "",
                       )
                     ],
                   ),
@@ -361,8 +396,8 @@ class _BookingConfirmationContentState
                         verticalSpaceSmall,
                         Text(
                           isPackage
-                              ? "Amazon pay wallet | ₹${packageDetails?.pricingBreakdown?.total}"
-                              : "Amazon pay wallet | ₹${bookingDetails?.pricingBreakdown?.total}",
+                              ? "Amazon pay wallet | ₹${packageDetails?.pricingBreakdown?.toPay}"
+                              : "Amazon pay wallet | ₹${bookingDetails?.pricingBreakdown?.toPay}",
                           style: appTextTheme.headlineSmall?.copyWith(
                             color: const Color(0xff6A6A6A),
                           ),
@@ -478,15 +513,15 @@ class _BookingConfirmationContentState
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text(
-                        "Grand total",
+                        "To pay",
                         style: appTextTheme.titleSmall
                             ?.copyWith(color: Colors.black),
                       ),
                       const Spacer(),
                       Text(
                         isPackage
-                            ? "₹ ${packageDetails?.pricingBreakdown?.total}"
-                            : "₹ ${bookingDetails?.pricingBreakdown?.total}",
+                            ? "₹ ${packageDetails?.pricingBreakdown?.toPay}"
+                            : "₹ ${bookingDetails?.pricingBreakdown?.toPay}",
                         style: appTextTheme.titleSmall
                             ?.copyWith(color: Colors.black),
                       ),
@@ -731,7 +766,9 @@ class TaskDetailsCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${packageDetails?.package?.averageServiceDuration.toString() ?? ""} hour',
+                            packageDetails?.package?.averageServiceDuration != null 
+                                ? '${packageDetails!.package!.averageServiceDuration} hours'
+                                : 'Multiple services',
                             style: appTextTheme.headlineSmall?.copyWith(
                               color: const Color(0xFF6A6A6A),
                             ),

@@ -772,7 +772,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
               content: widget.bookingDetails.note != null &&
                       widget.bookingDetails.note!.isNotEmpty
                   ? widget.bookingDetails.note!
-                  : "N/A",
+                  : "",
               editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
                       !_isBookingCompleted(widget.bookingDetails.status)) &&
                   widget.isComeFromBookingDetailConfirmation == false),

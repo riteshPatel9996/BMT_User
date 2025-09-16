@@ -14,6 +14,7 @@ import '../model/booking_detail_model.dart';
 import '../model/service_booking_model.dart';
 import '../model/rating_model.dart';
 import '../model/billing_shipping_address_model.dart';
+import '../model/user_package_details_model.dart';
 
 class SupabaseProfileRepository implements ProfileRepository {
   final Ref ref;
@@ -371,9 +372,9 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   // API Function for package booking details
   @override
-  Future<Either<Failure, Map<String, dynamic>>> getPackageBookingDetails(int packageBookingId) async {
+  Future<Either<Failure, PackageBookingDetailsResponse>> getUserPackageBookingDetailsApi(int packageBookingId) async {
     try {
-      debugPrint("Fetching package booking details for ID: $packageBookingId");
+      debugPrint("Fetching user package booking details for ID: $packageBookingId");
 
       final response = await httpService.post(
         url: '/get_user_package_booking_details',
@@ -391,8 +392,16 @@ class SupabaseProfileRepository implements ProfileRepository {
           debugPrint('API Response Data: ${success.data}');
           if (success.data != null) {
             try {
-              debugPrint("Successfully fetched package booking details for ID: $packageBookingId");
-              return Right(success.data);
+              if (success.data['message'] != null && success.data['package_booking'] == null) {
+                // Handle "No booking found" or similar error messages
+                final errorResponse = PackageBookingDetailsResponse.fromJson(success.data);
+                debugPrint("API returned error: ${errorResponse.message}");
+                return Left(Failure(errorResponse.message ?? 'No booking found', 404));
+              }
+
+              final packageBookingDetails = PackageBookingDetailsResponse.fromJson(success.data);
+              debugPrint("Successfully parsed package booking details for ID: $packageBookingId");
+              return Right(packageBookingDetails);
             } catch (parseError) {
               debugPrint("ERROR parsing package booking details: $parseError");
               return Left(Failure('Failed to parse package booking details: $parseError', 500));
@@ -404,7 +413,7 @@ class SupabaseProfileRepository implements ProfileRepository {
         },
       );
     } catch (e) {
-      debugPrint("EXCEPTION in getPackageBookingDetails: $e");
+      debugPrint("EXCEPTION in getUserPackageBookingDetailsApi: $e");
       return Left(Failure('Exception occurred: $e', 500));
     }
   }

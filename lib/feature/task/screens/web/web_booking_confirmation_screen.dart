@@ -7,7 +7,6 @@ import 'package:bookmytask/feature/profile/screens/web_profile_card/booking_deta
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
-import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +14,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 // Add these imports for the new data source
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
+import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
 
 class WebBookingConfirmationScreen extends ConsumerStatefulWidget {
@@ -40,15 +40,14 @@ class _WebBookingConfirmationScreenState
     final bookingConfirmDetails =
         ref.watch(getServiceBookingDetailsProvider(widget.bookingId ?? 0));
     final packageBookingConfirmDetails =
-        ref.watch(packageBookingConfirmedProvider(widget.bookingId ?? 0));
+        ref.watch(getPackageBookingDetailsProvider(widget.bookingId ?? 0));
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
 
     // Debug logging for package data
     if (widget.isPackage) {
-      packageBookingConfirmDetails.whenData((data) {
-        print('🔍 Package data received: ${data.toJson()}');
-        print(
-            '🔍 Package pricing breakdown: ${data.pricingBreakdown?.toJson()}');
+      packageBookingConfirmDetails.whenData((packageDetails) {
+        print('🔍 Package data received: ${packageDetails.toJson()}');
+        print('🔍 Package pricing breakdown: ${packageDetails.pricingBreakdown?.toJson()}');
       });
     }
 
@@ -59,13 +58,57 @@ class _WebBookingConfirmationScreenState
               body: SingleChildScrollView(
                 child: widget.isPackage
                     ? packageBookingConfirmDetails.when(
-                        data: (details) {
+                        data: (packageDetails) {
+                          if (packageDetails.packageBooking == null) {
+                            return const Center(
+                              child: Text('No package booking details found.'),
+                            );
+                          }
+                          
+                          // Create a UserPackage object from the parsed data
+                          final userPackage = UserPackage(
+                            id: packageDetails.packageBooking?.id,
+                            createdAt: packageDetails.packageBooking?.createdAt,
+                            updatedAt: packageDetails.packageBooking?.updatedAt,
+                            userId: packageDetails.packageBooking?.userId,
+                            packageId: packageDetails.packageBooking?.packageId,
+                            primaryTotal: packageDetails.packageBooking?.primaryTotal,
+                            primaryUsed: packageDetails.packageBooking?.primaryUsed,
+                            primaryUnit: packageDetails.packageBooking?.primaryUnit,
+                            secondaryTotal: packageDetails.packageBooking?.secondaryTotal,
+                            secondaryUsed: packageDetails.packageBooking?.secondaryUsed,
+                            secondaryUnit: packageDetails.packageBooking?.secondaryUnit,
+                            isActive: packageDetails.packageBooking?.isActive,
+                            selectedServiceOptionId: packageDetails.packageBooking?.selectedServiceOptionId,
+                            razorpayOrderId: packageDetails.packageBooking?.razorpayOrderId,
+                            razorpayPaymentId: packageDetails.packageBooking?.razorpayPaymentId,
+                            status: packageDetails.packageBooking?.status,
+                            intendedWalletDeduction: packageDetails.packageBooking?.intendedWalletDeduction,
+                            categoryId: packageDetails.packageBooking?.categoryId,
+                            planId: packageDetails.packageBooking?.planId,
+                            expiryAt: packageDetails.expiryOn,
+                            pricingBreakdown: packageDetails.pricingBreakdown,
+                            package: packageDetails.package != null ? Package(
+                              id: packageDetails.package?.id,
+                              name: packageDetails.package?.name,
+                              description: packageDetails.package?.description,
+                              packageType: packageDetails.package?.packageType,
+                              servingCategories: packageDetails.package?.servingCategories?.map((cat) => 
+                                ServingCategory(
+                                  id: cat.id,
+                                  name: cat.name,
+                                  description: cat.description,
+                                )
+                              ).toList(),
+                            ) : null,
+                          );
+                          
                           return bookingBody(
                               isComeFromBookingDetailConfirmation:
                                   widget.isComeFromBookingDetailConfirmation,
                               context: context,
                               isPackage: true,
-                              packageDetails: details);
+                              packageDetails: userPackage);
                         },
                         error: (er, st) => Text(er.toString()),
                         loading: () =>
@@ -98,7 +141,6 @@ class _WebBookingConfirmationScreenState
     UserPackage? packageDetails,
     required bool isComeFromBookingDetailConfirmation,
   }) {
-    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
     return Column(
@@ -122,21 +164,21 @@ class _WebBookingConfirmationScreenState
                       width: double.infinity,
                       height: 290,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                         image: const DecorationImage(
                           image: AssetImage(AppPaths.appRunningPic),
                           fit: BoxFit.cover,
                         ),
                       ),
                     ),
-                    verticalSpaceMedium,
+                    verticalSpaceMediumLarge,
                     Row(
                       children: [
                         SvgPicture.asset(
                           SvgPaths.logo,
                           color: const Color(0xffFF9800),
-                          height: 45,
-                          width: 45,
+                          height: 55,
+                          width: 55,
                         ),
                         horizontalSpaceSmall,
                         Column(
@@ -215,6 +257,11 @@ class _WebBookingConfirmationScreenState
                       ],
                     ),
                     verticalSpaceMedium,
+                    if (widget.isPackage)
+                      PaymentDetailsCard(
+                        packageDetails: packageDetails,
+                      ),
+                    verticalSpaceMedium,
                     BmtAssuranceSection(
                       userPackage: packageDetails,
                       bookingDetails: bookingDetails,
@@ -236,11 +283,13 @@ class TaskDetailsCard extends StatelessWidget {
   const TaskDetailsCard(
       {super.key,
       required this.isPackage,
+      this.description = false,
       required this.packageDetails,
       required this.bookingDetails});
   final bool isPackage;
   final UserPackage? packageDetails;
   final BookingDetailsModel? bookingDetails;
+  final bool? description;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +307,7 @@ class TaskDetailsCard extends StatelessWidget {
               Text(
                 "Task details",
                 style:
-                    appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
+                    appTextTheme.titleMedium?.copyWith(color: AppColors.primary),
               ),
               Text(
                 "Booking ID #${isPackage ? packageDetails?.id : bookingDetails?.id.toString()}",
@@ -307,7 +356,9 @@ class TaskDetailsCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${packageDetails?.package?.averageServiceDuration.toString() ?? ""} hour',
+                            packageDetails?.package?.averageServiceDuration != null 
+                                ? '${packageDetails!.package!.averageServiceDuration} hours'
+                                : 'Multiple services',
                             style: appTextTheme.headlineSmall?.copyWith(
                               color: const Color(0xFF6A6A6A),
                             ),
@@ -351,7 +402,8 @@ class TaskDetailsCard extends StatelessWidget {
                               children: [
                                 Text(
                                   bookingDetails?.categories?.isNotEmpty == true
-                                      ? bookingDetails?.categories![0].name ?? ''
+                                      ? bookingDetails?.categories![0].name ??
+                                          ''
                                       : '',
                                   style: appTextTheme.titleSmall?.copyWith(
                                       color: Colors.black, fontSize: 16),
@@ -449,14 +501,6 @@ class TaskDetailsCard extends StatelessWidget {
               );
             }).toList(),
             // Add note about service duration
-            verticalSpaceSmall,
-            Text(
-              "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-              style: appTextTheme.headlineSmall?.copyWith(
-                color: AppColors.secondary,
-                fontSize: 14,
-              ),
-            ),
           ],
         ],
       ),
@@ -555,6 +599,229 @@ class ServiceProcessScreen extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class PaymentDetailsCard extends StatefulWidget {
+  const PaymentDetailsCard({
+    super.key,
+    required this.packageDetails,
+  });
+  
+  final UserPackage? packageDetails;
+
+  @override
+  State<PaymentDetailsCard> createState() => _PaymentDetailsCardState();
+}
+
+class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
+  bool _isExpanded = false;
+  
+  @override
+  Widget build(BuildContext context) {
+    final isMembershipDiscountPackage = widget.packageDetails?.pricingBreakdown?.items?.any((item) => item.isMembershipDiscount == true) ?? false;
+    
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0XFFF2F2F2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Payment details",
+            style: appTextTheme.bodyMedium
+                ?.copyWith(color: AppColors.primary),
+          ),
+          verticalSpaceRegular,
+          (widget.packageDetails?.pricingBreakdown?.discountTotal !=
+                  null &&
+              widget.packageDetails!.pricingBreakdown!.discountTotal! >
+                  0)
+              ? Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    gradient: isMembershipDiscountPackage
+                        ? const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                                Color(0xff61007D),
+                                Color(0xffB000E3),
+                              ])
+                        : null,
+                    color: isMembershipDiscountPackage
+                        ? null
+                        : Colors.grey[300],
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Text(
+                    isMembershipDiscountPackage
+                        ? "You saved ₹${widget.packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
+                        : "You saved ₹${widget.packageDetails?.pricingBreakdown?.discountTotal}! ",
+                    style: appTextTheme.titleSmall?.copyWith(
+                        fontSize: 15,
+                        decorationColor: const Color(0xFFF8AF3C),
+                        color: isMembershipDiscountPackage
+                            ? null
+                            : Colors.black87,
+                        foreground: isMembershipDiscountPackage
+                            ? (Paint()
+                              ..shader = const LinearGradient(
+                                colors: [
+                                  Color(0xFFFFEA75),
+                                  Color(0xFFFEE66C),
+                                  Color(0xFFFDD84E),
+                                  Color(0xFFF8AF3C),
+                                  Color(0xFFBD7611),
+                                ],
+                                stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                              ).createShader(
+                                const Rect.fromLTWH(
+                                    0.0, 0.0, 230.0, 50.0),
+                              ))
+                            : null),
+                  ))
+              : const SizedBox.shrink(),
+          verticalSpaceSmall,
+          Row(
+            children: [
+              SvgPicture.asset(SvgPaths.pay),
+              horizontalSpaceSmall,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Payment mode",
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(color: Colors.black, fontSize: 14),
+                  ),
+                  verticalSpaceSmall,
+                  Text(
+                    "Amazon pay wallet | ₹${widget.packageDetails?.pricingBreakdown?.toPay}",
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      color: const Color(0xff6A6A6A),
+                    ),
+                  ),
+                ],
+              )
+            ],
+          ),
+          const Divider(),
+          if (_isExpanded)
+            Column(
+              children: [
+                verticalSpaceRegular,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Total of all tasks',
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      '₹ ${widget.packageDetails?.pricingBreakdown?.subtotal?.toStringAsFixed(0)}',
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+                verticalSpaceSmall,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Taxes',
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      '₹ ${widget.packageDetails?.pricingBreakdown?.taxes?.toStringAsFixed(0)}',
+                      style: appTextTheme.bodySmall?.copyWith(
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
+                verticalSpaceSmall,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                        isMembershipDiscountPackage
+                            ? 'BMT Club discount'
+                            : 'General discount',
+                        style: appTextTheme.titleSmall),
+                    Text(
+                        '- ₹ ${widget.packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)}',
+                        style: appTextTheme.titleSmall),
+                  ],
+                ),
+                verticalSpaceSmall,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('BMT Wallet Balance',
+                        style: appTextTheme.titleSmall),
+                    Text(
+                        (widget.packageDetails?.pricingBreakdown
+                                        ?.walletDeduction !=
+                                    null &&
+                                widget.packageDetails!.pricingBreakdown!
+                                        .walletDeduction! >
+                                    0
+                            ? '- ₹ ${widget.packageDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0)}'
+                            : '₹ ${widget.packageDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
+                        style: appTextTheme.titleSmall),
+                  ],
+                ),
+                verticalSpaceSmall,
+                const Divider(
+                  color: AppColors.secondary,
+                ),
+              ],
+            ),
+          InkWell(
+            onTap: () {
+              setState(() {
+                _isExpanded = !_isExpanded;
+              });
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  "To pay",
+                  style: appTextTheme.titleSmall
+                      ?.copyWith(color: Colors.black),
+                ),
+                const Spacer(),
+                Text(
+                  "₹ ${widget.packageDetails?.pricingBreakdown?.toPay}",
+                  style: appTextTheme.titleSmall
+                      ?.copyWith(color: Colors.black),
+                ),
+                horizontalSpaceTiny,
+                Icon(
+                  _isExpanded
+                      ? Icons.keyboard_arrow_up_sharp
+                      : Icons.keyboard_arrow_down_sharp,
+                  color: AppColors.secondary,
+                )
+              ],
+            ),
+          )
+        ],
       ),
     );
   }

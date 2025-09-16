@@ -539,7 +539,7 @@ class TaskService {
                       builder: (context) => WebBookingConfirmationScreen(
                         isComeFromBookingDetailConfirmation: false,
                         bookingId: bookingId!,
-                        isPackage: true, // Set to true for packages
+                        isPackage: isFromPackage, // Set to true for packages
                       ),
                     ),
                   ).then((_) {
@@ -691,55 +691,119 @@ class TaskService {
           return bookingId;
         }
 
-        // Show payment processing sheet only for Pay Now bookings
+        // Handle payment flow based on payment method
         if (context.mounted && payNow) {
-          showModalBottomSheet(
-            context: context,
-            isDismissible: false,
-            enableDrag: false,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            builder: (dialogContext) => PaymentProcessingSheet(
-              bookingId: bookingId!,
-              isPackage: isFromPackage,
-              paymentType: 'booking',
-              onPaymentCompleted: () {
-                ref.read(bookingProvider.notifier).reset();
-                ref.invalidate(fetchAllServiceBookingProvider);
-                ref.invalidate(userServiceBookingsProvider);
-                ref.invalidate(getUserPackageBookingsApiProvider);
-                // Clear the cart after successful payment completion
-                ref.read(cartProvider.notifier).clearCart();
-                // Invalidate wallet balance if wallet was used
-                if (useWallet) {
-                  ref.invalidate(walletBalanceProvider);
-                }
-              },
-              onRetryPayment: () async {
-                await bookTask(
-                  categoryId: categoryId,
-                  serviceId: serviceId,
-                  optionId: optionId,
-                  isFromPackage: isFromPackage,
-                  packageId: packageId,
-                  packageBookingId: packageBookingId,
-                  context: context,
-                  payNow: payNow, // Pass the payNow parameter
-                  useWallet: useWallet, // Pass the useWallet parameter
-                );
-              },
-            ),
-          );
-        }
+          // Check if this is a complete wallet payment (no Razorpay order needed)
+          if (razorpayOrderId == null && useWallet) {
+            // Complete wallet payment - navigate directly to confirmation
+            debugPrint('Complete wallet payment detected, navigating to confirmation');
+            
+            try {
+              if (kIsWeb) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => WebBookingConfirmationScreen(
+                      isComeFromBookingDetailConfirmation: false,
+                      bookingId: bookingId!,
+                      isPackage: isFromPackage,
+                    ),
+                  ),
+                ).then((_) {
+                  // Reset state after successful navigation
+                  try {
+                    ref.read(bookingProvider.notifier).reset();
+                    ref.invalidate(fetchAllServiceBookingProvider);
+                    ref.invalidate(userServiceBookingsProvider);
+                    ref.invalidate(getUserPackageBookingsApiProvider);
+                    // Clear the cart after successful payment completion
+                    ref.read(cartProvider.notifier).clearCart();
+                    // Invalidate wallet balance
+                    ref.invalidate(walletBalanceProvider);
+                  } catch (e) {
+                    debugPrint('Error resetting state after navigation: $e');
+                  }
+                }).catchError((error) {
+                  debugPrint('Navigation error: $error');
+                });
+              } else {
+                navigator.pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => BookingConfirmedScreen(
+                      bookingId: bookingId!,
+                      isPackage: isFromPackage,
+                    ),
+                  ),
+                ).then((_) {
+                  // Reset state after successful navigation
+                  try {
+                    ref.read(bookingProvider.notifier).reset();
+                    ref.invalidate(fetchAllServiceBookingProvider);
+                    ref.invalidate(userServiceBookingsProvider);
+                    ref.invalidate(getUserPackageBookingsApiProvider);
+                    // Clear the cart after successful payment completion
+                    ref.read(cartProvider.notifier).clearCart();
+                    // Invalidate wallet balance
+                    ref.invalidate(walletBalanceProvider);
+                  } catch (e) {
+                    debugPrint('Error resetting state after navigation: $e');
+                  }
+                }).catchError((error) {
+                  debugPrint('Navigation error: $error');
+                });
+              }
+            } catch (e) {
+              debugPrint('Error during navigation: $e');
+              _showToast('Navigation error occurred');
+            }
+          } else {
+            // Partial wallet payment or non-wallet payment - show processing dialog
+            showModalBottomSheet(
+              context: context,
+              isDismissible: false,
+              enableDrag: false,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (dialogContext) => PaymentProcessingSheet(
+                bookingId: bookingId!,
+                isPackage: isFromPackage,
+                paymentType: 'booking',
+                onPaymentCompleted: () {
+                  ref.read(bookingProvider.notifier).reset();
+                  ref.invalidate(fetchAllServiceBookingProvider);
+                  ref.invalidate(userServiceBookingsProvider);
+                  ref.invalidate(getUserPackageBookingsApiProvider);
+                  // Clear the cart after successful payment completion
+                  ref.read(cartProvider.notifier).clearCart();
+                  // Invalidate wallet balance if wallet was used
+                  if (useWallet) {
+                    ref.invalidate(walletBalanceProvider);
+                  }
+                },
+                onRetryPayment: () async {
+                  await bookTask(
+                    categoryId: categoryId,
+                    serviceId: serviceId,
+                    optionId: optionId,
+                    isFromPackage: isFromPackage,
+                    packageId: packageId,
+                    packageBookingId: packageBookingId,
+                    context: context,
+                    payNow: payNow, // Pass the payNow parameter
+                    useWallet: useWallet, // Pass the useWallet parameter
+                  );
+                },
+              ),
+            );
 
-        // Open Razorpay for payment only for Pay Now bookings
-        if (payNow && razorpayOrderId != null) {
-          Future.delayed(Duration(milliseconds: 700), () {
-            debugPrint('Opening Razorpay payment gateway');
-            _openRazorpayCheckout(orderId: razorpayOrderId!);
-          });
-        } else if (payNow && razorpayOrderId == null) {
-          _showToast('Payment information not available');
+            // Open Razorpay for payment only if we have a Razorpay order ID
+            if (razorpayOrderId != null) {
+              Future.delayed(Duration(milliseconds: 700), () {
+                debugPrint('Opening Razorpay payment gateway');
+                _openRazorpayCheckout(orderId: razorpayOrderId!);
+              });
+            }
+          }
         }
         return bookingId;
       }
