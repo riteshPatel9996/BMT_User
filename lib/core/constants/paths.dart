@@ -131,6 +131,9 @@ class SvgPaths {
   static const String bmtassurance = 'assets/svg/bmt_assurance_icon.svg';
   static const String percenetageIcon = 'assets/svg/percentage_icon.svg';
   static const String checklistPurple = 'assets/svg/checklistPurple.svg';
+  static const String discountPercentageIcon = 'assets/svg/discount_percentage_icon.svg';
+  static const String moneyWalletIcon = 'assets/svg/money_wallet_icon.svg';
+
 }
 
 class AppPaths {

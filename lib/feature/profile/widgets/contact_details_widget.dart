@@ -16,12 +16,10 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
-
 import '../../../core/router/app_router.gr.dart';
 
 class ClubCard extends StatelessWidget {
   const ClubCard({super.key});
-
   @override
   Widget build(BuildContext context) {
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);

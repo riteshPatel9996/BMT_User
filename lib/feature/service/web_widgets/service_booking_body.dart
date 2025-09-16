@@ -192,10 +192,10 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
       bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
     final cartItems = ref.watch(cartProvider);
-    
+
     // Use the same package booking detection as DetailsForBooking
     final isPackageBooking = widget.isPackageServiceBooking;
-    
+
     return Column(
       children: [
         Container(
@@ -518,11 +518,10 @@ class CouponWidgetWeb extends ConsumerWidget {
           context: context,
           builder: (context) => CommonWebModalSheet(
             paddding: 0,
-            child: IntrinsicWidth(
-              child: IntrinsicHeight(
-                child: const CouponModalSheet(),
-              ),
-            ),
+            child: SizedBox(
+                height: MediaQuery.of(context).size.height * 0.60,
+                width: MediaQuery.of(context).size.width * 0.40,
+                child: const CouponModalSheet()),
           ),
         );
       },

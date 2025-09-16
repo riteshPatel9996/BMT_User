@@ -1,3 +1,4 @@
+import 'package:bookmytask/feature/home/widgets/search_bar_home.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -20,72 +21,40 @@ class _SearchProfileBarState extends ConsumerState<SearchProfileBar> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   OverlayEntry? _overlayEntry;
+  bool _showSearchResults = false;
 
   @override
   void initState() {
     super.initState();
-    _searchFocusNode.addListener(_onFocusChange);
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
-    _removeOverlay();
     super.dispose();
   }
 
   void _onFocusChange() {
     if (!_searchFocusNode.hasFocus && _searchController.text.isEmpty) {
-      _hideSearchResults();
+      setState(() => _showSearchResults = false);
     }
   }
 
   void _onSearchChanged(String value) {
-    if (value.isNotEmpty && _searchFocusNode.hasFocus) {
-      _showSearchResults();
-    } else {
-      _hideSearchResults();
-    }
+    setState(() =>
+        _showSearchResults = value.isNotEmpty && _searchFocusNode.hasFocus);
   }
 
   void _onSearchTap() {
+    setState(() => _showSearchResults = true);
     _searchFocusNode.requestFocus();
-    if (_searchController.text.isNotEmpty) {
-      _showSearchResults();
-    }
   }
 
   void _onSearchComplete() {
-    _hideSearchResults();
+    setState(() => _showSearchResults = false);
     _searchFocusNode.unfocus();
     _searchController.clear();
-  }
-
-  void _showSearchResults() {
-    _removeOverlay();
-    _overlayEntry = _createOverlayEntry();
-    Overlay.of(context).insert(_overlayEntry!);
-  }
-
-  void _hideSearchResults() {
-    _removeOverlay();
-  }
-
-  void _removeOverlay() {
-    _overlayEntry?.remove();
-    _overlayEntry = null;
-  }
-
-  OverlayEntry _createOverlayEntry() {
-    return OverlayEntry(
-      builder: (context) => Positioned(
-        top: _getSearchBarBottomPosition(),
-        left: _getSearchBarLeftPosition(),
-        width: _getSearchBarWidth(),
-        child: _buildSearchResultsWidget(),
-      ),
-    );
   }
 
   Widget _buildSearchResultsWidget() {
@@ -107,8 +76,9 @@ class _SearchProfileBarState extends ConsumerState<SearchProfileBar> {
         ),
         child: Consumer(
           builder: (context, ref, child) {
-            final searchResultsAsync = ref.watch(searchProvider(_searchController.text));
-            
+            final searchResultsAsync =
+                ref.watch(searchProvider(_searchController.text));
+
             return searchResultsAsync.when(
               loading: () => const _SearchLoadingWidget(),
               error: (error, _) => _SearchErrorWidget(error: error.toString()),
@@ -154,20 +124,36 @@ class _SearchProfileBarState extends ConsumerState<SearchProfileBar> {
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    
-    return TextField(
-      controller: _searchController,
-      focusNode: _searchFocusNode,
-      onTap: _onSearchTap,
-      onChanged: _onSearchChanged,
-      style: _getTextStyle(isMobile, isTablet),
-      decoration: _getInputDecoration(isMobile, isTablet),
+
+    return SizedBox(
+      height: _searchController.text.isNotEmpty ? 300 : 60,
+      child: Stack(children: [
+        if (_showSearchResults && _searchController.text.isNotEmpty)
+          Positioned(
+              top: -9.5,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _buildSearchResults()),
+        TextField(
+          controller: _searchController,
+          focusNode: _searchFocusNode,
+          onTap: _onSearchTap,
+          onChanged: _onSearchChanged,
+          style: _getTextStyle(isMobile, isTablet),
+          decoration: _getInputDecoration(isMobile, isTablet),
+        ),
+      ]),
     );
   }
 
   TextStyle? _getTextStyle(bool isMobile, bool isTablet) {
     return appTextTheme.labelMedium?.copyWith(
-      fontSize: isMobile ? 12 : isTablet ? 14 : 18,
+      fontSize: isMobile
+          ? 12
+          : isTablet
+              ? 14
+              : 18,
       color: Colors.black,
     );
   }
@@ -190,16 +176,72 @@ class _SearchProfileBarState extends ConsumerState<SearchProfileBar> {
   Widget _buildPrefixIcon(bool isMobile, bool isTablet) {
     return Padding(
       padding: EdgeInsets.only(
-        top: isMobile ? 8 : isTablet ? 10 : 12,
-        bottom: isMobile ? 8 : isTablet ? 10 : 12,
-        left: isMobile ? 16 : isTablet ? 20 : 26,
-        right: isMobile ? 6 : isTablet ? 8 : 10,
+        top: isMobile
+            ? 8
+            : isTablet
+                ? 10
+                : 12,
+        bottom: isMobile
+            ? 8
+            : isTablet
+                ? 10
+                : 12,
+        left: isMobile
+            ? 16
+            : isTablet
+                ? 20
+                : 26,
+        right: isMobile
+            ? 6
+            : isTablet
+                ? 8
+                : 10,
       ),
       child: Icon(
         Icons.search,
-        size: isMobile ? 16 : isTablet ? 20 : 24,
+        size: isMobile
+            ? 16
+            : isTablet
+                ? 20
+                : 24,
         color: AppColors.greyColor2,
       ),
+    );
+  }
+
+  Widget _buildSearchResults() {
+    return Consumer(
+      builder: (context, ref, child) {
+        final searchResultsAsync =
+            ref.watch(searchProvider(_searchController.text));
+        return Container(
+          margin: const EdgeInsets.only(top: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28.5),
+            border: Border.all(
+              color: AppColors.orangeColor,
+              width: 2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: searchResultsAsync.when(
+            loading: () => const SearchLoadingWidget(),
+            error: (error, _) => SearchErrorWidget(error: error.toString()),
+            data: (searchResults) => SearchResultsList(
+              searchResults: searchResults,
+              searchQuery: _searchController.text,
+              onSearchComplete: _onSearchComplete,
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -208,16 +250,24 @@ class _SearchProfileBarState extends ConsumerState<SearchProfileBar> {
       padding: const EdgeInsets.only(right: 6),
       child: SvgPicture.asset(
         SvgPaths.searchIcon,
-        width: isMobile ? 20 : isTablet ? 30 : 40,
-        height: isMobile ? 20 : isTablet ? 30 : 40,
+        width: isMobile
+            ? 20
+            : isTablet
+                ? 30
+                : 40,
+        height: isMobile
+            ? 20
+            : isTablet
+                ? 30
+                : 40,
       ),
     );
   }
 
   OutlineInputBorder _buildBorder() {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(50),
-      borderSide: const BorderSide(color: AppColors.orangeColor, width: 1.5),
+      borderRadius: BorderRadius.circular(32),
+      borderSide: const BorderSide(color: AppColors.orangeColor, width: 2),
     );
   }
 }
@@ -236,7 +286,7 @@ class _SearchLoadingWidget extends StatelessWidget {
 
 class _SearchErrorWidget extends StatelessWidget {
   final String error;
-  
+
   const _SearchErrorWidget({required this.error});
 
   @override
@@ -309,7 +359,7 @@ class _SearchResultItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final searchService = ref.read(searchServiceProvider);
-    
+
     if (!searchService.isValidSearchResult(result)) {
       return const SizedBox.shrink();
     }
@@ -370,12 +420,16 @@ class _SearchResultTileState extends State<_SearchResultTile> {
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
-          color: isHovered ? AppColors.orangeColor.withOpacity(0.3) : Colors.transparent,
+          color: isHovered
+              ? AppColors.orangeColor.withOpacity(0.3)
+              : Colors.transparent,
           border: Border(
-            bottom: widget.isLast ? BorderSide.none : BorderSide(
-              color: Colors.grey.withOpacity(0.2),
-              width: 0.5,
-            ),
+            bottom: widget.isLast
+                ? BorderSide.none
+                : BorderSide(
+                    color: Colors.grey.withOpacity(0.2),
+                    width: 0.5,
+                  ),
           ),
         ),
         child: InkWell(
@@ -424,9 +478,11 @@ class _SearchResultTileState extends State<_SearchResultTile> {
     return RichText(
       text: TextSpan(
         children: [
-          if (beforeMatch.isNotEmpty) _buildTextSpan(beforeMatch, AppColors.secondary),
+          if (beforeMatch.isNotEmpty)
+            _buildTextSpan(beforeMatch, AppColors.secondary),
           _buildTextSpan(match, Colors.black),
-          if (afterMatch.isNotEmpty) _buildTextSpan(afterMatch, AppColors.secondary),
+          if (afterMatch.isNotEmpty)
+            _buildTextSpan(afterMatch, AppColors.secondary),
         ],
       ),
     );

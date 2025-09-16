@@ -57,11 +57,16 @@ class CouponRequestParams {
 final couponRequestParamsProvider = Provider<CouponRequestParams>((ref) {
   final cartItems = ref.watch(cartProvider);
   final bookingData = ref.watch(bookingProvider);
-  
-  final serviceIds = cartItems.map((item) => item.service.id).where((id) => id != null).cast<int>().toList();
-  final categoryIds = cartItems.isNotEmpty ? [cartItems.first.categoryId] : <int>[];
+
+  final serviceIds = cartItems
+      .map((item) => item.service.id)
+      .where((id) => id != null)
+      .cast<int>()
+      .toList();
+  final categoryIds =
+      cartItems.isNotEmpty ? [cartItems.first.categoryId] : <int>[];
   final breakdown = bookingData.priceBreakdown?.toJson() ?? {};
-  
+
   return CouponRequestParams(
     bookingType: 'service',
     breakdown: breakdown,
@@ -74,14 +79,14 @@ final couponRequestParamsProvider = Provider<CouponRequestParams>((ref) {
 final couponsProvider = FutureProvider.autoDispose<CouponResponse>((ref) async {
   final params = ref.watch(couponRequestParamsProvider);
   final repository = ref.watch(taskRepositoryProvider);
-  
+
   final result = await repository.getCouponsForBooking(
     bookingType: params.bookingType,
     breakdown: params.breakdown,
     serviceIds: params.serviceIds,
     categoryIds: params.categoryIds,
   );
-  
+
   return result.fold(
     (failure) {
       throw Exception(failure.message);
