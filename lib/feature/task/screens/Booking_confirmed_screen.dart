@@ -12,6 +12,7 @@ import 'package:bookmytask/feature/task/models/user_package.dart';
 
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -156,8 +157,8 @@ class _BookingConfirmationContentState
               SvgPicture.asset(
                 SvgPaths.logo,
                 color: const Color(0xffFF9800),
-                height: 45,
-                width: 45,
+                height:kIsWeb ? 56: 45,
+                width: kIsWeb ? 56: 45,
               ),
               horizontalSpaceSmall,
               Column(
@@ -257,7 +258,7 @@ class _BookingConfirmationContentState
                           color: const Color(0xffCACACA),
                         ),
                         "Note for the task man",
-                        bookingDetails?.note ?? "N/A",
+                        bookingDetails?.note ?? "",
                       )
                     ],
                   ),

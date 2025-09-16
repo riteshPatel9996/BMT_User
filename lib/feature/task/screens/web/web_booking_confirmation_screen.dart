@@ -122,21 +122,21 @@ class _WebBookingConfirmationScreenState
                       width: double.infinity,
                       height: 290,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(8),
                         image: const DecorationImage(
                           image: AssetImage(AppPaths.appRunningPic),
                           fit: BoxFit.cover,
                         ),
                       ),
                     ),
-                    verticalSpaceMedium,
+                    verticalSpaceMediumLarge,
                     Row(
                       children: [
                         SvgPicture.asset(
                           SvgPaths.logo,
                           color: const Color(0xffFF9800),
-                          height: 45,
-                          width: 45,
+                          height: 55,
+                          width: 55,
                         ),
                         horizontalSpaceSmall,
                         Column(
@@ -236,11 +236,13 @@ class TaskDetailsCard extends StatelessWidget {
   const TaskDetailsCard(
       {super.key,
       required this.isPackage,
+      this.description = false,
       required this.packageDetails,
       required this.bookingDetails});
   final bool isPackage;
   final UserPackage? packageDetails;
   final BookingDetailsModel? bookingDetails;
+  final bool? description;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +260,7 @@ class TaskDetailsCard extends StatelessWidget {
               Text(
                 "Task details",
                 style:
-                    appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
+                    appTextTheme.titleMedium?.copyWith(color: AppColors.primary),
               ),
               Text(
                 "Booking ID #${isPackage ? packageDetails?.id : bookingDetails?.id.toString()}",
@@ -351,7 +353,8 @@ class TaskDetailsCard extends StatelessWidget {
                               children: [
                                 Text(
                                   bookingDetails?.categories?.isNotEmpty == true
-                                      ? bookingDetails?.categories![0].name ?? ''
+                                      ? bookingDetails?.categories![0].name ??
+                                          ''
                                       : '',
                                   style: appTextTheme.titleSmall?.copyWith(
                                       color: Colors.black, fontSize: 16),
@@ -449,14 +452,6 @@ class TaskDetailsCard extends StatelessWidget {
               );
             }).toList(),
             // Add note about service duration
-            verticalSpaceSmall,
-            Text(
-              "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-              style: appTextTheme.headlineSmall?.copyWith(
-                color: AppColors.secondary,
-                fontSize: 14,
-              ),
-            ),
           ],
         ],
       ),

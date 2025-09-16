@@ -539,7 +539,7 @@ class TaskService {
                       builder: (context) => WebBookingConfirmationScreen(
                         isComeFromBookingDetailConfirmation: false,
                         bookingId: bookingId!,
-                        isPackage: true, // Set to true for packages
+                        isPackage: isFromPackage, // Set to true for packages
                       ),
                     ),
                   ).then((_) {
