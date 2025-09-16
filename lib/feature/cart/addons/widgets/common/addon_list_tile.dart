@@ -203,7 +203,7 @@ class CommonAddonListTile extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: isSelected || addon.preBookingFinalPrice?.toInt() == 0 ? 10 : 16,
-          vertical: 16,
+          vertical: 15,
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),

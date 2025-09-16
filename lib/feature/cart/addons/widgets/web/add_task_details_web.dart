@@ -158,7 +158,7 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(kIsWeb ? 8: 12),
                     ),
                   ),
                   child: isLoading
@@ -195,6 +195,7 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8.0),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: AddonWidgetBuilder.buildAddonWidget(
@@ -204,7 +205,6 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
                     ),
                   ),
                   if (i + 1 < addOns.length) ...[
-                    const SizedBox(width: 16),
                     Expanded(
                       child: AddonWidgetBuilder.buildAddonWidget(
                         addOns[i + 1],
@@ -212,8 +212,10 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
                         isWeb: true,
                       ),
                     ),
-                  ] else
+                  ] else ...[
+                    horizontalSpaceRegular,
                     const Expanded(child: SizedBox()),
+                  ],
                 ],
               ),
             ),
