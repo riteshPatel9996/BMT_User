@@ -307,17 +307,20 @@ class _BookingConfirmationContentState
                       verticalSpaceSmall,
                       const Divider(),
                       verticalSpaceSmall,
-                      bookingInfoCard(
-                        context,
-                        SvgPicture.asset(
-                          SvgPaths.editIcon,
-                          width: 20,
-                          height: 20,
-                          color: const Color(0xffCACACA),
-                        ),
-                        "Note for the task man",
-                        bookingDetails?.note ?? "",
-                      )
+                      bookingDetails?.note != null &&
+                              bookingDetails!.note!.isNotEmpty
+                          ? bookingInfoCard(
+                              context,
+                              SvgPicture.asset(
+                                SvgPaths.editIcon,
+                                width: 20,
+                                height: 20,
+                                color: const Color(0xffCACACA),
+                              ),
+                              "Note for the task man",
+                              bookingDetails.note!,
+                            )
+                          : const SizedBox.shrink()
                     ],
                   ),
                 ),

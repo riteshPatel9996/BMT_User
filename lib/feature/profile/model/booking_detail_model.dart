@@ -426,7 +426,7 @@ class AddonDetails {
   });
 
   factory AddonDetails.fromJson(Map<String, dynamic> json) => AddonDetails(
-        amountPaid: json['amount_paid'],
+        amountPaid: (json['amount_paid'] as num?)?.toDouble() ?? 0.0,
         addons: json["addon"] == null ? null: AddOnModel.fromMap(json["addon"]),
       );
 
