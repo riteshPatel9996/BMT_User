@@ -275,10 +275,10 @@ class _WebBookingConfirmationScreenState
                       ],
                     ),
                     verticalSpaceMedium,
-                    if (widget.isPackage)
-                      PaymentDetailsCard(
-                        packageDetails: packageDetails,
-                      ),
+                    // if (widget.isPackage)
+                    //   PaymentDetailsCard(
+                    //     packageDetails: packageDetails,
+                    //   ),
                     verticalSpaceMedium,
                     BmtAssuranceSection(
                       userPackage: packageDetails,
