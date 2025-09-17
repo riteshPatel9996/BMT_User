@@ -5,6 +5,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/core/widgets/loader.dart';
+import 'package:bookmytask/feature/service/web_widgets/billing_section_web_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/cancelation_widgets_sheet/cancellation_success_modal.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
@@ -25,7 +26,7 @@ class ClubCard extends StatelessWidget {
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
     return Container(
-      padding:  EdgeInsets.all(isMobile ? 16 :24 ),
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -47,7 +48,7 @@ class ClubCard extends StatelessWidget {
           Text(
             "Welcome to the club!\nEnjoy 32+ exclusive benefits, all yours to enjoy",
             style: appTextTheme.bodyMedium
-                ?.copyWith(color: Colors.white, fontSize:isMobile? 14 :18),
+                ?.copyWith(color: Colors.white, fontSize: isMobile ? 14 : 18),
           ),
           verticalSpaceRegular,
           SingleChildScrollView(
@@ -76,7 +77,7 @@ class ClubCard extends StatelessWidget {
           ),
           verticalSpaceRegular,
           InkWell(
-            onTap: (){
+            onTap: () {
               context.router.push(const BmtClubRoute());
             },
             child: Row(
@@ -85,7 +86,7 @@ class ClubCard extends StatelessWidget {
                   "Explore benefits",
                   style: appTextTheme.bodyMedium?.copyWith(
                       color: Colors.white,
-                      fontSize: isMobile? 16 :18,
+                      fontSize: isMobile ? 16 : 18,
                       decoration: TextDecoration.underline),
                 ),
                 horizontalSpaceTiny,
@@ -140,7 +141,7 @@ class PaymentSectionWidget extends StatelessWidget {
         : (bookingDetailsData?.pricingBreakdown?.total?.toString() ?? '0');
 
     return Container(
-      padding:  EdgeInsets.all(isWeb == true?28: 16),
+      padding: EdgeInsets.all(isWeb == true ? 28 : 16),
       decoration: BoxDecoration(
         color: isWeb == true ? Colors.white : const Color(0XFFF2F2F2),
         border: Border.all(
@@ -321,7 +322,8 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
                   horizontalSpaceSmall,
                   Text(
                     widget.isComeFromBookingDetailConfirmation
-                        ? "To Pay" :'Grand total',
+                        ? "To Pay"
+                        : 'Grand total',
                     style: appTextTheme.bodySmall?.copyWith(
                       color: Colors.black,
                       fontWeight: FontWeight.w500,
@@ -333,7 +335,7 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
               Text(
                 "₹${widget.totalAmount}",
                 style: appTextTheme.bodySmall
-        ?.copyWith(color: AppColors.secondary, fontSize: 16),
+                    ?.copyWith(color: AppColors.secondary, fontSize: 16),
               ),
               horizontalSpaceTiny,
               Icon(
@@ -350,90 +352,33 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
           Column(
             children: [
               verticalSpaceRegular,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Total of all tasks',
-                    style: appTextTheme.bodySmall?.copyWith(
-                      color: Colors.black,
-                    ),
-                  ),
-                  Text(
-                    widget.isPackage
-                        ? '₹ ${widget.packageData?.pricingBreakdown?.subtotal?.toStringAsFixed(0) ?? '0'}'
-                        : '₹ ${widget.bookingDetailsData?.pricingBreakdown?.subtotal?.toStringAsFixed(0) ?? '0'}',
-                    style: appTextTheme.bodySmall?.copyWith(
-                      color: Colors.black,
-                    ),
-                  ),
-                ],
-              ),
-              verticalSpaceSmall,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Taxes',
-                    style: appTextTheme.bodySmall?.copyWith(
-                      color: Colors.black,
-                    ),
-                  ),
-                  Text(
-                    widget.isPackage
-                        ? '₹ ${widget.packageData?.pricingBreakdown?.taxes?.toStringAsFixed(0) ?? '0'}'
-                        : '₹ ${widget.bookingDetailsData?.pricingBreakdown?.taxes?.toStringAsFixed(0) ?? '0'}',
-                    style: appTextTheme.bodySmall?.copyWith(
-                      color: Colors.black,
-                    ),
-                  ),
-                ],
-              ),
-              verticalSpaceSmall,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                      widget.isMembershipDiscount
-                          ? 'BMT Club discount'
-                          : 'General discount',
-                      style: appTextTheme.titleSmall),
-                  Text(
-                      widget.isPackage
-                          ? '- ₹ ${widget.packageData?.pricingBreakdown?.discountTotal?.toStringAsFixed(0) ?? '0'}'
-                          : '- ₹ ${widget.bookingDetailsData?.pricingBreakdown?.discountTotal?.toStringAsFixed(0) ?? '0'}',
-                      style: appTextTheme.titleSmall),
-                ],
-              ),
-              verticalSpaceSmall,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('BMT Wallet Balance', style: appTextTheme.titleSmall),
-                  Text(
-                    widget.isPackage
-                        ? (widget.packageData?.pricingBreakdown
-                                        ?.walletDeduction !=
-                                    null &&
-                                widget.packageData!.pricingBreakdown!
-                                        .walletDeduction! >
-                                    0
-                            ? '- ₹ ${widget.packageData!.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
-                            : '₹ ${widget.packageData?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}')
-                        : (widget.bookingDetailsData?.pricingBreakdown?.walletDeduction !=
-                                    null &&
-                                widget.bookingDetailsData!.pricingBreakdown!.walletDeduction! >
-                                    0
-                            ? '- ₹ ${widget.bookingDetailsData!.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
-                            : '₹ ${widget.bookingDetailsData?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
-                    style: appTextTheme.titleSmall,
-                  )
-                ],
-              ),
+              BillingDetails(
+                  priceBreakdown: widget.isPackage
+                      ? widget.packageData?.pricingBreakdown
+                      : widget.bookingDetailsData?.pricingBreakdown),
               verticalSpaceSmall,
               const Divider(
                 color: AppColors.secondary,
               ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    "To pay",
+                    style:
+                        appTextTheme.titleSmall?.copyWith(color: Colors.black),
+                  ),
+                  const Spacer(),
+                  Text(
+                    widget.isPackage
+                        ? "₹ ${widget.packageData?.pricingBreakdown?.toPay}"
+                        : "₹ ${widget.bookingDetailsData?.pricingBreakdown?.toPay}",
+                    style:
+                        appTextTheme.titleSmall?.copyWith(color: Colors.black),
+                  ),
+                  horizontalSpaceTiny,
+                ],
+              )
             ],
           ),
         ],
@@ -441,7 +386,6 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
     );
   }
 }
-
 
 
 class RescheduleBottomSheet {
@@ -575,9 +519,7 @@ class PlanDetailsSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                kIsWeb
-                    ? service
-                    : price,
+                kIsWeb ? service : price,
                 style: appTextTheme.headlineSmall
                     ?.copyWith(color: Color(0xff6A6A6A)),
               ),

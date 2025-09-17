@@ -340,38 +340,13 @@ class CouponSuccessSheet extends StatefulWidget {
 }
 
 class _CouponSuccessSheetState extends State<CouponSuccessSheet> {
-  bool _isKeyboardVisible = false;
-
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Future.delayed(const Duration(milliseconds: 200), () {
-        if (mounted) {
-          final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-          setState(() {
-            _isKeyboardVisible = keyboardHeight > 0;
-          });
-        }
-      });
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-    if ((keyboardHeight > 0) != _isKeyboardVisible) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          setState(() {
-            _isKeyboardVisible = keyboardHeight > 0;
-          });
-        }
-      });
-    }
-
-    final initialSize = _isKeyboardVisible ? 0.6 : 0.56;
-
     if (kIsWeb) {
       final isDesktopView =
           ResponsiveBreakpoints.of(context).largerThan(TABLET);
@@ -382,7 +357,7 @@ class _CouponSuccessSheetState extends State<CouponSuccessSheet> {
               child: CouponSuccessContent(
                 couponCode: widget.couponCode,
                 amount: widget.amount,
-                isKeyboardVisible: _isKeyboardVisible,
+                isKeyboardVisible: false,
               ),
             ),
           ),
@@ -396,7 +371,7 @@ class _CouponSuccessSheetState extends State<CouponSuccessSheet> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      resizeToAvoidBottomInset: true,
+      // resizeToAvoidBottomInset: true,
       body: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -427,7 +402,7 @@ class _CouponSuccessSheetState extends State<CouponSuccessSheet> {
             child: CouponSuccessContent(
               couponCode: widget.couponCode,
               amount: widget.amount,
-              isKeyboardVisible: _isKeyboardVisible,
+              isKeyboardVisible: false,
             ),
           ),
         ],
@@ -463,8 +438,8 @@ class CouponSuccessContent extends StatelessWidget {
               amount: amount,
             )
           : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
+              // mainAxisSize: MainAxisSize.min,
+              // crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SvgPicture.asset(SvgPaths.moneyWalletIcon),
                 CouponSuccessBody(

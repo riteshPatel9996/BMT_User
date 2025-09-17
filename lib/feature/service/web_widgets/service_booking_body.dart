@@ -224,16 +224,9 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                           categoryId: cartItem.categoryId,
                           onRemove: () {
                             // Remove the service from cart
-                            ref
-                                .read(cartProvider.notifier)
-                                .removeFromCart(cartItem);
+                            ref.read(cartProvider.notifier).removeFromCart(cartItem);
                             // Update price breakdown
-                            ref
-                                .read(taskServiceProvider)
-                                .updateMultiServicePriceBreakdown(
-                                  categoryId: cartItem.categoryId,
-                                  couponCode: cartItem.couponCode,
-                                );
+                            ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(categoryId: cartItem.categoryId,couponCode: cartItem.couponCode, );
                           },
                         ),
                       ),

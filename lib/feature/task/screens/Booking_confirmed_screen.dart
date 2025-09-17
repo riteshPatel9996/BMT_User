@@ -7,6 +7,7 @@ import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
+import 'package:bookmytask/feature/service/web_widgets/billing_section_web_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 
@@ -56,7 +57,7 @@ class BookingConfirmationContent extends ConsumerStatefulWidget {
 class _BookingConfirmationContentState
     extends ConsumerState<BookingConfirmationContent> {
   bool _isExpanded = false;
-  
+
   @override
   Widget build(BuildContext context) {
     final bookingConfirmDetails =
@@ -76,44 +77,59 @@ class _BookingConfirmationContentState
                             child: Text('No package booking details found.'),
                           );
                         }
-                        
+
                         final userPackage = UserPackage(
                           id: packageDetails.packageBooking?.id,
                           createdAt: packageDetails.packageBooking?.createdAt,
                           updatedAt: packageDetails.packageBooking?.updatedAt,
                           userId: packageDetails.packageBooking?.userId,
                           packageId: packageDetails.packageBooking?.packageId,
-                          primaryTotal: packageDetails.packageBooking?.primaryTotal,
-                          primaryUsed: packageDetails.packageBooking?.primaryUsed,
-                          primaryUnit: packageDetails.packageBooking?.primaryUnit,
-                          secondaryTotal: packageDetails.packageBooking?.secondaryTotal,
-                          secondaryUsed: packageDetails.packageBooking?.secondaryUsed,
-                          secondaryUnit: packageDetails.packageBooking?.secondaryUnit,
+                          primaryTotal:
+                              packageDetails.packageBooking?.primaryTotal,
+                          primaryUsed:
+                              packageDetails.packageBooking?.primaryUsed,
+                          primaryUnit:
+                              packageDetails.packageBooking?.primaryUnit,
+                          secondaryTotal:
+                              packageDetails.packageBooking?.secondaryTotal,
+                          secondaryUsed:
+                              packageDetails.packageBooking?.secondaryUsed,
+                          secondaryUnit:
+                              packageDetails.packageBooking?.secondaryUnit,
                           isActive: packageDetails.packageBooking?.isActive,
-                          selectedServiceOptionId: packageDetails.packageBooking?.selectedServiceOptionId,
-                          razorpayOrderId: packageDetails.packageBooking?.razorpayOrderId,
-                          razorpayPaymentId: packageDetails.packageBooking?.razorpayPaymentId,
+                          selectedServiceOptionId: packageDetails
+                              .packageBooking?.selectedServiceOptionId,
+                          razorpayOrderId:
+                              packageDetails.packageBooking?.razorpayOrderId,
+                          razorpayPaymentId:
+                              packageDetails.packageBooking?.razorpayPaymentId,
                           status: packageDetails.packageBooking?.status,
-                          intendedWalletDeduction: packageDetails.packageBooking?.intendedWalletDeduction,
+                          intendedWalletDeduction: packageDetails
+                              .packageBooking?.intendedWalletDeduction,
                           categoryId: packageDetails.packageBooking?.categoryId,
                           planId: packageDetails.packageBooking?.planId,
                           expiryAt: packageDetails.expiryOn,
                           pricingBreakdown: packageDetails.pricingBreakdown,
-                          package: packageDetails.package != null ? Package(
-                            id: packageDetails.package?.id,
-                            name: packageDetails.package?.name,
-                            description: packageDetails.package?.description,
-                            packageType: packageDetails.package?.packageType,
-                            servingCategories: packageDetails.package?.servingCategories?.map((cat) => 
-                              ServingCategory(
-                                id: cat.id,
-                                name: cat.name,
-                                description: cat.description,
-                              )
-                            ).toList(),
-                          ) : null,
+                          package: packageDetails.package != null
+                              ? Package(
+                                  id: packageDetails.package?.id,
+                                  name: packageDetails.package?.name,
+                                  description:
+                                      packageDetails.package?.description,
+                                  packageType:
+                                      packageDetails.package?.packageType,
+                                  servingCategories:
+                                      packageDetails.package?.servingCategories
+                                          ?.map((cat) => ServingCategory(
+                                                id: cat.id,
+                                                name: cat.name,
+                                                description: cat.description,
+                                              ))
+                                          .toList(),
+                                )
+                              : null,
                         );
-                        
+
                         return bookingBody(
                             context: context,
                             isPackage: true,
@@ -143,8 +159,12 @@ class _BookingConfirmationContentState
     BookingDetailsModel? bookingDetails,
     UserPackage? packageDetails,
   }) {
-    final isMembershipDiscountService = bookingDetails?.pricingBreakdown?.items?.any((item) => item.isMembershipDiscount == true) ?? false;
-    final isMembershipDiscountPackage = packageDetails?.pricingBreakdown?.items?.any((item) => item.isMembershipDiscount == true) ?? false;    
+    final isMembershipDiscountService = bookingDetails?.pricingBreakdown?.items
+            ?.any((item) => item.isMembershipDiscount == true) ??
+        false;
+    final isMembershipDiscountPackage = packageDetails?.pricingBreakdown?.items
+            ?.any((item) => item.isMembershipDiscount == true) ??
+        false;
     return SymmetricPadding(
       vertical: 16,
       child: Column(
@@ -153,7 +173,8 @@ class _BookingConfirmationContentState
           Row(children: [
             InkWell(
                 onTap: () {
-                  context.router.replaceAll([BottomNavBarRoute(currentIndex: 0)]);
+                  context.router
+                      .replaceAll([BottomNavBarRoute(currentIndex: 0)]);
                 },
                 child: const Icon(Icons.keyboard_arrow_left)),
             Text(
@@ -191,8 +212,8 @@ class _BookingConfirmationContentState
               SvgPicture.asset(
                 SvgPaths.logo,
                 color: const Color(0xffFF9800),
-                height:kIsWeb ? 56: 45,
-                width: kIsWeb ? 56: 45,
+                height: kIsWeb ? 56 : 45,
+                width: kIsWeb ? 56 : 45,
               ),
               horizontalSpaceSmall,
               Column(
@@ -264,7 +285,8 @@ class _BookingConfirmationContentState
                             addressName: bookingDetails?.address?.name,
                             pincode: bookingDetails?.address?.pincode,
                             buildingName: bookingDetails?.address?.buildingName,
-                            houseFlatFloorNo: bookingDetails?.address?.houseFlatFloor,
+                            houseFlatFloorNo:
+                                bookingDetails?.address?.houseFlatFloor,
                           ))}"),
                       verticalSpaceSmall,
                       const Divider(),
@@ -276,10 +298,12 @@ class _BookingConfirmationContentState
                               height: 20,
                               color: const Color(0xffCACACA)),
                           "Task scheduled for",
-                          AppUtils.formatScheduleDateTime(
-                              bookingDetails?.scheduleSlot != null 
-                                  ? DateTime.parse(bookingDetails!.scheduleSlot!).toLocal()
-                                  : DateTime.now())),
+                          AppUtils.formatScheduleDateTime(bookingDetails
+                                      ?.scheduleSlot !=
+                                  null
+                              ? DateTime.parse(bookingDetails!.scheduleSlot!)
+                                  .toLocal()
+                              : DateTime.now())),
                       verticalSpaceSmall,
                       const Divider(),
                       verticalSpaceSmall,
@@ -303,7 +327,6 @@ class _BookingConfirmationContentState
           verticalSpaceMedium,
           const BmTaskAssuranceCard(),
           verticalSpaceMedium,
-          
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
@@ -413,93 +436,10 @@ class _BookingConfirmationContentState
                 if (_isExpanded)
                   Column(
                     children: [
-                      verticalSpaceRegular,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Total of all tasks',
-                            style: appTextTheme.bodySmall?.copyWith(
-                              color: Colors.black,
-                            ),
-                          ),
-                          Text(
-                            isPackage
-                                ? '₹ ${packageDetails?.pricingBreakdown?.subtotal?.toStringAsFixed(0)}'
-                                : '₹ ${bookingDetails?.pricingBreakdown?.subtotal?.toStringAsFixed(0)}',
-                            style: appTextTheme.bodySmall?.copyWith(
-                              color: Colors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-                      verticalSpaceSmall,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Taxes',
-                            style: appTextTheme.bodySmall?.copyWith(
-                              color: Colors.black,
-                            ),
-                          ),
-                          Text(
-                            isPackage
-                                ? '₹ ${packageDetails?.pricingBreakdown?.taxes?.toStringAsFixed(0)}'
-                                : '₹ ${bookingDetails?.pricingBreakdown?.taxes?.toStringAsFixed(0)}',
-                            style: appTextTheme.bodySmall?.copyWith(
-                              color: Colors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-                      verticalSpaceSmall,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                              isPackage
-                                  ? (isMembershipDiscountPackage
-                                      ? 'BMT Club discount'
-                                      : 'General discount')
-                                  : (isMembershipDiscountService
-                                      ? 'BMT Club discount'
-                                      : 'General discount'),
-                              style: appTextTheme.titleSmall),
-                          Text(
-                              isPackage
-                                  ? '- ₹ ${packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)}'
-                                  : '- ₹ ${bookingDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)}',
-                              style: appTextTheme.titleSmall),
-                        ],
-                      ),
-                      verticalSpaceSmall,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('BMT Wallet Balance',
-                              style: appTextTheme.titleSmall),
-                          Text(
-                              isPackage
-                                  ? (packageDetails?.pricingBreakdown
-                                                  ?.walletDeduction !=
-                                              null &&
-                                          packageDetails!.pricingBreakdown!
-                                                  .walletDeduction! >
-                                              0
-                                      ? '- ₹ ${packageDetails.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
-                                      : '₹ ${packageDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}')
-                                  : (bookingDetails?.pricingBreakdown
-                                                  ?.walletDeduction !=
-                                              null &&
-                                          bookingDetails!.pricingBreakdown!
-                                                  .walletDeduction! >
-                                              0
-                                      ? '- ₹ ${bookingDetails.pricingBreakdown!.walletDeduction!.toStringAsFixed(0)}'
-                                      : '₹ ${bookingDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
-                              style: appTextTheme.titleSmall),
-                        ],
-                      ),
+                      BillingDetails(
+                          priceBreakdown: isPackage
+                              ? packageDetails?.pricingBreakdown!
+                              : bookingDetails?.pricingBreakdown),
                       verticalSpaceSmall,
                       const Divider(
                         color: AppColors.secondary,
@@ -769,7 +709,8 @@ class TaskDetailsCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            packageDetails?.package?.averageServiceDuration != null 
+                            packageDetails?.package?.averageServiceDuration !=
+                                    null
                                 ? '${packageDetails!.package!.averageServiceDuration} hours'
                                 : 'Multiple services',
                             style: appTextTheme.headlineSmall?.copyWith(
@@ -788,7 +729,8 @@ class TaskDetailsCard extends StatelessWidget {
                 ),
               ],
             ),
-          ] else if (bookingDetails != null && bookingDetails!.services != null) ...[
+          ] else if (bookingDetails != null &&
+              bookingDetails!.services != null) ...[
             // Multiple services display for regular bookings
             ...bookingDetails!.services!.asMap().entries.map((entry) {
               final index = entry.key;
@@ -813,8 +755,8 @@ class TaskDetailsCard extends StatelessWidget {
                               maxLines: 3,
                               overflow: TextOverflow.visible,
                               service.name ?? 'Electrical Service',
-                              style: appTextTheme.titleSmall
-                                  ?.copyWith(color: AppColors.primary, fontSize: 18),
+                              style: appTextTheme.titleSmall?.copyWith(
+                                  color: AppColors.primary, fontSize: 18),
                             ),
                             verticalSpaceTiny,
                             Row(
@@ -844,8 +786,8 @@ class TaskDetailsCard extends StatelessWidget {
                       ),
                       Text(
                         '₹${bookingDetails?.pricingBreakdown?.total?.toInt() ?? 250}',
-                        style: appTextTheme.headlineSmall
-                            ?.copyWith(color: AppColors.secondary, fontSize: 18),
+                        style: appTextTheme.headlineSmall?.copyWith(
+                            color: AppColors.secondary, fontSize: 18),
                       ),
                     ],
                   ),
