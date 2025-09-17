@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/booking_details_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
+import 'package:bookmytask/feature/service/web_widgets/billing_section_web_widget.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
 import 'package:flutter/material.dart';
@@ -47,7 +48,8 @@ class _WebBookingConfirmationScreenState
     if (widget.isPackage) {
       packageBookingConfirmDetails.whenData((packageDetails) {
         print('🔍 Package data received: ${packageDetails.toJson()}');
-        print('🔍 Package pricing breakdown: ${packageDetails.pricingBreakdown?.toJson()}');
+        print(
+            '🔍 Package pricing breakdown: ${packageDetails.pricingBreakdown?.toJson()}');
       });
     }
 
@@ -64,7 +66,7 @@ class _WebBookingConfirmationScreenState
                               child: Text('No package booking details found.'),
                             );
                           }
-                          
+
                           // Create a UserPackage object from the parsed data
                           final userPackage = UserPackage(
                             id: packageDetails.packageBooking?.id,
@@ -72,37 +74,53 @@ class _WebBookingConfirmationScreenState
                             updatedAt: packageDetails.packageBooking?.updatedAt,
                             userId: packageDetails.packageBooking?.userId,
                             packageId: packageDetails.packageBooking?.packageId,
-                            primaryTotal: packageDetails.packageBooking?.primaryTotal,
-                            primaryUsed: packageDetails.packageBooking?.primaryUsed,
-                            primaryUnit: packageDetails.packageBooking?.primaryUnit,
-                            secondaryTotal: packageDetails.packageBooking?.secondaryTotal,
-                            secondaryUsed: packageDetails.packageBooking?.secondaryUsed,
-                            secondaryUnit: packageDetails.packageBooking?.secondaryUnit,
+                            primaryTotal:
+                                packageDetails.packageBooking?.primaryTotal,
+                            primaryUsed:
+                                packageDetails.packageBooking?.primaryUsed,
+                            primaryUnit:
+                                packageDetails.packageBooking?.primaryUnit,
+                            secondaryTotal:
+                                packageDetails.packageBooking?.secondaryTotal,
+                            secondaryUsed:
+                                packageDetails.packageBooking?.secondaryUsed,
+                            secondaryUnit:
+                                packageDetails.packageBooking?.secondaryUnit,
                             isActive: packageDetails.packageBooking?.isActive,
-                            selectedServiceOptionId: packageDetails.packageBooking?.selectedServiceOptionId,
-                            razorpayOrderId: packageDetails.packageBooking?.razorpayOrderId,
-                            razorpayPaymentId: packageDetails.packageBooking?.razorpayPaymentId,
+                            selectedServiceOptionId: packageDetails
+                                .packageBooking?.selectedServiceOptionId,
+                            razorpayOrderId:
+                                packageDetails.packageBooking?.razorpayOrderId,
+                            razorpayPaymentId: packageDetails
+                                .packageBooking?.razorpayPaymentId,
                             status: packageDetails.packageBooking?.status,
-                            intendedWalletDeduction: packageDetails.packageBooking?.intendedWalletDeduction,
-                            categoryId: packageDetails.packageBooking?.categoryId,
+                            intendedWalletDeduction: packageDetails
+                                .packageBooking?.intendedWalletDeduction,
+                            categoryId:
+                                packageDetails.packageBooking?.categoryId,
                             planId: packageDetails.packageBooking?.planId,
                             expiryAt: packageDetails.expiryOn,
                             pricingBreakdown: packageDetails.pricingBreakdown,
-                            package: packageDetails.package != null ? Package(
-                              id: packageDetails.package?.id,
-                              name: packageDetails.package?.name,
-                              description: packageDetails.package?.description,
-                              packageType: packageDetails.package?.packageType,
-                              servingCategories: packageDetails.package?.servingCategories?.map((cat) => 
-                                ServingCategory(
-                                  id: cat.id,
-                                  name: cat.name,
-                                  description: cat.description,
-                                )
-                              ).toList(),
-                            ) : null,
+                            package: packageDetails.package != null
+                                ? Package(
+                                    id: packageDetails.package?.id,
+                                    name: packageDetails.package?.name,
+                                    description:
+                                        packageDetails.package?.description,
+                                    packageType:
+                                        packageDetails.package?.packageType,
+                                    servingCategories: packageDetails
+                                        .package?.servingCategories
+                                        ?.map((cat) => ServingCategory(
+                                              id: cat.id,
+                                              name: cat.name,
+                                              description: cat.description,
+                                            ))
+                                        .toList(),
+                                  )
+                                : null,
                           );
-                          
+
                           return bookingBody(
                               isComeFromBookingDetailConfirmation:
                                   widget.isComeFromBookingDetailConfirmation,
@@ -306,8 +324,8 @@ class TaskDetailsCard extends StatelessWidget {
             children: [
               Text(
                 "Task details",
-                style:
-                    appTextTheme.titleMedium?.copyWith(color: AppColors.primary),
+                style: appTextTheme.titleMedium
+                    ?.copyWith(color: AppColors.primary),
               ),
               Text(
                 "Booking ID #${isPackage ? packageDetails?.id : bookingDetails?.id.toString()}",
@@ -356,7 +374,8 @@ class TaskDetailsCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            packageDetails?.package?.averageServiceDuration != null 
+                            packageDetails?.package?.averageServiceDuration !=
+                                    null
                                 ? '${packageDetails!.package!.averageServiceDuration} hours'
                                 : 'Multiple services',
                             style: appTextTheme.headlineSmall?.copyWith(
@@ -609,7 +628,7 @@ class PaymentDetailsCard extends StatefulWidget {
     super.key,
     required this.packageDetails,
   });
-  
+
   final UserPackage? packageDetails;
 
   @override
@@ -618,11 +637,14 @@ class PaymentDetailsCard extends StatefulWidget {
 
 class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
   bool _isExpanded = false;
-  
+
   @override
   Widget build(BuildContext context) {
-    final isMembershipDiscountPackage = widget.packageDetails?.pricingBreakdown?.items?.any((item) => item.isMembershipDiscount == true) ?? false;
-    
+    final isMembershipDiscountPackage = widget
+            .packageDetails?.pricingBreakdown?.items
+            ?.any((item) => item.isMembershipDiscount == true) ??
+        false;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -635,17 +657,14 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
         children: [
           Text(
             "Payment details",
-            style: appTextTheme.bodyMedium
-                ?.copyWith(color: AppColors.primary),
+            style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
           ),
           verticalSpaceRegular,
-          (widget.packageDetails?.pricingBreakdown?.discountTotal !=
-                  null &&
-              widget.packageDetails!.pricingBreakdown!.discountTotal! >
-                  0)
+          (widget.packageDetails?.pricingBreakdown?.discountTotal != null &&
+                  widget.packageDetails!.pricingBreakdown!.discountTotal! > 0)
               ? Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     gradient: isMembershipDiscountPackage
                         ? const LinearGradient(
@@ -656,9 +675,8 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
                                 Color(0xffB000E3),
                               ])
                         : null,
-                    color: isMembershipDiscountPackage
-                        ? null
-                        : Colors.grey[300],
+                    color:
+                        isMembershipDiscountPackage ? null : Colors.grey[300],
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: Text(
@@ -668,9 +686,8 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
                     style: appTextTheme.titleSmall?.copyWith(
                         fontSize: 15,
                         decorationColor: const Color(0xFFF8AF3C),
-                        color: isMembershipDiscountPackage
-                            ? null
-                            : Colors.black87,
+                        color:
+                            isMembershipDiscountPackage ? null : Colors.black87,
                         foreground: isMembershipDiscountPackage
                             ? (Paint()
                               ..shader = const LinearGradient(
@@ -683,8 +700,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
                                 ],
                                 stops: [0.0, 0.25, 0.5, 0.75, 1.0],
                               ).createShader(
-                                const Rect.fromLTWH(
-                                    0.0, 0.0, 230.0, 50.0),
+                                const Rect.fromLTWH(0.0, 0.0, 230.0, 50.0),
                               ))
                             : null),
                   ))
@@ -717,74 +733,8 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
           if (_isExpanded)
             Column(
               children: [
-                verticalSpaceRegular,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Total of all tasks',
-                      style: appTextTheme.bodySmall?.copyWith(
-                        color: Colors.black,
-                      ),
-                    ),
-                    Text(
-                      '₹ ${widget.packageDetails?.pricingBreakdown?.subtotal?.toStringAsFixed(0)}',
-                      style: appTextTheme.bodySmall?.copyWith(
-                        color: Colors.black,
-                      ),
-                    ),
-                  ],
-                ),
-                verticalSpaceSmall,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Taxes',
-                      style: appTextTheme.bodySmall?.copyWith(
-                        color: Colors.black,
-                      ),
-                    ),
-                    Text(
-                      '₹ ${widget.packageDetails?.pricingBreakdown?.taxes?.toStringAsFixed(0)}',
-                      style: appTextTheme.bodySmall?.copyWith(
-                        color: Colors.black,
-                      ),
-                    ),
-                  ],
-                ),
-                verticalSpaceSmall,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                        isMembershipDiscountPackage
-                            ? 'BMT Club discount'
-                            : 'General discount',
-                        style: appTextTheme.titleSmall),
-                    Text(
-                        '- ₹ ${widget.packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)}',
-                        style: appTextTheme.titleSmall),
-                  ],
-                ),
-                verticalSpaceSmall,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('BMT Wallet Balance',
-                        style: appTextTheme.titleSmall),
-                    Text(
-                        (widget.packageDetails?.pricingBreakdown
-                                        ?.walletDeduction !=
-                                    null &&
-                                widget.packageDetails!.pricingBreakdown!
-                                        .walletDeduction! >
-                                    0
-                            ? '- ₹ ${widget.packageDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0)}'
-                            : '₹ ${widget.packageDetails?.pricingBreakdown?.walletDeduction?.toStringAsFixed(0) ?? '0'}'),
-                        style: appTextTheme.titleSmall),
-                  ],
-                ),
+                BillingDetails(
+                    priceBreakdown: widget.packageDetails?.pricingBreakdown),
                 verticalSpaceSmall,
                 const Divider(
                   color: AppColors.secondary,
@@ -802,14 +752,12 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
               children: [
                 Text(
                   "To pay",
-                  style: appTextTheme.titleSmall
-                      ?.copyWith(color: Colors.black),
+                  style: appTextTheme.titleSmall?.copyWith(color: Colors.black),
                 ),
                 const Spacer(),
                 Text(
                   "₹ ${widget.packageDetails?.pricingBreakdown?.toPay}",
-                  style: appTextTheme.titleSmall
-                      ?.copyWith(color: Colors.black),
+                  style: appTextTheme.titleSmall?.copyWith(color: Colors.black),
                 ),
                 horizontalSpaceTiny,
                 Icon(

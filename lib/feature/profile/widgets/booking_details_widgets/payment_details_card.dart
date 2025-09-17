@@ -32,8 +32,8 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
           children: [
             Text(
               "Payment details",
-              style: appTextTheme.bodyMedium
-                  ?.copyWith(color: AppColors.primary),
+              style:
+                  appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
             ),
             _buildDiscountBanner(),
           ],
@@ -125,8 +125,8 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
           children: [
             Text(
               "Payment mode",
-              style: appTextTheme.titleSmall?.copyWith(
-                  color: Colors.black, fontSize: 14),
+              style: appTextTheme.titleSmall
+                  ?.copyWith(color: Colors.black, fontSize: 14),
             ),
             verticalSpaceSmall,
             Text(
@@ -143,9 +143,9 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
 
   Widget _buildExpandedDetails() {
     final breakdown = widget.data.pricingBreakdown!;
-    final isMembershipDiscount = breakdown.items
-            ?.any((item) => item.isMembershipDiscount == true) ??
-        false;
+    final isMembershipDiscount =
+        breakdown.items?.any((item) => item.isMembershipDiscount == true) ??
+            false;
 
     return Column(
       children: [
@@ -153,15 +153,12 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
         _buildDetailRow('Total of all tasks',
             '₹ ${breakdown.subtotal?.toStringAsFixed(0) ?? '0'}'),
         verticalSpaceSmall,
-        _buildDetailRow('Taxes', '₹ ${breakdown.taxes?.toStringAsFixed(0) ?? '0'}'),
+        _buildDetailRow(
+            'Taxes', '₹ ${breakdown.taxes?.toStringAsFixed(0) ?? '0'}'),
         verticalSpaceSmall,
         _buildDetailRow(
           isMembershipDiscount ? 'BMT Club discount' : 'General discount',
-          '- ₹ ${(isMembershipDiscount
-                  ? breakdown.totalMembershipDiscountAvailed
-                  : breakdown.totalNonMembershipDiscountAvailed)
-                  ?.toStringAsFixed(0) ??
-              '0'}',
+          '- ₹ ${(isMembershipDiscount ? breakdown.totalMembershipDiscountAvailed : breakdown.totalNonMembershipDiscountAvailed)?.toStringAsFixed(0) ?? '0'}',
         ),
         verticalSpaceSmall,
         _buildDetailRow(
@@ -255,8 +252,8 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
           children: [
             Text(
               "Payment details",
-              style: appTextTheme.bodyMedium
-                  ?.copyWith(color: AppColors.primary),
+              style:
+                  appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
             ),
             _buildDiscountBanner(),
           ],
@@ -264,7 +261,9 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
         verticalSpaceRegular,
         _buildPaymentMode(),
         const Divider(),
-        if (_isExpanded && (widget.data?.pricingBreakdown != null || widget.packageData?.pricingBreakdown != null))
+        if (_isExpanded &&
+            (widget.data?.pricingBreakdown != null ||
+                widget.packageData?.pricingBreakdown != null))
           _buildExpandedDetails(),
         _buildGrandTotal(),
       ],
@@ -277,10 +276,11 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
           widget.packageData!.pricingBreakdown!.discountTotal! <= 0) {
         return const SizedBox.shrink();
       }
-      
+
       final isMembershipDiscount = widget.packageData!.pricingBreakdown!.items
-          ?.any((item) => item.isMembershipDiscount == true) ?? false;
-      
+              ?.any((item) => item.isMembershipDiscount == true) ??
+          false;
+
       if (isMembershipDiscount) {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -337,10 +337,11 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
           widget.data!.pricingBreakdown!.discountTotal! <= 0) {
         return const SizedBox.shrink();
       }
-      
+
       final isMembershipDiscount = widget.data!.pricingBreakdown!.items
-          ?.any((item) => item.isMembershipDiscount == true) ?? false;
-      
+              ?.any((item) => item.isMembershipDiscount == true) ??
+          false;
+
       if (isMembershipDiscount) {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -405,8 +406,8 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
           children: [
             Text(
               "Payment mode",
-              style: appTextTheme.titleSmall?.copyWith(
-                  color: Colors.black, fontSize: 14),
+              style: appTextTheme.titleSmall
+                  ?.copyWith(color: Colors.black, fontSize: 14),
             ),
             verticalSpaceSmall,
             Text(
@@ -432,8 +433,9 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
   Widget _buildExpandedDetails() {
     if (widget.isPackage) {
       final breakdown = widget.packageData!.pricingBreakdown!;
-      final isMembershipDiscount = breakdown.items
-          ?.any((item) => item.isMembershipDiscount == true) ?? false;
+      final isMembershipDiscount =
+          breakdown.items?.any((item) => item.isMembershipDiscount == true) ??
+              false;
 
       return Column(
         children: [
@@ -441,15 +443,18 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
           _buildDetailRow('Total of all tasks',
               '₹ ${breakdown.subtotal?.toStringAsFixed(0) ?? '0'}'),
           verticalSpaceSmall,
-          _buildDetailRow('Taxes', '₹ ${breakdown.taxes?.toStringAsFixed(0) ?? '0'}'),
-          if (breakdown.discountTotal != null && breakdown.discountTotal! > 0) ...[
+          _buildDetailRow(
+              'Taxes', '₹ ${breakdown.taxes?.toStringAsFixed(0) ?? '0'}'),
+          if (breakdown.discountTotal != null &&
+              breakdown.discountTotal! > 0) ...[
             verticalSpaceSmall,
             _buildDetailRow(
               isMembershipDiscount ? 'BMT Club discount' : 'General discount',
               '- ₹ ${breakdown.discountTotal!.toStringAsFixed(0)}',
             ),
           ],
-          if (breakdown.walletDeduction != null && breakdown.walletDeduction! > 0) ...[
+          if (breakdown.walletDeduction != null &&
+              breakdown.walletDeduction! > 0) ...[
             verticalSpaceSmall,
             _buildDetailRow('BMT Wallet Balance',
                 '- ₹ ${breakdown.walletDeduction!.toStringAsFixed(0)}'),
@@ -460,8 +465,9 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
       );
     } else {
       final breakdown = widget.data!.pricingBreakdown!;
-      final isMembershipDiscount = breakdown.items
-          ?.any((item) => item.isMembershipDiscount == true) ?? false;
+      final isMembershipDiscount =
+          breakdown.items?.any((item) => item.isMembershipDiscount == true) ??
+              false;
 
       return Column(
         children: [
@@ -469,15 +475,18 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
           _buildDetailRow('Total of all tasks',
               '₹ ${breakdown.subtotal?.toStringAsFixed(0) ?? '0'}'),
           verticalSpaceSmall,
-          _buildDetailRow('Taxes', '₹ ${breakdown.taxes?.toStringAsFixed(0) ?? '0'}'),
-          if (breakdown.discountTotal != null && breakdown.discountTotal! > 0) ...[
+          _buildDetailRow(
+              'Taxes', '₹ ${breakdown.taxes?.toStringAsFixed(0) ?? '0'}'),
+          if (breakdown.discountTotal != null &&
+              breakdown.discountTotal! > 0) ...[
             verticalSpaceSmall,
             _buildDetailRow(
               isMembershipDiscount ? 'BMT Club discount' : 'General discount',
               '- ₹ ${breakdown.discountTotal!.toStringAsFixed(0)}',
             ),
           ],
-          if (breakdown.walletDeduction != null && breakdown.walletDeduction! > 0) ...[
+          if (breakdown.walletDeduction != null &&
+              breakdown.walletDeduction! > 0) ...[
             verticalSpaceSmall,
             _buildDetailRow('BMT Wallet Balance',
                 '- ₹ ${breakdown.walletDeduction!.toStringAsFixed(0)}'),
@@ -535,4 +544,4 @@ class _PaymentDetailsWidgetState extends State<PaymentDetailsWidget> {
       ),
     );
   }
-} 
+}

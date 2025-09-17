@@ -987,8 +987,7 @@ class BmtAssuranceSection extends StatelessWidget {
         // PaymentSectionWidget()
         PaymentSectionWidget(
           isWeb: true,
-          isComeFromBookingDetailConfirmation:
-              isComeFromBookingDetailConfirmation,
+          isComeFromBookingDetailConfirmation:isComeFromBookingDetailConfirmation,
           bookingDetailsData: bookingDetails,
           packageData: userPackage,
           isPackage: userPackage != null,
