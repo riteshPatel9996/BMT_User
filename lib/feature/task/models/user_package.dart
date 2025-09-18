@@ -175,11 +175,13 @@ class ServingCategory {
   final int? id;
   final String? name;
   final String? description;
+  final String? iconSvg; // Missing field added
 
   ServingCategory({
     this.id,
     this.name,
     this.description,
+    this.iconSvg,
   });
 
   factory ServingCategory.fromRawJson(String str) =>
@@ -188,16 +190,18 @@ class ServingCategory {
   String toRawJson() => json.encode(toJson());
 
   factory ServingCategory.fromJson(Map<String, dynamic> json) => ServingCategory(
-        id: json["id"],
-        name: json["name"],
-        description: json["description"],
-      );
+    id: json["id"],
+    name: json["name"],
+    description: json["description"],
+    iconSvg: json["icon_svg"], // Added mapping
+  );
 
   Map<String, dynamic> toJson() => {
-        "id": id,
-        "name": name,
-        "description": description,
-      };
+    "id": id,
+    "name": name,
+    "description": description,
+    "icon_svg": iconSvg, // Added to JSON output
+  };
 }
 
 class Package {

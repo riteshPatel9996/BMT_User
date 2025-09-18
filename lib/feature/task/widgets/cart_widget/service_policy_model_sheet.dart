@@ -63,17 +63,25 @@ class _ServicePolicyModelSheetState extends State<ServicePolicyModelSheet> {
         return CommonWebModalSheet(
           paddding: 0,
           child: Container(
-            width: widget.width ?? MediaQuery.of(context).size.width * 0.4,
-            height: widget.height ?? MediaQuery.of(context).size.height * 0.7,
+            constraints: BoxConstraints(
+              maxHeight: widget.height ?? MediaQuery.of(context).size.height * 0.7,
+              maxWidth: widget.width ?? MediaQuery.of(context).size.width * 0.4,
+              minWidth: 300,
+              minHeight: 200,
+            ),
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
               color: Colors.white,
             ),
-            child: ServicePolicyContent(
-              title: widget.title,
-              scrollController: ScrollController(),
-              isKeyboardVisible: _isKeyboardVisible,
+            child: IntrinsicHeight(
+              child: IntrinsicWidth(
+                child: ServicePolicyContent(
+                  title: widget.title,
+                  scrollController: ScrollController(),
+                  isKeyboardVisible: _isKeyboardVisible,
+                ),
+              ),
             ),
           ),
         );
@@ -144,8 +152,10 @@ class ServicePolicyContent extends StatefulWidget {
 class _ServicePolicyContentState extends State<ServicePolicyContent> {
   @override
   Widget build(BuildContext context) {
+    final isDesktopView =
+    ResponsiveBreakpoints.of(context).largerThan(TABLET);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: kIsWeb ? 24:16, vertical: 24),
+      padding:  EdgeInsets.symmetric(horizontal: isDesktopView ? 24:16, vertical: 24),
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.only(
             topLeft: Radius.circular(16), topRight: Radius.circular(16)),
@@ -153,6 +163,7 @@ class _ServicePolicyContentState extends State<ServicePolicyContent> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             widget.title,
@@ -161,47 +172,87 @@ class _ServicePolicyContentState extends State<ServicePolicyContent> {
             ),
           ),
           verticalSpaceMedium,
-          Expanded(
+          Flexible(
             child: SingleChildScrollView(
               controller: widget.scrollController,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     "We understand in some cases you may need to cancle or reschedule a Scheduled Task, please refer our Terms of Service for details of the Cancellation and Rescheduling Policy.",
                     style: appTextTheme.displaySmall?.copyWith(
                         color: AppColors.secondary,
-                        fontSize: kIsWeb ?14 :12
+                        fontSize: isDesktopView ?14 :12
                     ),
                   ),
                   verticalSpaceMedium,
-                  _policyTable(context),
-                  verticalSpaceMedium,
-                  Text("Refunds",style: appTextTheme.displaySmall?.copyWith(
-                    color: AppColors.secondary,
-                      fontSize: kIsWeb ?14 :12,
-                      fontWeight: FontWeight.w500
-                  ),)      ,
-                  Text("A refund request shall be processed within 10 working days, after completion of verification and confirmation of approval of the refund as per our Refund Policy.",style: appTextTheme.displaySmall?.copyWith(
-                    color: AppColors.secondary,
-                      fontSize: kIsWeb ?14 :12
-                  ),)    ,
-                  verticalSpaceMedium,
-                  Text("Warranty",style: appTextTheme.displaySmall?.copyWith(
-                    color: AppColors.secondary,
-                      fontSize: kIsWeb ?14 :12,
-                      fontWeight: FontWeight.w500
-                  ),)      ,
-                  Text("All services undertaken by BookMyTask which are covered in the Warranty Policy will carry a warranty period as may be specified by BookMyTask for the Services offered. Warranty is restricted to the labour service only and any materials or consumables used in the warranty will be chargeable.",style: appTextTheme.displaySmall?.copyWith(
-                    color: AppColors.secondary,
-                      fontSize: kIsWeb ?14 :12
-                  ),),
-                  verticalSpaceMedium,
+                  if(isDesktopView)  ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text("Refunds",style: appTextTheme.displaySmall?.copyWith(
+                                  color: AppColors.secondary,
+                                  fontSize: isDesktopView ?14 :12,
+                                  fontWeight: FontWeight.w500
+                              ),)      ,
+                              Text("A refund request shall be processed within 10 working days, after completion of verification and confirmation of approval of the refund as per our Refund Policy.",style: appTextTheme.displaySmall?.copyWith(
+                                  color: AppColors.secondary,
+                                  fontSize: isDesktopView ?14 :12
+                              ),)    ,
+                              verticalSpaceMedium,
+                              Text("Warranty",style: appTextTheme.displaySmall?.copyWith(
+                                  color: AppColors.secondary,
+                                  fontSize: isDesktopView ?14 :12,
+                                  fontWeight: FontWeight.w500
+                              ),)      ,
+                              Text("All services undertaken by BookMyTask which are covered in the Warranty Policy will carry a warranty period as may be specified by BookMyTask for the Services offered. Warranty is restricted to the labour service only and any materials or consumables used in the warranty will be chargeable.",style: appTextTheme.displaySmall?.copyWith(
+                                  color: AppColors.secondary,
+                                  fontSize: isDesktopView ?14 :12
+                              ),),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          flex: 1,
+                          child: _policyTable(context),
+                        ),
+                      ],
+                    )
+                  ] else ...[
+                    verticalSpaceMedium,
+                    Text("Refunds",style: appTextTheme.displaySmall?.copyWith(
+                        color: AppColors.secondary,
+                        fontSize: isDesktopView ?14 :12,
+                        fontWeight: FontWeight.w500
+                    ),)      ,
+                    Text("A refund request shall be processed within 10 working days, after completion of verification and confirmation of approval of the refund as per our Refund Policy.",style: appTextTheme.displaySmall?.copyWith(
+                        color: AppColors.secondary,
+                        fontSize: isDesktopView ?14 :12
+                    ),)    ,
+                    verticalSpaceMedium,
+                    Text("Warranty",style: appTextTheme.displaySmall?.copyWith(
+                        color: AppColors.secondary,
+                        fontSize: isDesktopView ?14 :12,
+                        fontWeight: FontWeight.w500
+                    ),)      ,
+                    Text("All services undertaken by BookMyTask which are covered in the Warranty Policy will carry a warranty period as may be specified by BookMyTask for the Services offered. Warranty is restricted to the labour service only and any materials or consumables used in the warranty will be chargeable.",style: appTextTheme.displaySmall?.copyWith(
+                        color: AppColors.secondary,
+                        fontSize: isDesktopView ?14 :12
+                    ),),
+                    verticalSpaceMedium,
+                  ]
                 ],
               ),
             ),
           ),
-          InkWell(
+          if (!isDesktopView) ...[
+            InkWell(
             onTap: (){
               final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
 
@@ -230,7 +281,8 @@ class _ServicePolicyContentState extends State<ServicePolicyContent> {
               ),
               child: Center(child: Text("Proceed",style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),)),
             ),
-          )
+            ),
+          ]
         ],
       ),
     );

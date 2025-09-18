@@ -1,7 +1,6 @@
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
-import 'package:bookmytask/feature/task/widgets/service_policy_web_dialog.dart';
 import 'package:bookmytask/feature/task/widgets/service_policy_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';

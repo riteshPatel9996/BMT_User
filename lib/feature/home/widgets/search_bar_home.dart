@@ -6,8 +6,11 @@ import 'package:bookmytask/feature/home/providers/search_provider.dart';
 import 'package:bookmytask/feature/home/service/search_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:lottie/lottie.dart';
+
+import '../../../core/constants/paths.dart';
 
 class SearchBarHome extends ConsumerStatefulWidget {
   const SearchBarHome({super.key});
@@ -73,38 +76,6 @@ class _SearchBarHomeState extends ConsumerState<SearchBarHome> {
     );
   }
 
-  Widget _buildWebSearchField(
-      bool isMobile, bool isTablet, bool isMobileDevice) {
-    final fontSize = isMobile
-        ? 16.0
-        : isTablet
-            ? 20.0
-            : 24.0;
-
-    return TextField(
-      controller: _searchController,
-      focusNode: _searchFocusNode,
-      onTap: _onSearchTap,
-      onChanged: _onSearchChanged,
-      style: appTextTheme.displayMedium?.copyWith(
-        color: Colors.black,
-        fontSize: fontSize,
-      ),
-      decoration: InputDecoration(
-        hintText: 'Try searching for "electrical"',
-        prefixIcon: _buildPrefixIcon(isMobileDevice),
-        hintStyle: appTextTheme.displayMedium?.copyWith(
-          color: const Color(0xff6A6A6A),
-          fontSize: fontSize,
-        ),
-        border: _buildBorder(),
-        enabledBorder: _buildBorder(),
-        focusedBorder: _buildBorder(),
-        disabledBorder: _buildBorder(),
-      ),
-    );
-  }
-
   Widget _buildMobileSearchField(bool isMobile, bool isMobileDevice) {
     final fontSize = isMobile ? 16.0 : 20.0;
 
@@ -150,19 +121,7 @@ class _SearchBarHomeState extends ConsumerState<SearchBarHome> {
     // Purple search icon circle like in the design
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: const BoxDecoration(
-          color: Color(0xFF6B2C91), // Purple color from design
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.search,
-          color: Colors.white,
-          size: 24,
-        ),
-      ),
+      child: SvgPicture.asset(SvgPaths.searchIcon)
     );
   }
 

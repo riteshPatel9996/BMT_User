@@ -232,7 +232,7 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
     final result = await CategoryConflictDialog.show(
       context,
       currentCategoryName: currentCategoryName ?? 'Unknown Category',
-      newCategoryName: newCategoryName ?? 'Unknown Category',
+      newCategoryName: newCategoryName,
     );
     return result == true;
   }
@@ -246,30 +246,36 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
         final result = _addonHandler.getSelectionResult();
         Navigator.pop(context, result);
       } else {
-        final cartItem = CartItem(
-          service: widget.service!,
-          questionOptionId: widget.optionId,
-          addons: _addonHandler.tempSelectedAddons,
-          addonSelections: _addonHandler.addonSelections,
-          packageId: widget.packageId,
-          packageBookingId: widget.packageBookingId,
-          isPackageServiceBooking: widget.isPackageServiceBooking,
-          categoryId: widget.categoryId,
-        );
-
-        final cartNotifier = ref.read(cartProvider.notifier);
-
-        if (cartNotifier.hasDifferentCategory(widget.categoryId)) {
-          final shouldReplace = await _showCategoryConflictDialog();
-
-          if (!shouldReplace) {
-            _isLoadingNotifier.value = false;
-            return;
-          }
-
-          cartNotifier.replaceCartWithItem(cartItem);
+        if (widget.isPackageServiceBooking) {
+          // For package service booking, don't add to cart count but navigate to cart
+          // The cart will handle the package service booking flow
+          ref.read(taskServiceProvider).navigateToCart(context);
         } else {
-          cartNotifier.addToCart(cartItem);
+          final cartItem = CartItem(
+            service: widget.service!,
+            questionOptionId: widget.optionId,
+            addons: _addonHandler.tempSelectedAddons,
+            addonSelections: _addonHandler.addonSelections,
+            packageId: widget.packageId,
+            packageBookingId: widget.packageBookingId,
+            isPackageServiceBooking: widget.isPackageServiceBooking,
+            categoryId: widget.categoryId,
+          );
+
+          final cartNotifier = ref.read(cartProvider.notifier);
+
+          if (cartNotifier.hasDifferentCategory(widget.categoryId)) {
+            final shouldReplace = await _showCategoryConflictDialog();
+
+            if (!shouldReplace) {
+              _isLoadingNotifier.value = false;
+              return;
+            }
+
+            cartNotifier.replaceCartWithItem(cartItem);
+          } else {
+            cartNotifier.addToCart(cartItem);
+          }
         }
 
         _isLoadingNotifier.value = false;

@@ -26,7 +26,9 @@ import '../../payment/widgets/payment_processing_sheet.dart';
 
 @RoutePage()
 class ProfilePage extends ConsumerStatefulWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({super.key, this.initialTabIndex = 0});
+  
+  final int initialTabIndex;
 
   @override
   ConsumerState<ProfilePage> createState() => _ProfilePageState();
@@ -54,7 +56,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const ProfileBody(),
+                            ProfileBody(initialTabIndex: widget.initialTabIndex),
                             verticalSpaceLarge100,
                             const WebFooterSection(),
                           ],

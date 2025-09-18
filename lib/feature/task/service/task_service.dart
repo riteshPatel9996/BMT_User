@@ -300,20 +300,40 @@ class TaskService {
             return; // User cancelled
           }
 
-          // For services without addons, add to cart
-          final cartItem = CartItem(
-            service: service,
-            questionOptionId: optionId,
-            addons: [], // No addons
-            addonSelections: {}, // No addon selections
-            packageId: packageId,
-            packageBookingId: packageBookingId,
-            isPackageServiceBooking: isPackageServiceBooking,
-            categoryId: categoryId,
-          );
+          if (isPackageServiceBooking) {
+            // For package service booking, don't add to cart count but navigate to cart
+            // The cart will handle the package service booking flow
+            if (isFromTaskDetails) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CartPage(),
+                ),
+              );
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CartPage(),
+                ),
+              );
+            }
+          } else {
+            // For regular services, add to cart
+            final cartItem = CartItem(
+              service: service,
+              questionOptionId: optionId,
+              addons: [], // No addons
+              addonSelections: {}, // No addon selections
+              packageId: packageId,
+              packageBookingId: packageBookingId,
+              isPackageServiceBooking: isPackageServiceBooking,
+              categoryId: categoryId,
+            );
 
-          // Add to cart
-          ref.read(cartProvider.notifier).addToCart(cartItem);
+            // Add to cart
+            ref.read(cartProvider.notifier).addToCart(cartItem);
+          }
 
           if (isFromTaskDetails) {
             // If from task details, use pushReplacement to replace the task details screen

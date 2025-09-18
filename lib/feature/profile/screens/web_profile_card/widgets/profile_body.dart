@@ -18,14 +18,22 @@ import '../../../widgets/profile_menu_item.dart';
 import '../your_information.dart';
 
 class ProfileBody extends ConsumerStatefulWidget {
-  const ProfileBody({ super.key});
+  const ProfileBody({ super.key, this.initialTabIndex = 0});
+  
+  final int initialTabIndex;
 
   @override
   ConsumerState<ProfileBody> createState() => _ProfileBodyState();
 }
 
 class _ProfileBodyState extends ConsumerState<ProfileBody> {
-  int selectedIndex = 0;
+  late int selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedIndex = widget.initialTabIndex;
+  }
 
   Widget _getSelectedContent() {
     switch (selectedIndex) {

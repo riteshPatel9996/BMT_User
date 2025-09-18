@@ -203,7 +203,7 @@ class _AddTaskDetailsMobileState extends ConsumerState<AddTaskDetailsMobile> {
     final result = await CategoryConflictDialog.show(
       context,
       currentCategoryName: currentCategoryName ?? 'Unknown Category',
-      newCategoryName: newCategoryName ?? 'Unknown Category',
+      newCategoryName: newCategoryName,
     );
     return result ?? false;
   }
@@ -219,36 +219,42 @@ class _AddTaskDetailsMobileState extends ConsumerState<AddTaskDetailsMobile> {
         final result = _addonHandler.getSelectionResult();
         Navigator.pop(context, result);
       } else {
-        // Create cart item
-        final cartItem = CartItem(
-          service: widget.service!,
-          questionOptionId: widget.optionId,
-          addons: _addonHandler.tempSelectedAddons,
-          addonSelections: _addonHandler.addonSelections,
-          packageId: widget.packageId,
-          packageBookingId: widget.packageBookingId,
-          isPackageServiceBooking: widget.isPackageServiceBooking,
-          categoryId: widget.categoryId,
-        );
-
-        // Check for category conflict
-        final cartNotifier = ref.read(cartProvider.notifier);
-
-        if (cartNotifier.hasDifferentCategory(widget.categoryId)) {
-          // Show dialog for category conflict
-          final shouldReplace = await _showCategoryConflictDialog();
-
-          if (!shouldReplace) {
-            // User cancelled, don't add to cart
-            _isLoadingNotifier.value = false;
-            return;
-          }
-
-          // User chose to replace, clear cart and add new item
-          cartNotifier.replaceCartWithItem(cartItem);
+        if (widget.isPackageServiceBooking) {
+          // For package service booking, don't add to cart count but navigate to cart
+          // The cart will handle the package service booking flow
+          ref.read(taskServiceProvider).navigateToCart(context);
         } else {
-          // No conflict, add to cart normally
-          cartNotifier.addToCart(cartItem);
+          // Create cart item
+          final cartItem = CartItem(
+            service: widget.service!,
+            questionOptionId: widget.optionId,
+            addons: _addonHandler.tempSelectedAddons,
+            addonSelections: _addonHandler.addonSelections,
+            packageId: widget.packageId,
+            packageBookingId: widget.packageBookingId,
+            isPackageServiceBooking: widget.isPackageServiceBooking,
+            categoryId: widget.categoryId,
+          );
+
+          // Check for category conflict
+          final cartNotifier = ref.read(cartProvider.notifier);
+
+          if (cartNotifier.hasDifferentCategory(widget.categoryId)) {
+            // Show dialog for category conflict
+            final shouldReplace = await _showCategoryConflictDialog();
+
+            if (!shouldReplace) {
+              // User cancelled, don't add to cart
+              _isLoadingNotifier.value = false;
+              return;
+            }
+
+            // User chose to replace, clear cart and add new item
+            cartNotifier.replaceCartWithItem(cartItem);
+          } else {
+            // No conflict, add to cart normally
+            cartNotifier.addToCart(cartItem);
+          }
         }
 
         // Show success message and close modal

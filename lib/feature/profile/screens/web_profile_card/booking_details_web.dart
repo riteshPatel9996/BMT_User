@@ -5,7 +5,6 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/booking_otp_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
@@ -17,15 +16,18 @@ import 'package:bookmytask/feature/profile/widgets/booking_details_widgets/taskm
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
+import 'package:bookmytask/feature/task/widgets/cart_widget/service_policy_model_sheet.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
-import 'package:bookmytask/feature/task/widgets/service_policy_web_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../home/widgets/top_nav_bar_web.dart';
+import '../../../task/widgets/cancellation_policy_widget.dart';
+import '../../../task/widgets/service_policy_widget.dart';
 import '../../model/booking_detail_model.dart';
+import '../../widgets/cancelation_widgets_sheet/cancelation_policy.dart';
 import '../../widgets/cancelation_widgets_sheet/cancelation_sheet.dart';
 import '../../widgets/contact_details_widget.dart';
 
@@ -707,14 +709,18 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Booked for", style: appTextTheme.titleMedium),
+          Text("Booked for", style: appTextTheme.titleMedium?.copyWith(fontSize: 32)),
           verticalSpaceMediumLarge,
           _buildInfoRow(
             icon: SvgPicture.asset(SvgPaths.person,
                 height: 24, width: 24, color: AppColors.thirdColor),
             title: "Contact details",
             content: Text(
-                "${widget.bookingDetails.name ?? 'N/A'}  |  ${widget.bookingDetails.phone ?? ''}"),
+                "${widget.bookingDetails.name ?? 'N/A'}  |  ${widget.bookingDetails.phone ?? ''}",
+              style: appTextTheme.bodySmall?.copyWith(
+                  fontSize: 16,
+                  color: Color(0xff6A6A6A)),
+            ),
           ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -724,7 +730,9 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                 height: 24, width: 24, color: AppColors.thirdColor),
             title: "Address",
             content: Text(
-                "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}"),
+                "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",style: appTextTheme.bodySmall?.copyWith(
+                fontSize: 16,
+                color: Color(0xff6A6A6A)),),
           ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -738,7 +746,11 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                       widget.bookingDetails.scheduleSlot != null
                           ? DateTime.parse(widget.bookingDetails.scheduleSlot!)
                               .toLocal()
-                          : DateTime.now())),
+                          : DateTime.now()),
+                    style: appTextTheme.bodySmall?.copyWith(
+                        fontSize: 16,
+                        color: Color(0xff6A6A6A)),
+                  ),
                   editOntap: ((!_isBookingCancelled(
                               widget.bookingDetails.status) &&
                           !_isBookingCompleted(widget.bookingDetails.status)) &&
@@ -757,7 +769,10 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                       height: 24, width: 24, color: AppColors.thirdColor),
                   title: "Address",
                   content: Text(
-                      "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}"),
+                      "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
+                    style: appTextTheme.bodySmall?.copyWith(
+                        fontSize: 16,
+                        color: Color(0xff6A6A6A)),),
                 ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -765,14 +780,16 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
           _buildInfoRow(
               icon: SvgPicture.asset(
                 SvgPaths.editIcon,
-                height: 24,
-                width: 24,
+                height: 20,
+                width: 20,
                 color: const Color(0xffCACACA),
               ),
               title: "Note for the task man",
               content: widget.bookingDetails.note != null &&
                       widget.bookingDetails.note!.isNotEmpty
-                  ? Text(widget.bookingDetails.note!)
+                  ? Text(widget.bookingDetails.note!,style: appTextTheme.bodySmall?.copyWith(
+                  fontSize: 16,
+                  color: Color(0xff6A6A6A)),)
                   : const SizedBox.shrink(),
               editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
                       !_isBookingCompleted(widget.bookingDetails.status)) &&
@@ -860,16 +877,22 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 4),
                         Text(
                           content as String,
-                          style: appTextTheme.bodySmall?.copyWith(color: Color(0xff6A6A6A)),
+                          style: appTextTheme.bodySmall?.copyWith(
+                              fontSize: 16,
+                              color: Color(0xff6A6A6A)),
                         ),
                       ],
                     )
-                  : content,
+                  : Column(
+                    children: [
+                      verticalSpaceTiny,
+                      content,
+                    ],
+                  ),
               if (editOntap == true) ...[
-                verticalSpaceSmall,
+                  verticalSpaceSmall,
                 InkWell(
                   onTap: onTap,
                   child: Row(
@@ -1020,7 +1043,11 @@ class BmtAssuranceSection extends StatelessWidget {
           onTap: () {
             showDialog(
               context: context,
-              builder: (context) => const ServicePolicyWebDialog(),
+              builder: (context) =>  ServicePolicyModelSheet(
+                width:  MediaQuery.of(context).size.width * 0.7,
+                height: MediaQuery.of(context).size.height*0.55,
+                title: "Our cancellation policy",
+              ),
             );
           },
           child: Text(

@@ -76,25 +76,25 @@ class SupabaseProfileRepository implements ProfileRepository {
     }
   }
 
-  @override
-  Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(
-      String userId) async {
-    try {
-      final response = await supabase.rpc('get_user_package_bookings',
-        params: {'_user_id': userId},
-      );
-      final userPackages = (response as List)
-          .map((json) => UserPackage.fromJson(json))
-          .toList();
-      userPackages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
-      for (var package in userPackages) {
-        print("Package::::::: ${package.toJson()}");
-      }
-      return Right(userPackages);
-    } catch (e) {
-      return Left(Failure(e.toString(), 0));
-    }
-  }
+  // @override
+  // Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(
+  //     String userId) async {
+  //   try {
+  //     final response = await supabase.rpc('get_user_package_bookings',
+  //       params: {'_user_id': userId},
+  //     );
+  //     final userPackages = (response as List)
+  //         .map((json) => UserPackage.fromJson(json))
+  //         .toList();
+  //     userPackages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+  //     for (var package in userPackages) {
+  //       print("Package::::::: ${package.toJson()}");
+  //     }
+  //     return Right(userPackages);
+  //   } catch (e) {
+  //     return Left(Failure(e.toString(), 0));
+  //   }
+  // }
 
   @override
   Future<Either<Failure, List<UserPackage>>> fetchUserPackageBookingDetails(int? packageId,
@@ -325,8 +325,6 @@ class SupabaseProfileRepository implements ProfileRepository {
   @override
   Future<Either<Failure, List<UserPackage>>> getUserPackageBookingsApi() async {
     try {
-      debugPrint("Fetching user package bookings...");
-
       final response = await httpService.post(
         url: '/get_user_package_bookings',
         data: {},
@@ -334,42 +332,32 @@ class SupabaseProfileRepository implements ProfileRepository {
 
       return response.fold(
             (failure) {
-          debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
             (success) {
-          debugPrint('API Response Data: ${success.data}');
-          if (success.data != null) {
-            try {
-              final List<dynamic> packagesJson = success.data is List
-                  ? success.data
-                  : [success.data]; // Handle single object response
-
-              final List<UserPackage> packages = packagesJson
-                  .map((package) => UserPackage.fromJson(package))
-                  .toList();
-
-              // Sort packages by creation date (newest first)
-              packages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
-
-              debugPrint("Successfully parsed ${packages.length} package bookings");
-              return Right(packages);
-            } catch (parseError) {
-              debugPrint("ERROR parsing package bookings: $parseError");
-              return Left(Failure('Failed to parse package bookings data: $parseError', 500));
-            }
-          } else {
-            debugPrint("ERROR: No data in response");
+          if (success.data == null) {
             return const Left(Failure('No data in response', 500));
+          }
+
+          try {
+            final List<dynamic> packagesJson = success.data is List
+                ? success.data
+                : [success.data]; // Handle single object response
+
+            final List<UserPackage> packages = packagesJson
+                .map((package) => UserPackage.fromJson(package))
+                .toList();
+
+            return Right(packages);
+          } catch (parseError) {
+            return Left(Failure('Failed to parse package bookings data: $parseError', 500));
           }
         },
       );
     } catch (e) {
-      debugPrint("EXCEPTION in getUserPackageBookingsApi: $e");
       return Left(Failure('Exception occurred: $e', 500));
     }
   }
-
   // API Function for package booking details
   @override
   Future<Either<Failure, PackageBookingDetailsResponse>> getUserPackageBookingDetailsApi(int packageBookingId) async {

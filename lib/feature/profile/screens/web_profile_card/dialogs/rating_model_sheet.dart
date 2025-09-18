@@ -253,7 +253,7 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
 
       if (mounted) {
         ref.invalidate(fetchAllServiceBookingProfileProvider);
-        ref.invalidate(getUserPackageBookingsProvider);
+        ref.invalidate(getUserPackageBookingsApiProvider);
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

@@ -32,8 +32,8 @@ abstract class ProfileRepository {
 
   Future<void> deleteAddress(String userId, String addressId);
 
-  Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(
-      String userId);
+  // Future<Either<Failure, List<UserPackage>>> getUserPackageBookings(
+  //     String userId);
 
   Future<Either<Failure, List<UserPackage>>> fetchUserPackageBookingDetails(
       int? packageId, String userId);
