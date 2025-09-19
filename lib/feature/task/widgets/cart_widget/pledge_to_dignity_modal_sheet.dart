@@ -8,11 +8,9 @@ import 'package:responsive_framework/responsive_framework.dart';
 
 class PledgeToDignityModalSheet extends StatefulWidget {
   const PledgeToDignityModalSheet({
-    this.onPledgeAccepted,
     super.key
   });
 
-  final VoidCallback? onPledgeAccepted;
 
   @override
   State<PledgeToDignityModalSheet> createState() =>
@@ -69,14 +67,12 @@ class _PledgeToDignityModalSheetState extends State<PledgeToDignityModalSheet> {
             child: PledgeToDignityContent(
               scrollController: ScrollController(),
               isKeyboardVisible: _isKeyboardVisible,
-              onPledgeAccepted: widget.onPledgeAccepted,
             ),
           ),
         );
       }
       return PledgeToDignityContent(
         scrollController: ScrollController(),
-        onPledgeAccepted: widget.onPledgeAccepted,
       );
     }
 
@@ -112,7 +108,6 @@ class _PledgeToDignityModalSheetState extends State<PledgeToDignityModalSheet> {
               PledgeToDignityContent(
                 scrollController: scrollController,
                 isKeyboardVisible: _isKeyboardVisible,
-                onPledgeAccepted: widget.onPledgeAccepted,
               ),
             ],
           );
@@ -126,13 +121,11 @@ class PledgeToDignityContent extends StatefulWidget {
   const PledgeToDignityContent({
     required this.scrollController,
     this.isKeyboardVisible = false,
-    this.onPledgeAccepted,
     super.key,
   });
 
   final ScrollController scrollController;
   final bool isKeyboardVisible;
-  final VoidCallback? onPledgeAccepted;
 
   @override
   State<PledgeToDignityContent> createState() => _PledgeToDignityContentState();
@@ -205,7 +198,6 @@ Thank you for being a part of the BMT family and helping us lead with compassion
           InkWell(
               onTap: (){
                 Navigator.pop(context);
-                widget.onPledgeAccepted?.call();
               },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 16),

@@ -747,10 +747,7 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
           onPaymentOptionsChanged: _onPaymentOptionsChanged,
         ),
         verticalSpaceMediumLarge,
-        ServiceAgreementList(
-          isDignityPledgeAccepted: widget.isDignityPledgeAccepted,
-          onPledgeAccepted: widget.onDignityPledgeAccepted,
-        ),
+        const ServiceAgreementList(),
         verticalSpaceMedium,
         const CancellationPolicyWidget(),
       ],

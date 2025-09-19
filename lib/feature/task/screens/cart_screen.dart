@@ -58,7 +58,6 @@ class _YourTaskListState extends ConsumerState<CartPage> {
   bool _payNow = true;
   bool _useWallet = false; // Add new state for wallet usage
   String? _selectedPaymentMethod = "Pay online";
-  bool _isDignityPledgeAccepted = false; // Add dignity pledge state
 
   @override
   void initState() {
@@ -376,13 +375,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                                         const BookingConfirmationSection(),
                                       ],
                                       verticalSpaceMedium,
-                                      ServiceAgreementList(
-                                        isDignityPledgeAccepted: _isDignityPledgeAccepted,
-                                        onPledgeAccepted: () {
-                                          setState(() {
-                                            _isDignityPledgeAccepted = true;
-                                          });
-                                        },
+                                      const ServiceAgreementList(
                                       ),
                                       verticalSpaceRegular,
 
@@ -410,7 +403,6 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                             isPackageServiceBooking: isPackageBooking,
                             payNow: _payNow,
                             useWallet: _useWallet,
-                            isDignityPledgeAccepted: _isDignityPledgeAccepted,
                             onPayNowChanged: (value) {
                               setState(() {
                                 _payNow = value;
@@ -831,7 +823,6 @@ class BookTaskNewPaymentButton extends ConsumerStatefulWidget {
         this.isPackageServiceBooking = false,
         required this.payNow,
         required this.useWallet,
-        required this.isDignityPledgeAccepted,
         required this.onPayNowChanged,
         required this.onUseWalletChanged});
   final BookingData bookingData;
@@ -840,7 +831,6 @@ class BookTaskNewPaymentButton extends ConsumerStatefulWidget {
   final bool isPackageServiceBooking;
   final bool payNow;
   final bool useWallet;
-  final bool isDignityPledgeAccepted;
   final Function(bool) onPayNowChanged;
   final Function(bool) onUseWalletChanged;
 
@@ -1030,7 +1020,7 @@ class _BookTaskNewPaymentButtonState extends ConsumerState<BookTaskNewPaymentBut
                         builder: (context, isLoading, _) {
                           final isSlotSelected = widget.bookingData.taskSchedule != null;
                           // For package bookings, don't require slot selection
-                          final isButtonEnabled = !isLoading && widget.isDignityPledgeAccepted && 
+                          final isButtonEnabled = !isLoading &&
                               (widget.isPackageServiceBooking || isSlotSelected);
                           
                           return ElevatedButton(

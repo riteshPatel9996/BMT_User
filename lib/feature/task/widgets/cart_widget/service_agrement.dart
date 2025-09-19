@@ -10,13 +10,9 @@ import 'package:responsive_framework/responsive_framework.dart';
 
 class ServiceAgreementList extends StatelessWidget {
   const ServiceAgreementList({
-    this.isDignityPledgeAccepted = false,
-    this.onPledgeAccepted,
     super.key
   });
 
-  final bool isDignityPledgeAccepted;
-  final VoidCallback? onPledgeAccepted;
 
   void _showPledgeModal(BuildContext context) {
     final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
@@ -24,8 +20,7 @@ class ServiceAgreementList extends StatelessWidget {
     if (kIsWeb && isDesktopView) {
       showDialog(
         context: context,
-        builder: (context) => PledgeToDignityModalSheet(
-          onPledgeAccepted: onPledgeAccepted,
+        builder: (context) => const PledgeToDignityModalSheet(
         ),
       );
     } else {
@@ -33,8 +28,7 @@ class ServiceAgreementList extends StatelessWidget {
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (context) => PledgeToDignityModalSheet(
-          onPledgeAccepted: onPledgeAccepted,
+        builder: (context) => const PledgeToDignityModalSheet(
         ),
       );
     }
@@ -48,22 +42,13 @@ class ServiceAgreementList extends StatelessWidget {
       children: [
         Row(
           children: [
-            isDignityPledgeAccepted
-                ? SvgPicture.asset(
+            SvgPicture.asset(
                     SvgPaths.checkTaskAlt,
                     height: isMobile ? 24 : 20,
                     width: isMobile ? 24 : 20,
                     color: AppColors.primary,
-                  )
-                : Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      border: Border.all(width: 2.5, color: AppColors.primary),
-                      shape: BoxShape.circle,
-                      color: Colors.transparent,
-                    ),
                   ),
+
             horizontalSpaceSmall,
             Expanded(
                 child: Text(
@@ -75,21 +60,11 @@ class ServiceAgreementList extends StatelessWidget {
         verticalSpaceSmall,
         Row(
           children: [
-            isDignityPledgeAccepted
-                ? SvgPicture.asset(
+            SvgPicture.asset(
                     SvgPaths.checkTaskAlt,
                     height: isMobile ? 24 : 20,
                     width: isMobile ? 24 : 20,
                     color: AppColors.primary,
-                  )
-                : Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      border: Border.all(width: 2.5, color: AppColors.primary),
-                      shape: BoxShape.circle,
-                      color: Colors.transparent,
-                    ),
                   ),
             horizontalSpaceSmall,
             Text('I solemnly ',
