@@ -22,6 +22,7 @@ Widget verticalSpaceMoreThanRegular = const SizedBox(height: 20.0);
 Widget verticalSpaceMedium = const SizedBox(height: 24.0);
 Widget verticalSpaceMediumLarge = const SizedBox(height: 32.0);
 Widget verticalSpaceSemiLarge = const SizedBox(height: 40.0);
+Widget verticalSpace48 = const SizedBox(height: 48.0);
 Widget verticalSpaceLarge = const SizedBox(height: 50.0);
 Widget verticalSpaceLargest = const SizedBox(height: 60.0);
 Widget verticalSpaceLarge80 = const SizedBox(height: 80.0);

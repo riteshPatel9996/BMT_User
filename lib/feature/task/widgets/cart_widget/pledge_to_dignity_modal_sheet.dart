@@ -205,7 +205,6 @@ Thank you for being a part of the BMT family and helping us lead with compassion
           InkWell(
               onTap: (){
                 Navigator.pop(context);
-                // Call the pledge accepted callback when user clicks "I Pledge to Dignity!"
                 widget.onPledgeAccepted?.call();
               },
             child: Container(

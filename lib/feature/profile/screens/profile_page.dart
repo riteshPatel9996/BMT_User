@@ -70,6 +70,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           )
         : Scaffold(
             body: SafeArea(
+              bottom: false,
               child: ScrollConfiguration(
                 behavior:
                     ScrollConfiguration.of(context).copyWith(overscroll: false),

@@ -20,6 +20,8 @@ class ServiceModel {
   num? unitQuantity;
   num? avgDurationBookingDetails;
   bool? enabled;
+  bool? isHappyHour;
+  num? happyHourDiscount;
 
   ServiceModel({
     this.id,
@@ -43,6 +45,8 @@ class ServiceModel {
     this.unitQuantity,
     this.avgDurationBookingDetails,
     this.enabled,
+    this.happyHourDiscount,
+    this.isHappyHour
   });
 
   factory ServiceModel.fromJson(Map<String, dynamic> json) {
@@ -72,6 +76,8 @@ class ServiceModel {
       unitQuantity: json['unit_quantity'],
       avgDurationBookingDetails: json['avg_duration'],
       enabled: json['enabled'],
+      isHappyHour: json['is_happy_hour'],
+      happyHourDiscount: json['happy_hour_discount'],
     );
   }
 
@@ -98,6 +104,8 @@ class ServiceModel {
       'unit_quantity': unitQuantity,
       'avg_duration': avgDurationBookingDetails,
       'enabled': enabled,
+      'is_happy_hour': isHappyHour,
+      'happy_hour_discount': happyHourDiscount,
     };
   }
 }

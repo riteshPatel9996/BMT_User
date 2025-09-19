@@ -1,10 +1,13 @@
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/core/services/http/http_service.dart';
 import 'package:bookmytask/feature/home/models/category.dart';
+import 'package:bookmytask/feature/home/models/home_data_model.dart';
 import 'package:bookmytask/feature/home/repositories/home_repository.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../task/models/service_model.dart';
 
 class HomeRepositoryImpl implements HomeRepository {
   final SupabaseClient supabaseDatabase;
@@ -103,4 +106,90 @@ class HomeRepositoryImpl implements HomeRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, HomeDataModel>> getHomepageData() async {
+    try {
+      debugPrint("Homepage Data Request");
+
+      final response = await httpService.get('/get_homepage_data');
+
+      return response.fold(
+            (failure) {
+          debugPrint('Homepage Data API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('Homepage Data API Response: ${success.data}');
+          if (success.data != null) {
+            try {
+              // Parse the response data into HomeDataModel
+              final homeData = HomeDataModel.fromJson(success.data);
+              return Right(homeData);
+            } catch (parseError) {
+              debugPrint('Homepage Data Parse Error: $parseError');
+              return Left(Failure('Failed to parse homepage data: $parseError', 500));
+            }
+          } else {
+            return const Left(Failure('No homepage data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint('Homepage Data Exception: $e');
+      return Left(Failure('Exception occurred during homepage data fetch: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<ServiceModel>>> getDiscountedOfferings({
+    String? categoryId,
+    bool includeFreeDiscounts = true,
+    int? limit,
+  }) async {
+    try {
+      Map<String, dynamic> queryParams = {
+        'include_free_discounts': includeFreeDiscounts.toString(),
+      };
+
+      if (categoryId != null) {
+        queryParams['category_id'] = categoryId;
+      }
+
+      if (limit != null) {
+        queryParams['limit'] = limit.toString();
+      }
+
+      final response = await httpService.get(
+        '/get_discounted_offerings',
+        queryParams: queryParams,
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('Get Discounted Offerings API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          if (success.data != null) {
+            try {
+              final offerings = success.data['offerings'] as List;
+              final serviceList = offerings
+                  .map((offering) => ServiceModel.fromJson(offering))
+                  .toList();
+
+              return Right(serviceList);
+            } catch (parseError) {
+              debugPrint('Get Discounted Offerings Parse Error: $parseError');
+              return Left(Failure('Failed to parse discounted offerings: $parseError', 500));
+            }
+          } else {
+            return const Left(Failure('No discounted offerings data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint('Get Discounted Offerings Exception: $e');
+      return Left(Failure('Exception occurred during discounted offerings fetch: $e', 500));
+    }
+  }
 }

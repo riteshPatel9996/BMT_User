@@ -5,6 +5,8 @@ import 'package:bookmytask/feature/home/repositories/supabase_home_repository.da
 import 'package:bookmytask/core/provider/supabase_database_provider.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../task/models/service_model.dart';
+import '../models/home_data_model.dart';
 
 final homeRepositoryProvider = Provider<HomeRepository>((ref) {
   return HomeRepositoryImpl(
@@ -18,5 +20,12 @@ abstract class HomeRepository {
 
   Future<Either<Failure, List<Map<String, dynamic>>>> searchApi({
     required String searchTerm,
+  });
+  Future<Either<Failure, HomeDataModel>> getHomepageData();
+
+  Future<Either<Failure, List<ServiceModel>>> getDiscountedOfferings({
+    String? categoryId,
+    bool includeFreeDiscounts = true,
+    int? limit,
   });
 }
