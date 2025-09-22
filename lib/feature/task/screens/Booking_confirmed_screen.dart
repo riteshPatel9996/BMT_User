@@ -10,7 +10,6 @@ import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/billing_section_web_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
-
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/foundation.dart';
@@ -307,9 +306,7 @@ class _BookingConfirmationContentState
                       verticalSpaceSmall,
                       const Divider(),
                       verticalSpaceSmall,
-                      bookingDetails?.note != null &&
-                              bookingDetails!.note!.isNotEmpty
-                          ? bookingInfoCard(
+                      bookingInfoCard(
                               context,
                               SvgPicture.asset(
                                 SvgPaths.editIcon,
@@ -318,9 +315,8 @@ class _BookingConfirmationContentState
                                 color: const Color(0xffCACACA),
                               ),
                               "Note for the task man",
-                              bookingDetails.note!,
+                              bookingDetails!.note!,
                             )
-                          : const SizedBox.shrink()
                     ],
                   ),
                 ),
