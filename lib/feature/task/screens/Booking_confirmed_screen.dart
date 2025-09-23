@@ -300,7 +300,7 @@ class _BookingConfirmationContentState
                           AppUtils.formatScheduleDateTime(bookingDetails
                                       ?.scheduleSlot !=
                                   null
-                              ? DateTime.parse(bookingDetails!.scheduleSlot!)
+                              ? DateTime.parse(bookingDetails?.scheduleSlot ?? '')
                                   .toLocal()
                               : DateTime.now())),
                       verticalSpaceSmall,
@@ -315,7 +315,7 @@ class _BookingConfirmationContentState
                                 color: const Color(0xffCACACA),
                               ),
                               "Note for the task man",
-                              bookingDetails!.note!,
+                              bookingDetails?.note ?? 'No note provided',
                             )
                     ],
                   ),
@@ -342,11 +342,11 @@ class _BookingConfirmationContentState
                 (isPackage
                         ? (packageDetails?.pricingBreakdown?.discountTotal !=
                                 null &&
-                            packageDetails!.pricingBreakdown!.discountTotal! >
+                            (packageDetails?.pricingBreakdown?.discountTotal ?? 0) >
                                 0)
                         : (bookingDetails?.pricingBreakdown?.discountTotal !=
                                 null &&
-                            bookingDetails!.pricingBreakdown!.discountTotal! >
+                            (bookingDetails?.pricingBreakdown?.discountTotal ?? 0) >
                                 0))
                     ? Container(
                         padding: const EdgeInsets.symmetric(
@@ -434,7 +434,7 @@ class _BookingConfirmationContentState
                     children: [
                       BillingDetails(
                           priceBreakdown: isPackage
-                              ? packageDetails?.pricingBreakdown!
+                              ? packageDetails?.pricingBreakdown
                               : bookingDetails?.pricingBreakdown),
                       verticalSpaceSmall,
                       const Divider(
@@ -707,7 +707,7 @@ class TaskDetailsCard extends StatelessWidget {
                           Text(
                             packageDetails?.package?.averageServiceDuration !=
                                     null
-                                ? '${packageDetails!.package!.averageServiceDuration} hours'
+                                ? '${packageDetails?.package?.averageServiceDuration} hours'
                                 : 'Multiple services',
                             style: appTextTheme.headlineSmall?.copyWith(
                               color: const Color(0xFF6A6A6A),
@@ -726,12 +726,12 @@ class TaskDetailsCard extends StatelessWidget {
               ],
             ),
           ] else if (bookingDetails != null &&
-              bookingDetails!.services != null) ...[
+              bookingDetails?.services != null) ...[
             // Multiple services display for regular bookings
-            ...bookingDetails!.services!.asMap().entries.map((entry) {
+            ...(bookingDetails?.services ?? []).asMap().entries.map((entry) {
               final index = entry.key;
               final service = entry.value;
-              final isLast = index == bookingDetails!.services!.length - 1;
+              final isLast = index == (bookingDetails?.services?.length ?? 0) - 1;
 
               return Column(
                 children: [
