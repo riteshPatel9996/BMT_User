@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/screens/view/home_content.dart';
+import 'package:bookmytask/feature/home/screens/view/home_content_web.dart';
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
@@ -97,6 +98,29 @@ class _HomePageState extends ConsumerState<HomePage> {
                             ),
                             const SizedBox(
                               height: 69,
+                            ),
+                            homeDataAsync.when(
+                              data: (homeData) {
+                                if (homeData == null) {
+                                  return const Center(child: Text('Failed to load home data'));
+                                }
+                                return HomeContentWeb(
+                                  homeData: homeData,
+                                );
+                              },
+                              loading: () => const Center(child: CircularProgressIndicator()),
+                              error: (error, stack) => Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text('Error: $error'),
+                                    ElevatedButton(
+                                      onPressed: () => ref.refresh(homeDataProvider),
+                                      child: const Text('Retry'),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                             // Padding(
                             //   padding: EdgeInsets.symmetric(
