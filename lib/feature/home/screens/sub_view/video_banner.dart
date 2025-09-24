@@ -2,11 +2,14 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/cached_video_player.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
+import '../../../../core/utility/design_utility.dart';
 import '../../models/home_data_model.dart';
 
 class HomeVideoBanner extends StatefulWidget {
-  const HomeVideoBanner({required this.section, super.key});
+  const HomeVideoBanner({required this.isDesktop,required this.section, super.key});
   final HomeSectionModel section;
+  final bool isDesktop;
 
   @override
   State<HomeVideoBanner> createState() => _HomeVideoBannerState();
@@ -24,7 +27,20 @@ class _HomeVideoBannerState extends State<HomeVideoBanner> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return widget.isDesktop ?
+    Container(
+      width: screenWidth(context) *.27,
+      height: 460,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: Colors.grey[300],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: _buildVideoContent(),
+      ),
+    )
+        : Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
         width: double.infinity,
@@ -67,6 +83,8 @@ class _HomeVideoBannerState extends State<HomeVideoBanner> {
   }
 
   Widget _buildTextOverlay() {
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
     return Positioned(
       top: 0,
       left: 0,
@@ -77,6 +95,7 @@ class _HomeVideoBannerState extends State<HomeVideoBanner> {
           text: TextSpan(
             style: appTextTheme.titleMedium?.copyWith(
               color: AppColors.orangeColor,
+              fontSize: isDesktop? 32:24,
               height: 1.2,
             ),
             children: [
@@ -84,6 +103,7 @@ class _HomeVideoBannerState extends State<HomeVideoBanner> {
               TextSpan(
                 text: '200+ hours of training ',
                 style: appTextTheme.titleMedium?.copyWith(
+                  fontSize: isDesktop? 32:24,
                   color: Colors.white,
                 ),
               ),

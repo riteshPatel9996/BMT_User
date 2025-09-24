@@ -2,24 +2,21 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/home/screens/view/home_content.dart';
-import 'package:bookmytask/feature/home/screens/view/home_content_web.dart';
+import 'package:bookmytask/feature/home/screens/sub_view/home_content.dart';
+import 'package:bookmytask/feature/home/screens/sub_view/home_content_web.dart';
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
 import 'package:bookmytask/feature/home/widgets/enterise_tasks.dart';
 import 'package:bookmytask/feature/home/widgets/enterprise_solution_card.dart';
-import 'package:bookmytask/feature/home/widgets/featured_task_card.dart';
 import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
 import 'package:bookmytask/feature/home/widgets/membership_card.dart';
 import 'package:bookmytask/feature/home/widgets/scrolling_services.dart';
 import 'package:bookmytask/feature/home/widgets/search_bar_home.dart';
-import 'package:bookmytask/feature/home/widgets/terminology_and_exercise_widget.dart';
 import 'package:bookmytask/feature/home/widgets/today_disocunted_services.dart';
 import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';
 import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
 import 'package:bookmytask/feature/home/widgets/animated_text_carousel.dart';
-import 'package:bookmytask/feature/home/widgets/video_cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -62,6 +59,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     final homeDataAsync = ref.watch(homeDataProvider);
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     return kIsWeb
@@ -104,9 +102,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 if (homeData == null) {
                                   return const Center(child: Text('Failed to load home data'));
                                 }
-                                return HomeContentWeb(
-                                  homeData: homeData,
-                                );
+                                return isDesktop
+                                    ? HomeContentWeb(homeData: homeData)
+                                    : HomeContent(homeData: homeData);
                               },
                               loading: () => const Center(child: CircularProgressIndicator()),
                               error: (error, stack) => Center(
@@ -237,9 +235,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             if (homeData == null) {
                               return const Center(child: Text('Failed to load home data'));
                             }
-                            return HomeContent(
-                              homeData: homeData,
-                            );
+                        return  HomeContent(homeData: homeData);
                           },
                           loading: () => const Center(child: CircularProgressIndicator()),
                           error: (error, stack) => Center(

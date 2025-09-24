@@ -1,0 +1,144 @@
+import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import '../../models/home_data_model.dart';
+
+class TestimonialSectionData extends StatelessWidget {
+  const TestimonialSectionData(
+      {required this.isDesktop, required this.section, super.key});
+  final HomeSectionModel section;
+  final bool isDesktop;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = section.items;
+    if (items == null || items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return isDesktop
+        ? Container(
+            height: 460,
+            width: screenWidth(context) *.27,
+            decoration: BoxDecoration(
+              color: const Color(0xfff2f2f2).withOpacity(0.5),
+              borderRadius: const BorderRadius.all(Radius.circular(8)),
+            ),
+            child: _buildTestimonialCard(
+              name: items.first.data?.name ?? 'name',
+              description: items.first.data?.description ?? 'Great service!',
+              imageUrl: items.first.data?.imageUrl ?? "",
+              videoUrl: items.first.data?.videoUrl ?? "",
+              rating: items.first.data?.rating ?? 5,
+              context: context,
+            ),
+          )
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: items.map((item) {
+                  final data = item.data;
+
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Container(
+                      width: 223,
+                      decoration: BoxDecoration(
+                        color: const Color(0xfff2f2f2).withOpacity(0.5),
+                        borderRadius:
+                            const BorderRadius.all(Radius.circular(8)),
+                      ),
+                      child: _buildTestimonialCard(
+                        name: data?.name ?? 'name',
+                        description: data?.description ?? 'Great service!',
+                        imageUrl: data?.imageUrl ?? "",
+                        videoUrl: data?.videoUrl ?? "",
+                        rating: data?.rating ?? 5,
+                        context: context,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          );
+  }
+
+  Widget _buildTestimonialCard({
+    required String name,
+    required String description,
+    required String imageUrl,
+    required String videoUrl,
+    required int rating,
+    required BuildContext context,
+  }) {
+    return GestureDetector(
+      onTap: () {},
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width:double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            height: isDesktop ? 373 :245,
+            decoration: BoxDecoration(
+              color: const Color(0xfff2f2f2),
+              borderRadius: const BorderRadius.all(Radius.circular(8)),
+              image: imageUrl.isNotEmpty
+                  ? DecorationImage(
+                      image: CachedNetworkImageProvider(imageUrl),
+                      fit: BoxFit.cover,
+                    )
+                  : const DecorationImage(
+                      image: AssetImage(AppPaths.profileImg),
+                      fit: BoxFit.cover,
+                    ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: List.generate(
+                5,
+                (index) => Icon(
+                  Icons.star,
+                  color: index < rating
+                      ? AppColors.orangeColor
+                      : AppColors.thirdColor,
+                  size: 16,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: appTextTheme.labelMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontSize: isDesktop ? 24:18
+                  ),
+                ),
+                verticalSpaceTiny,
+                Text(
+                  description,
+                  style: appTextTheme.headlineSmall?.copyWith(
+                    color: AppColors.secondary,
+                    fontWeight: isDesktop ?FontWeight.w500 : FontWeight.w400,
+                    fontSize: isDesktop ? 16:14
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
