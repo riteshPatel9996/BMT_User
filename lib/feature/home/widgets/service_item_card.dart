@@ -8,12 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 class ServiceItemCard extends ConsumerWidget {
-  const ServiceItemCard({
-    super.key,
-    required this.category,
-    this.first = false,
-    this.last = false
-  });
+  const ServiceItemCard(
+      {super.key,
+      required this.category,
+      this.first = false,
+      this.last = false});
 
   final CategoryModel category;
   final bool first;
@@ -31,7 +30,7 @@ class ServiceItemCard extends ConsumerWidget {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
               height: isMobileDevice ? 112 : 144,
               width: isMobileDevice ? 112 : 144,
               decoration: BoxDecoration(
@@ -48,21 +47,25 @@ class ServiceItemCard extends ConsumerWidget {
                 ],
               ),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    category.icon,
-                    color: AppColors.orangeColor,
-                    size: isMobileDevice ? 30 : 40,
-                  ),
-                  const Spacer(),
+                  _buildCategoryIcon(isMobileDevice),
+                  // Icon(
+                  //   category.icon,
+                  //   color: AppColors.orangeColor,
+                  //   size: isMobileDevice ? 30 : 40,
+                  // ),
+                  Spacer(),
                   Text(
                     category.name,
                     maxLines: 3,
                     style: appTextTheme.titleSmall?.copyWith(
                         color: AppColors.greyColor2,
-                        fontWeight: isMobileDevice ? FontWeight.normal : FontWeight.w500,
-                        fontSize: 16,
+                        fontWeight: isMobileDevice
+                            ? FontWeight.w400
+                            : FontWeight.w500,
+                        fontSize: isMobileDevice ? 14:16,
                         overflow: TextOverflow.ellipsis),
                   )
                 ],
@@ -71,6 +74,34 @@ class ServiceItemCard extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildCategoryIcon(bool isMobileDevice) {
+    final size = isMobileDevice ? 45.0 : 40.0;
+
+    if (category.iconSvg != null && category.iconSvg!.isNotEmpty) {
+      return SvgPicture.string(
+        category.iconSvg!,
+        height: size,
+        width: size,
+        colorFilter: const ColorFilter.mode(
+          AppColors.orangeColor,
+          BlendMode.srcIn,
+        ),
+        placeholderBuilder: (context) => Icon(
+          Icons.category,
+          size: size,
+          color: AppColors.orangeColor,
+        ),
+      );
+    }
+
+    // Fallback to icon if no SVG
+    return Icon(
+      category.fallbackIcon ?? Icons.category,
+      color: AppColors.orangeColor,
+      size: size,
     );
   }
 }

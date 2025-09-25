@@ -92,30 +92,35 @@ class BmTaskAssuranceCard extends StatelessWidget {
         ),
         horizontalSpaceSmall,
         Expanded(
-          child: isRichText
-              ? RichText(
-                  text: TextSpan(
-                    style: appTextTheme.displaySmall
-                        ?.copyWith(color: AppColors.secondary, fontSize: 12),
-                    children: [
-                      const TextSpan(text: 'Verified by '),
-                      TextSpan(
-                        text: 'Securitas',
-                        style: appTextTheme.displaySmall
-                            ?.copyWith(
-                              color: AppColors.secondary, 
-                              fontSize: 12,
-                              decoration: TextDecoration.underline,
-                            ),
-                      ),
-                    ],
-                  ),
-                )
-              : Text(
-                  text1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              isRichText
+                  ? RichText(
+                text: TextSpan(
                   style: appTextTheme.displaySmall
                       ?.copyWith(color: AppColors.secondary, fontSize: 12),
+                  children: [
+                    const TextSpan(text: 'Verified by '),
+                    TextSpan(
+                      text: 'Securitas',
+                      style: appTextTheme.displaySmall
+                          ?.copyWith(
+                        color: AppColors.secondary,
+                        fontSize: 12,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ],
                 ),
+              )
+                  : Text(
+                text1,
+                style: appTextTheme.displaySmall
+                    ?.copyWith(color: AppColors.secondary, fontSize: 12),
+              ),
+            ],
+          ),
         ),
       ],
     );

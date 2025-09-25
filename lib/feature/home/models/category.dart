@@ -1,24 +1,31 @@
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class CategoryModel extends Equatable {
   final int id;
   final String name;
   final String description;
   final DateTime createdAt;
+  final DateTime updatedAt;
   final bool softDelete;
-  final DateTime? updatedAt;
-  final IconData? icon;
+  final int? cancellationPolicyId;
+  final String? imageUrl;
+  final String? iconSvg;
+  final IconData? fallbackIcon;
 
   const CategoryModel({
     required this.id,
     required this.name,
     required this.description,
     required this.createdAt,
+    required this.updatedAt,
     required this.softDelete,
-    this.updatedAt,
-    this.icon,
+    this.cancellationPolicyId,
+    this.imageUrl,
+    this.iconSvg,
+    this.fallbackIcon,
   });
 
   CategoryModel copyWith({
@@ -26,18 +33,24 @@ class CategoryModel extends Equatable {
     String? name,
     String? description,
     DateTime? createdAt,
-    bool? softDelete,
     DateTime? updatedAt,
-    IconData? icon,
+    bool? softDelete,
+    int? cancellationPolicyId,
+    String? imageUrl,
+    String? iconSvg,
+    IconData? fallbackIcon,
   }) {
     return CategoryModel(
       id: id ?? this.id,
       name: name ?? this.name,
       description: description ?? this.description,
       createdAt: createdAt ?? this.createdAt,
-      softDelete: softDelete ?? this.softDelete,
       updatedAt: updatedAt ?? this.updatedAt,
-      icon: icon ?? this.icon,
+      softDelete: softDelete ?? this.softDelete,
+      cancellationPolicyId: cancellationPolicyId ?? this.cancellationPolicyId,
+      imageUrl: imageUrl ?? this.imageUrl,
+      iconSvg: iconSvg ?? this.iconSvg,
+      fallbackIcon: fallbackIcon ?? this.fallbackIcon,
     );
   }
 
@@ -47,8 +60,11 @@ class CategoryModel extends Equatable {
       'name': name,
       'description': description,
       'created_at': createdAt.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(),
       'soft_delete': softDelete,
-      'updated_at': updatedAt?.toIso8601String(),
+      'cancellation_policy_id': cancellationPolicyId,
+      'image_url': imageUrl,
+      'icon_svg': iconSvg,
     };
   }
 
@@ -58,11 +74,12 @@ class CategoryModel extends Equatable {
       name: map['name'] as String,
       description: map['description'] as String,
       createdAt: DateTime.parse(map['created_at'] as String),
+      updatedAt: DateTime.parse(map['updated_at'] as String),
       softDelete: map['soft_delete'] as bool,
-      updatedAt: map['updated_at'] != null
-          ? DateTime.parse(map['updated_at'] as String)
-          : null,
-      icon: Icons.category,
+      cancellationPolicyId: map['cancellation_policy_id'] as int?,
+      imageUrl: map['image_url'] as String?,
+      iconSvg: map['icon_svg'] as String?,
+      fallbackIcon: Icons.category,
     );
   }
 
@@ -71,11 +88,27 @@ class CategoryModel extends Equatable {
   factory CategoryModel.fromJson(String source) =>
       CategoryModel.fromMap(json.decode(source) as Map<String, dynamic>);
 
+
+
+  // Helper method to check if category has a cancellation policy
+  bool get hasCancellationPolicy => cancellationPolicyId != null;
+
   @override
   String toString() {
-    return 'CategoryModel(id: $id, name: $name, description: $description, createdAt: $createdAt, softDelete: $softDelete, updatedAt: $updatedAt, icon: $icon)';
+    return 'CategoryModel(id: $id, name: $name, description: $description, createdAt: $createdAt, updatedAt: $updatedAt, softDelete: $softDelete, cancellationPolicyId: $cancellationPolicyId, imageUrl: $imageUrl, iconSvg: $iconSvg, fallbackIcon: $fallbackIcon)';
   }
 
   @override
-  List<Object?> get props => [id, name, description, createdAt, softDelete, updatedAt, icon];
+  List<Object?> get props => [
+    id,
+    name,
+    description,
+    createdAt,
+    updatedAt,
+    softDelete,
+    cancellationPolicyId,
+    imageUrl,
+    iconSvg,
+    fallbackIcon,
+  ];
 }

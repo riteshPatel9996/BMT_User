@@ -21,7 +21,7 @@ import '../widgets/cart_icon_with_count.dart';
 
 @RoutePage()
 class TaskCategoriesPage extends ConsumerStatefulWidget {
-  TaskCategoriesPage(
+  const TaskCategoriesPage(
       {required this.categoryName, required this.categoryId, super.key});
   final int categoryId;
   final String categoryName;
