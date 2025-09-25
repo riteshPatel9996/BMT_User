@@ -96,7 +96,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
 
     if (isAnyLoading) {
       return const Scaffold(
-        body: CommonLoader(),
+        body: CommonScreenNavLoader(),
       );
     }
 

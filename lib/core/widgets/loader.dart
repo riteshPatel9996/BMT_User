@@ -53,3 +53,23 @@ class CommonSuccessTickGifLoader extends StatelessWidget {
   }
 }
 
+class CommonScreenNavLoader extends StatelessWidget {
+  const CommonScreenNavLoader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      child: Center(
+        child: SizedBox(
+          width: 200,
+          height: 200,
+          child: Image.asset(
+            'assets/gif/common_nav_loader.gif',
+            fit: BoxFit.cover,
+          ),
+        ),
+      ),
+    );
+  }
+}
