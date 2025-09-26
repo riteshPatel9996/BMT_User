@@ -5,6 +5,7 @@ import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 import 'package:bookmytask/feature/task/providers/selected_discount_category_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 
 class DiscountedTaskCategoryFilterWidget extends ConsumerWidget {
   const DiscountedTaskCategoryFilterWidget({super.key});
@@ -12,7 +13,8 @@ class DiscountedTaskCategoryFilterWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categories = ref.watch(categoriesProvider);
-    final selectedDiscountedCategoryId =ref.watch(selectedDiscountedCategoryProvider);
+    final selectedDiscountedCategoryId =
+        ref.watch(selectedDiscountedCategoryProvider);
     return Container(
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -53,9 +55,12 @@ class DiscountedTaskCategoryFilterWidget extends ConsumerWidget {
                   'All',
                   isSelected,
                   () {
-                    ref.read(selectedDiscountedCategoryProvider.notifier).state = null;
+                    ref
+                        .read(selectedDiscountedCategoryProvider.notifier)
+                        .state = null;
                   },
                   Icons.clear_all,
+                  null,
                 );
               } else {
                 // Regular category items
@@ -65,9 +70,12 @@ class DiscountedTaskCategoryFilterWidget extends ConsumerWidget {
                   category.name,
                   isSelected,
                   () {
-                    ref.read(selectedDiscountedCategoryProvider.notifier).state = category.id;
+                    ref
+                        .read(selectedDiscountedCategoryProvider.notifier)
+                        .state = category.id;
                   },
-                  category.icon ?? Icons.local_offer,
+                  null,
+                  category.iconSvg ?? '',
                 );
               }
             },
@@ -79,15 +87,26 @@ class DiscountedTaskCategoryFilterWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildFilterChip(String label, bool isSelected, VoidCallback onTap, IconData icon) {
+  Widget _buildFilterChip(String label, bool isSelected, VoidCallback onTap,
+      IconData? icon, String? iconSvg) {
     return FilterChip(
       label: Row(
         children: [
-          Icon(
-            icon,
-            size: 16,
-            color: isSelected ? Colors.white : AppColors.greyColor2,
-          ),
+          iconSvg != null
+              ? SvgPicture.string(
+                  iconSvg,
+                  height: 16,
+                  width: 16,
+                  colorFilter: ColorFilter.mode(
+                    isSelected ? Colors.white : AppColors.greyColor2,
+                    BlendMode.srcIn,
+                  ),
+                )
+              : Icon(
+                  icon,
+                  size: 16,
+                  color: isSelected ? Colors.white : AppColors.greyColor2,
+                ),
           horizontalSpaceSmall,
           Text(
             label,

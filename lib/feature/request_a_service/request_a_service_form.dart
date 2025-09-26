@@ -178,7 +178,7 @@ class _FormBody extends HookWidget {
               description: 'Other',
               createdAt: DateTime.now(),
               softDelete: false,
-              icon: Icons.category,
+              // iconSvg: Icons.category,
               updatedAt: DateTime.now(),
             ),
           ];

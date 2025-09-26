@@ -35,7 +35,6 @@ class _ServicesListState extends ConsumerState<ServicesList> {
         if (services.isEmpty) {
           return const Center(child: Text('No services found'));
         }
-
         // Filter services based on selectedSearchResult
         List<ServiceModel> filteredServices = services;
         if (selectedSearchResult != null) {
@@ -53,7 +52,6 @@ class _ServicesListState extends ConsumerState<ServicesList> {
             }).toList();
           }
         }
-
         if (filteredServices.isEmpty) {
           return const Center(
             child: Padding(

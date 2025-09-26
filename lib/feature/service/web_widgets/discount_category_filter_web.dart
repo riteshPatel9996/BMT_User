@@ -58,20 +58,16 @@ class DiscountCategoryFilterWeb extends ConsumerWidget {
                 return Column(
                   children: [
                     CategoryFilterWidget(
-                      icon: item.icon ?? Icons.local_offer,
+                      iconSvg: item.iconSvg,
                       text: item.name,
                       tagId: item.id,
                       isSelected: item.id == selectedDiscountedCategoryId,
                       onTap: () {
-                        ref
-                            .read(selectedDiscountedCategoryProvider.notifier)
-                            .state = item.id;
-                        ref
-                            .read(
-                                selectedDiscountedCategoryIconAndName.notifier)
+                        ref.read(selectedDiscountedCategoryProvider.notifier) .state = item.id;
+                        ref.read(selectedDiscountedCategoryIconAndName.notifier)
                             .state = {
-                          'icon': item?.icon ?? Icons.clear_all,
-                          'name': item?.name ?? "All",
+                          'icon': item.iconSvg ?? Icons.clear_all,
+                          'name': item.name ?? "All",
                         };
                       },
                     ),
