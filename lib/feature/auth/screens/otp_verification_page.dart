@@ -38,17 +38,13 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
 
   Future<void> login() async {
     ref.read(isLoadingProvider.notifier).state = true;
-    final res = await ref
-        .read(userRepositoryProvider)
-        .checkPhoneIsRegisteredOrNot(widget.phoneNumber);
+    final res = await ref.read(userRepositoryProvider).checkPhoneIsRegisteredOrNot(widget.phoneNumber);
     res.fold((l) {
       ref.read(isLoadingProvider.notifier).state = false;
       Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
     }, (isPhoneRegistered) async {
       if (isPhoneRegistered) {
-        final res = await ref
-            .read(userRepositoryProvider)
-            .fetchUserDetails(widget.phoneNumber);
+        final res = await ref.read(userRepositoryProvider).fetchUserDetails(widget.phoneNumber);
         res.fold((l) {
           ref.read(isLoadingProvider.notifier).state = false;
           Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
@@ -67,9 +63,7 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
   Future<void> setDataInPrefs(UserModel user) async {
     ref.read(prefsProvider).setBool(PrefKeys.isLoggedIn, true);
     ref.read(prefsProvider).setString(PrefKeys.userId, user.id! );
-    ref
-        .read(prefsProvider)
-        .setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
+    ref.read(prefsProvider).setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
     ref.read(prefsProvider).setString(PrefKeys.userFullName, user.name ?? "");
     ref.read(prefsProvider).setString(PrefKeys.email, user.email ?? "");
   }

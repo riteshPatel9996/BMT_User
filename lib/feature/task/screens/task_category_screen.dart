@@ -4,6 +4,8 @@ import 'package:bookmytask/core/theme/gradients.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
+import 'package:bookmytask/feature/task/widgets/discounted_category_filter_widget.dart';
+import 'package:bookmytask/feature/task/widgets/discounted_services_list.dart';
 import 'package:bookmytask/feature/task/widgets/services_packages_list.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
 import 'package:bookmytask/feature/task/widgets/task_lisitng.dart';
@@ -21,10 +23,14 @@ import '../widgets/cart_icon_with_count.dart';
 
 @RoutePage()
 class TaskCategoriesPage extends ConsumerStatefulWidget {
-  TaskCategoriesPage(
-      {required this.categoryName, required this.categoryId, super.key});
+  const TaskCategoriesPage(
+      {required this.categoryName,
+      required this.categoryId,
+      this.isComeFromDiscountedServices = false,
+      super.key});
   final int categoryId;
   final String categoryName;
+  final bool isComeFromDiscountedServices;
 
   @override
   ConsumerState<TaskCategoriesPage> createState() => _TaskCategoriesPageState();
@@ -44,7 +50,8 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
       body: ServicesListWidget(
           tagIdToPass: tagIdToPass,
           categoryName: widget.categoryName,
-          categoryId: widget.categoryId),
+          categoryId: widget.categoryId,
+          isComeFromDiscountedServices: widget.isComeFromDiscountedServices),
     );
   }
 }
@@ -55,11 +62,13 @@ class ServicesListWidget extends StatelessWidget {
     required this.tagIdToPass,
     required this.categoryName,
     required this.categoryId,
+    required this.isComeFromDiscountedServices,
   });
 
   final int? tagIdToPass;
   final String categoryName;
   final int categoryId;
+  final bool isComeFromDiscountedServices;
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -68,9 +77,11 @@ class ServicesListWidget extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TaskCategoryAppBar(categoryName),
+              TaskCategoryAppBar(categoryName, isComeFromDiscountedServices),
               // Category Filter Bar
-              const TaskCategoryFilterWidget(),
+              isComeFromDiscountedServices
+                  ? const DiscountedTaskCategoryFilterWidget()
+                  : const TaskCategoryFilterWidget(),
               Expanded(
                 child: ScrollConfiguration(
                   behavior: ScrollConfiguration.of(context)
@@ -84,13 +95,10 @@ class ServicesListWidget extends StatelessWidget {
                         verticalSpaceRegular,
                         const TaskCategoryBanner(),
                         verticalSpaceRegular,
-                        const SymmetricPadding.horizontal(
-                            child: BmTaskAssuranceCard()),
+                        const SymmetricPadding.horizontal(child: BmTaskAssuranceCard()),
                         verticalSpaceRegular,
-                        ServicesList(
-                            categoryId: categoryId, tagId: tagIdToPass),
-                        AnotherServicesListings(
-                            width: MediaQuery.of(context).size.width),
+                        isComeFromDiscountedServices? DiscountedServicesList(categoryId: categoryId): ServicesList(categoryId: categoryId, tagId: tagIdToPass),
+                        AnotherServicesListings(width: MediaQuery.of(context).size.width),
                         const DemandTaskWidget(),
                       ],
                     ),
@@ -207,10 +215,11 @@ class TaskCategoryBanner extends StatelessWidget {
 }
 
 class TaskCategoryAppBar extends ConsumerWidget {
-  TaskCategoryAppBar(this.categoryName, {this.comeFromCart = false});
+  TaskCategoryAppBar(this.categoryName, this.isComeFromDiscountedServices,
+      {this.comeFromCart = false});
   final String categoryName;
   bool comeFromCart;
-
+  final bool isComeFromDiscountedServices;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
@@ -235,8 +244,13 @@ class TaskCategoryAppBar extends ConsumerWidget {
                 ),
               ),
               horizontalSpaceSmall,
-              Text(comeFromCart ? "Your task list" : '$categoryName in Mumbai',
-                  style: appTextTheme.titleSmall),
+              isComeFromDiscountedServices
+                  ? Text(categoryName, style: appTextTheme.titleSmall)
+                  : Text(
+                      comeFromCart
+                          ? "Your task list"
+                          : '$categoryName in Mumbai',
+                      style: appTextTheme.titleSmall),
             ],
           ),
           const Spacer(),

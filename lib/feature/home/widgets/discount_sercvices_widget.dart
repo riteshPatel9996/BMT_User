@@ -12,13 +12,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 class DiscountServicesWidget extends ConsumerStatefulWidget {
-  const DiscountServicesWidget({super.key,});
+  const DiscountServicesWidget({
+    super.key,
+  });
 
   @override
-  ConsumerState<DiscountServicesWidget> createState() => _DiscountServicesWidgetState();
+  ConsumerState<DiscountServicesWidget> createState() =>
+      _DiscountServicesWidgetState();
 }
 
-class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget> {
+class _DiscountServicesWidgetState
+    extends ConsumerState<DiscountServicesWidget> {
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(categoriesProvider);
@@ -29,13 +33,14 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
 
     return Column(
       children: [
-        isMobile ? const SizedBox.shrink(): verticalSpaceRegular,
+        isMobile ? const SizedBox.shrink() : verticalSpaceRegular,
         categoriesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) {
             return Center(
-            child: Text('Error: ${error.toString()}'),
-          );},
+              child: Text('Error: ${error.toString()}'),
+            );
+          },
           data: (categories) {
             if (categories.isEmpty) {
               return const Center(child: Text('No categories found'));
@@ -59,13 +64,18 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () {
-                        ref.read(selectedCategoryProvider.notifier).state = categories[index].id;
+                        ref.read(selectedCategoryProvider.notifier).state =
+                            categories[index].id;
                         // Use SearchService to clear search state
                         ref.read(searchServiceProvider).clearSearchState();
-                        context.router.push(TaskCategoriesRoute(categoryName: categories[index].name,categoryId: categories[index].id));
+                        context.router.push(TaskCategoriesRoute(
+                            categoryName: categories[index].name,
+                            categoryId: categories[index].id));
                       },
                       behavior: HitTestBehavior.opaque,
-                      child: ServiceItemCard(category: categories[index],),
+                      child: ServiceItemCard(
+                        category: categories[index],
+                      ),
                     );
                   },
                 ),
@@ -106,17 +116,15 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                                 cursor: SystemMouseCursors.click,
                                 child: HoverableServiceCard(
                                   onTap: () {
-                                    // Use SearchService to clear search state
                                     ref.read(searchServiceProvider).clearSearchState();
-                                    context.router.push(ServiceWebRoute(
-                                        categoryName: categories[index].name,
-                                        categoryId: categories[index].id));
+                                    context.router.push(ServiceWebRoute(categoryName: categories[index].name,categoryId: categories[index].id,isComeFromDiscountedServices: false));
                                   },
                                   category: categories[index],
                                 ),
                               );
                             },
-                            separatorBuilder: (BuildContext context, int index) {
+                            separatorBuilder:
+                                (BuildContext context, int index) {
                               return horizontalSpaceSmall;
                             },
                           ),
@@ -148,7 +156,7 @@ class _DiscountServicesWidgetState extends ConsumerState<DiscountServicesWidget>
                   ),
                   // Right Arrow
                   Positioned(
-                    top: cardHeight/3,
+                    top: cardHeight / 3,
                     right: -16,
                     child: MouseRegion(
                       cursor: SystemMouseCursors.click,
@@ -186,7 +194,6 @@ class HoverableServiceCard extends StatefulWidget {
     super.key,
     required this.onTap,
     required this.category,
-
   });
 
   @override
@@ -213,9 +220,8 @@ class _HoverableServiceCardState extends State<HoverableServiceCard> {
       onExit: (_) => setState(() => isHovered = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        transform: isHovered
-            ? (Matrix4.identity()..scale(1.05))
-            : Matrix4.identity(),
+        transform:
+            isHovered ? (Matrix4.identity()..scale(1.05)) : Matrix4.identity(),
         decoration: BoxDecoration(
           boxShadow: hoverShadow,
         ),

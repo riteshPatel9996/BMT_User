@@ -3,9 +3,6 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/auth/widgets/login_web_modal.dart';
-import 'package:bookmytask/feature/auth/widgets/otp_verification_web_modal.dart';
-import 'package:bookmytask/feature/auth/widgets/username_web_model.dart';
 import 'package:bookmytask/feature/task/widgets/cart_icon_with_count.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,14 +28,8 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-
     return Padding(
-      padding: EdgeInsets.symmetric(
-          horizontal: isMobile
-              ? 20
-              : isTablet
-                  ? 40
-                  : 121),
+      padding: EdgeInsets.symmetric(horizontal: isMobile? 20: isTablet? 40: 121),
       child: isTablet ? _buildMobileLayout(isMobile) : _buildWebLayout(),
     );
   }

@@ -29,7 +29,6 @@ import '../../../core/router/app_router.gr.dart';
 import '../../task/widgets/cart_icon_with_count.dart';
 import '../providers/home_data_provider.dart';
 
-
 @RoutePage()
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -100,20 +99,23 @@ class _HomePageState extends ConsumerState<HomePage> {
                             homeDataAsync.when(
                               data: (homeData) {
                                 if (homeData == null) {
-                                  return const Center(child: Text('Failed to load home data'));
+                                  return const Center(
+                                      child: Text('Failed to load home data'));
                                 }
                                 return isDesktop
                                     ? HomeContentWeb(homeData: homeData)
                                     : HomeContent(homeData: homeData);
                               },
-                              loading: () => const Center(child: CircularProgressIndicator()),
+                              loading: () => const Center(
+                                  child: CircularProgressIndicator()),
                               error: (error, stack) => Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text('Error: $error'),
                                     ElevatedButton(
-                                      onPressed: () => ref.refresh(homeDataProvider),
+                                      onPressed: () =>
+                                          ref.refresh(homeDataProvider),
                                       child: const Text('Retry'),
                                     ),
                                   ],
@@ -212,138 +214,141 @@ class _HomePageState extends ConsumerState<HomePage> {
                   verticalSpaceTop,
                   _homeAppBar(),
                   verticalSpaceMedium,
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isMobile ? 16 : 267,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isMobile ? 16 : 267,
+                            ),
+                            child: const SearchBarHome(),
                           ),
-                          child: const SearchBarHome(),
-                        ),
-                        verticalSpaceSemiLarge,
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: isMobile ? 0 : 121),
-                          child: const DiscountServicesWidget(),
-                        ),
-                        verticalSpaceLarge,
-                        homeDataAsync.when(
-                          data: (homeData) {
-                            if (homeData == null) {
-                              return const Center(child: Text('Failed to load home data'));
-                            }
-                        return  HomeContent(homeData: homeData);
-                          },
-                          loading: () => const Center(child: CircularProgressIndicator()),
-                          error: (error, stack) => Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text('Error: $error'),
-                                ElevatedButton(
-                                  onPressed: () => ref.refresh(homeDataProvider),
-                                  child: const Text('Retry'),
-                                ),
-                              ],
+                          verticalSpaceSemiLarge,
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: isMobile ? 0 : 121),
+                            child: const DiscountServicesWidget(),
+                          ),
+                          verticalSpaceLarge,
+                          homeDataAsync.when(
+                            data: (homeData) {
+                              if (homeData == null) {
+                                return const Center(
+                                    child: Text('Failed to load home data'));
+                              }
+                              return HomeContent(
+                                homeData: homeData,
+                              );
+                            },
+                            loading: () => const Center(
+                                child: CircularProgressIndicator()),
+                            error: (error, stack) => Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text('Error: $error'),
+                                  ElevatedButton(
+                                    onPressed: () =>
+                                        ref.refresh(homeDataProvider),
+                                    child: const Text('Retry'),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        // Padding(
-                        //   padding: const EdgeInsets.symmetric(horizontal: 16),
-                        //   child: _videosInitialized
-                        //       ? RunningVideoCard(
-                        //           screenWidth:
-                        //               MediaQuery.of(context).size.width,
-                        //           chewieController: _videoManager
-                        //               .expertiseChewieController!,
-                        //           isMuted: true,
-                        //           isMobile: isMobile)
-                        //       : Container(
-                        //           width: double.infinity,
-                        //           height: 240,
-                        //           decoration: BoxDecoration(
-                        //             gradient: const LinearGradient(
-                        //               colors: [
-                        //                 Color(0xff61007D),
-                        //                 Color(0xffB000E3)
-                        //               ],
-                        //               begin: Alignment.topCenter,
-                        //               end: Alignment.bottomCenter,
-                        //             ),
-                        //             borderRadius: BorderRadius.circular(8),
-                        //           ),
-                        //           child: const Center(
-                        //             child: CircularProgressIndicator(
-                        //               color: Colors.white,
-                        //             ),
-                        //           ),
-                        //         ),
-                        // ),
-                        // verticalSpaceLarge,
-                        // FeaturedTaskCard(
-                        //     screenWidth: MediaQuery.of(context).size.width,
-                        //     isMobile: isMobile),
-                        // verticalSpaceLarge,
-                        
-                        // Removed video cards to prevent crashes - using images instead
-                        // Container(
-                        //   height: 200,
-                        //   margin: const EdgeInsets.symmetric(horizontal: 16),
-                        //   decoration: BoxDecoration(
-                        //     gradient: const LinearGradient(
-                        //       colors: [Color(0xff61007D), Color(0xffB000E3)],
-                        //       begin: Alignment.topCenter,
-                        //       end: Alignment.bottomCenter,
-                        //     ),
-                        //     borderRadius: BorderRadius.circular(8),
-                        //   ),
-                        //   child: const Center(
-                        //     child: Text(
-                        //       'Customer Testimonials\n(videos are preventing crashes)',
-                        //       textAlign: TextAlign.center,
-                        //       style: TextStyle(
-                        //         color: Colors.white,
-                        //         fontSize: 16,
-                        //         fontWeight: FontWeight.w500,
-                        //       ),
-                        //     ),
-                        //   ),
-                        // ),
-                        // verticalSpaceLarge,
-                        // const TodayDiscountedServices(),
-                        verticalSpaceLarge,
-                        AnimatedTextCarousel(
-                            isMobileDevice: isMobile, isTablet: isTablet),
-                        verticalSpaceLarge,
-                        ScrollingServices(
-                            width: MediaQuery.of(context).size.width),
-                        verticalSpaceLarge,
-                        InteriorDesignServices(
-                            width: MediaQuery.of(context).size.width),
-                        verticalSpaceMedium,
-                        const ServiceCategoryBar(),
-                        verticalSpaceMedium,
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 24),
-                          color: const Color(0xffF2F2F2),
-                          child: Column(
-                            children: [
-                              const EnterpriseSolutionCard(),
-                              verticalSpaceMedium,
-                              const TodayDiscountedServices(),
-                            ],
-                          ),
-                        ),
-                        verticalSpaceMedium,
-                        const DemandTaskWidget(),
-                        verticalSpaceMedium
-                      ],
+                          // Padding(
+                          //   padding: const EdgeInsets.symmetric(horizontal: 16),
+                          //   child: _videosInitialized
+                          //       ? RunningVideoCard(
+                          //           screenWidth:
+                          //               MediaQuery.of(context).size.width,
+                          //           chewieController: _videoManager
+                          //               .expertiseChewieController!,
+                          //           isMuted: true,
+                          //           isMobile: isMobile)
+                          //       : Container(
+                          //           width: double.infinity,
+                          //           height: 240,
+                          //           decoration: BoxDecoration(
+                          //             gradient: const LinearGradient(
+                          //               colors: [
+                          //                 Color(0xff61007D),
+                          //                 Color(0xffB000E3)
+                          //               ],
+                          //               begin: Alignment.topCenter,
+                          //               end: Alignment.bottomCenter,
+                          //             ),
+                          //             borderRadius: BorderRadius.circular(8),
+                          //           ),
+                          //           child: const Center(
+                          //             child: CircularProgressIndicator(
+                          //               color: Colors.white,
+                          //             ),
+                          //           ),
+                          //         ),
+                          // ),
+                          // verticalSpaceLarge,
+                          // FeaturedTaskCard(
+                          //     screenWidth: MediaQuery.of(context).size.width,
+                          //     isMobile: isMobile),
+                          // verticalSpaceLarge,
+
+                          // Removed video cards to prevent crashes - using images instead
+                          // Container(
+                          //   height: 200,
+                          //   margin: const EdgeInsets.symmetric(horizontal: 16),
+                          //   decoration: BoxDecoration(
+                          //     gradient: const LinearGradient(
+                          //       colors: [Color(0xff61007D), Color(0xffB000E3)],
+                          //       begin: Alignment.topCenter,
+                          //       end: Alignment.bottomCenter,
+                          //     ),
+                          //     borderRadius: BorderRadius.circular(8),
+                          //   ),
+                          //   child: const Center(
+                          //     child: Text(
+                          //       'Customer Testimonials\n(videos are preventing crashes)',
+                          //       textAlign: TextAlign.center,
+                          //       style: TextStyle(
+                          //         color: Colors.white,
+                          //         fontSize: 16,
+                          //         fontWeight: FontWeight.w500,
+                          //       ),
+                          //     ),
+                          //   ),
+                          // ),
+                          // verticalSpaceLarge,
+                          // const TodayDiscountedServices(),
+                          // verticalSpaceLarge,
+                          // AnimatedTextCarousel(
+                          //     isMobileDevice: isMobile, isTablet: isTablet),
+                          // verticalSpaceLarge,
+                          // ScrollingServices(width: MediaQuery.of(context).size.width),
+                          // verticalSpaceLarge,
+                          // InteriorDesignServices(width: MediaQuery.of(context).size.width),
+                          // verticalSpaceMedium,
+                          // const ServiceCategoryBar(),
+                          // verticalSpaceMedium,
+                          // Container(
+                          //   padding: const EdgeInsets.symmetric(vertical: 24),
+                          //   color: const Color(0xffF2F2F2),
+                          //   child: Column(
+                          //     children: [
+                          //       const EnterpriseSolutionCard(),
+                          //       verticalSpaceMedium,
+                          //       const TodayDiscountedServices(),
+                          //     ],
+                          //   ),
+                          // ),
+                          // verticalSpaceMedium,
+                          // const DemandTaskWidget(),
+                          // verticalSpaceMedium
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 ],
               ),
             ),

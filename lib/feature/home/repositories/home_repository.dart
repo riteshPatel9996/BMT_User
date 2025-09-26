@@ -24,7 +24,7 @@ abstract class HomeRepository {
   Future<Either<Failure, HomeDataModel>> getHomepageData();
 
   Future<Either<Failure, List<ServiceModel>>> getDiscountedOfferings({
-    String? categoryId,
+    int? categoryId,
     bool includeFreeDiscounts = true,
     int? limit,
   });

@@ -23,7 +23,7 @@ final discountedOfferingsServicesProvider = FutureProvider.autoDispose
 
 
 class DiscountedOfferingsParams {
-  final String? categoryId;
+  final int? categoryId;
   final bool includeFreeDiscounts;
   final int? limit;
 

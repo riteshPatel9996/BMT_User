@@ -13,7 +13,8 @@ class HomeRepositoryImpl implements HomeRepository {
   final SupabaseClient supabaseDatabase;
   final HttpService httpService;
 
-  HomeRepositoryImpl({required this.httpService,required this.supabaseDatabase});
+  HomeRepositoryImpl(
+      {required this.httpService, required this.supabaseDatabase});
 
   @override
   Future<Either<Failure, List<CategoryModel>>> getCategories() async {
@@ -23,9 +24,8 @@ class HomeRepositoryImpl implements HomeRepository {
           .select()
           .eq('soft_delete', false);
 
-      final categories = response
-          .map((category) => CategoryModel.fromMap(category))
-          .toList();
+      final categories =
+          response.map((category) => CategoryModel.fromMap(category)).toList();
 
       return Right(categories);
     } catch (e) {
@@ -34,7 +34,8 @@ class HomeRepositoryImpl implements HomeRepository {
   }
 
   @override
-  Future<Either<Failure, List<CategoryModel>>> getSelectedCategories(List<int> categoryIds) async {
+  Future<Either<Failure, List<CategoryModel>>> getSelectedCategories(
+      List<int> categoryIds) async {
     try {
       if (categoryIds.isEmpty) {
         return const Right([]);
@@ -46,9 +47,8 @@ class HomeRepositoryImpl implements HomeRepository {
           .eq('soft_delete', false)
           .inFilter('id', categoryIds);
 
-      final categories = response
-          .map((category) => CategoryModel.fromMap(category))
-          .toList();
+      final categories =
+          response.map((category) => CategoryModel.fromMap(category)).toList();
 
       return Right(categories);
     } catch (e) {
@@ -72,11 +72,11 @@ class HomeRepositoryImpl implements HomeRepository {
       );
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('Search API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('Search API Response Data: ${success.data}');
           if (success.data != null) {
             // Convert response data to List<Map<String, dynamic>>
@@ -97,7 +97,8 @@ class HomeRepositoryImpl implements HomeRepository {
 
             return Right(searchResults);
           } else {
-            return const Left(Failure('No search results received from API', 500));
+            return const Left(
+                Failure('No search results received from API', 500));
           }
         },
       );
@@ -114,11 +115,11 @@ class HomeRepositoryImpl implements HomeRepository {
       final response = await httpService.get('/get_homepage_data');
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('Homepage Data API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('Homepage Data API Response: ${success.data}');
           if (success.data != null) {
             try {
@@ -127,69 +128,70 @@ class HomeRepositoryImpl implements HomeRepository {
               return Right(homeData);
             } catch (parseError) {
               debugPrint('Homepage Data Parse Error: $parseError');
-              return Left(Failure('Failed to parse homepage data: $parseError', 500));
+              return Left(
+                  Failure('Failed to parse homepage data: $parseError', 500));
             }
           } else {
-            return const Left(Failure('No homepage data received from API', 500));
+            return const Left(
+                Failure('No homepage data received from API', 500));
           }
         },
       );
     } catch (e) {
       debugPrint('Homepage Data Exception: $e');
-      return Left(Failure('Exception occurred during homepage data fetch: $e', 500));
+      return Left(
+          Failure('Exception occurred during homepage data fetch: $e', 500));
     }
   }
 
-  @override
-  Future<Either<Failure, List<ServiceModel>>> getDiscountedOfferings({
-    String? categoryId,
-    bool includeFreeDiscounts = true,
-    int? limit,
-  }) async {
-    try {
-      Map<String, dynamic> queryParams = {
-        'include_free_discounts': includeFreeDiscounts.toString(),
-      };
+@override
+Future<Either<Failure, List<ServiceModel>>> getDiscountedOfferings({
+  int? categoryId,
+  bool includeFreeDiscounts = true,
+  int? limit,
+}) async {
+  try {
+    Map<String, dynamic> queryParams = {
+      'include_free_discounts': includeFreeDiscounts.toString(),
+      // Always include category_id, even when null
+      'category_id': categoryId ?? 'null',
+    };
 
-      if (categoryId != null) {
-        queryParams['category_id'] = categoryId;
-      }
+    if (limit != null) {
+      queryParams['limit'] = limit.toString();
+    }
 
-      if (limit != null) {
-        queryParams['limit'] = limit.toString();
-      }
+    final response = await httpService.get(
+      '/get_discounted_offerings',
+      queryParams: queryParams,
+    );
 
-      final response = await httpService.get(
-        '/get_discounted_offerings',
-        queryParams: queryParams,
-      );
+    return response.fold(
+      (failure) {
+        debugPrint('Get Discounted Offerings API Error: ${failure.message}');
+        return Left(failure);
+      },
+      (success) {
+        if (success.data != null) {
+          try {
+            final offerings = success.data['offerings'] as List;
+            final serviceList = offerings
+                .map((offering) => ServiceModel.fromJson(offering))
+                .toList();
 
-      return response.fold(
-            (failure) {
-          debugPrint('Get Discounted Offerings API Error: ${failure.message}');
-          return Left(failure);
-        },
-            (success) {
-          if (success.data != null) {
-            try {
-              final offerings = success.data['offerings'] as List;
-              final serviceList = offerings
-                  .map((offering) => ServiceModel.fromJson(offering))
-                  .toList();
-
-              return Right(serviceList);
-            } catch (parseError) {
-              debugPrint('Get Discounted Offerings Parse Error: $parseError');
-              return Left(Failure('Failed to parse discounted offerings: $parseError', 500));
-            }
-          } else {
-            return const Left(Failure('No discounted offerings data received from API', 500));
+            return Right(serviceList);
+          } catch (parseError) {
+            debugPrint('Get Discounted Offerings Parse Error: $parseError');
+            return Left(Failure('Failed to parse discounted offerings: $parseError', 500));
           }
-        },
-      );
-    } catch (e) {
-      debugPrint('Get Discounted Offerings Exception: $e');
-      return Left(Failure('Exception occurred during discounted offerings fetch: $e', 500));
-    }
+        } else {
+          return const Left(Failure('No discounted offerings data received from API', 500));
+        }
+      },
+    );
+  } catch (e) {
+    debugPrint('Get Discounted Offerings Exception: $e');
+    return Left(Failure('Exception occurred during discounted offerings fetch: $e', 500));
   }
+}
 }

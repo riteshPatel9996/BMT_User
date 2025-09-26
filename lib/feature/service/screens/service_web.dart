@@ -11,14 +11,16 @@ import '../../home/widgets/top_nav_bar_web.dart';
 
 @RoutePage()
 class ServiceWebPage extends StatelessWidget {
-  ServiceWebPage({
-      super.key, 
-      @PathParam('categoryName') required this.categoryName, 
-      @PathParam('categoryId') required this.categoryId});
-  
+  const ServiceWebPage(
+      {super.key,
+      @PathParam('categoryName') required this.categoryName,
+      @PathParam('categoryId') required this.categoryId,
+      @PathParam('isComeFromDiscountedServices') required this.isComeFromDiscountedServices});
+
   final int categoryId;
   final String categoryName;
-  
+  final bool isComeFromDiscountedServices;
+
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
@@ -38,7 +40,7 @@ class ServiceWebPage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            ServiceBody(categoryName: categoryName, categoryId: categoryId),
+                            ServiceBodyWeb(categoryName: categoryName,categoryId: categoryId, isComeFromDiscountedServices: isComeFromDiscountedServices,),
                             const WebFooterSection()
                           ],
                         ),
@@ -52,8 +54,10 @@ class ServiceWebPage extends StatelessWidget {
         : Scaffold(
             backgroundColor: Colors.white,
             body: ServicesListWidget(
-                categoryName: categoryName,
-                categoryId: categoryId,
-                tagIdToPass: null));
+              categoryName: categoryName,
+              categoryId: categoryId,
+              tagIdToPass: null,
+              isComeFromDiscountedServices: false,
+            ));
   }
 }

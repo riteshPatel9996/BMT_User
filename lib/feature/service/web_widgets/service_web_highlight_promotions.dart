@@ -1,0 +1,52 @@
+import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
+import 'package:bookmytask/feature/service/web_widgets/club_category_card.dart';
+import 'package:flutter/material.dart';
+
+class ServiceWebHighlightPromotions extends StatelessWidget {
+  const ServiceWebHighlightPromotions(
+      {super.key,
+      required this.categoryName,
+      required this.isComeFromDiscountedServices});
+  final String categoryName;
+  final bool isComeFromDiscountedServices;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isComeFromDiscountedServices
+                ? categoryName
+                : "$categoryName in Mumbai",
+            style: appTextTheme.titleMedium?.copyWith(
+              fontSize: 24,
+              color: AppColors.primary,
+            ),
+          ),
+          verticalSpaceMediumLarge,
+          Container(
+            height: 307,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              image: const DecorationImage(
+                fit: BoxFit.cover,
+                image: AssetImage(AppPaths.carPersonIcon),
+              ),
+            ),
+          ),
+          verticalSpaceMedium,
+          const BmTaskAssuranceCardWeb(),
+          verticalSpaceMedium,
+          const ClubCardCategory(),
+        ],
+      ),
+    );
+  }
+}
