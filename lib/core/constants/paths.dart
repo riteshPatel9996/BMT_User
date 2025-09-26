@@ -105,8 +105,8 @@ class SvgPaths {
   static const String doneAllIcon = 'assets/svg/done_all.svg';
   static const String verifiedBySecurity = 'assets/svg/sensor_occupied.svg';
   static const String familyStarIcon = 'assets/svg/family_star.svg';
-  static const String currencyRupeeIcon = 'assets/svg/currency_rupee_icon.svg';
-  static const String taskInsuranceIcon = 'assets/svg/task_insurance_icon.svg';
+  static const String currencyRupeeIcon = 'assets/svg/currency_rupee_orange.svg';
+  static const String taskInsuranceIcon = 'assets/svg/task_insurance.svg';
   static const String secureBookingProcessIcon ='assets/svg/lock_reset.svg';
   static const String eventAvailableIcon = 'assets/svg/event_available.svg';
   static const String bookMyTaskClubIcon = 'assets/svg/book_my_task_club_icon.svg';

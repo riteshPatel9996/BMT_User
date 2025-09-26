@@ -95,10 +95,15 @@ class ServicesListWidget extends StatelessWidget {
                         verticalSpaceRegular,
                         const TaskCategoryBanner(),
                         verticalSpaceRegular,
-                        const SymmetricPadding.horizontal(child: BmTaskAssuranceCard()),
+                        const SymmetricPadding.horizontal(
+                            child: BmTaskAssuranceCard()),
                         verticalSpaceRegular,
-                        isComeFromDiscountedServices? DiscountedServicesList(categoryId: categoryId): ServicesList(categoryId: categoryId, tagId: tagIdToPass),
-                        AnotherServicesListings(width: MediaQuery.of(context).size.width),
+                        isComeFromDiscountedServices
+                            ? DiscountedServicesList(categoryId: categoryId)
+                            : ServicesList(
+                                categoryId: categoryId, tagId: tagIdToPass),
+                        AnotherServicesListings(
+                            width: MediaQuery.of(context).size.width),
                         const DemandTaskWidget(),
                       ],
                     ),

@@ -7,9 +7,7 @@ import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/model/user_services_booking_detail.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/booking_details_web.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
-import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
-import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -290,14 +288,6 @@ class BookingCard extends ConsumerWidget {
         ],
       ],
     );
-  }
-
-  String _formatStatus(String status) {
-    if (status == "pending_payment" || status == "payment_completed" || status =="pay_later") {
-      return "Booked";
-    }
-    if (status.isEmpty) return status;
-    return status[0].toUpperCase() + status.substring(1).toLowerCase();
   }
 
   Widget taskInfoCard(

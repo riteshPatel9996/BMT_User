@@ -31,6 +31,7 @@ import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_checkbox.dart';
+import '../../../core/widgets/loader.dart';
 import '../../../core/widgets/symmetric_padding.dart';
 import '../../home/widgets/task_card.dart';
 import '../widgets/billing_section_widget.dart';
@@ -45,9 +46,8 @@ import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provide
 import 'package:flutter_svg/flutter_svg.dart';
 
 class CartPage extends ConsumerStatefulWidget {
-  CartPage({
-    super.key,
-  });
+  const CartPage({
+    super.key,});
 
   @override
   ConsumerState<CartPage> createState() => _YourTaskListState();
@@ -213,7 +213,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
                 userData: userData ?? UserDetailsModel(),
               )
             : isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: CommonScreenNavLoader())
                 : (cartItems.isEmpty)
                     ? Column(
                         children: [

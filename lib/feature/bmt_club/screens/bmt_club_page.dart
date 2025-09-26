@@ -647,7 +647,7 @@ class BmtClubPage extends ConsumerWidget {
                                                                         "Sign up for just "),
                                                                 TextSpan(
                                                                   text:
-                                                                      "₹${plan.nonOfferPrice?.toStringAsFixed(0) ?? "999"} ",
+                                                                      "₹${plan.nonOfferPrice?.toStringAsFixed(0) ?? "999 "} ",
                                                                   style:
                                                                       const TextStyle(
                                                                     decoration:
