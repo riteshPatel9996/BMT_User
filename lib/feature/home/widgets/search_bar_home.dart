@@ -120,9 +120,8 @@ class _SearchBarHomeState extends ConsumerState<SearchBarHome> {
   Widget _buildPrefixIcon(bool isMobileDevice) {
     // Purple search icon circle like in the design
     return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: SvgPicture.asset(SvgPaths.searchIcon)
-    );
+        padding: const EdgeInsets.all(8.0),
+        child: SvgPicture.asset(SvgPaths.searchIcon));
   }
 
   OutlineInputBorder _buildBorder() {
@@ -286,7 +285,7 @@ class SearchResultsList extends ConsumerWidget {
       constraints: const BoxConstraints(maxHeight: 400),
       child: Column(
         children: [
-          verticalSpaceLarge,
+          const SizedBox(height: 62),
           Expanded(
             child: ListView.builder(
               shrinkWrap: true,
@@ -302,18 +301,21 @@ class SearchResultsList extends ConsumerWidget {
                 final result = reordered[index];
 
                 if (result['type'] == "category") {
-                  return GradientCategoryButton(
-                    categoryName: result['name'],
-                    onPressed: () {
-                      ref.read(searchServiceProvider).handleSearchResultTap(
-                            type: result['type'],
-                            id: result['id'],
-                            name: result['name'],
-                            object: result['object'],
-                            context: context,
-                            onSearchComplete: onSearchComplete,
-                          );
-                    },
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: GradientCategoryButton(
+                      categoryName: result['name'],
+                      onPressed: () {
+                        ref.read(searchServiceProvider).handleSearchResultTap(
+                              type: result['type'],
+                              id: result['id'],
+                              name: result['name'],
+                              object: result['object'],
+                              context: context,
+                              onSearchComplete: onSearchComplete,
+                            );
+                      },
+                    ),
                   );
                 } else {
                   return SearchResultItem(

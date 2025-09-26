@@ -2,6 +2,8 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class TaskCard extends StatelessWidget {
@@ -10,19 +12,35 @@ class TaskCard extends StatelessWidget {
   final double width;
   final Color color;
   final bool? addIcon;
-
+  final ServiceModel? service;
   const TaskCard(
       {super.key,
       required this.isMobile,
       required this.isDiscounted,
       this.color = const Color(0xffF2F2F2),
       this.width = 226,
-      this.addIcon = false});
+      this.addIcon = false,
+      this.service});
+
+  String showPrice(ServiceModel? service) {
+    if (service?.finalPrice != null) {
+      String price = 'Starting at ₹${service?.finalPrice ?? 0}';
+      if (service?.unitQuantity != null &&
+          service?.unitQuantity != 0 &&
+          service?.unitType != null &&
+          service?.unitType != '') {
+        price +='/${service?.unitQuantity == 1 || service?.unitQuantity == 0 ? '' : service?.unitQuantity ?? 0} ${service?.unitQuantity == 1 || service?.unitQuantity == 0 || service?.unitQuantity == 1 ? 'hour' : service?.unitType?.toLowerCase() ?? ''}';
+      }
+      return price;
+    } else {
+      return 'Starting at ₹${service?.startingPrice ?? 0}';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: isMobile ? 144 : width,
+      width: isMobile ? 180 : width,
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(8),
@@ -42,13 +60,18 @@ class TaskCard extends StatelessWidget {
                   // height: width * 0.75,
                   width: double.infinity,
                   color: Colors.grey.shade200,
-                  child: Image.asset(
-                    AppPaths.carPersonIcon,
-                    fit: BoxFit.cover,
-                  ),
+                  child: service?.imageUrl != null
+                      ? CachedNetworkImage(
+                          imageUrl: service?.imageUrl ?? '',
+                          fit: BoxFit.cover,
+                        )
+                      : Image.asset(
+                          AppPaths.carPersonIcon,
+                          fit: BoxFit.cover,
+                        ),
                 ),
               ),
-              if (isDiscounted)
+              if (isDiscounted && service?.discountValue != null)
                 Positioned(
                   top: 0,
                   left: 0,
@@ -66,7 +89,10 @@ class TaskCard extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text('Flat 30% off',
+                    child: Text(
+                        service?.discountType == "FLAT"
+                            ? 'Flat ${service?.discountValue ?? 0} off'
+                            : '${service?.discountValue ?? 0}% Savings',
                         style: appTextTheme.titleSmall?.copyWith(
                             fontSize: isMobile ? 14 : 16, color: Colors.white)),
                   ),
@@ -98,18 +124,10 @@ class TaskCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    'IKEA Assembly',
+                    service?.name ?? '',
                     style: appTextTheme.labelMedium?.copyWith(
-                        fontWeight: isMobile
-                            ? FontWeight.w400
-                            : addIcon == true
-                                ? FontWeight.w500
-                                : FontWeight.w400,
-                        fontSize: isMobile
-                            ? 15
-                            : addIcon == true
-                                ? 16
-                                : 18,
+                        fontWeight: isMobile? FontWeight.w400: addIcon == true ? FontWeight.w500 : FontWeight.w400,
+                        fontSize: isMobile ? 15 : addIcon == true ? 16: 18,
                         color: AppColors.primary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -118,26 +136,21 @@ class TaskCard extends StatelessWidget {
                 verticalSpaceTiny,
                 Flexible(
                   child: Text(
-                    'Starting at ₹32 an hour',
+                    showPrice(service),
                     style: appTextTheme.titleSmall?.copyWith(
-                        fontWeight: isMobile
-                            ? FontWeight.w400
-                            : addIcon == true
-                                ? FontWeight.w400
-                                : FontWeight.w500,
+                        fontWeight: isMobile ? FontWeight.w400: addIcon == true? FontWeight.w400: FontWeight.w500,
                         fontSize: isMobile
                             ? 13
                             : addIcon == true
                                 ? 12
                                 : 16,
                         color: const Color(0xff6A6A6A)),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(height: 5),
               ],
-
             ),
           ),
         ],

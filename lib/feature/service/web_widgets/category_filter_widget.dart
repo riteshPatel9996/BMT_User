@@ -1,0 +1,54 @@
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class CategoryFilterWidget extends ConsumerWidget {
+  const CategoryFilterWidget(
+      {super.key,
+      required this.icon,
+      required this.text,
+      required this.tagId,
+      required this.isSelected,
+      required this.onTap});
+  final IconData icon;
+  final String text;
+  final int? tagId;
+  final bool isSelected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(
+                color:
+                    isSelected ? Colors.transparent : const Color(0xffCACACA),
+              ),
+              color: isSelected ? const Color(0xffCACACA) : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(
+                icon,
+                color: isSelected ? Colors.white : const Color(0xff6A6A6A),
+                size: 24,
+              ),
+            ),
+          ),
+        ),
+        verticalSpaceSmall,
+        Text(
+          text,
+          style: appTextTheme.displaySmall
+              ?.copyWith(color: const Color(0xff6A6A6A)),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}

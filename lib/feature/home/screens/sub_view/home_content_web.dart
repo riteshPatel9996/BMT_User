@@ -1,14 +1,9 @@
 import 'package:bookmytask/feature/home/screens/sub_view/home_banner_group.dart';
-import 'package:bookmytask/feature/home/screens/sub_view/testimonial_section_data.dart';
-import 'package:bookmytask/feature/home/widgets/animated_text_carousel.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../models/enum/home_section_enum.dart';
 import '../../models/home_data_model.dart';
-import 'discount_service_section.dart';
-import 'featured_task.dart';
-import 'info_chips_section.dart';
 
 class HomeContentWeb extends StatelessWidget {
   const HomeContentWeb({required this.homeData, super.key});

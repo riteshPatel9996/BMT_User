@@ -74,7 +74,7 @@ class SearchService {
     if (kIsWeb) {
       context.router.push(ServiceWebRoute(
         categoryName: name,
-        categoryId: id,
+        categoryId: id, isComeFromDiscountedServices: false,
       ));
     } else {
       context.router.push(TaskCategoriesRoute(
@@ -111,7 +111,7 @@ class SearchService {
     if (kIsWeb) {
       context.router.push(ServiceWebRoute(
         categoryName: name,
-        categoryId: categoryId,
+        categoryId: categoryId, isComeFromDiscountedServices: false,
       ));
     } else {
       context.router.push(TaskCategoriesRoute(
@@ -148,7 +148,7 @@ class SearchService {
     if (kIsWeb) {
       context.router.push(ServiceWebRoute(
         categoryName: name,
-        categoryId: categoryId,
+        categoryId: categoryId, isComeFromDiscountedServices: false,
       ));
     } else {
       context.router.push(TaskCategoriesRoute(

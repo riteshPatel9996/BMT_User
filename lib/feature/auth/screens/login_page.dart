@@ -40,8 +40,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 verticalSpaceMedium,
                 const _HeaderText(),
                 verticalSpaceMedium,
-                _PhoneNumberInput(
-                    phoneNumberController: _phoneNumberController),
+                _PhoneNumberInput(phoneNumberController: _phoneNumberController),
                 verticalSpaceSmall,
                 const _WhatsAppConsent(),
                 const Spacer(),

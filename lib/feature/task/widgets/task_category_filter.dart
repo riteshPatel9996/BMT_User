@@ -29,7 +29,8 @@ class TaskCategoryFilterWidget extends ConsumerWidget {
       child: tagsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
-          child: Text('Error: ${error.toString()}',
+          child: Text(
+            'Error: ${error.toString()}',
             style: const TextStyle(color: Colors.red),
           ),
         ),
@@ -43,11 +44,10 @@ class TaskCategoryFilterWidget extends ConsumerWidget {
             itemBuilder: (context, index) {
               final tag = tags[index];
               final isSelected = selectedTagId == tag.id;
-
               return _buildFilterChip(
                 tag.name,
                 isSelected,
-                    () => ref.read(selectedTagProvider.notifier).state = tag.id,
+                () => ref.read(selectedTagProvider.notifier).state = tag.id,
                 tag.icon ?? Icons.local_offer,
               );
             },
@@ -95,3 +95,4 @@ class TaskCategoryFilterWidget extends ConsumerWidget {
     );
   }
 }
+

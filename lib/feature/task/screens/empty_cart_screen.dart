@@ -148,7 +148,7 @@ class EmptyCartScreen extends StatelessWidget {
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          TaskCategoryAppBar("Your task list", comeFromCart: true),
+                          TaskCategoryAppBar("Your task list", false, comeFromCart: true),
                           verticalSpaceLargest,
                           SvgPicture.asset(SvgPaths.bmtassurance),
                           verticalSpaceRegular,
