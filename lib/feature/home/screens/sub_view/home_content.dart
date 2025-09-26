@@ -67,7 +67,7 @@ class HomeContent extends StatelessWidget {
       case HomeSectionEnum.dynamicDiscountedServices:
         return Column(
           children: [
-            const DiscountServicesSection(),
+            DiscountServicesSection(),
             verticalSpace48,
           ],
         );
@@ -80,25 +80,25 @@ class HomeContent extends StatelessWidget {
             ),
             verticalSpace48,
             InfoChipsSection(section: section),
-             verticalSpaceLarge,
-                          InteriorDesignServices(width: MediaQuery.of(context).size.width),
-                          verticalSpaceMedium,
-                          const ServiceCategoryBar(),
-                          verticalSpaceMedium,
-                          Container(
-                            padding: const EdgeInsets.symmetric(vertical: 24),
-                            color: const Color(0xffF2F2F2),
-                            child: Column(
-                              children: [
-                                const EnterpriseSolutionCard(),
-                                verticalSpaceMedium,
-                                const TodayDiscountedServices(),
-                              ],
-                            ),
-                          ),
-                          verticalSpaceMedium,
-                          const DemandTaskWidget(),
-                          verticalSpaceMedium
+            verticalSpaceLarge,
+            InteriorDesignServices(width: MediaQuery.of(context).size.width),
+            verticalSpaceMedium,
+            const ServiceCategoryBar(),
+            verticalSpaceMedium,
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              color: const Color(0xffF2F2F2),
+              child: Column(
+                children: [
+                  const EnterpriseSolutionCard(),
+                  verticalSpaceMedium,
+                  DiscountServicesSection(color: Colors.white),
+                ],
+              ),
+            ),
+            verticalSpaceMedium,
+            const DemandTaskWidget(),
+            verticalSpaceMedium
           ],
         );
 
