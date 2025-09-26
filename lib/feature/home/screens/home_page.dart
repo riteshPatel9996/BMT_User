@@ -242,16 +242,14 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 homeData: homeData,
                               );
                             },
-                            loading: () => const Center(
-                                child: CircularProgressIndicator()),
+                            loading: () => const Center(child: CircularProgressIndicator()),
                             error: (error, stack) => Center(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text('Error: $error'),
                                   ElevatedButton(
-                                    onPressed: () =>
-                                        ref.refresh(homeDataProvider),
+                                    onPressed: () =>ref.refresh(homeDataProvider),
                                     child: const Text('Retry'),
                                   ),
                                 ],

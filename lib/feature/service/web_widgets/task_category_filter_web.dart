@@ -22,13 +22,13 @@ class TaskCategoryFilterWeb extends ConsumerWidget {
             return Column(
               children: [
                 CategoryFilterWidget(
-                  icon: tag.icon ?? Icons.local_offer,
                   text: tag.name,
                   tagId: tag.id,
                   isSelected: tag.id == selectedTagId,
                   onTap: () {
                     ref.read(selectedTagProvider.notifier).state = tag.id;
                   },
+                  icon: tag.icon ?? Icons.local_offer,
                 ),
                 if (index < tags.length - 1) verticalSpaceMedium,
               ],

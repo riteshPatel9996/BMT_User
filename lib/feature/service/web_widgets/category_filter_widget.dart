@@ -2,16 +2,19 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 
 class CategoryFilterWidget extends ConsumerWidget {
   const CategoryFilterWidget(
       {super.key,
-      required this.icon,
+      this.icon,
       required this.text,
       required this.tagId,
       required this.isSelected,
-      required this.onTap});
-  final IconData icon;
+      required this.onTap,
+      this.iconSvg});
+  final IconData? icon;
+  final String? iconSvg;
   final String text;
   final int? tagId;
   final bool isSelected;
@@ -33,11 +36,14 @@ class CategoryFilterWidget extends ConsumerWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Icon(
-                icon,
-                color: isSelected ? Colors.white : const Color(0xff6A6A6A),
-                size: 24,
-              ),
+              child: iconSvg != null
+                  ? SvgPicture.string(iconSvg ?? '')
+                  : Icon(
+                      icon,
+                      color:
+                          isSelected ? Colors.white : const Color(0xff6A6A6A),
+                      size: 24,
+                    ),
             ),
           ),
         ),

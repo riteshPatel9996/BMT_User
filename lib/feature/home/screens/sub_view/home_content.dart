@@ -1,6 +1,11 @@
 import 'package:bookmytask/feature/home/screens/sub_view/testimonial_section_data.dart';
 import 'package:bookmytask/feature/home/screens/sub_view/video_banner.dart';
 import 'package:bookmytask/feature/home/widgets/animated_text_carousel.dart';
+import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
+import 'package:bookmytask/feature/home/widgets/enterprise_solution_card.dart';
+import 'package:bookmytask/feature/home/widgets/interior_design_services.dart';
+import 'package:bookmytask/feature/home/widgets/service_category_bar.dart';
+import 'package:bookmytask/feature/home/widgets/today_disocunted_services.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/utility/design_utility.dart';
@@ -75,6 +80,25 @@ class HomeContent extends StatelessWidget {
             ),
             verticalSpace48,
             InfoChipsSection(section: section),
+             verticalSpaceLarge,
+                          InteriorDesignServices(width: MediaQuery.of(context).size.width),
+                          verticalSpaceMedium,
+                          const ServiceCategoryBar(),
+                          verticalSpaceMedium,
+                          Container(
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            color: const Color(0xffF2F2F2),
+                            child: Column(
+                              children: [
+                                const EnterpriseSolutionCard(),
+                                verticalSpaceMedium,
+                                const TodayDiscountedServices(),
+                              ],
+                            ),
+                          ),
+                          verticalSpaceMedium,
+                          const DemandTaskWidget(),
+                          verticalSpaceMedium
           ],
         );
 

@@ -100,8 +100,7 @@ class ServicesListWidget extends StatelessWidget {
                         verticalSpaceRegular,
                         isComeFromDiscountedServices
                             ? DiscountedServicesList(categoryId: categoryId)
-                            : ServicesList(
-                                categoryId: categoryId, tagId: tagIdToPass),
+                            : ServicesList(categoryId: categoryId, tagId: tagIdToPass),
                         AnotherServicesListings(
                             width: MediaQuery.of(context).size.width),
                         const DemandTaskWidget(),
