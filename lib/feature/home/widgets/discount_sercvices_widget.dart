@@ -70,7 +70,10 @@ class _DiscountServicesWidgetState
                         ref.read(searchServiceProvider).clearSearchState();
                         context.router.push(TaskCategoriesRoute(
                             categoryName: categories[index].name,
-                            categoryId: categories[index].id));
+                            categoryId: categories[index].id,
+                            categoryImage: categories[index].imageUrl,
+
+                        ));
                       },
                       behavior: HitTestBehavior.opaque,
                       child: ServiceItemCard(

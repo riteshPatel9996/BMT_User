@@ -9,6 +9,7 @@ import 'package:bookmytask/feature/task/widgets/discounted_services_list.dart';
 import 'package:bookmytask/feature/task/widgets/services_packages_list.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
 import 'package:bookmytask/feature/task/widgets/task_lisitng.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -26,10 +27,12 @@ class TaskCategoriesPage extends ConsumerStatefulWidget {
   const TaskCategoriesPage(
       {required this.categoryName,
       required this.categoryId,
+       this.categoryImage,
       this.isComeFromDiscountedServices = false,
       super.key});
   final int categoryId;
   final String categoryName;
+  final String? categoryImage;
   final bool isComeFromDiscountedServices;
 
   @override
@@ -51,6 +54,7 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
           tagIdToPass: tagIdToPass,
           categoryName: widget.categoryName,
           categoryId: widget.categoryId,
+          categoryImage: widget.categoryImage,
           isComeFromDiscountedServices: widget.isComeFromDiscountedServices),
     );
   }
@@ -61,12 +65,14 @@ class ServicesListWidget extends StatelessWidget {
     super.key,
     required this.tagIdToPass,
     required this.categoryName,
+     this.categoryImage,
     required this.categoryId,
     required this.isComeFromDiscountedServices,
   });
 
   final int? tagIdToPass;
   final String categoryName;
+  final String? categoryImage;
   final int categoryId;
   final bool isComeFromDiscountedServices;
   @override
@@ -93,7 +99,8 @@ class ServicesListWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         verticalSpaceRegular,
-                        const TaskCategoryBanner(),
+                        SymmetricPadding.horizontal(child: TaskCategoryBanner(categoryImage: categoryImage)),
+
                         verticalSpaceRegular,
                         const SymmetricPadding.horizontal(
                             child: BmTaskAssuranceCard()),
@@ -204,16 +211,33 @@ class _BookMyTaskBenfietsCard extends StatelessWidget {
 class TaskCategoryBanner extends StatelessWidget {
   const TaskCategoryBanner({
     super.key,
+    this.categoryImage
   });
+  final String? categoryImage;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
       width: double.infinity,
       height: 188,
-      child: Image.network(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: CachedNetworkImage(
+        imageUrl: categoryImage ?? 'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
+        fit: BoxFit.cover,
+        placeholder: (context, url) => Container(
+          color: Colors.grey[300],
+          child: const Center(
+            child: CircularProgressIndicator(),
+          ),
+        ),
+        errorWidget: (context, url, error) => Image.network(
           'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
-          fit: BoxFit.cover),
+          fit: BoxFit.cover,
+        ),
+      ),
     );
   }
 }
