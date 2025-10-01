@@ -233,6 +233,7 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
       context,
       currentCategoryName: currentCategoryName ?? 'Unknown Category',
       newCategoryName: newCategoryName,
+      // No conflictType needed for category conflicts from addon screen
     );
     return result == true;
   }

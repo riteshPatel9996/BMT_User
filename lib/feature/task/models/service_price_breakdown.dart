@@ -12,6 +12,7 @@ class BreakDownPrice {
   final double? totalMembershipDiscountAvailed;
   final double? totalNonMembershipDiscountAvailed;
   final double? totalHappyHourDiscountAvailed;
+  final double? totalCouponDiscountAvailed;
 
   BreakDownPrice({
     this.items,
@@ -25,6 +26,7 @@ class BreakDownPrice {
     this.totalMembershipDiscountAvailed,
     this.totalNonMembershipDiscountAvailed,
     this.totalHappyHourDiscountAvailed,
+    this.totalCouponDiscountAvailed,
   });
 
   BreakDownPrice copyWith({
@@ -39,6 +41,7 @@ class BreakDownPrice {
     double? totalMembershipDiscountAvailed,
     double? totalNonMembershipDiscountAvailed,
     double? totalHappyHourDiscountAvailed,
+    double? totalCouponDiscountAvailed,
   }) =>
       BreakDownPrice(
         items: items ?? this.items,
@@ -52,6 +55,7 @@ class BreakDownPrice {
         totalMembershipDiscountAvailed: totalMembershipDiscountAvailed ?? this.totalMembershipDiscountAvailed,
         totalNonMembershipDiscountAvailed: totalNonMembershipDiscountAvailed ?? this.totalNonMembershipDiscountAvailed,
         totalHappyHourDiscountAvailed: totalHappyHourDiscountAvailed ?? this.totalHappyHourDiscountAvailed,
+        totalCouponDiscountAvailed: totalCouponDiscountAvailed ?? this.totalCouponDiscountAvailed,
       );
 
   factory BreakDownPrice.fromRawJson(String str) => BreakDownPrice.fromJson(json.decode(str));
@@ -74,6 +78,7 @@ class BreakDownPrice {
       totalMembershipDiscountAvailed: (breakdown["total_membership_discount_availed"] as num?)?.toDouble(),
       totalNonMembershipDiscountAvailed: (breakdown["total_non_membership_discount_availed"] as num?)?.toDouble(),
       totalHappyHourDiscountAvailed: (breakdown["total_happy_hour_discount_availed"] as num?)?.toDouble(),
+      totalCouponDiscountAvailed: (breakdown["total_coupon_discount_availed"] as num?)?.toDouble(),
     );
   }
 
@@ -89,6 +94,7 @@ class BreakDownPrice {
     "total_membership_discount_availed": totalMembershipDiscountAvailed,
     "total_non_membership_discount_availed": totalNonMembershipDiscountAvailed,
     "total_happy_hour_discount_availed": totalHappyHourDiscountAvailed,
+    "total_coupon_discount_availed": totalCouponDiscountAvailed,
   };
 }
 

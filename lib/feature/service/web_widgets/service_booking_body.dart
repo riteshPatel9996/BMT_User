@@ -28,6 +28,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/dotted_line_painter_widget.dart';
+import '../../cart/cart_screen.dart';
 import '../../home/widgets/task_card.dart';
 import '../../task/screens/cart_screen.dart';
 import 'billing_section_web_widget.dart';
@@ -36,7 +37,7 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
   const ServiceBookingBody(
       {super.key,
       required this.service,
-      required this.categoryId,
+      // required this.categoryId,
       required this.isFromPackage,
       this.optionId,
       this.packageId,
@@ -45,7 +46,7 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
       required this.isPackageServiceBooking,
       required this.userData});
   final ServiceModel service;
-  final int categoryId;
+  // final int categoryId;
   final int? optionId;
   final bool isFromPackage;
   final int? packageId;
@@ -83,7 +84,8 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
               : _buildDesktopLayout(
                   isMobile,
                   widget.service,
-                  widget.categoryId,
+                  // widget.categoryId,
+                  2,
                   widget.optionId,
                   widget.isFromPackage,
                   widget.packageId,
@@ -198,91 +200,93 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
 
     return Column(
       children: [
-        Container(
-          decoration: BoxDecoration(
-            color: const Color(0XFFF2F2F2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            children: [
-              // Show cart items if available, otherwise show single service
-              if (cartItems.isNotEmpty) ...[
-                ...cartItems.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final cartItem = entry.value;
-                  final isLast = index == cartItems.length - 1;
-
-                  return Column(
-                    children: [
-                      verticalSpaceMedium,
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: TaskDetailsListtile(
-                          cartItem: cartItem,
-                          canEditAddons: canEditAddons,
-                          service: cartItem.service,
-                          categoryId: cartItem.categoryId,
-                          onRemove: () {
-                            // Remove the service from cart
-                            ref.read(cartProvider.notifier).removeFromCart(cartItem);
-                            // Update price breakdown
-                            ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(categoryId: cartItem.categoryId,couponCode: cartItem.couponCode, );
-                          },
-                        ),
-                      ),
-                      if (!isLast) ...[
-                        const Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: Color(0xFFE0E0E0),
-                        ),
-                        verticalSpaceSmall,
-                      ],
-                    ],
-                  );
-                }).toList(),
-
-                // Note about booking - only show for non-package bookings
-                if (!isPackageBooking) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-                      style: appTextTheme.headlineSmall?.copyWith(
-                        color: AppColors.secondary,
-                      ),
-                    ),
-                  ),
-                  verticalSpaceMedium,
-                ],
-              ] else ...[
-                verticalSpaceMedium,
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: TaskDetailsListtile(
-                    cartItem: CartItem(
-                      service: service,
-                      questionOptionId: widget.optionId,
-                      categoryId: widget.categoryId,
-                      packageId: widget.packageId,
-                      packageBookingId: widget.packageBookingId,
-                      isPackageServiceBooking: widget.isPackageServiceBooking,
-                    ),
-                    canEditAddons: canEditAddons,
-                    service: service,
-                    categoryId: widget.categoryId,
-                  ),
-                ),
-              ],
-              // Only show ClubCardTask if user doesn't have membership
-              if (widget.userData.membership == null)
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: ClubCardTask(),
-                ),
-            ],
-          ),
-        ),
+        // Container(
+        //   decoration: BoxDecoration(
+        //     color: const Color(0XFFF2F2F2),
+        //     borderRadius: BorderRadius.circular(8),
+        //   ),
+        //   child: Column(
+        //     children: [
+        //       // Show cart items if available, otherwise show single service
+        //       if (cartItems.isNotEmpty) ...[
+        //         ...cartItems.asMap().entries.map((entry) {
+        //           final index = entry.key;
+        //           final cartItem = entry.value;
+        //           final isLast = index == cartItems.length - 1;
+        //
+        //           return Column(
+        //             children: [
+        //               verticalSpaceMedium,
+        //               Padding(
+        //                 padding: const EdgeInsets.symmetric(horizontal: 16),
+        //                 child: TaskDetailsListtile(
+        //                   cartItem: cartItem,
+        //                   canEditAddons: canEditAddons,
+        //                   service: cartItem.service,
+        //                   categoryId: cartItem.categoryId,
+        //                   onRemove: () {
+        //                     // Remove the service from cart
+        //                     ref.read(cartProvider.notifier).removeFromCart(cartItem);
+        //                     // Update price breakdown
+        //                     // ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(categoryId: cartItem.categoryId,couponCode: cartItem.couponCode, );
+        //                   },
+        //                 ),
+        //               ),
+        //               if (!isLast) ...[
+        //                 const Divider(
+        //                   height: 1,
+        //                   thickness: 1,
+        //                   color: Color(0xFFE0E0E0),
+        //                 ),
+        //                 verticalSpaceSmall,
+        //               ],
+        //             ],
+        //           );
+        //         }).toList(),
+        //
+        //         // Note about booking - only show for non-package bookings
+        //         if (!isPackageBooking) ...[
+        //           Padding(
+        //             padding: const EdgeInsets.symmetric(horizontal: 16),
+        //             child: Text(
+        //               "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+        //               style: appTextTheme.headlineSmall?.copyWith(
+        //                 color: AppColors.secondary,
+        //               ),
+        //             ),
+        //           ),
+        //           verticalSpaceMedium,
+        //         ],
+        //       ] else ...[
+        //         verticalSpaceMedium,
+        //         Padding(
+        //           padding: const EdgeInsets.symmetric(horizontal: 16),
+        //           child: TaskDetailsListtile(
+        //             cartItem: CartItem(
+        //               service: service,
+        //               questionOptionId: widget.optionId,
+        //               // categoryId: widget.categoryId,
+        //                categoryId: 2,
+        //               packageId: widget.packageId,
+        //               packageBookingId: widget.packageBookingId,
+        //               isPackageServiceBooking: widget.isPackageServiceBooking,
+        //             ),
+        //             canEditAddons: canEditAddons,
+        //             service: service,
+        //             // categoryId: widget.categoryId,
+        //             categoryId: 2,
+        //           ),
+        //         ),
+        //       ],
+        //       // Only show ClubCardTask if user doesn't have membership
+        //       if (widget.userData.membership == null)
+        //         const Padding(
+        //           padding: EdgeInsets.all(16),
+        //           child: ClubCardTask(),
+        //         ),
+        //     ],
+        //   ),
+        // ),
         verticalSpaceMedium,
         // Only show note widget for non-package bookings
         if (!isPackageBooking) ...[

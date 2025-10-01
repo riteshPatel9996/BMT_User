@@ -2,16 +2,16 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/models/coupon_model.dart';
 import 'package:bookmytask/feature/task/providers/coupon_provider.dart';
-import 'package:bookmytask/feature/task/providers/cart_provider.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
+import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
+import 'package:bookmytask/feature/cart/repository/cart_repository.dart';
 import 'package:bookmytask/feature/task/widgets/coupon_details_modal_sheet_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import '../../cart/model/add_cart_item_model.dart';
 
 class CouponModalSheet extends StatefulWidget {
   const CouponModalSheet({super.key});
@@ -127,12 +127,14 @@ class _CouponContentState extends ConsumerState<CouponContent> {
     super.initState();
     // Check if there's already an applied coupon
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final cartItems = ref.read(cartProvider);
-      if (cartItems.isNotEmpty && cartItems.first.couponCode != null) {
-        setState(() {
-          _couponController.text = cartItems.first.couponCode!;
-        });
-      }
+      final cartAsync = ref.read(fetchCartProvider);
+      cartAsync.whenData((cart) {
+        if (cart.cart?.couponCode != null) {
+          setState(() {
+            _couponController.text = cart.cart!.couponCode!;
+          });
+        }
+      });
     });
   }
 
@@ -188,31 +190,44 @@ class _CouponContentState extends ConsumerState<CouponContent> {
     }
 
     try {
-      final cartItems = ref.read(cartProvider);
-      if (cartItems.isNotEmpty) {
-        final categoryId = cartItems.first.categoryId;
-
-        // Update coupon in cart
-        ref
-            .read(cartProvider.notifier)
-            .updateCouponForCategory(categoryId, enteredCode);
-
-        // Update pricing breakdown with coupon code
-        await ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(
-              categoryId: categoryId,
+      final cartAsync = ref.read(fetchCartProvider);
+      cartAsync.whenData((cart) async {
+        if (cart.cart != null) {
+          // Update coupon in cart using the new cart system
+          final result = await ref.read(cartRepositoryProvider).updateCartInfo(
+            cartInfo: CartInfo(
+              name: cart.cart!.name,
+              phone: cart.cart!.phone,
+              addressId: cart.cart!.addressId,
+              scheduleSlot: cart.cart!.scheduleSlot,
+              note: cart.cart!.note,
+              categoryId: cart.cart!.categoryId,
+              addMembership: cart.cart!.addMembership,
               couponCode: enteredCode,
-            );
+            ),
+          );
 
-        // Coupon applied successfully
-        setState(() {
-          _selectedCouponCode = enteredCode;
-        });
+          result.fold(
+            (failure) {
+              if (mounted) {
+                setState(() {
+                  _errorMessage = "Failed to apply coupon: ${failure.message}";
+                });
+              }
+            },
+            (success) {
+              // Coupon applied successfully
+              // Refresh cart data
+              ref.invalidate(fetchCartProvider);
 
-        // Close the modal
-        if (mounted) {
-          Navigator.pop(context, enteredCode);
+              // Close the modal
+              if (mounted) {
+                Navigator.pop(context, enteredCode);
+              }
+            },
+          );
         }
-      }
+      });
     } catch (e) {
       // Handle error
       if (mounted) {
@@ -296,21 +311,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                                       _errorMessage = null;
                                     });
 
-                                    // Update selected coupon when typing
-                                    couponsAsync.whenData((couponResponse) {
-                                      final coupons = couponResponse.coupons;
-                                      final enteredCode = value.trim();
-                                      if (_isValidCoupon(
-                                          enteredCode, coupons)) {
-                                        setState(() {
-                                          _selectedCouponCode = enteredCode;
-                                        });
-                                      } else {
-                                        setState(() {
-                                          _selectedCouponCode = null;
-                                        });
-                                      }
-                                    });
+                                    // Coupon validation handled in _applyCoupon method
                                   },
                                   decoration: InputDecoration(
                                     hintText: "Enter coupon code",

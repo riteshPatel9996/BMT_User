@@ -9,11 +9,11 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
-import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -132,24 +132,42 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                   children: [
                     _buildHeader(widget.service),
                     verticalSpaceMedium,
+                    // Container(
+                    //   width: double.infinity,
+                    //   height: 188,
+                    //   decoration: BoxDecoration(
+                    //     borderRadius: BorderRadius.circular(8),
+                    //   ),
+                    //   clipBehavior: Clip.antiAlias,
+                    //   child: CachedNetworkImage(
+                    //     imageUrl:
+                    //     'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
+                    //     fit: BoxFit.cover,
+                    //     placeholder: (context, url) => Container(
+                    //       color: Colors.grey[300],
+                    //       child: const Center(
+                    //         child: CircularProgressIndicator(),
+                    //       ),
+                    //     ),
+                    //     errorWidget: (context, url, error) => Image.network(
+                    //       'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
+                    //       fit: BoxFit.cover,
+                    //     ),
+                    //   ),
+                    // ),
+                    // verticalSpaceRegular,
                     _buildPricingTiers(),
                     _buildServicesList(widget.service.id ?? 0),
                     verticalSpaceMedium,
                     const JoinRegisterButtons(),
                     verticalSpaceMedium,
                     const BmTaskAssuranceCard(),
+                     verticalSpaceMedium,
+                     TaskNotesCard(serviceId: widget.service.id ?? 0,),
                     verticalSpaceMedium,
-                    TaskNotesCard(
-                      serviceId: widget.service.id ?? 0,
-                    ),
+                     ServiceProcedureCard(serviceId:widget.service.id ?? 0,),
                     verticalSpaceMedium,
-                    ServiceProcedureCard(
-                      serviceId: widget.service.id ?? 0,
-                    ),
-                    verticalSpaceMedium,
-                    TaskFaqWidget(
-                      serviceId: widget.service.id ?? 0,
-                    ),
+                     TaskFaqWidget(serviceId: widget.service.id ?? 0,),
                     verticalSpaceMedium,
                     Text(
                       "Best selling service",
@@ -399,26 +417,21 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                   ),
                   child: ExpansionTile(
                     tilePadding: EdgeInsets.zero,
-                    childrenPadding: const EdgeInsets.all(0),
+                    childrenPadding: EdgeInsets.zero,
                     expandedCrossAxisAlignment: CrossAxisAlignment.start,
                     iconColor: AppColors.greyColor2,
                     title: Text(
                       firstItem.name ?? 'Unknown Service',
-                      textAlign: TextAlign.left,
                       style: appTextTheme.titleSmall
-                          ?.copyWith(fontSize: 14, color: Colors.black),
+                          ?.copyWith(fontSize: 16, color: Colors.black),
                     ),
                     children: [
-                      Align(
-                        alignment: Alignment.topLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            firstItem.description ?? 'No description available',
-                            style: appTextTheme.displaySmall?.copyWith(
-                              color: AppColors.greyColor2,
-                              height: 1.2,
-                            ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Text(
+                          firstItem.description ?? 'No description available',
+                          style: appTextTheme.displaySmall?.copyWith(
+                            color: AppColors.greyColor2,
                           ),
                         ),
                       ),
@@ -605,6 +618,7 @@ class TaskNotesCard extends ConsumerWidget {
     );
   }
 }
+
 
 class ServiceProcedureCard extends ConsumerWidget {
   ServiceProcedureCard({required this.serviceId, super.key});

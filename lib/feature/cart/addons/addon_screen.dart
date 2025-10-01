@@ -6,22 +6,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class AddonScreenModelSheet extends StatelessWidget {
-  const AddonScreenModelSheet(
-      {this.service,
-        this.isYourTaskList = false,
-        this.currentAddons,
-        this.currentAddonSelections,
-        required this.categoryId,
-        this.packageId,
-        this.packageBookingId,
-        this.isPackageServiceBooking = false,
-        this.optionId,
-        super.key});
+  const AddonScreenModelSheet({
+    required this.service,
+    required this.categoryId,
+    this.isYourTaskList = false,
+    this.currentAddons,
+    this.currentAddonSelections,
+    this.packageId,
+    this.packageBookingId,
+    this.isPackageServiceBooking = false,
+    this.optionId,
+    super.key,
+  });
+
+  final ServiceModel service;
+  final int categoryId;
   final bool isYourTaskList;
-  final ServiceModel? service;
   final List<AddOnModel>? currentAddons;
   final Map<int, dynamic>? currentAddonSelections;
-  final int categoryId;
   final int? packageId;
   final int? packageBookingId;
   final bool isPackageServiceBooking;
@@ -29,28 +31,27 @@ class AddonScreenModelSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    if(kIsWeb) {
-       return ConstrainedBox(
-         constraints: BoxConstraints(
-           maxHeight: MediaQuery.of(context).size.height * 0.4,
-         ),
-         child: IntrinsicHeight(
-           child: AddTaskDetailsWeb(
-             isYourTaskList: isYourTaskList,
-             service: service,
-             scrollController: ScrollController(),
-             currentAddons: currentAddons,
-             currentAddonSelections: currentAddonSelections,
-             categoryId: categoryId,
-             packageId: packageId,
-             packageBookingId: packageBookingId,
-             isPackageServiceBooking: isPackageServiceBooking,
-             optionId: optionId,
-           ),
-         ),
-       );
-     }
+    if (kIsWeb) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.4,
+        ),
+        child: IntrinsicHeight(
+          child: AddTaskDetailsWeb(
+            isYourTaskList: isYourTaskList,
+            service: service,
+            scrollController: ScrollController(),
+            currentAddons: currentAddons,
+            currentAddonSelections: currentAddonSelections,
+            categoryId: categoryId,
+            packageId: packageId,
+            packageBookingId: packageBookingId,
+            isPackageServiceBooking: isPackageServiceBooking,
+            optionId: optionId,
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: Colors.transparent,

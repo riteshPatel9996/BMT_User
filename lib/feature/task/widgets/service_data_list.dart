@@ -1,16 +1,15 @@
-
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_widget.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
-import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ServiceDataList extends ConsumerWidget {
+class ServiceDataList extends ConsumerStatefulWidget {
   const ServiceDataList({
     super.key,
     required this.services,
@@ -20,47 +19,65 @@ class ServiceDataList extends ConsumerWidget {
   final int categoryId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ServiceDataList> createState() => _ServiceDataListState();
+}
+
+class _ServiceDataListState extends ConsumerState<ServiceDataList> {
+  final ValueNotifier<int?> loadingServiceId = ValueNotifier<int?>(null);
+
+  @override
+  void dispose() {
+    loadingServiceId.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context,) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ListView.separated(
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: services.length,
+          itemCount: widget.services.length,
           shrinkWrap: true,
           itemBuilder: (context, index) {
-            final service = services[index];
-            // Get service-specific loading state
-            final isServiceLoading = service.id != null ? ref.watch(serviceLoadingProvider)[service.id!] ?? false: false;
-            return CategoryServiceCard(
-              isLoading: isServiceLoading,
-              onViewDetailsTap: () {
-                ref.read(bookingProvider.notifier).reset();
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => TaskDetailsScreen(
-                    categoryId: categoryId,
-                    service: service,
-                  ),
+            final service = widget.services[index];
+            return ValueListenableBuilder<int?>(
+              valueListenable: loadingServiceId,
+              builder: (context, currentLoadingServiceId, child) {
+                final isThisServiceLoading = currentLoadingServiceId == service.id;
+                
+                return CategoryServiceCard(
+                  isLoading: isThisServiceLoading,
+                  onViewDetailsTap: () {
+                    ref.read(bookingProvider.notifier).reset();
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => TaskDetailsScreen(
+                        categoryId: widget.categoryId,
+                        service: service,
+                      ),
+                    );
+                  },
+                  onAddTaskTap: isThisServiceLoading ? () {} : () {
+                    if (service.packageSubtype == 'ENQUIRY') {
+                      enquireNow(
+                        context,
+                        ref,
+                        serviceId: service.id ?? 0,
+                        serviceName: service.name ?? '',
+                        serviceDescription: service.description ?? '',
+                        flowId: service.flowId ?? 0,
+                      );
+                    } else {
+                      addServiceToCart(service, context);
+                    }
+                  },
+                  service: service,
                 );
               },
-              onAddTaskTap: () async {
-                if (service.packageSubtype == 'ENQUIRY') {
-                  await enquireNow(
-                    context,
-                    ref,
-                    serviceId: service.id ?? 0,
-                    serviceName: service.name ?? '',
-                    serviceDescription: service.description ?? '',
-                    flowId: service.flowId ?? 0,
-                  );
-                } else {
-                  ref.read(taskServiceProvider).addTask(service, categoryId, context, ref);
-                }
-              },
-              service: service,
             );
           },
           separatorBuilder: (BuildContext context, int index) {
@@ -69,6 +86,34 @@ class ServiceDataList extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  void addServiceToCart(ServiceModel service, BuildContext context) async {
+    if (service.id == null) return;
+    
+    try {
+      loadingServiceId.value = service.id;
+      await ref.read(taskServiceProvider).addTask(
+        service,
+        widget.categoryId,
+        context,
+        ref,
+        packageId: service.type == "PACKAGE" ? service.id : null,
+        packageBookingId: null,
+        isPackageServiceBooking: false,
+        isFromTaskDetails: false, // This is from service list, not task details
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to add service: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        loadingServiceId.value = null;
+      }
+    }
   }
 }
 

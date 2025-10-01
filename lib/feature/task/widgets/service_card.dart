@@ -218,18 +218,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                   onTap: widget.isLoading
                                       ? null
                                       : widget.onAddTaskTap,
-                                  child: widget.isLoading
-                                      ? const Center(
-                                          child: SizedBox(
-                                            height: 20,
-                                            width: 20,
-                                            child: CircularProgressIndicator(
-                                              color: AppColors.primary,
-                                              strokeWidth: 2,
-                                            ),
-                                          ),
-                                        )
-                                      : Container(
+                                  child: Container(
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 5),
                                           decoration: BoxDecoration(
@@ -239,7 +228,17 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                                   : AppColors.primary,
                                               borderRadius:
                                                   BorderRadius.circular(4)),
-                                          child: Center(
+                                          child:widget.isLoading
+                                              ? const Center(
+                                            child: SizedBox(
+                                              height: 18,
+                                              width: 18,
+                                              child: CircularProgressIndicator(
+                                                color:Colors.white,
+                                                strokeWidth: 2,
+                                              ),
+                                            ),
+                                          ): Center(
                                             child: Text(
                                               widget.service.type == "PACKAGE"
                                                   ? "Book Package"

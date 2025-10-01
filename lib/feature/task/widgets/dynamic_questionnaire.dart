@@ -1,22 +1,15 @@
 import 'package:bookmytask/core/extensions/string.dart';
-import 'package:bookmytask/feature/cart/addons/provider/addon_provider.dart';
+import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
-import 'package:bookmytask/feature/task/screens/cart_screen.dart';
-import 'package:bookmytask/feature/cart/widgets/category_conflict_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
-import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:flutter/foundation.dart';
-import '../../cart/addons/addon_screen.dart';
 import '../models/service_model.dart';
-import '../providers/cart_provider.dart';
-import '../models/cart_item.dart';
 
 class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
   DynamicQuestionnaireWidget({
@@ -44,6 +37,7 @@ class _DynamicQuestionnaireWidgetState
     extends ConsumerState<DynamicQuestionnaireWidget> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
+
 
   @override
   void initState() {
@@ -86,33 +80,6 @@ class _DynamicQuestionnaireWidgetState
     }
   }
 
-  // Check for category conflict and handle it
-  Future<bool> _handleCategoryConflict(int categoryId) async {
-    final cartNotifier = ref.read(cartProvider.notifier);
-    
-    if (cartNotifier.hasDifferentCategory(categoryId)) {
-      final currentCategoryName = cartNotifier.getCartCategoryName();
-      final newCategoryName = cartNotifier.getCategoryNameById(categoryId);
-      
-      final shouldReplace = await CategoryConflictDialog.show(
-        context,
-        currentCategoryName: currentCategoryName ?? 'Unknown Category',
-        newCategoryName: newCategoryName ?? 'Unknown Category',
-      ) ?? false;
-      
-      if (shouldReplace) {
-        // User chose to replace, clear cart
-        cartNotifier.clearCart();
-        return true;
-      } else {
-        // User cancelled
-        return false;
-      }
-    }
-    
-    // No conflict
-    return true;
-  }
 
   void _handleBooking() async {
     if (!mounted) return;
@@ -128,247 +95,101 @@ class _DynamicQuestionnaireWidgetState
         final selectedOption = selectedOptions[currentQuestion.id];
 
         if (selectedOption != null) {
-          print('Selected option ID: ${selectedOption.optionId}');
-
-          // Check if service has addons first
-          final hasAddons = !(await ref.read(taskServiceProvider).shouldSkipAddOnsStep(widget.service));
-          print('Has addons: $hasAddons');
-          print('Service addons check response: ${await ref.read(addOnsProvider(widget.service.id ?? 0).future)}');
-
-          // Reset loading state before proceeding
           _isLoadingNotifier.value = false;
-
-          // Handle normal services (non-package)
           if (widget.service.type != "PACKAGE") {
-            print('Handling normal service booking');
-            
-            if (hasAddons) {
-              print('Service has addons, showing addon sheet');
-              // Close questionnaire first
-              if (!mounted) return;
-              Navigator.pop(context);
-              
-              // Show AddTaskModelSheet for addons
-              if (kIsWeb) {
-                showDialog(
-                  context: context,
-                  builder: (context) => CommonWebModalSheet(
-                    child: IntrinsicWidth(
-                      child: IntrinsicHeight(
-                        child: AddonScreenModelSheet(
-                          service: widget.service,
-                          isYourTaskList: false,
-                          categoryId: widget.categoryId,
-                          packageId: widget.packageId,
-                          packageBookingId: widget.packageBookingId,
-                          isPackageServiceBooking: widget.packageBookingId != null,
-                          optionId: selectedOption.optionId,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              } else {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => AddonScreenModelSheet(
-                    service: widget.service,
-                    isYourTaskList: false,
-                    categoryId: widget.categoryId,
-                    packageId: widget.packageId,
-                    packageBookingId: widget.packageBookingId,
-                    isPackageServiceBooking: widget.packageBookingId != null,
-                    optionId: selectedOption.optionId,
-                  ),
-                );
-              }
-            } else {
-              print('Service has no addons, going to cart');
-              
-              // Check for category conflict first
-              final canProceed = await _handleCategoryConflict(widget.categoryId);
-              if (!canProceed) {
-                return; // User cancelled
-              }
-              
-              // No addons, add to cart and go to cart
-              final cartItem = CartItem(
-                service: widget.service,
-                questionOptionId: selectedOption.optionId,
-                addons: [], // No addons
-                addonSelections: {}, // No addon selections
-                packageId: widget.service.type == "PACKAGE" ? (widget.packageId ?? widget.service.id) : null,
-                packageBookingId: widget.packageBookingId,
-                isPackageServiceBooking: widget.packageBookingId != null,
-                categoryId: widget.categoryId,
-              );
-
-              // Add to cart
-              ref.read(cartProvider.notifier).addToCart(cartItem);
-
-              if (!mounted) return;
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CartPage(),
-                ),
-              );
-            }
-          }
-          // Handle linked service packages
-          else if (widget.service.packageSubtype == "LINKED_TO_SERVICE") {
-            if (hasAddons) {
-              // Show AddTaskModelSheet first
-              if (kIsWeb) {
-                showDialog(
-                  context: context,
-                  builder: (context) => CommonWebModalSheet(
-                    child: IntrinsicWidth(
-                      child: IntrinsicHeight(
-                        child: AddonScreenModelSheet(
-                          service: widget.service,
-                          isYourTaskList: false,
-                          categoryId: widget.categoryId,
-                          packageId: widget.packageId ?? widget.service.id,
-                          packageBookingId: widget.packageBookingId,
-                          isPackageServiceBooking: widget.packageBookingId != null,
-                          optionId: selectedOption.optionId,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              } else {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => AddonScreenModelSheet(
-                    service: widget.service,
-                    isYourTaskList: false,
-                    categoryId: widget.categoryId,
-                    packageId: widget.packageId ?? widget.service.id,
-                    packageBookingId: widget.packageBookingId,
-                    isPackageServiceBooking: widget.packageBookingId != null,
-                    optionId: selectedOption.optionId,
-                  ),
-                );
-              }
-              // Now close the questionnaire
-              if (mounted) {
-                Navigator.pop(context);
-              }
-            } else {
-              // Check for category conflict first
-              final canProceed = await _handleCategoryConflict(widget.categoryId);
-              if (!canProceed) {
-                return; // User cancelled
-              }
-              
-              // No addons, go directly to cart
-              await ref.read(taskServiceProvider).updatePriceBreakdown(
-                serviceId: widget.service.id.toString(),
-                optionId: selectedOption.optionId,
-                isFromPackage: widget.packageBookingId == null,
-                packageId: widget.packageId ?? widget.service.id,
-                isPackageServiceBooking: widget.packageBookingId != null,
-              );
-
-              if (!mounted) return;
-              
-              // Close questionnaire and navigate to cart
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CartPage(),
-                ),
-              );
-            }
-          }
-          // Handle other package types
-          else {
-            if (!mounted) return;
-            Navigator.pop(context);
-
-            if (hasAddons) {
-              // Show AddTaskModelSheet
-              if (kIsWeb) {
-                showDialog(
-                  context: context,
-                  builder: (context) => CommonWebModalSheet(
-                    child: IntrinsicWidth(
-                      child: IntrinsicHeight(
-                        child: AddonScreenModelSheet(
-                          service: widget.service,
-                          isYourTaskList: false,
-                          categoryId: widget.categoryId,
-                          packageId: widget.packageId,
-                          packageBookingId: widget.packageBookingId,
-                          isPackageServiceBooking: widget.packageBookingId != null,
-                          optionId: selectedOption.optionId,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              } else {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => AddonScreenModelSheet(
-                    service: widget.service,
-                    isYourTaskList: false,
-                    categoryId: widget.categoryId,
-                    packageId: widget.packageId,
-                    packageBookingId: widget.packageBookingId,
-                    isPackageServiceBooking: widget.packageBookingId != null,
-                    optionId: selectedOption.optionId,
-                  ),
-                );
-              }
-            } else {
-              // Check for category conflict first
-              final canProceed = await _handleCategoryConflict(widget.categoryId);
-              if (!canProceed) {
-                return; // User cancelled
-              }
-              
-              // No addons, add to cart and go to cart
-              final cartItem = CartItem(
-                service: widget.service,
-                questionOptionId: selectedOption.optionId,
-                addons: [], // No addons
-                addonSelections: {}, // No addon selections
-                packageId: widget.service.type == "PACKAGE" ? widget.packageId : null,
-                packageBookingId: widget.packageBookingId,
-                isPackageServiceBooking: widget.packageBookingId != null,
-                categoryId: widget.categoryId,
-              );
-
-              // Add to cart
-              ref.read(cartProvider.notifier).addToCart(cartItem);
-
-              if (!mounted) return;
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CartPage(),
-                ),
-              );
-            }
+            await _handleNormalService(selectedOption.optionId);
+          } else if (widget.service.packageSubtype == "LINKED_TO_SERVICE") {
+            await _handleLinkedServicePackage(selectedOption.optionId);
+          } else {
+            await _handleOtherPackage(selectedOption.optionId);
           }
         }
       }
     } catch (e) {
-      print("Error in _handleBooking: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Booking failed: ${e.toString()}')),
         );
       }
+    }
+  }
+
+  Future<void> _handleNormalService(int optionId) async {
+    try {
+      _isLoadingNotifier.value = true;
+      
+      await ref.read(cartNotifierProvider.notifier).addToCart(
+        service: widget.service,
+        context: context,
+        categoryId: widget.categoryId,
+        optionId: optionId,
+        packageId: null, // Normal service, no package
+        packageBookingId: null,
+        isPackageServiceBooking: false,
+      );
+      // Navigation is handled by the service provider
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    } finally {
+      _isLoadingNotifier.value = false;
+    }
+  }
+
+  Future<void> _handleLinkedServicePackage(int optionId) async {
+    try {
+      _isLoadingNotifier.value = true;
+      // Use the flow service to handle linked service package
+      await ref.read(cartNotifierProvider.notifier).addToCart(
+        service: widget.service,
+        context: context,
+        categoryId: widget.categoryId,
+        optionId: optionId,
+        packageId: widget.packageId ?? widget.service.id,
+        packageBookingId: widget.packageBookingId,
+        isPackageServiceBooking: widget.packageBookingId != null,
+      );
+      
+      // Navigation is handled by the service provider
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    } finally {
+      _isLoadingNotifier.value = false;
+    }
+  }
+
+  /// Handle other package types case
+  Future<void> _handleOtherPackage(int optionId) async {
+    try {
+      _isLoadingNotifier.value = true;
+      
+      // Use the flow service to handle other package types
+      await ref.read(cartNotifierProvider.notifier).addToCart(
+        service: widget.service,
+        context: context,
+        categoryId: widget.categoryId,
+        optionId: optionId,
+        packageId: widget.packageId,
+        packageBookingId: widget.packageBookingId,
+        isPackageServiceBooking: widget.packageBookingId != null,
+      );
+      
+      // Navigation is handled by the service provider
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    } finally {
+      _isLoadingNotifier.value = false;
     }
   }
 
@@ -379,60 +200,58 @@ class _DynamicQuestionnaireWidgetState
     final isCompleteAsync = ref.watch(isQuestionnaireCompleteProvider);
     final totalPrice = ref.watch(totalPriceProvider);
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: Column(
-        children: [
-          SingleChildScrollView(
-            controller: _scrollController,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                verticalSpaceSmall,
-                Text(
-                  widget.serviceName.toTitleCase(),
-                  style: appTextTheme.titleMedium
-                      ?.copyWith(color: AppColors.secondary, fontSize: 22),
+    return Column(
+      children: [
+        SingleChildScrollView(
+          controller: _scrollController,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              verticalSpaceSmall,
+              Text(
+                widget.serviceName.toTitleCase(),
+                style: appTextTheme.titleMedium
+                    ?.copyWith(color: AppColors.secondary, fontSize: 22),
+              ),
+              verticalSpaceMoreThanRegular,
+              if (history.isNotEmpty) ...[
+                Container(
+                  width: kIsWeb ? MediaQuery.of(context).size.width * 0.3 : null,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xffF2F2F2),
+                  ),
+                  child: _buildQuestionContent(history[currentIndex]),
                 ),
                 verticalSpaceMoreThanRegular,
-                if (history.isNotEmpty) ...[
-                  Container(
-                    width: kIsWeb ? MediaQuery.of(context).size.width * 0.3 : null,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: const Color(0xffF2F2F2),
-                    ),
-                    child: _buildQuestionContent(history[currentIndex]),
-                  ),
-                  verticalSpaceMoreThanRegular,
-                  Center(
-                      child: _buildProgressIndicator(
-                          history.length, currentIndex)),
-                ] else
-                  const Center(child: CircularProgressIndicator()),
-              ],
-            ),
+                Center(
+                    child: _buildProgressIndicator(
+                        history.length, currentIndex)),
+              ] else
+                const Center(child: CircularProgressIndicator()),
+            ],
           ),
-          verticalSpaceRegular,
-          isCompleteAsync.when(
-            loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
-            data: (isComplete) => isComplete
-                ? _buildSummaryFooter(totalPrice, history[currentIndex])
-                : const SizedBox.shrink(),
-          ),
-        ],
-      ),
+        ),
+        verticalSpaceRegular,
+        isCompleteAsync.when(
+          loading: () => const SizedBox.shrink(),
+          error: (_, __) => const SizedBox.shrink(),
+          data: (isComplete) => isComplete
+              ? _buildSummaryFooter(totalPrice, history[currentIndex])
+              : const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 
   Widget _buildQuestionContent(QuestionModel question) {
+    final isLinkedServicePackage = widget.service.type == "PACKAGE" && 
+                                   widget.service.packageSubtype == "LINKED_TO_SERVICE";
+    final serviceTypeForQuestionnaire = isLinkedServicePackage ? "SERVICE" : widget.service.type;
+    
     final optionsAsync = ref.watch(questionOptionsProvider(
-        (question.id ?? -999, widget.service.type == "PACKAGE")));
+        (question.id ?? -999, serviceTypeForQuestionnaire == "PACKAGE")));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -467,7 +286,7 @@ class _DynamicQuestionnaireWidgetState
                 ),
                 ElevatedButton(
                   onPressed: () =>
-                      ref.refresh(questionOptionsProvider((question.id ?? -999,widget.service.type=="SERVICE"))),
+                      ref.refresh(questionOptionsProvider((question.id ?? -999, serviceTypeForQuestionnaire == "PACKAGE"))),
                   child: const Text('Retry'),
                 ),
               ],
@@ -988,24 +807,51 @@ class _DynamicQuestionnaireWidgetState
   }
 
   Widget _buildSummaryFooter(num totalPrice, QuestionModel question) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: () => _handleBooking(),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-        ),
-        child: Text(
-          'Add Task',
-          style: appTextTheme.bodyMedium?.copyWith(
-              color: Colors.white,
-              fontSize: kIsWeb ? 24 : 18,
-              fontWeight: kIsWeb
-                  ? FontWeight.w400
-                  : FontWeight.w500),
-        ),
-      ),
+    return ValueListenableBuilder<bool>(
+      valueListenable: _isLoadingNotifier,
+      builder: (context, isLoading, child) {
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: isLoading ? null : () => _handleBooking(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isLoading ? Colors.grey : AppColors.primary,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+            child: isLoading
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Adding...',
+                        style: appTextTheme.bodyMedium?.copyWith(
+                          color: Colors.white,
+                          fontSize: kIsWeb ? 24 : 18,
+                        ),
+                      ),
+                    ],
+                  )
+                : Text(
+                    'Add Task',
+                    style: appTextTheme.bodyMedium?.copyWith(
+                        color: Colors.white,
+                        fontSize: kIsWeb ? 24 : 18,
+                        fontWeight: kIsWeb
+                            ? FontWeight.w400
+                            : FontWeight.w500),
+                  ),
+          ),
+        );
+      },
     );
   }
 }

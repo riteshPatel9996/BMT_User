@@ -21,6 +21,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../cart/addons/addon_screen.dart';
+import '../../cart/cart_screen.dart';
 import '../model/rating_model.dart';
 
 class PlanBookingCard extends ConsumerStatefulWidget {
@@ -458,7 +459,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => CartPage(),
+                      builder: (context) => CartScreenPage(),
                     ),
                   );
                 }
@@ -478,7 +479,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => CartPage(),
+                      builder: (context) => CartScreenPage(),
                     ),
                   );
                 }
@@ -514,7 +515,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CartPage(),
+                    builder: (context) => CartScreenPage(),
                   ),
                 );
               }
@@ -533,7 +534,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CartPage(),
+                    builder: (context) => CartScreenPage(),
                   ),
                 );
               }
@@ -580,7 +581,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => CartPage(),
+                  builder: (context) => CartScreenPage(),
                 ),
               );
             }
@@ -648,7 +649,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => CartPage(),
+                builder: (context) => CartScreenPage(),
               ),
             );
           }

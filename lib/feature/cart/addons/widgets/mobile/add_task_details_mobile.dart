@@ -5,14 +5,16 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../task/models/service_model.dart';
-import '../../../../task/models/cart_item.dart';
 import '../../../../task/providers/cart_provider.dart';
+import '../../../model/add_cart_item_model.dart';
 import '../../../widgets/category_conflict_dialog.dart';
-import '../../../../task/service/task_service.dart';
 import '../../model/addon_model.dart';
 import '../../provider/addon_provider.dart';
 import '../../service/service_addon_handler.dart';
 import '../common/addon_widgets.dart';
+import '../../../providers/fetch_cart_provider.dart';
+import '../../../repository/cart_repository.dart';
+import '../../../providers/cart_notifier.dart';
 
 
 class AddTaskDetailsMobile extends ConsumerStatefulWidget {
@@ -48,6 +50,82 @@ class AddTaskDetailsMobile extends ConsumerStatefulWidget {
 class _AddTaskDetailsMobileState extends ConsumerState<AddTaskDetailsMobile> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   late ServiceAddonHandler _addonHandler;
+
+  // SIMPLE SERVER-SIDE CART OPERATION FOR SERVICE WITH ADDONS
+  Future<bool> addServiceWithAddonsToCart(ServiceModel service, int? optionId, List<AddOnModel> addons, BuildContext context) async {
+    try {
+      final transformedAddons = _addonHandler.transformSelectedAddons();
+      final inputAddons = transformedAddons.map((addonData) => InputAddon(
+        id: addonData['id'] as int,
+        serviceId: service.id ?? 0,
+        selectedTypeId: addonData['selected_type_id'] as int?,
+        count: addonData['count'] as int?,
+        selectedQuestionOptionId: addonData['selected_question_option_id'] as int?,
+      )).toList();
+
+      final result = await ref.read(cartRepositoryProvider).addServiceToCart(
+        serviceId: service.id ?? 0,
+        questionOptionId: optionId,
+        addons: inputAddons,
+      );
+      
+      return result.fold(
+        (failure) {
+          if (failure.message?.contains("Service already exists") == true ||
+              failure.message?.contains("SERVICE_ALREADY_EXISTS") == true) {
+            ref.invalidate(fetchCartProvider);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Service already in cart! Taking you to your cart.'),
+                backgroundColor: Colors.green,
+                duration: Duration(seconds: 2),
+              ),
+            );
+            
+            return true; // Treat as success
+          }
+          
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to add service: ${failure.message}')),
+          );
+          return false;
+        },
+        (success) {
+          ref.invalidate(fetchCartProvider);
+          return true;
+        },
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error adding service: $e')),
+      );
+      return false;
+    }
+  }
+
+  // SIMPLE SERVER-SIDE CART OPERATION FOR UPDATING ADDONS
+  void updateAddonInCart(AddOnModel addon, BuildContext context) async {
+    final inputAddon = InputAddon(
+      id: addon.id!,
+      serviceId: addon.serviceId ?? 0,
+    );
+
+    final result = await ref.read(cartRepositoryProvider).updateAddonInCart(
+      addon: inputAddon,
+    );
+    
+    result.fold(
+      (failure) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to update addon: ${failure.message}')),
+        );
+      },
+      (success) {
+        // Invalidate cart provider to refresh UI
+        ref.invalidate(fetchCartProvider);
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -204,76 +282,79 @@ class _AddTaskDetailsMobileState extends ConsumerState<AddTaskDetailsMobile> {
       context,
       currentCategoryName: currentCategoryName ?? 'Unknown Category',
       newCategoryName: newCategoryName,
+      // No conflictType needed for category conflicts from addon screen
     );
     return result ?? false;
   }
 
   /// Handle button action for both confirm and add task modes
   Future<void> _handleButtonAction() async {
-    _isLoadingNotifier.value = true;
-    
-    try {
-      if (widget.isYourTaskList) {
-        // For YourTaskList mode, return both addons and selections
-        _isLoadingNotifier.value = false;
-        final result = _addonHandler.getSelectionResult();
-        Navigator.pop(context, result);
-      } else {
-        if (widget.isPackageServiceBooking) {
-          // For package service booking, don't add to cart count but navigate to cart
-          // The cart will handle the package service booking flow
-          ref.read(taskServiceProvider).navigateToCart(context);
-        } else {
-          // Create cart item
-          final cartItem = CartItem(
-            service: widget.service!,
-            questionOptionId: widget.optionId,
-            addons: _addonHandler.tempSelectedAddons,
-            addonSelections: _addonHandler.addonSelections,
-            packageId: widget.packageId,
-            packageBookingId: widget.packageBookingId,
-            isPackageServiceBooking: widget.isPackageServiceBooking,
-            categoryId: widget.categoryId,
-          );
-
-          // Check for category conflict
-          final cartNotifier = ref.read(cartProvider.notifier);
-
-          if (cartNotifier.hasDifferentCategory(widget.categoryId)) {
-            // Show dialog for category conflict
-            final shouldReplace = await _showCategoryConflictDialog();
-
-            if (!shouldReplace) {
-              // User cancelled, don't add to cart
-              _isLoadingNotifier.value = false;
-              return;
-            }
-
-            // User chose to replace, clear cart and add new item
-            cartNotifier.replaceCartWithItem(cartItem);
-          } else {
-            // No conflict, add to cart normally
-            cartNotifier.addToCart(cartItem);
-          }
-        }
-
-        // Show success message and close modal
-        _isLoadingNotifier.value = false;
-
-        if (!mounted) return;
-        // Close the modal
-        Navigator.pop(context);
-
-        // Automatically navigate to cart
-        ref.read(taskServiceProvider).navigateToCart(context);
-      }
-    } catch (e) {
-      debugPrint('Error handling button action: $e');
-      _isLoadingNotifier.value = false;
+    if (widget.isYourTaskList) {
+      // For YourTaskList mode, show loading in button and process addons
+      _isLoadingNotifier.value = true;
       
-      if (widget.isYourTaskList) {
+      try {
         final result = _addonHandler.getSelectionResult();
-        Navigator.pop(context, result);
+        
+        // Process addons directly here instead of in openAddonScreen
+        final selectedAddons = result['addons'] as List<AddOnModel>? ?? [];
+        final addonSelections = result['addonSelections'] as Map<int, dynamic>? ?? {};
+        
+        await ref.read(cartNotifierProvider.notifier).manageAddonsForService(
+          serviceId: widget.service!.id ?? 0,
+          selectedAddons: selectedAddons,
+          addonSelections: addonSelections,
+          context: context,
+        );
+        
+        // Close the screen after processing is complete
+        if (mounted) {
+          Navigator.pop(context);
+        }
+      } catch (e) {
+        debugPrint('Error in YourTaskList mode: $e');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error: $e')),
+          );
+        }
+      } finally {
+        _isLoadingNotifier.value = false;
+      }
+    } else {
+      _isLoadingNotifier.value = true;
+      
+      try {
+        // Use CartNotifier for consistent state management and conflict checking
+        final transformedAddons = _addonHandler.transformSelectedAddons();
+        final inputAddons = transformedAddons.map((addonData) => InputAddon(
+          id: addonData['id'] as int,
+          serviceId: widget.service!.id ?? 0,
+          selectedTypeId: addonData['selected_type_id'] as int?,
+          count: addonData['count'] as int?,
+          selectedQuestionOptionId: addonData['selected_question_option_id'] as int?,
+        )).toList();
+
+        await ref.read(cartNotifierProvider.notifier).addToCart(
+          service: widget.service!,
+          context: context,
+          categoryId: widget.categoryId,
+          optionId: widget.optionId,
+          packageId: widget.packageId,
+          packageBookingId: widget.packageBookingId,
+          isPackageServiceBooking: widget.isPackageServiceBooking,
+          preSelectedAddons: inputAddons,
+        );
+      } catch (e) {
+        debugPrint('Error handling button action: $e');
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error: $e')),
+          );
+        }
+      } finally {
+        _isLoadingNotifier.value = false;
       }
     }
   }

@@ -11,25 +11,6 @@ class BookingNotifier extends Notifier<BookingData> {
   @override
   BookingData build() => BookingData();
 
-  void resetAddons() {
-    state = state.copyWith(addons: []);
-  }
-
-  // Toggle an addon in list - add if not present, remove if exists
-  void toggleAddon(AddOnModel addon) {
-    if (addon.id == null) return;
-    final updatedAddons = List<AddOnModel>.from(state.addons);
-    final existingIndex = updatedAddons.indexWhere((a) => a.id == addon.id);
-
-    if (existingIndex >= 0) {
-      updatedAddons.removeAt(existingIndex);
-    } else {
-      updatedAddons.add(addon);
-    }
-
-    state = state.copyWith(addons: updatedAddons);
-  }
-
   void updateNotes(String notes) {
     state = state.copyWith(notes: notes);
   }
