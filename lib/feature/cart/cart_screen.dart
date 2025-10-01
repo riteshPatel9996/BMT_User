@@ -183,17 +183,17 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                verticalSpaceRegular,
                              ],
 
-                            Text(
-                              "Tasks often booked together",
-                              style: appTextTheme.bodyMedium
-                                  ?.copyWith(
-                                  fontSize: 20,
-                                  color: AppColors.primary),
-                            ),
-                            verticalSpaceRegular,
-                            const otherServicesList(),
-                            verticalSpaceRegular,
-                             const CouponWidgetCart(),
+                            // Text(
+                            //   "Tasks often booked together",
+                            //   style: appTextTheme.bodyMedium
+                            //       ?.copyWith(
+                            //       fontSize: 20,
+                            //       color: AppColors.primary),
+                            // ),
+                            // verticalSpaceRegular,
+                            // const otherServicesList(),
+                            // verticalSpaceRegular,
+                            //  const CouponWidgetCart(),
                              // Only show booking confirmation section for services, not packages
                              if (cartData.cart?.packageData == null) ...[
                                const BookingConfirmationSection(),

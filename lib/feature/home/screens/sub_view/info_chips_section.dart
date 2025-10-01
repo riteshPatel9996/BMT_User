@@ -106,9 +106,10 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
           debugPrint('Navigate to screen: ${action.value}');
           break;
         case 'VIEW_SERVICE':
-          // View service details
+          // Navigate to TaskCategoriesPage for service viewing
           debugPrint('View service: ${action.value}');
-          break;
+          _navigateToTaskCategory(title, action);
+          return;
         default:
           debugPrint('Unknown action type: ${action.type}');
       }
@@ -137,6 +138,20 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
           );
         });
 
+  }
+
+  void _navigateToTaskCategory(String title, ActionModel action) {
+    // Get the first category ID from the action
+    final categoryId = action.categoryIds?.isNotEmpty == true 
+        ? action.categoryIds!.first 
+        : 1; // Default category ID if none provided
+    
+    debugPrint('Navigating to TaskCategoriesPage with categoryId: $categoryId, title: $title');
+    
+    context.router.push(TaskCategoriesRoute(
+      categoryName: title,
+      categoryId: categoryId,
+    ));
   }
 
   @override

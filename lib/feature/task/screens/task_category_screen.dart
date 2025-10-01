@@ -128,9 +128,10 @@ class ServicesListWidget extends ConsumerWidget {
                                     categoryId: categoryId, tagId: tagIdToPass),
                         AnotherServicesListings(
                             width: MediaQuery.of(context).size.width),
-                        DemandTaskWidget(
-                          services: const [],
-                        ),
+                            verticalSpaceLarge,
+                        // DemandTaskWidget(
+                        //   services: const [],
+                        // ),
                       ],
                     ),
                   ),

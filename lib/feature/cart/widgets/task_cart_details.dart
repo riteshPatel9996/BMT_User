@@ -135,7 +135,9 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                         Row(
                           children: [
                             Text(
-                              item.service.name,
+                              item.service.name.length > 16 
+                                  ? '${item.service.name.substring(0, 16)}...'
+                                  : item.service.name,
                               style: appTextTheme.headlineSmall?.copyWith(
                                 fontSize: isMobile ? 14 : 16,
                                 color: const Color(0xFF6A6A6A),

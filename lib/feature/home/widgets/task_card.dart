@@ -131,7 +131,7 @@ class TaskCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    _truncateText(service?.name ?? '', 17),
+                    _truncateText(service?.name ?? '', 15),
                     style: appTextTheme.labelMedium?.copyWith(
                         fontWeight: isMobile? FontWeight.w400: addIcon == true ? FontWeight.w500 : FontWeight.w400,
                         fontSize: isMobile ? 15 : addIcon == true ? 16: 18,
