@@ -37,6 +37,13 @@ class TaskCard extends StatelessWidget {
     }
   }
 
+  String _truncateText(String text, int maxLength) {
+    if (text.length <= maxLength) {
+      return text;
+    }
+    return '${text.substring(0, maxLength)}...';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -124,7 +131,7 @@ class TaskCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    service?.name ?? '',
+                    _truncateText(service?.name ?? '', 17),
                     style: appTextTheme.labelMedium?.copyWith(
                         fontWeight: isMobile? FontWeight.w400: addIcon == true ? FontWeight.w500 : FontWeight.w400,
                         fontSize: isMobile ? 15 : addIcon == true ? 16: 18,

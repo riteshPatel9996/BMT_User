@@ -7,7 +7,8 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/models/slot_availability_model.dart';
 import 'package:bookmytask/feature/task/providers/slot_availability_provider.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
-import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
+import 'package:bookmytask/feature/cart/repository/cart_repository.dart';
+import 'package:bookmytask/feature/cart/model/cart_model.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -396,14 +397,15 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
       // If still no service IDs (either not rescheduling or booking fetch failed), use cart
       if (serviceIds.isEmpty) {
         // Try to get service IDs from the new cart system first
-        final cartAsync = ref.read(fetchCartProvider);
-        final cart = cartAsync.when(
-          data: (data) => data,
-          loading: () => null,
-          error: (error, stack) => null,
-        );
+        // Get cart data using proper async pattern
+        final cartResult = await ref.read(cartRepositoryProvider).getCart();
+        if (!cartResult.isRight()) {
+          // If cart fetch fails, skip this part
+          return;
+        }
+        final cart = cartResult.getOrElse(() => CartResponseModel());
         
-        if (cart?.cart != null && cart!.cart!.serviceItems.isNotEmpty) {
+        if (cart.cart != null && cart.cart!.serviceItems.isNotEmpty) {
           // Get service IDs from new cart system
           serviceIds = cart.cart!.serviceItems
               .map((item) => item.serviceId)
@@ -1276,14 +1278,15 @@ class _TaskScheduleWebContentState
       // If still no service IDs (either not rescheduling or booking fetch failed), use cart
       if (serviceIds.isEmpty) {
         // Try to get service IDs from the new cart system first
-        final cartAsync = ref.read(fetchCartProvider);
-        final cart = cartAsync.when(
-          data: (data) => data,
-          loading: () => null,
-          error: (error, stack) => null,
-        );
+        // Get cart data using proper async pattern
+        final cartResult = await ref.read(cartRepositoryProvider).getCart();
+        if (!cartResult.isRight()) {
+          // If cart fetch fails, skip this part
+          return;
+        }
+        final cart = cartResult.getOrElse(() => CartResponseModel());
         
-        if (cart?.cart != null && cart!.cart!.serviceItems.isNotEmpty) {
+        if (cart.cart != null && cart.cart!.serviceItems.isNotEmpty) {
           // Get service IDs from new cart system
           serviceIds = cart.cart!.serviceItems
               .map((item) => item.serviceId)

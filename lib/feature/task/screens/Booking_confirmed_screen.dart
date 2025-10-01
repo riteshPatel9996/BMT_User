@@ -751,38 +751,38 @@ class TaskDetailsCard extends StatelessWidget {
                             ?.copyWith(color: AppColors.primary, fontSize: 18),
                       ),
                       verticalSpaceTiny,
-                      Row(
-                        children: [
-                          Text(
-                            packageDetails?.package?.categoryNames
-                                    ?.join(' / ') ??
-                                '',
-                            style: appTextTheme.headlineSmall?.copyWith(
-                              color: const Color(0xFF6A6A6A),
-                            ),
-                          ),
-                          Text(
-                            ' | ',
-                            style: appTextTheme.headlineSmall?.copyWith(
-                              color: const Color(0xFF6A6A6A),
-                            ),
-                          ),
-                          Text(
-                            packageDetails?.package?.averageServiceDuration !=
-                                    null
-                                ? '${packageDetails?.package?.averageServiceDuration} hours'
-                                : 'Multiple services',
-                            style: appTextTheme.headlineSmall?.copyWith(
-                              color: const Color(0xFF6A6A6A),
-                            ),
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     Text(
+                      //       packageDetails?.package?.categoryNames
+                      //               ?.join(' / ') ??
+                      //           '',
+                      //       style: appTextTheme.headlineSmall?.copyWith(
+                      //         color: const Color(0xFF6A6A6A),
+                      //       ),
+                      //     ),
+                      //     Text(
+                      //       ' | ',
+                      //       style: appTextTheme.headlineSmall?.copyWith(
+                      //         color: const Color(0xFF6A6A6A),
+                      //       ),
+                      //     ),
+                      //     // Text(
+                      //     //   packageDetails?.package?.averageServiceDuration !=
+                      //     //           null
+                      //     //       ? '${packageDetails?.package?.averageServiceDuration} hours'
+                      //     //       : 'Multiple services',
+                      //     //   style: appTextTheme.headlineSmall?.copyWith(
+                      //     //     color: const Color(0xFF6A6A6A),
+                      //     //   ),
+                      //     // ),
+                      //   ],
+                      // ),
                     ],
                   ),
                 ),
                 Text(
-                  "₹${packageDetails?.package?.startingPrice}",
+                  "₹${packageDetails?.pricingBreakdown?.toPay}",
                   style: appTextTheme.headlineSmall
                       ?.copyWith(color: AppColors.secondary, fontSize: 18),
                 ),
