@@ -9,11 +9,11 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
-import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -25,14 +25,13 @@ import '../../service/web_widgets/bmt_assurance.dart';
 import '../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
-  const TaskDetailsScreen({
-    required this.categoryId,
-    required this.service, 
-    this.packageId,
-    this.packageBookingId,
-    this.isPackageServiceBooking = false,
-    super.key
-  });
+  const TaskDetailsScreen(
+      {required this.categoryId,
+      required this.service,
+      this.packageId,
+      this.packageBookingId,
+      this.isPackageServiceBooking = false,
+      super.key});
   final ServiceModel service;
   final int categoryId;
   final int? packageId;
@@ -85,16 +84,15 @@ class TaskDetailsScreen extends StatelessWidget {
 }
 
 class TaskDetails extends ConsumerStatefulWidget {
-  const TaskDetails({
-    required this.service, 
-    required this.categoryId,
-    required this.scrollController,
-    this.packageId,
-    this.packageBookingId,
-    this.isPackageServiceBooking = false,
-    super.key
-  });
-  
+  const TaskDetails(
+      {required this.service,
+      required this.categoryId,
+      required this.scrollController,
+      this.packageId,
+      this.packageBookingId,
+      this.isPackageServiceBooking = false,
+      super.key});
+
   final ServiceModel service;
   final int categoryId;
   final ScrollController scrollController;
@@ -128,23 +126,54 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
             children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.symmetric(vertical: 24,horizontal: 16),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                   controller: widget.scrollController,
                   children: [
                     _buildHeader(widget.service),
                     verticalSpaceMedium,
+                    // Container(
+                    //   width: double.infinity,
+                    //   height: 188,
+                    //   decoration: BoxDecoration(
+                    //     borderRadius: BorderRadius.circular(8),
+                    //   ),
+                    //   clipBehavior: Clip.antiAlias,
+                    //   child: CachedNetworkImage(
+                    //     imageUrl:
+                    //     'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
+                    //     fit: BoxFit.cover,
+                    //     placeholder: (context, url) => Container(
+                    //       color: Colors.grey[300],
+                    //       child: const Center(
+                    //         child: CircularProgressIndicator(),
+                    //       ),
+                    //     ),
+                    //     errorWidget: (context, url, error) => Image.network(
+                    //       'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
+                    //       fit: BoxFit.cover,
+                    //     ),
+                    //   ),
+                    // ),
+                    // verticalSpaceRegular,
                     _buildPricingTiers(),
                     _buildServicesList(widget.service.id ?? 0),
                     verticalSpaceMedium,
                     const JoinRegisterButtons(),
                     verticalSpaceMedium,
                     const BmTaskAssuranceCard(),
-                     verticalSpaceMedium,
-                     TaskNotesCard(serviceId: widget.service.id ?? 0,),
                     verticalSpaceMedium,
-                     ServiceProcedureCard(serviceId:widget.service.id ?? 0,),
+                    TaskNotesCard(
+                      serviceId: widget.service.id ?? 0,
+                    ),
                     verticalSpaceMedium,
-                     TaskFaqWidget(serviceId: widget.service.id ?? 0,),
+                    ServiceProcedureCard(
+                      serviceId: widget.service.id ?? 0,
+                    ),
+                    verticalSpaceMedium,
+                    TaskFaqWidget(
+                      serviceId: widget.service.id ?? 0,
+                    ),
                     verticalSpaceMedium,
                     Text(
                       "Best selling service",
@@ -174,7 +203,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
           ),
           Align(
               alignment: Alignment.bottomCenter,
-              child: _buildAddTaskButton(context,widget.categoryId)),
+              child: _buildAddTaskButton(context, widget.categoryId)),
         ],
       ),
     );
@@ -203,8 +232,8 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                           begin: Alignment.topCenter,
@@ -394,23 +423,21 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                   ),
                   child: ExpansionTile(
                     tilePadding: EdgeInsets.zero,
+                    childrenPadding: EdgeInsets.zero,
                     expandedCrossAxisAlignment: CrossAxisAlignment.start,
                     iconColor: AppColors.greyColor2,
                     title: Text(
                       firstItem.name ?? 'Unknown Service',
-                      style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 16,
-                        color: Colors.black
-                      ),
+                      style: appTextTheme.titleSmall
+                          ?.copyWith(fontSize: 16, color: Colors.black),
                     ),
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Text(
                           firstItem.description ?? 'No description available',
                           style: appTextTheme.displaySmall?.copyWith(
                             color: AppColors.greyColor2,
-                            height: 1.2,
                           ),
                         ),
                       ),
@@ -469,15 +496,16 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                   : () async {
                       _isLoadingNotifier.value = true;
                       await ref.read(taskServiceProvider).addTask(
-                        widget.service, 
-                        categoryId, 
-                        context,
-                        ref,
-                        packageId: widget.packageId,
-                        packageBookingId: widget.packageBookingId,
-                        isPackageServiceBooking: widget.isPackageServiceBooking,
-                        isFromTaskDetails: true,
-                      );
+                            widget.service,
+                            categoryId,
+                            context,
+                            ref,
+                            packageId: widget.packageId,
+                            packageBookingId: widget.packageBookingId,
+                            isPackageServiceBooking:
+                                widget.isPackageServiceBooking,
+                            isFromTaskDetails: true,
+                          );
                       _isLoadingNotifier.value = false;
                     },
               child: isLoading
@@ -597,7 +625,6 @@ class TaskNotesCard extends ConsumerWidget {
   }
 }
 
-
 class ServiceProcedureCard extends ConsumerWidget {
   ServiceProcedureCard({required this.serviceId, super.key});
   int serviceId;
@@ -642,8 +669,8 @@ class ServiceProcedureCard extends ConsumerWidget {
                           color: AppColors.secondary);
                       break;
                     case 1:
-                      icon = const Icon(Icons.search,
-                          color: AppColors.secondary);
+                      icon =
+                          const Icon(Icons.search, color: AppColors.secondary);
                       break;
                     case 2:
                       icon = SvgPicture.asset(SvgPaths.ruleSettings,
@@ -661,8 +688,7 @@ class ServiceProcedureCard extends ConsumerWidget {
                   return ProcedureTimelineStepsWidget(
                     icon: icon,
                     title: step.name ?? 'Step ${index + 1}',
-                    description:
-                        step.description ?? 'No description available',
+                    description: step.description ?? 'No description available',
                     isFirst: index == 0,
                     isLast: index == sortedSteps.length - 1,
                   );
@@ -686,7 +712,6 @@ class ServiceProcedureCard extends ConsumerWidget {
     );
   }
 }
-
 
 class FaqCard extends StatelessWidget {
   const FaqCard({super.key});

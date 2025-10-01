@@ -7,6 +7,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/models/slot_availability_model.dart';
 import 'package:bookmytask/feature/task/providers/slot_availability_provider.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
+import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -394,19 +395,39 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
 
       // If still no service IDs (either not rescheduling or booking fetch failed), use cart
       if (serviceIds.isEmpty) {
-        final cartItems = ref.read(cartProvider);
-        if (cartItems.isEmpty) {
-          return;
-        }
+        // Try to get service IDs from the new cart system first
+        final cartAsync = ref.read(fetchCartProvider);
+        final cart = cartAsync.when(
+          data: (data) => data,
+          loading: () => null,
+          error: (error, stack) => null,
+        );
+        
+        if (cart?.cart != null && cart!.cart!.serviceItems.isNotEmpty) {
+          // Get service IDs from new cart system
+          serviceIds = cart.cart!.serviceItems
+              .map((item) => item.serviceId)
+              .toList();
+          
+          debugPrint('New cart system: Found ${serviceIds.length} services');
+        } else {
+          // Fallback to old cart system
+          final cartItems = ref.read(cartProvider);
+          if (cartItems.isEmpty) {
+            return;
+          }
 
-        // Get service IDs from cart items
-        serviceIds = cartItems
-            .map((item) => item.service.id)
-            .where((id) => id != null)
-            .cast<int>()
-            .toList();
-        if (serviceIds.isEmpty) {
-          return;
+          // Get service IDs from cart items
+          serviceIds = cartItems
+              .map((item) => item.service.id)
+              .where((id) => id != null)
+              .cast<int>()
+              .toList();
+          if (serviceIds.isEmpty) {
+            return;
+          }
+          
+          debugPrint('Old cart system: Found ${serviceIds.length} services');
         }
 
         // Get address from booking data for cart-based bookings
@@ -1254,19 +1275,39 @@ class _TaskScheduleWebContentState
 
       // If still no service IDs (either not rescheduling or booking fetch failed), use cart
       if (serviceIds.isEmpty) {
-        final cartItems = ref.read(cartProvider);
-        if (cartItems.isEmpty) {
-          return;
-        }
+        // Try to get service IDs from the new cart system first
+        final cartAsync = ref.read(fetchCartProvider);
+        final cart = cartAsync.when(
+          data: (data) => data,
+          loading: () => null,
+          error: (error, stack) => null,
+        );
+        
+        if (cart?.cart != null && cart!.cart!.serviceItems.isNotEmpty) {
+          // Get service IDs from new cart system
+          serviceIds = cart.cart!.serviceItems
+              .map((item) => item.serviceId)
+              .toList();
+          
+          debugPrint('New cart system: Found ${serviceIds.length} services');
+        } else {
+          // Fallback to old cart system
+          final cartItems = ref.read(cartProvider);
+          if (cartItems.isEmpty) {
+            return;
+          }
 
-        // Get service IDs from cart items
-        serviceIds = cartItems
-            .map((item) => item.service.id)
-            .where((id) => id != null)
-            .cast<int>()
-            .toList();
-        if (serviceIds.isEmpty) {
-          return;
+          // Get service IDs from cart items
+          serviceIds = cartItems
+              .map((item) => item.service.id)
+              .where((id) => id != null)
+              .cast<int>()
+              .toList();
+          if (serviceIds.isEmpty) {
+            return;
+          }
+          
+          debugPrint('Old cart system: Found ${serviceIds.length} services');
         }
 
         // Get address from booking data for cart-based bookings

@@ -19,7 +19,6 @@ class WebCartPage extends StatelessWidget {
       {super.key,
       required this.isLoading,
       required this.service,
-      required this.categoryId,
       required this.isFromPackage,
       required this.optionId,
       required this.packageId,
@@ -30,7 +29,6 @@ class WebCartPage extends StatelessWidget {
   final bool isLoading;
   final ServiceModel service;
   final UserDetailsModel userData;
-  final int categoryId;
   final int? optionId;
   final bool isFromPackage;
   final int? packageId;
@@ -55,7 +53,7 @@ class WebCartPage extends StatelessWidget {
                     children: [
                       ServiceBookingBody(
                           service: service,
-                          categoryId: categoryId,
+                          // categoryId: categoryId,
                           isFromPackage: isFromPackage,
                           optionId: optionId,
                           packageId: packageId,

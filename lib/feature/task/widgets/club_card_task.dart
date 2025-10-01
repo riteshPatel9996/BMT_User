@@ -1,4 +1,3 @@
-
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -121,8 +120,7 @@ class ClubCardTask extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                       horizontal: isMobile ? 10 : 16, vertical: 16),
-                  child: Text(
-                    "Remove",
+                  child: Text("Remove",
                     style: appTextTheme.headlineSmall
                         ?.copyWith(color: Colors.white),
                   ),

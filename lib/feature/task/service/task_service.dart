@@ -11,17 +11,20 @@ import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/models/multiservice_booking.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
+import 'package:bookmytask/feature/cart/model/cart_model.dart';
 import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
 import 'package:bookmytask/feature/task/providers/multi_service_price_breakdown_provider.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
-import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/payment/widgets/payment_processing_sheet.dart';
 import 'package:bookmytask/feature/cart/widgets/category_conflict_dialog.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
+import 'package:bookmytask/feature/service/screens/web_service_booking_page.dart';
+import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +32,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:bookmytask/core/config/config.dart';
 import '../../cart/addons/addon_screen.dart';
+import '../../cart/cart_screen.dart';
 import '../providers/fetch_booking_confirmed.dart';
 import '../screens/Booking_confirmed_screen.dart';
 import '../screens/web/web_booking_confirmation_screen.dart';
@@ -307,14 +311,14 @@ class TaskService {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => CartPage(),
+                  builder: (context) => CartScreenPage(),
                 ),
               );
             } else {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => CartPage(),
+                  builder: (context) => CartScreenPage(),
                 ),
               );
             }
@@ -340,7 +344,7 @@ class TaskService {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => CartPage(),
+                builder: (context) => CartScreenPage(),
               ),
             );
           } else {
@@ -348,7 +352,7 @@ class TaskService {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => CartPage(),
+                builder: (context) => CartScreenPage(),
               ),
             );
           }
@@ -371,6 +375,310 @@ class TaskService {
     } catch (e) {
       return true;
     }
+  }
+
+  /// Book task using cart data from fetchCartProvider
+  Future<int?> bookTaskFromCart({
+    required BuildContext context,
+    bool payNow = true,
+    bool useWallet = false,
+  }) async {
+    final navigator = Navigator.of(context);
+
+    try {
+      // Get cart data from fetchCartProvider
+      final cartAsync = ref.read(fetchCartProvider);
+      final cart = cartAsync.when(
+        data: (data) => data.cart,
+        loading: () => null,
+        error: (error, stack) => null,
+      );
+
+      if (cart == null) {
+        return null;
+      }
+
+      int? bookingId;
+      String? razorpayOrderId;
+      final isFromPackage = cart.packageData != null;
+
+      if (cart.packageData != null) {
+        // Handle package booking
+        final packageId = cart.packageData!.id;
+        final optionId = cart.serviceItems.isNotEmpty
+            ? cart.serviceItems.first.questionOptionId
+            : null;
+
+        final packageResult =
+            await ref.read(taskRepositoryProvider).bookPackageApi(
+                  packageId: packageId,
+                  selectedServiceOptionId: optionId,
+                  pricingBreakdown: cart.pricingSummary!,
+                  useWallet: useWallet,
+                );
+
+        final packageData = packageResult.fold(
+          (failure) {
+            if (failure.message != null &&
+                failure.message!.contains('No availability at')) {
+              _showSlotAvailabilityError(failure.message!);
+            } else {
+              _showToast('Package booking failed: ${failure.message}');
+            }
+            return null;
+          },
+          (data) => data,
+        );
+
+        if (packageData != null) {
+          bookingId = packageData['booking_id'];
+          razorpayOrderId = packageData['razorpay_order_id'];
+        }
+      } else {
+        // Handle service booking
+        final multipleServiceBooking =
+            _createMultipleServiceBookingFromCart(cart, payNow, useWallet);
+
+        final bookingResult =
+            await ref.read(taskRepositoryProvider).addMultipleServiceBookingApi(
+                  booking: multipleServiceBooking,
+                );
+
+        final result = bookingResult.fold(
+          (failure) {
+            _showToast('Service booking failed: ${failure.message}');
+            return null;
+          },
+          (data) => data,
+        );
+
+        if (result != null) {
+          bookingId = result['booking_id'];
+          razorpayOrderId = result['razorpay_order_id'];
+        }
+      }
+
+      if (bookingId != null) {
+        // Check if this is a zero price booking
+        bool isZeroPriceBooking = false;
+        final toPay = cart.pricingSummary?.toPay;
+        if (toPay == null) {
+          isZeroPriceBooking = true;
+        } else if (toPay is num) {
+          isZeroPriceBooking = toPay <= 0;
+        } else {
+          final toPayStr = toPay.toString();
+          final toPayNum = double.tryParse(toPayStr);
+          isZeroPriceBooking = toPayNum != null && toPayNum <= 0;
+        }
+
+        if (isZeroPriceBooking) {
+          // Zero price booking - navigate directly to confirmation
+          if (!context.mounted) {
+            debugPrint('Context no longer mounted, cannot navigate');
+            return bookingId;
+          }
+
+          try {
+            if (kIsWeb) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => WebBookingConfirmationScreen(
+                    isComeFromBookingDetailConfirmation: false,
+                    bookingId: bookingId,
+                    isPackage: isFromPackage,
+                  ),
+                ),
+              ).then((_) {
+                _resetStateAfterBooking();
+              }).catchError((error) {
+                debugPrint('Navigation error: $error');
+              });
+            } else {
+              navigator
+                  .pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => BookingConfirmedScreen(
+                    bookingId: bookingId,
+                    isPackage: isFromPackage,
+                  ),
+                ),
+              )
+                  .then((_) {
+                _resetStateAfterBooking();
+              }).catchError((error) {
+                debugPrint('Navigation error: $error');
+              });
+            }
+          } catch (e) {
+            debugPrint('Error during navigation: $e');
+            _showToast('Navigation error occurred');
+          }
+          return bookingId;
+        }
+
+        // Handle payment flow based on payment method
+        if (context.mounted && payNow) {
+          // Check if this is a complete wallet payment (no Razorpay order needed)
+          if (razorpayOrderId == null && useWallet) {
+            // Complete wallet payment - navigate directly to confirmation
+            debugPrint(
+                'Complete wallet payment detected, navigating to confirmation');
+
+            try {
+              if (kIsWeb) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => WebBookingConfirmationScreen(
+                      isComeFromBookingDetailConfirmation: false,
+                      bookingId: bookingId,
+                      isPackage: isFromPackage,
+                    ),
+                  ),
+                ).then((_) {
+                  _resetStateAfterBooking(useWallet: useWallet);
+                }).catchError((error) {
+                  debugPrint('Navigation error: $error');
+                });
+              } else {
+                navigator
+                    .pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => BookingConfirmedScreen(
+                      bookingId: bookingId,
+                      isPackage: isFromPackage,
+                    ),
+                  ),
+                )
+                    .then((_) {
+                  _resetStateAfterBooking(useWallet: useWallet);
+                }).catchError((error) {
+                  debugPrint('Navigation error: $error');
+                });
+              }
+            } catch (e) {
+              debugPrint('Error during navigation: $e');
+              _showToast('Navigation error occurred');
+            }
+          } else {
+            // Partial wallet payment or non-wallet payment - show processing dialog
+            showModalBottomSheet(
+              context: context,
+              isDismissible: false,
+              enableDrag: false,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (dialogContext) => PaymentProcessingSheet(
+                bookingId: bookingId,
+                isPackage: isFromPackage,
+                paymentType: 'booking',
+                onPaymentCompleted: () {
+                  _resetStateAfterBooking(useWallet: useWallet);
+                },
+                onRetryPayment: () async {
+                  await bookTaskFromCart(
+                    context: context,
+                    payNow: payNow,
+                    useWallet: useWallet,
+                  );
+                },
+              ),
+            );
+
+            // Open Razorpay for payment only if we have a Razorpay order ID
+            if (razorpayOrderId != null) {
+              Future.delayed(Duration(milliseconds: 700), () {
+                debugPrint('Opening Razorpay payment gateway');
+                _openRazorpayCheckout(orderId: razorpayOrderId!);
+              });
+            }
+          }
+        }
+        return bookingId;
+      }
+
+      return null;
+    } catch (e) {
+      _showToast('An error occurred: $e');
+      return null;
+    }
+  }
+
+  /// Reset state after successful booking
+  void _resetStateAfterBooking({bool useWallet = false}) {
+    try {
+      ref.read(bookingProvider.notifier).reset();
+      ref.invalidate(fetchAllServiceBookingProvider);
+      ref.invalidate(userServiceBookingsProvider);
+      ref.invalidate(getUserPackageBookingsApiProvider);
+      // Clear the cart after successful booking
+      ref.read(cartProvider.notifier).clearCart();
+      ref.invalidate(cartProvider);
+      // Invalidate wallet balance if wallet was used
+      if (useWallet) {
+        ref.invalidate(walletBalanceProvider);
+      }
+    } catch (e) {
+      debugPrint('Error resetting state after booking: $e');
+    }
+  }
+
+  /// Create MultipleServiceBookingModel from cart data
+  MultipleServiceBookingModel _createMultipleServiceBookingFromCart(
+      Cart cart, bool payNow, bool useWallet) {
+    // Collect all addons from cart addonsDetails
+    final allAddons = <Map<String, dynamic>>[];
+    if (cart.addonsDetails != null) {
+      for (final addonDetail in cart.addonsDetails!) {
+        final addonData = <String, dynamic>{
+          'id': addonDetail.id,
+          'service_id': addonDetail.serviceId,
+        };
+
+        // Add addon-specific data based on type
+        if (addonDetail.count != null && addonDetail.count! > 0) {
+          addonData['count'] = addonDetail.count;
+        }
+        if (addonDetail.selectedTypeId != null) {
+          addonData['selected_type_id'] = addonDetail.selectedTypeId;
+        }
+        if (addonDetail.selectedQuestionOptionId != null) {
+          addonData['selected_question_option_id'] =
+              addonDetail.selectedQuestionOptionId;
+        }
+
+        allAddons.add(addonData);
+      }
+    }
+
+    // Create service items from cart service items
+    final serviceItems = cart.serviceItems
+        .map((item) => ServiceItem(
+              serviceId: item.serviceId,
+              questionOptionId: item.questionOptionId,
+            ))
+        .toList();
+
+    return MultipleServiceBookingModel(
+      serviceItems: serviceItems,
+      note: cart.note,
+      name: cart.name,
+      phone: cart.phone,
+      // addressId: cart.addressId ?? 0,
+      addressId: 0,
+      scheduleSlot:
+          cart.scheduleSlot != null ? DateTime.parse(cart.scheduleSlot!) : null,
+      pricingBreakdown: cart.pricingSummary!,
+      questionOptionId: null,
+      addons: allAddons,
+      packageBookingId: null,
+      packageId: null,
+      payNow: payNow,
+      useWallet: useWallet,
+      couponCode: cart.couponCode,
+    );
   }
 
   Future<int?> bookTask({
@@ -716,8 +1024,9 @@ class TaskService {
           // Check if this is a complete wallet payment (no Razorpay order needed)
           if (razorpayOrderId == null && useWallet) {
             // Complete wallet payment - navigate directly to confirmation
-            debugPrint('Complete wallet payment detected, navigating to confirmation');
-            
+            debugPrint(
+                'Complete wallet payment detected, navigating to confirmation');
+
             try {
               if (kIsWeb) {
                 Navigator.pushReplacement(
@@ -747,14 +1056,16 @@ class TaskService {
                   debugPrint('Navigation error: $error');
                 });
               } else {
-                navigator.pushReplacement(
+                navigator
+                    .pushReplacement(
                   MaterialPageRoute(
                     builder: (context) => BookingConfirmedScreen(
                       bookingId: bookingId!,
                       isPackage: isFromPackage,
                     ),
                   ),
-                ).then((_) {
+                )
+                    .then((_) {
                   // Reset state after successful navigation
                   try {
                     ref.read(bookingProvider.notifier).reset();
@@ -1026,12 +1337,12 @@ class TaskService {
 
       // Transform cart items to API format for regular services
       final apiData = ref.read(cartProvider.notifier).toApiFormat();
-      
+
       // Add coupon code to API data if provided
       if (couponCode != null && couponCode.isNotEmpty) {
         apiData['coupon_code'] = couponCode;
       }
-      
+
       print('API data for price breakdown: $apiData');
 
       // Call the new API endpoint for multi-service price breakdown
@@ -1052,7 +1363,7 @@ class TaskService {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => CartPage(),
+        builder: (context) => CartScreenPage(),
       ),
     );
   }

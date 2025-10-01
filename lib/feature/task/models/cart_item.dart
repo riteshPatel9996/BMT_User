@@ -52,8 +52,8 @@ class CartItem {
       packageId: map['package_id'],
       packageBookingId: map['package_booking_id'],
       isPackageServiceBooking: map['is_package_service_booking'] ?? false,
-      categoryId: map['category_id'] is int 
-          ? map['category_id'] 
+      categoryId: map['category_id'] is int
+          ? map['category_id']
           : int.tryParse(map['category_id'].toString()) ?? 0,
       couponCode: map['coupon_code'],
     );
@@ -93,4 +93,4 @@ class CartItem {
 
   @override
   int get hashCode => service.id.hashCode ^ questionOptionId.hashCode;
-} 
+}

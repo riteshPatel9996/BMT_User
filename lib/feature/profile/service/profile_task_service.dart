@@ -174,9 +174,9 @@ class ProfileTaskService {
             builder: (context) => WebCartPage(
               isLoading: false,
               service: service,
-              categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-                  ? userPackage.package!.categoryIds!.first
-                  : 1,
+              // categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
+              //     ? userPackage.package!.categoryIds!.first
+              //     : 1,
               isFromPackage: true,
               optionId: null,
               packageId: userPackage.package!.id,
@@ -362,9 +362,9 @@ class ProfileTaskService {
             builder: (context) => WebCartPage(
               isLoading: false,
               service: service,
-              categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-                  ? userPackage.package!.categoryIds!.first
-                  : 1,
+              // categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
+              //     ? userPackage.package!.categoryIds!.first
+              //     : 1,
               isFromPackage: true,
               optionId: optionId,
               packageId: userPackage.package!.id,
@@ -421,9 +421,9 @@ class ProfileTaskService {
             builder: (context) => WebCartPage(
               isLoading: false,
               service: service,
-              categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-                  ? userPackage.package!.categoryIds!.first
-                  : 1,
+              // categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
+              //     ? userPackage.package!.categoryIds!.first
+              //     : 1,
               isFromPackage: false,
               optionId: optionId,
               packageId: userPackage.package!.id,

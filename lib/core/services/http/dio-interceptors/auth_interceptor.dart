@@ -52,6 +52,9 @@ class AuthInterceptor implements Interceptor {
 
     if (session != null) {
       options.headers['Authorization'] = 'Bearer ${session.accessToken}';
+      print('Authorization Header: Bearer ${session.accessToken}');
+    } else {
+      print('No session found - Authorization header not set');
     }
 
     handler.next(options);

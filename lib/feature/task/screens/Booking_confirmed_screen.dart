@@ -56,6 +56,72 @@ class BookingConfirmationContent extends ConsumerStatefulWidget {
 class _BookingConfirmationContentState
     extends ConsumerState<BookingConfirmationContent> {
   bool _isExpanded = false;
+  bool _isNavigating = false;
+
+  void _navigateToHome(BuildContext context) {
+    _safeNavigate(context, () {
+      context.router.replaceAll([BottomNavBarRoute(currentIndex: 0)]);
+    }, () {
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        '/home',
+        (route) => false,
+      );
+    });
+  }
+
+  void _navigateToProfile(BuildContext context) {
+    _safeNavigate(context, () {
+      context.router.replaceAll([BottomNavBarRoute(currentIndex: 2)]);
+    }, () {
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        '/profile',
+        (route) => false,
+      );
+    });
+  }
+
+  void _safeNavigate(
+    BuildContext context,
+    VoidCallback primaryNavigation,
+    VoidCallback fallbackNavigation,
+  ) {
+    if (!context.mounted || _isNavigating) return;
+    setState(() {
+      _isNavigating = true;
+    });
+    
+    try {
+      primaryNavigation();
+    } catch (e) {
+      debugPrint('Primary navigation failed: $e');
+      
+      try {
+        if (context.mounted) {
+          fallbackNavigation();
+        }
+      } catch (fallbackError) {
+        debugPrint('Fallback navigation also failed: $fallbackError');
+        
+        if (context.mounted) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Navigation failed. Please try again.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } finally {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) {
+          setState(() {
+            _isNavigating = false;
+          });
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,8 +238,7 @@ class _BookingConfirmationContentState
           Row(children: [
             InkWell(
                 onTap: () {
-                  context.router
-                      .replaceAll([BottomNavBarRoute(currentIndex: 0)]);
+                  _navigateToHome(context);
                 },
                 child: const Icon(Icons.keyboard_arrow_left)),
             Text(
@@ -183,11 +248,7 @@ class _BookingConfirmationContentState
             const Spacer(),
             InkWell(
               onTap: () {
-                // final currentRoute = context.router.current.name;
-                // if (currentRoute != ProfileRoute.name) {
-                //   context.router.replaceAll([const ProfileRoute()]);
-                // }
-                context.router.replaceAll([BottomNavBarRoute(currentIndex: 2)]);
+                _navigateToProfile(context);
               },
               child: const Icon(
                 Icons.person_outline_outlined,

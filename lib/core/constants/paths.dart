@@ -133,6 +133,7 @@ class SvgPaths {
   static const String checklistPurple = 'assets/svg/checklistPurple.svg';
   static const String discountPercentageIcon = 'assets/svg/discount_percentage_icon.svg';
   static const String moneyWalletIcon = 'assets/svg/money_wallet_icon.svg';
+  static const String swapIcon = 'assets/svg/swap.svg';
 
 }
 

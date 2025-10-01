@@ -230,12 +230,4 @@ class CommonAddonListTile extends StatelessWidget {
       return "Add to list";
     }
   }
-  //
-  // Color _getButtonTextColor() {
-  //   if (addon.preBookingFinalPrice?.toInt() == 0) {
-  //     return  Colors.white;
-  //   }
-  //
-  //   return textColor ?? Colors.white;
-  // }
 }

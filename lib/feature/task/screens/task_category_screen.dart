@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/gradients.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/feature/cart/repository/cart_repository.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/discounted_category_filter_widget.dart';
 import 'package:bookmytask/feature/task/widgets/discounted_services_list.dart';
@@ -60,7 +61,7 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
   }
 }
 
-class ServicesListWidget extends StatelessWidget {
+class ServicesListWidget extends ConsumerWidget {
   const ServicesListWidget({
     super.key,
     required this.tagIdToPass,
@@ -76,7 +77,7 @@ class ServicesListWidget extends StatelessWidget {
   final int categoryId;
   final bool isComeFromDiscountedServices;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context,WidgetRef ref) {
     return SafeArea(
       child: Stack(
         children: [
@@ -99,7 +100,11 @@ class ServicesListWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         verticalSpaceRegular,
-                        SymmetricPadding.horizontal(child: TaskCategoryBanner(categoryImage: categoryImage)),
+                        InkWell(
+                            onTap: (){
+                              ref.read(cartRepositoryProvider).removeAllServiceFromCart();
+                            },
+                            child: SymmetricPadding.horizontal(child: TaskCategoryBanner(categoryImage: categoryImage))),
 
                         verticalSpaceRegular,
                         const SymmetricPadding.horizontal(

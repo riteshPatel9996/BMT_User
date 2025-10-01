@@ -1,15 +1,19 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AddNoteModelSheet extends StatefulWidget {
-  const AddNoteModelSheet({this.isUpdate = false, super.key});
+  const AddNoteModelSheet({
+    this.isUpdate = false, 
+    this.onNoteSaved,
+    super.key,
+  });
   final bool isUpdate;
+  final Function(String?)? onNoteSaved;
 
   @override
   State<AddNoteModelSheet> createState() => _AddNoteModelSheetState();
@@ -46,7 +50,6 @@ class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
       });
     }
 
-    final screenHeight = MediaQuery.of(context).size.height;
     final initialSize = _isKeyboardVisible ? 0.65 : 0.35;
 
     if (kIsWeb) {
@@ -86,6 +89,7 @@ class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
                 isUpdate: widget.isUpdate,
                 scrollController: scrollController,
                 isKeyboardVisible: _isKeyboardVisible,
+                onNoteSaved: widget.onNoteSaved,
               ),
             ],
           );
@@ -96,15 +100,18 @@ class _AddNoteModelSheetState extends State<AddNoteModelSheet> {
 }
 
 class AddNote extends ConsumerStatefulWidget {
-  const AddNote(
-      {required this.scrollController,
-      this.isUpdate = false,
-      this.isKeyboardVisible = false,
-      super.key});
+  const AddNote({
+    required this.scrollController,
+    this.isUpdate = false,
+    this.isKeyboardVisible = false,
+    this.onNoteSaved,
+    super.key,
+  });
 
   final bool isUpdate;
   final ScrollController scrollController;
   final bool isKeyboardVisible;
+  final Function(String?)? onNoteSaved;
 
   @override
   ConsumerState<AddNote> createState() => _AddNoteState();
@@ -204,12 +211,16 @@ class _AddNoteState extends ConsumerState<AddNote> {
                     return ElevatedButton(
                       onPressed: isLoading
                           ? null
-                          : () {
+                          : () async {
                               _isLoadingNotifier.value = true;
                               final note = _noteController.text.trim();
                               ref
                                   .read(bookingProvider.notifier)
                                   .updateNotes(note);
+                              // Call the callback if provided and wait for it to complete
+                              if (widget.onNoteSaved != null) {
+                                await widget.onNoteSaved!(note);
+                              }
                               Navigator.pop(context);
                             },
                       style: ElevatedButton.styleFrom(
