@@ -5,7 +5,8 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 
 class DemandTaskWidget extends StatelessWidget {
-  const DemandTaskWidget({super.key});
+  DemandTaskWidget({super.key, required this.services});
+  List<ServiceModel> services;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +60,7 @@ class DemandTaskWidget extends StatelessWidget {
             SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                    children: List.generate(15, (index) {
+                    children: List.generate(services.length, (index) {
                   return Padding(
                       padding: const EdgeInsets.only(right: 12),
                       child: TaskCard(
@@ -67,10 +68,9 @@ class DemandTaskWidget extends StatelessWidget {
                         isDiscounted: true,
                         service: ServiceModel(
                           id: index,
-                          name: 'Express Delivery',
-                          description:
-                              'Get your items delivered to your doorstep in no time',
-                          price: index * 100,
+                          name: services[index].name ?? '',
+                          description: services[index].description ?? '',
+                          price: services[index].price ?? 0,
                           imageUrl: null,
                         ),
                       ));

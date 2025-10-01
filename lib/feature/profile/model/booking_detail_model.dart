@@ -13,7 +13,7 @@ class BookingDetailsModel {
   final String? status;
   final BookingAddress? address;
   final RatingModel? ratings;
-  final Taskman? taskman;
+  final List<Taskman>? taskman;
   final List<AddonDetails>? addons;
   final String? userId;
   final List<ServiceDetails>? services;
@@ -80,7 +80,7 @@ class BookingDetailsModel {
     String? status,
     BookingAddress? address,
     RatingModel? ratings,
-    Taskman? taskman,
+    List<Taskman>? taskman,
     String? userId,
     List<ServiceDetails>? services,
     int? addressId,
@@ -159,8 +159,7 @@ class BookingDetailsModel {
         ratings: json["ratings"] == null
             ? null
             : RatingModel.fromJson(json["ratings"]),
-        taskman:
-            json["taskman"] == null ? null : Taskman.fromJson(json["taskman"]),
+        taskman:json["taskmen"] == null ? null : List<Taskman>.from(json["taskmen"]!.map((x) => Taskman.fromJson(x))),
         userId: json["user_id"],
         services: json["services"] == null
             ? []
@@ -204,7 +203,9 @@ class BookingDetailsModel {
         "status": status,
         "address": address?.toJson(),
         "ratings": ratings?.toJson(),
-        "taskman": taskman?.toJson(),
+        "taskman": taskman == null
+            ? []
+            : List<dynamic>.from(taskman!.map((x) => x.toJson())),
         "user_id": userId,
         "services": services == null
             ? []

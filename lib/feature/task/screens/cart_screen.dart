@@ -188,7 +188,7 @@ class _YourTaskListState extends ConsumerState<CartPage> {
         .any((item) => item.isPackageServiceBooking || item.packageId != null);
 
     if (cartItems.isEmpty) {
-      return const EmptyCartScreen();
+      return  const EmptyCartScreen();
     }
 
     // Get categoryId from the first cart item

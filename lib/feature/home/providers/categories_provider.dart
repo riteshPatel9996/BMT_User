@@ -17,7 +17,6 @@ final _defaultIcons = {
 final categoriesProvider = FutureProvider<List<CategoryModel>>((ref) async {
   final repository = ref.watch(homeRepositoryProvider);
   final result = await repository.getCategories();
-
   return result.fold(
         (failure) => throw Exception(failure.message),
         (categories) => categories.map((category) {

@@ -126,7 +126,6 @@ class TaskmanDetails extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final ratings = ref.watch(getTaskmanRatingsProvider(taskman.id ?? 0));
 
     return ratings.when(
@@ -159,16 +158,46 @@ class TaskmanDetails extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.orangeColor),
-                        borderRadius: BorderRadius.circular(8)),
-                    child: Center(
-                      child: Text(
-                        "Message Taskman",
-                        style: appTextTheme.bodySmall?.copyWith(
-                          color: AppColors.orangeColor,
+                  child: GestureDetector(
+                    onTap: () async {
+                      debugPrint('=== Message Button Tapped ===');
+                      debugPrint(
+                          'Taskman phone number: ${taskman.phoneNumber}');
+                      debugPrint(
+                          'Phone number is null: ${taskman.phoneNumber == null}');
+                      debugPrint(
+                          'Phone number is empty: ${taskman.phoneNumber?.isEmpty}');
+
+                      // Use taskman phone number or fallback to test number
+                      final phoneNumber =
+                          taskman.phoneNumber?.isNotEmpty == true
+                              ? taskman.phoneNumber!
+                              : '+1234567890'; // Test number
+
+                      debugPrint('Using phone number for SMS: $phoneNumber');
+                      debugPrint('Attempting to launch SMS...');
+                      try {
+                        await AppUtils.launchSms(phoneNumber);
+                        debugPrint('SMS launch completed successfully');
+                      } catch (e) {
+                        debugPrint('SMS launch failed with error: $e');
+                        if (context.mounted) {
+                          context.showErrorSnackbar(
+                              'Could not open messaging app: $e');
+                        }
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.orangeColor),
+                          borderRadius: BorderRadius.circular(8)),
+                      child: Center(
+                        child: Text(
+                          "Message Taskman",
+                          style: appTextTheme.bodySmall?.copyWith(
+                            color: AppColors.orangeColor,
+                          ),
                         ),
                       ),
                     ),
@@ -176,16 +205,46 @@ class TaskmanDetails extends ConsumerWidget {
                 ),
                 horizontalSpaceSmall,
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(8)),
-                    child: Center(
-                      child: Text(
-                        "Call Taskman",
-                        style: appTextTheme.bodyMedium?.copyWith(
-                          color: Colors.white,
+                  child: GestureDetector(
+                    onTap: () async {
+                      debugPrint('=== Call Button Tapped ===');
+                      debugPrint(
+                          'Taskman phone number: ${taskman.phoneNumber}');
+                      debugPrint(
+                          'Phone number is null: ${taskman.phoneNumber == null}');
+                      debugPrint(
+                          'Phone number is empty: ${taskman.phoneNumber?.isEmpty}');
+
+                      // Use taskman phone number or fallback to test number
+                      final phoneNumber =
+                          taskman.phoneNumber?.isNotEmpty == true
+                              ? taskman.phoneNumber!
+                              : '+1234567890'; // Test number
+
+                      debugPrint('Using phone number for call: $phoneNumber');
+                      debugPrint('Attempting to launch phone call...');
+                      try {
+                        await AppUtils.launchPhoneCall(phoneNumber);
+                        debugPrint('Phone call launch completed successfully');
+                      } catch (e) {
+                        debugPrint('Phone call launch failed with error: $e');
+                        if (context.mounted) {
+                          context.showErrorSnackbar(
+                              'Could not open phone dialer: $e');
+                        }
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(8)),
+                      child: Center(
+                        child: Text(
+                          "Call Taskman",
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),

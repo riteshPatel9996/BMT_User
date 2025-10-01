@@ -19,9 +19,7 @@ class DiscountServicesSection extends ConsumerWidget {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
-    final discountService = ref.watch(discountedOfferingsServicesProvider(
-        const DiscountedOfferingsParams(
-            categoryId: null, includeFreeDiscounts: true, limit: 6)));
+    final discountService = ref.watch(discountedOfferingsServicesProvider(const DiscountedOfferingsParams(categoryId: null, includeFreeDiscounts: true, limit: 6)));
 
     return discountService.when(
       data: (services) {

@@ -36,13 +36,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
         style: appTextTheme.headlineSmall,
         children: [
           if (service.discountValue != null && service.discountValue != 0) ...[
-            TextSpan(
-              text: '₹${service.price ?? 0}',
-              style: appTextTheme.headlineSmall?.copyWith(
-                color: const Color(0xffCACACA),
-                decoration: TextDecoration.lineThrough,
-              ),
-            ),
+            TextSpan(text: '₹${service.price ?? 0}',style: appTextTheme.headlineSmall?.copyWith(color: const Color(0xffCACACA),decoration: TextDecoration.lineThrough,),),
             const TextSpan(text: ' '),
           ],
           TextSpan(
@@ -51,9 +45,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
           // Duration part
           TextSpan(
             text: service.unitType != null && service.unitQuantity != null
-                ? " / ${service.unitQuantity} ${service.unitQuantity == 1
-                ? service.unitType!.toLowerCase().replaceAll(RegExp(r's$'), '')
-                : service.unitType!.toLowerCase()}"
+                ? " / ${service.unitQuantity} ${service.unitQuantity == 1 ? service.unitType!.toLowerCase().replaceAll(RegExp(r's$'), '') : service.unitType!.toLowerCase()}"
                 : "",
           )
         ],
@@ -69,7 +61,6 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
           TextSpan(
             text: 'Starting from ₹${service.startingPrice ?? 0}',
           ),
-          // Duration part
         ],
       ),
     );
@@ -81,21 +72,13 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.service.discountValue != null &&
-              widget.service.discountValue != 0)
+          if (widget.service.discountValue != null && widget.service.discountValue != 0)
             Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: getBoxDecorationByMembership(),
                 child: Text(
-                  widget.service.discountType == "FLAT"
-                      ? 'Flat ${widget.service.discountValue ?? 0} off'
-                      : '${widget.service.discountValue ?? 0}% Savings',
-                  style: appTextTheme.titleSmall?.copyWith(
-                      fontSize: 15.sp,
-                      color: widget.service.membershipName == "GENERAL"
-                          ? Colors.white
-                          : AppColors.primary),
+                  widget.service.discountType == "FLAT" ? 'Flat ${widget.service.discountValue ?? 0} off': '${widget.service.discountValue ?? 0}% Savings',
+                  style: appTextTheme.titleSmall?.copyWith(fontSize: 15.sp,color: widget.service.membershipName == "GENERAL" ? Colors.white: AppColors.primary),
                 )),
           verticalSpaceSmall,
           Container(
@@ -113,12 +96,14 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                     children: [
                       Container(
                         width: 96,
+                        height: 96,
                         decoration: BoxDecoration(
                             border: Border.all(color: AppColors.secondary),
                             borderRadius: BorderRadius.circular(8)),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: widget.service.imageUrl != null && widget.service.imageUrl!.isNotEmpty
+                          child: widget.service.imageUrl != null &&
+                                  widget.service.imageUrl!.isNotEmpty
                               ? CachedNetworkImage(
                                   imageUrl: widget.service.imageUrl!,
                                   fit: BoxFit.cover,
@@ -131,7 +116,8 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                       ),
                                     ),
                                   ),
-                                  errorWidget: (context, url, error) => Image.asset(
+                                  errorWidget: (context, url, error) =>
+                                      Image.asset(
                                     AppPaths.carPersonIcon,
                                     fit: BoxFit.cover,
                                   ),
@@ -161,11 +147,16 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    widget.service.name?.toTitleCase() ?? '-',
+                                    widget.service.isHappyHour == true
+                                        ? 'Happy Hour - ${widget.service.name?.toTitleCase()}'
+                                        : widget.service.name?.toTitleCase() ??
+                                            '-',
                                     style: appTextTheme.titleSmall
                                         ?.copyWith(fontSize: 14),
                                   ),
-                                  if (widget.service.categories != null && widget.service.categories!.isNotEmpty) ...[
+                                  if (widget.service.categories != null &&
+                                      widget
+                                          .service.categories!.isNotEmpty) ...[
                                     verticalSpaceTiny,
                                     Text(
                                       widget.service.categories!.join(' / '),
@@ -252,7 +243,8 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                             child: Text(
                                               widget.service.type == "PACKAGE"
                                                   ? "Book Package"
-                                                  : widget.service.packageSubtype ==
+                                                  : widget.service
+                                                              .packageSubtype ==
                                                           "ENQUIRY"
                                                       ? "Enquire Now"
                                                       : "Add Task",

@@ -27,7 +27,7 @@ import '../../payment/widgets/payment_processing_sheet.dart';
 @RoutePage()
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key, this.initialTabIndex = 0});
-  
+
   final int initialTabIndex;
 
   @override
@@ -56,7 +56,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            ProfileBody(initialTabIndex: widget.initialTabIndex),
+                            ProfileBody(
+                                initialTabIndex: widget.initialTabIndex),
                             verticalSpaceLarge100,
                             const WebFooterSection(),
                           ],
@@ -120,8 +121,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               icon: SvgPaths.logo,
                               title: "BMT wallet",
                               onTap: () {
-                                context.router
-                                    .push(const BmtWalletRoute());
+                                context.router.push(const BmtWalletRoute());
                               },
                             ),
                             verticalSpaceRegular,
@@ -134,8 +134,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               icon: SvgPaths.partner,
                               title: "Refer & earn",
                               onTap: () {
-                                context.router
-                                    .push(const ReferAndEarnRoute());
+                                context.router.push(const ReferAndEarnRoute());
                               },
                             ),
                             verticalSpaceRegular,
@@ -148,8 +147,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               icon: SvgPaths.locationOnn,
                               title: "Addresses",
                               onTap: () {
-                                context.router
-                                    .push(const AddressRoute());
+                                context.router.push(const AddressRoute());
                               },
                             ),
                             // verticalSpaceRegular,
@@ -168,31 +166,31 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               height: 0,
                               color: Color(0xff6A6A6A),
                             ),
-                            verticalSpaceRegular,
-                            ProfileMenuItem(
-                              icon: SvgPaths.idCard,
-                              title: "Your business details",
-                              onTap: () {
-                                context.router
-                                    .push(const EditProfileRoute());
-                              },
-                            ),
-                            verticalSpaceRegular,
-                            const Divider(
-                              height: 0,
-                              color: Color(0xff6A6A6A),
-                            ),
-                            verticalSpaceRegular,
-                            ProfileMenuItem(
-                              icon: SvgPaths.business,
-                              title: "Request enterprise services",
-                              onTap: () {},
-                            ),
-                            verticalSpaceRegular,
-                            const Divider(
-                              height: 0,
-                              color: Color(0xff6A6A6A),
-                            ),
+                            // verticalSpaceRegular,
+                            // ProfileMenuItem(
+                            //   icon: SvgPaths.idCard,
+                            //   title: "Your business details",
+                            //   onTap: () {
+                            //     context.router
+                            //         .push(const EditProfileRoute());
+                            //   },
+                            // ),
+                            // verticalSpaceRegular,
+                            // const Divider(
+                            //   height: 0,
+                            //   color: Color(0xff6A6A6A),
+                            // ),
+                            // verticalSpaceRegular,
+                            // ProfileMenuItem(
+                            //   icon: SvgPaths.business,
+                            //   title: "Request enterprise services",
+                            //   onTap: () {},
+                            // ),
+                            // verticalSpaceRegular,
+                            // const Divider(
+                            //   height: 0,
+                            //   color: Color(0xff6A6A6A),
+                            // ),
                             verticalSpaceRegular,
                             ProfileMenuItem(
                               icon: SvgPaths.supportAgent,
@@ -216,7 +214,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                   context: context,
                                   isScrollControlled: true,
                                   backgroundColor: Colors.transparent,
-                                  builder: (context) => const PaymentProcessingSheet(),
+                                  builder: (context) =>
+                                      const PaymentProcessingSheet(),
                                 );
                               },
                             ),

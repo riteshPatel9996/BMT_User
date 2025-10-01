@@ -3,8 +3,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final discountedOfferingsServicesProvider = FutureProvider.autoDispose
-    .family<List<ServiceModel>?, DiscountedOfferingsParams>((ref, params) async {
+final discountedOfferingsServicesProvider = FutureProvider.autoDispose.family<List<ServiceModel>?, DiscountedOfferingsParams>((ref, params) async {
   final repository = ref.watch(homeRepositoryProvider);
   final result = await repository.getDiscountedOfferings(
     categoryId: params.categoryId,

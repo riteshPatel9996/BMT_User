@@ -11,12 +11,13 @@ import '../models/home_data_model.dart';
 final homeRepositoryProvider = Provider<HomeRepository>((ref) {
   return HomeRepositoryImpl(
       supabaseDatabase: ref.watch(supabaseDatabaseProvider),
-      httpService: ref.watch(httpServiceProvider)  );
+      httpService: ref.watch(httpServiceProvider));
 });
 
 abstract class HomeRepository {
   Future<Either<Failure, List<CategoryModel>>> getCategories();
-  Future<Either<Failure, List<CategoryModel>>> getSelectedCategories(List<int> categoryIds);
+  Future<Either<Failure, List<CategoryModel>>> getSelectedCategories(
+      List<int> categoryIds);
 
   Future<Either<Failure, List<Map<String, dynamic>>>> searchApi({
     required String searchTerm,
@@ -27,5 +28,11 @@ abstract class HomeRepository {
     int? categoryId,
     bool includeFreeDiscounts = true,
     int? limit,
+  });
+
+  Future<Either<Failure, List<ServiceModel>>> getHappyHourServices({
+    int? categoryId,
+    int? limit,
+    int? offset,
   });
 }

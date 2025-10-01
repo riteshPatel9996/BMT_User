@@ -144,54 +144,113 @@ class HomeRepositoryImpl implements HomeRepository {
     }
   }
 
-@override
-Future<Either<Failure, List<ServiceModel>>> getDiscountedOfferings({
-  int? categoryId,
-  bool includeFreeDiscounts = true,
-  int? limit,
-}) async {
-  try {
-    Map<String, dynamic> queryParams = {
-      'include_free_discounts': includeFreeDiscounts.toString(),
-      // Always include category_id, even when null
-      'category_id': categoryId ?? 'null',
-    };
+  @override
+  Future<Either<Failure, List<ServiceModel>>> getDiscountedOfferings({
+    int? categoryId,
+    bool includeFreeDiscounts = true,
+    int? limit,
+  }) async {
+    try {
+      Map<String, dynamic> queryParams = {
+        'include_free_discounts': includeFreeDiscounts.toString(),
+        // Always include category_id, even when null
+        'category_id': categoryId ?? 'null',
+      };
 
-    if (limit != null) {
-      queryParams['limit'] = limit.toString();
-    }
+      if (limit != null) {
+        queryParams['limit'] = limit.toString();
+      }
 
-    final response = await httpService.get(
-      '/get_discounted_offerings',
-      queryParams: queryParams,
-    );
+      final response = await httpService.get(
+        '/get_discounted_offerings',
+        queryParams: queryParams,
+      );
 
-    return response.fold(
-      (failure) {
-        debugPrint('Get Discounted Offerings API Error: ${failure.message}');
-        return Left(failure);
-      },
-      (success) {
-        if (success.data != null) {
-          try {
-            final offerings = success.data['offerings'] as List;
-            final serviceList = offerings
-                .map((offering) => ServiceModel.fromJson(offering))
-                .toList();
+      return response.fold(
+        (failure) {
+          debugPrint('Get Discounted Offerings API Error: ${failure.message}');
+          return Left(failure);
+        },
+        (success) {
+          if (success.data != null) {
+            try {
+              final offerings = success.data['offerings'] as List;
+              final serviceList = offerings
+                  .map((offering) => ServiceModel.fromJson(offering))
+                  .toList();
 
-            return Right(serviceList);
-          } catch (parseError) {
-            debugPrint('Get Discounted Offerings Parse Error: $parseError');
-            return Left(Failure('Failed to parse discounted offerings: $parseError', 500));
+              return Right(serviceList);
+            } catch (parseError) {
+              debugPrint('Get Discounted Offerings Parse Error: $parseError');
+              return Left(Failure(
+                  'Failed to parse discounted offerings: $parseError', 500));
+            }
+          } else {
+            return const Left(
+                Failure('No discounted offerings data received from API', 500));
           }
-        } else {
-          return const Left(Failure('No discounted offerings data received from API', 500));
-        }
-      },
-    );
-  } catch (e) {
-    debugPrint('Get Discounted Offerings Exception: $e');
-    return Left(Failure('Exception occurred during discounted offerings fetch: $e', 500));
+        },
+      );
+    } catch (e) {
+      debugPrint('Get Discounted Offerings Exception: $e');
+      return Left(Failure(
+          'Exception occurred during discounted offerings fetch: $e', 500));
+    }
   }
-}
+
+  @override
+  Future<Either<Failure, List<ServiceModel>>> getHappyHourServices({
+    int? categoryId,
+    int? limit,
+    int? offset,
+  }) async {
+    try {
+      Map<String, dynamic> queryParams = {
+        'category_id': categoryId ?? 'null',
+      };
+
+      if (limit != null) {
+        queryParams['limit'] = limit.toString();
+      }
+
+      if (offset != null) {
+        queryParams['offset'] = offset.toString();
+      }
+
+      final response = await httpService.get(
+        '/get_happy_hour_services',
+        queryParams: queryParams,
+      );
+
+      return response.fold(
+        (failure) {
+          debugPrint('Get Happy Hour Services API Error: ${failure.message}');
+          return Left(failure);
+        },
+        (success) {
+          if (success.data != null) {
+            try {
+              final offerings = success.data['offerings'] as List;
+              final serviceList = offerings
+                  .map((offering) => ServiceModel.fromJson(offering))
+                  .toList();
+
+              return Right(serviceList);
+            } catch (parseError) {
+              debugPrint('Get Happy Hour Services Parse Error: $parseError');
+              return Left(Failure(
+                  'Failed to parse happy hour services: $parseError', 500));
+            }
+          } else {
+            return const Left(
+                Failure('No happy hour services data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint('Get Happy Hour Services Exception: $e');
+      return Left(Failure(
+          'Exception occurred during happy hour services fetch: $e', 500));
+    }
+  }
 }
