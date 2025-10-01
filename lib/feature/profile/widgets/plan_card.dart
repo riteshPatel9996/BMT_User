@@ -11,7 +11,6 @@ import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
-import 'package:bookmytask/feature/task/screens/cart_screen.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';

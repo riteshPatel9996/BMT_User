@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
+import '../../task/providers/selected_happy_hour_category_provider.dart';
+
 class TodayDiscountedServices extends ConsumerWidget {
   const TodayDiscountedServices({super.key, this.isComeFromCart = false});
   final bool isComeFromCart;
@@ -62,11 +64,13 @@ class TodayDiscountedServices extends ConsumerWidget {
                       ref
                           .read(selectedDiscountedCategoryProvider.notifier)
                           .state = null;
-                      context.router.push(ServiceWebRoute(
-                        categoryId: 0,
-                        categoryName: "Today's Discounted tasks",
-                        isComeFromDiscountedServices: true,
-                      ));
+                      ref
+                          .read(selectedHappyHourCategoryProvider.notifier)
+                          .state = null;
+                      context.router.push(TaskCategoriesRoute(
+                          categoryId: 0,
+                          categoryName: "Today's Discounted tasks",
+                          isComeFromDiscountedServices: true));
                     },
                     child: Container(
                         padding: const EdgeInsets.all(8),

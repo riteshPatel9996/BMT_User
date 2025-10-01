@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -12,13 +13,18 @@ import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/prof
 import 'package:bookmytask/feature/task/screens/task_category_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
-class EmptyCartScreen extends StatelessWidget {
+import '../../../core/router/app_router.gr.dart';
+import '../../task/providers/selected_discount_category_provider.dart';
+import '../../task/providers/selected_happy_hour_category_provider.dart';
+
+class EmptyCartScreen extends ConsumerWidget {
   const EmptyCartScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context,WidgetRef ref) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -172,7 +178,14 @@ class EmptyCartScreen extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      ref.read(selectedHappyHourCategoryProvider.notifier).state = null;
+                      ref.read(selectedDiscountedCategoryProvider.notifier).state = null;
+                      context.router.push(TaskCategoriesRoute(
+                          categoryId: 0,
+                          categoryName: "Happy Hour deals",
+                          isComeFromHappyHourServices: true));
+                    },
                     child: Text(
                       'Explore happy hour deals',
                       style: appTextTheme.bodyMedium,

@@ -4,7 +4,6 @@ import 'package:bookmytask/feature/enquiry/enquiry_widget.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,11 +92,10 @@ class _ServiceDataListState extends ConsumerState<ServiceDataList> {
     
     try {
       loadingServiceId.value = service.id;
-      await ref.read(taskServiceProvider).addTask(
-        service,
-        widget.categoryId,
-        context,
-        ref,
+      await ref.read(cartNotifierProvider.notifier).addToCart(
+        service: service,
+        context: context,
+        categoryId: widget.categoryId,
         packageId: service.type == "PACKAGE" ? service.id : null,
         packageBookingId: null,
         isPackageServiceBooking: false,
