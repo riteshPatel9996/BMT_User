@@ -199,10 +199,8 @@ class TaskService {
         try {
           int serviceIdToUse = service.id!;
           String serviceNameToUse = service.name ?? '-';
-          if (service.type == "PACKAGE" &&
-              service.packageSubtype == "LINKED_TO_SERVICE") {
-            serviceIdToUse = await ref
-                .read(fetchServiceIdForPackageProvider(service.id!).future);
+          if (service.type == "PACKAGE" &&service.packageSubtype == "LINKED_TO_SERVICE") {
+            serviceIdToUse = await ref.read(fetchServiceIdForPackageProvider(service.id!).future);
           }
           ref
               .read(serviceLoadingProvider.notifier)
@@ -243,12 +241,8 @@ class TaskService {
             );
           }
         } catch (e) {
-          ref
-              .read(serviceLoadingProvider.notifier)
-              .setLoading(service.id!, false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error loading package details: $e')),
-          );
+          ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error loading package details: $e')),);
         }
       } else {
         // For non-question based services or services with optionId, check addons first

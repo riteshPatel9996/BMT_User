@@ -11,14 +11,12 @@ import '../../../../../core/utility/design_utility.dart';
 import '../../model/taskman_details.dart';
 
 class TaskmanDetailsCard extends StatelessWidget {
-  final Taskman taskman;
-  final RatingModel? rating;
+  final List<Taskman> taskmen;
   final bool isTaskCompleted;
   final int bookingId;
 
   const TaskmanDetailsCard({
-    required this.taskman,
-    required this.rating,
+    required this.taskmen,
     required this.isTaskCompleted,
     required this.bookingId,
     super.key,
@@ -44,68 +42,112 @@ class TaskmanDetailsCard extends StatelessWidget {
                 : appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
           ),
           verticalSpaceMedium,
-          Row(
-            children: [
-              Container(
-                width: isDesktopView ? 40 : 64,
-                height: isDesktopView ? 40 : 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.grey[300],
-                ),
-                clipBehavior: Clip.hardEdge,
-                child: Image.asset(
-                  AppPaths.profileImg,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              horizontalSpaceSmall,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      taskman.name ?? (isDesktopView ? '' : 'Taskman Name'),
-                      style: isDesktopView
-                          ? appTextTheme.titleSmall
-                              ?.copyWith(color: Colors.black)
-                          : appTextTheme.titleSmall
-                              ?.copyWith(color: Colors.black),
-                    ),
-                    verticalSpaceSmall,
-                    RatingStatusWithContent(
-                        isDesktopView: isDesktopView,
-                        taskman: taskman,
-                        isTaskCompleted: isTaskCompleted,
-                        rating: rating, bookingId: bookingId),
-                    if (!isDesktopView &&
-                        !isTaskCompleted &&
-                        rating == null) ...[
-                      verticalSpaceSmall,
-                      InkWell(
-                        onTap: () {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (context) =>
-                                TaskmanScreen(taskman: taskman),
-                          );
-                        },
-                        child: Text(
-                          "Know your taskman >",
-                          style: appTextTheme.titleSmall?.copyWith(
-                              color: AppColors.primary, fontSize: 14),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+          Column(
+            children: taskmen
+                .map((taskman) => TaskmanCard(
+                      isDesktopView: isDesktopView,
+                      taskman: taskman,
+                      isTaskCompleted: isTaskCompleted,
+                      rating: taskman.rating,
+                      bookingId: bookingId,
+                      isNotLast: taskman != taskmen.last,
+                    ))
+                .toList(),
           ),
         ],
       ),
+    );
+  }
+}
+
+class TaskmanCard extends StatelessWidget {
+  const TaskmanCard({
+    super.key,
+    required this.isDesktopView,
+    required this.taskman,
+    required this.isTaskCompleted,
+    required this.rating,
+    required this.bookingId,
+    required this.isNotLast,
+  });
+
+  final bool isDesktopView;
+  final Taskman taskman;
+  final bool isTaskCompleted;
+  final RatingModel? rating;
+  final int bookingId;
+  final bool isNotLast;
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: isDesktopView ? 40 : 64,
+              height: isDesktopView ? 40 : 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.grey[300],
+              ),
+              clipBehavior: Clip.hardEdge,
+              child: Image.asset(
+                AppPaths.profileImg,
+                fit: BoxFit.cover,
+              ),
+            ),
+            horizontalSpaceSmall,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    taskman.name ?? (isDesktopView ? '' : 'Taskman Name'),
+                    style: isDesktopView
+                        ? appTextTheme.titleSmall?.copyWith(color: Colors.black)
+                        : appTextTheme.titleSmall
+                            ?.copyWith(color: Colors.black),
+                  ),
+                  verticalSpaceSmall,
+                  RatingStatusWithContent(
+                      isDesktopView: isDesktopView,
+                      taskman: taskman,
+                      isTaskCompleted: isTaskCompleted,
+                      rating: rating,
+                      bookingId: bookingId),
+                  if (!isDesktopView && !isTaskCompleted && rating == null) ...[
+                    verticalSpaceSmall,
+                    InkWell(
+                      onTap: () {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => TaskmanScreen(taskman: taskman),
+                        );
+                      },
+                      child: Text(
+                        "Know your taskman >",
+                        style: appTextTheme.titleSmall
+                            ?.copyWith(color: AppColors.primary, fontSize: 14),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (isNotLast) ...[
+          verticalSpaceMedium,
+          const Divider(
+            height: 1,
+            color: AppColors.greyColor2,
+          ),
+          verticalSpaceMedium,
+        ],
+      ],
     );
   }
 }

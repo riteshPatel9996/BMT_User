@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -488,15 +489,24 @@ class BmtClubPage extends ConsumerWidget {
                                       verticalSpaceSmall,
                                       Text(
                                         'You’re a BMT Club Member',
-                                        style: appTextTheme.bodySmall
-                                            ?.copyWith(
-                                                color: AppColors.primary),
+                                        style: appTextTheme.bodySmall?.copyWith(
+                                            color: AppColors.primary),
                                       ),
                                       verticalSpaceSmall,
                                       SizedBox(
                                         width: double.infinity,
                                         child: ElevatedButton(
-                                            onPressed: () {},
+                                            onPressed: () {
+                                              context.router.push(
+                                                  TaskCategoriesRoute(
+                                                      categoryId: 0,
+                                                      categoryName:
+                                                          "Happy Hour deals",
+                                                      isComeFromDiscountedServices:
+                                                          false,
+                                                      isComeFromHappyHourServices:
+                                                          true));
+                                            },
                                             child: GradientText(
                                               text: "Explore happy hour deals",
                                               style: appTextTheme.bodyMedium!
@@ -789,7 +799,6 @@ class ClubCardBodyMobile extends StatelessWidget {
   }
 }
 
-
 class FrequentlyWidget extends StatefulWidget {
   const FrequentlyWidget({super.key});
 
@@ -990,7 +999,7 @@ class CardWidgetMobile extends StatelessWidget {
                       ])),
               child: Padding(
                 padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

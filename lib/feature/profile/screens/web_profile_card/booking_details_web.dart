@@ -256,8 +256,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
         // OTP Container - show based on booking status
         if (!_isBookingCancelled(bookingData.status))
           Container(
-            padding:
-            const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
             width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
@@ -304,17 +303,18 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
                       children: [
                         Text(
                           title,
-                      style: appTextTheme.labelMedium
-                          ?.copyWith(color:Colors.white),
+                          style: appTextTheme.labelMedium
+                              ?.copyWith(color: Colors.white),
                         ),
                         Text(
-                          otpValue.length == 6 && otpValue != "✓ Done" && otpValue != "Pending..." && otpValue != "Waiting..."
+                          otpValue.length == 6 &&
+                                  otpValue != "✓ Done" &&
+                                  otpValue != "Pending..." &&
+                                  otpValue != "Waiting..."
                               ? '${otpValue.substring(0, 3)} ${otpValue.substring(3)}'
                               : otpValue,
-                          style: appTextTheme.titleMedium
-                              ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white),
+                          style: appTextTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700, color: Colors.white),
                         ),
                       ],
                     );
@@ -335,20 +335,21 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
           ),
         verticalSpaceMedium,
         // Assigned Taskman Section
-        if (bookingData.taskman != null)
-          TaskmanDetailsCard(
-            taskman: bookingData.taskman!,
-            rating: null,
-            isTaskCompleted: false,
-            bookingId: bookingData.id ?? 0,
-          ),
+        TaskmanDetailsCard(
+          taskmen: bookingData.taskman ?? [],
+          isTaskCompleted: bookingData.status == "completed",
+          bookingId: bookingData.id ?? 0,
+        ),
         if (bookingData.taskman != null) verticalSpaceMedium,
         InkWell(
           onTap: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context)=>PaymentSummaryPage(
-              bookingId: widget.bookingId,
-            ),));
-
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => PaymentSummaryPage(
+                    bookingId: widget.bookingId,
+                  ),
+                ));
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -361,7 +362,8 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
               children: [
                 Text(
                   "View Payment Summary",
-                  style: appTextTheme.titleSmall?.copyWith(color: AppColors.primary),
+                  style: appTextTheme.titleSmall
+                      ?.copyWith(color: AppColors.primary),
                 ),
                 const Icon(
                   Icons.arrow_forward_ios,
@@ -452,7 +454,9 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
             ],
           ),
           verticalSpaceMediumLarge,
-          if (bookingData.services != null &&bookingData.services!.isNotEmpty) ...[...bookingData.services!.asMap().entries.map((entry) {
+          if (bookingData.services != null &&
+              bookingData.services!.isNotEmpty) ...[
+            ...bookingData.services!.asMap().entries.map((entry) {
               final index = entry.key;
               final service = entry.value;
               final isLast = index == bookingData.services!.length - 1;
@@ -709,17 +713,17 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Booked for", style: appTextTheme.titleMedium?.copyWith(fontSize: 32)),
+          Text("Booked for",
+              style: appTextTheme.titleMedium?.copyWith(fontSize: 32)),
           verticalSpaceMediumLarge,
           _buildInfoRow(
             icon: SvgPicture.asset(SvgPaths.person,
                 height: 24, width: 24, color: AppColors.thirdColor),
             title: "Contact details",
             content: Text(
-                "${widget.bookingDetails.name ?? 'N/A'}  |  ${widget.bookingDetails.phone ?? ''}",
-              style: appTextTheme.bodySmall?.copyWith(
-                  fontSize: 16,
-                  color: Color(0xff6A6A6A)),
+              "${widget.bookingDetails.name ?? 'N/A'}  |  ${widget.bookingDetails.phone ?? ''}",
+              style: appTextTheme.bodySmall
+                  ?.copyWith(fontSize: 16, color: Color(0xff6A6A6A)),
             ),
           ),
           verticalSpaceRegular,
@@ -730,9 +734,10 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                 height: 24, width: 24, color: AppColors.thirdColor),
             title: "Address",
             content: Text(
-                "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",style: appTextTheme.bodySmall?.copyWith(
-                fontSize: 16,
-                color: Color(0xff6A6A6A)),),
+              "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
+              style: appTextTheme.bodySmall
+                  ?.copyWith(fontSize: 16, color: Color(0xff6A6A6A)),
+            ),
           ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -742,14 +747,15 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                   icon: SvgPicture.asset(SvgPaths.calenderClock,
                       height: 24, width: 24, color: AppColors.thirdColor),
                   title: "Task scheduled for",
-                  content: Text(AppUtils.formatScheduleDateTime(
-                      widget.bookingDetails.scheduleSlot != null
-                          ? DateTime.parse(widget.bookingDetails.scheduleSlot!)
-                              .toLocal()
-                          : DateTime.now()),
-                    style: appTextTheme.bodySmall?.copyWith(
-                        fontSize: 16,
-                        color: Color(0xff6A6A6A)),
+                  content: Text(
+                    AppUtils.formatScheduleDateTime(widget
+                                .bookingDetails.scheduleSlot !=
+                            null
+                        ? DateTime.parse(widget.bookingDetails.scheduleSlot!)
+                            .toLocal()
+                        : DateTime.now()),
+                    style: appTextTheme.bodySmall
+                        ?.copyWith(fontSize: 16, color: Color(0xff6A6A6A)),
                   ),
                   editOntap: ((!_isBookingCancelled(
                               widget.bookingDetails.status) &&
@@ -769,10 +775,10 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                       height: 24, width: 24, color: AppColors.thirdColor),
                   title: "Address",
                   content: Text(
-                      "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
-                    style: appTextTheme.bodySmall?.copyWith(
-                        fontSize: 16,
-                        color: Color(0xff6A6A6A)),),
+                    "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
+                    style: appTextTheme.bodySmall
+                        ?.copyWith(fontSize: 16, color: Color(0xff6A6A6A)),
+                  ),
                 ),
           verticalSpaceRegular,
           const CommonDivider(),
@@ -787,9 +793,11 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
               title: "Note for the task man",
               content: widget.bookingDetails.note != null &&
                       widget.bookingDetails.note!.isNotEmpty
-                  ? Text(widget.bookingDetails.note!,style: appTextTheme.bodySmall?.copyWith(
-                  fontSize: 16,
-                  color: Color(0xff6A6A6A)),)
+                  ? Text(
+                      widget.bookingDetails.note!,
+                      style: appTextTheme.bodySmall
+                          ?.copyWith(fontSize: 16, color: Color(0xff6A6A6A)),
+                    )
                   : const SizedBox.shrink(),
               editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
                       !_isBookingCompleted(widget.bookingDetails.status)) &&
@@ -880,26 +888,27 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                         Text(
                           content as String,
                           style: appTextTheme.bodySmall?.copyWith(
-                              fontSize: 16,
-                              color: Color(0xff6A6A6A)),
+                              fontSize: 16, color: Color(0xff6A6A6A)),
                         ),
                       ],
                     )
                   : Column(
-                    children: [
-                      verticalSpaceTiny,
-                      content,
-                    ],
-                  ),
+                      children: [
+                        verticalSpaceTiny,
+                        content,
+                      ],
+                    ),
               if (editOntap == true) ...[
-                  verticalSpaceSmall,
+                verticalSpaceSmall,
                 InkWell(
                   onTap: onTap,
                   child: Row(
                     children: [
                       Text(
                         addNote
-                            ? (content is String && (content as String) == "N/A" ? "Add note" : "Edit note")
+                            ? (content is String && (content as String) == "N/A"
+                                ? "Add note"
+                                : "Edit note")
                             : "Reschedule task",
                         style: appTextTheme.titleSmall?.copyWith(
                           color: AppColors.primary,
@@ -1017,7 +1026,8 @@ class BmtAssuranceSection extends StatelessWidget {
         // PaymentSectionWidget()
         PaymentSectionWidget(
           isWeb: true,
-          isComeFromBookingDetailConfirmation:isComeFromBookingDetailConfirmation,
+          isComeFromBookingDetailConfirmation:
+              isComeFromBookingDetailConfirmation,
           bookingDetailsData: bookingDetails,
           packageData: userPackage,
           isPackage: userPackage != null,
@@ -1043,9 +1053,9 @@ class BmtAssuranceSection extends StatelessWidget {
           onTap: () {
             showDialog(
               context: context,
-              builder: (context) =>  ServicePolicyModelSheet(
-                width:  MediaQuery.of(context).size.width * 0.7,
-                height: MediaQuery.of(context).size.height*0.55,
+              builder: (context) => ServicePolicyModelSheet(
+                width: MediaQuery.of(context).size.width * 0.7,
+                height: MediaQuery.of(context).size.height * 0.55,
                 title: "Our cancellation policy",
               ),
             );
@@ -1060,8 +1070,8 @@ class BmtAssuranceSection extends StatelessWidget {
         const SizedBox(
           height: 24,
         ),
-        if (isComeFromBookingDetailConfirmation == false && 
-            bookingDetails != null && 
+        if (isComeFromBookingDetailConfirmation == false &&
+            bookingDetails != null &&
             bookingDetails!.status?.toLowerCase() != 'cancelled')
           OutlinedButton(
             style: OutlinedButton.styleFrom(

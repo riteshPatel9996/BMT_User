@@ -56,7 +56,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   Future<void> _refreshData() async {
     // Refresh both user data and enterprise verification status
     ref.invalidate(fetchCurrentUserProvider);
-    await ref.read(enterpriseVerificationProvider.notifier).fetchEnterpriseStatus();
+    await ref
+        .read(enterpriseVerificationProvider.notifier)
+        .fetchEnterpriseStatus();
   }
 
   @override
@@ -86,191 +88,213 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                        Row(
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.pop(context);
-                              },
-                              child:  const Icon(
-                                Icons.arrow_back_ios,
-                                size: 16,
-                                color: AppColors.secondary,
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.pop(context);
+                                },
+                                child: const Icon(
+                                  Icons.arrow_back_ios,
+                                  size: 16,
+                                  color: AppColors.secondary,
+                                ),
                               ),
-                            ),
-                            Text(
-                              "Your information",
-                              style: appTextTheme.titleSmall,
-                            )
-                          ],
-                        ),
-                        verticalSpaceRegular,
-                        const WalletCardSectionWidget(showRow: false,),
-                        verticalSpaceMedium,
-                        Stack(
-                          children: [
-                            Container(
-                              width: 100,
-                              height: 100,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xffF2F2F2),
-                                image: _selectedImage != null
-                                    ? DecorationImage(
-                                        image: FileImage(_selectedImage!),
-                                        fit: BoxFit.cover,
+                              Text(
+                                "Your information",
+                                style: appTextTheme.titleSmall,
+                              )
+                            ],
+                          ),
+                          verticalSpaceRegular,
+                          const WalletCardSectionWidget(
+                            showRow: false,
+                          ),
+                          verticalSpaceMedium,
+                          Stack(
+                            children: [
+                              Container(
+                                width: 100,
+                                height: 100,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: const Color(0xffF2F2F2),
+                                  image: _selectedImage != null
+                                      ? DecorationImage(
+                                          image: FileImage(_selectedImage!),
+                                          fit: BoxFit.cover,
+                                        )
+                                      : user.profileImage != null
+                                          ? DecorationImage(
+                                              image: NetworkImage(
+                                                  user.profileImage!),
+                                              fit: BoxFit.cover,
+                                            )
+                                          : null,
+                                ),
+                                child: _selectedImage == null &&
+                                        user.profileImage == null
+                                    ? const Icon(
+                                        Icons.broken_image_outlined,
+                                        size: 40,
+                                        color: Color(0xffCACACA),
                                       )
-                                    : user.profileImage != null
-                                        ? DecorationImage(
-                                            image: NetworkImage(
-                                                user.profileImage!),
-                                            fit: BoxFit.cover,
-                                          )
-                                        : null,
+                                    : null,
                               ),
-                              child: _selectedImage == null &&
-                                      user.profileImage == null
-                                  ? const Icon(
-                                      Icons.broken_image_outlined,
-                                      size: 40,
+                              Positioned(
+                                bottom: 2,
+                                right: 0,
+                                child: InkWell(
+                                  onTap: _pickImage,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: const BoxDecoration(
                                       color: Color(0xffCACACA),
-                                    )
-                                  : null,
-                            ),
-                            Positioned(
-                              bottom: 2,
-                              right: 0,
-                              child: InkWell(
-                                onTap: _pickImage,
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xffCACACA),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.edit_outlined,
-                                    color: Colors.white,
-                                    size: 20,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.edit_outlined,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
                                   ),
                                 ),
                               ),
+                            ],
+                          ),
+                          verticalSpaceMedium,
+                          LabeledWidget(
+                            label: "Username",
+                            child: TextField(
+                              controller: _usernameController
+                                ..text = user.userName ?? '',
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
+                              ),
                             ),
-                          ],
-                        ),
-                        verticalSpaceMedium,
-                        LabeledWidget(
-                          label: "Username",
-                          child: TextField(
-                            controller: _usernameController
-                              ..text = user.userName ?? '',
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(color: Color(0xffCACACA)),
-
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(color: Color(0xffCACACA)),
-                              ),),
                           ),
-                        ),
-                        verticalSpaceRegular,
-                        LabeledWidget(
-                          label: "Your name",
-                          child:
-                          TextField(
-                            controller: _nameController..text = user.name ?? '',
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                          verticalSpaceRegular,
+                          LabeledWidget(
+                            label: "Your name",
+                            child: TextField(
+                              controller: _nameController
+                                ..text = user.name ?? '',
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 12),
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(color: Color(0xffCACACA)),
-
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(color: Color(0xffCACACA)),
-                              ),
-                              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              // decoration: const InputDecoration(
+                              //   border: OutlineInputBorder(
+                              //     borderRadius:
+                              //         BorderRadius.all(Radius.circular(8)),
+                              //   ),
+                              //   contentPadding: EdgeInsets.symmetric(
+                              //       horizontal: 16, vertical: 12),
+                              // ),
                             ),
-                            // decoration: const InputDecoration(
-                            //   border: OutlineInputBorder(
-                            //     borderRadius:
-                            //         BorderRadius.all(Radius.circular(8)),
-                            //   ),
-                            //   contentPadding: EdgeInsets.symmetric(
-                            //       horizontal: 16, vertical: 12),
-                            // ),
                           ),
-                        ),
-                        verticalSpaceRegular,
-                        LabeledWidget(
-                          label: "Phone number",
-                          child: TextField(
-                            controller: _phoneController
-                              ..text = user.phoneNumber ?? '',
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                          verticalSpaceRegular,
+                          LabeledWidget(
+                            label: "Phone number",
+                            child: TextField(
+                              controller: _phoneController
+                                ..text = user.phoneNumber ?? '',
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(color: Color(0xffCACACA)),
-
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(color: Color(0xffCACACA)),
-                              ),),
+                            ),
                           ),
-                        ),
-                        verticalSpaceRegular,
-                        LabeledWidget(
-                          label: "Email address",
-                          child: TextField(
-                            controller: _emailController
-                              ..text = user.email ?? '',
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                          verticalSpaceRegular,
+                          LabeledWidget(
+                            label: "Email address",
+                            child: TextField(
+                              controller: _emailController
+                                ..text = user.email ?? '',
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                  borderSide:
+                                      BorderSide(color: Color(0xffCACACA)),
+                                ),
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(color: Color(0xffCACACA)),
-
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(color: Color(0xffCACACA)),
-                              ),),
+                            ),
                           ),
-                        ),
-                        verticalSpaceRegular,
-                        BusinessDetailsSection(
-                          key: _businessDetailsKey,
-                          businessNameController: _businessNameController,
-                          businessPhoneController: _businessPhoneController,
-                          gstNumberController: _gstNumberController,
-                          msmeNumberController: _msmeNumberController,
-                          onAddressChanged: (billingAddress, shippingAddress) {
-                            // Handle address changes if needed
-                            print("Billing Address: ${billingAddress.toMap()}");
-                            if (shippingAddress != null) {
-                              print("Shipping Address: ${shippingAddress.toMap()}");
-                            }
-                          },
-                        ),
-                      ],
+                          verticalSpaceRegular,
+                          // BusinessDetailsSection(
+                          //   key: _businessDetailsKey,
+                          //   businessNameController: _businessNameController,
+                          //   businessPhoneController: _businessPhoneController,
+                          //   gstNumberController: _gstNumberController,
+                          //   msmeNumberController: _msmeNumberController,
+                          //   onAddressChanged: (billingAddress, shippingAddress) {
+                          //     // Handle address changes if needed
+                          //     print("Billing Address: ${billingAddress.toMap()}");
+                          //     if (shippingAddress != null) {
+                          //       print("Shipping Address: ${shippingAddress.toMap()}");
+                          //     }
+                          //   },
+                          // ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 ),
               ),
               AppUtils.ContainerActionButton(
@@ -321,22 +345,28 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
 
     // Check if there are any changes
     final hasImageChange = _selectedImage != null;
-    final hasUserNameChange = _usernameController.text != (userDetails.userName ?? '');
+    final hasUserNameChange =
+        _usernameController.text != (userDetails.userName ?? '');
     final hasNameChange = _nameController.text != (userDetails.name ?? '');
-    final hasPhoneChange = _phoneController.text != (userDetails.phoneNumber ?? '');
+    final hasPhoneChange =
+        _phoneController.text != (userDetails.phoneNumber ?? '');
     final hasEmailChange = _emailController.text != (userDetails.email ?? '');
-    
-    final hasUserChanges = hasImageChange || hasUserNameChange || hasNameChange || hasPhoneChange || hasEmailChange;
-    
+
+    final hasUserChanges = hasImageChange ||
+        hasUserNameChange ||
+        hasNameChange ||
+        hasPhoneChange ||
+        hasEmailChange;
+
     // Check if business details are expanded and have changes
     final businessDetailsState = _businessDetailsKey.currentState as dynamic;
-    final hasBusinessChanges = businessDetailsState != null && 
+    final hasBusinessChanges = businessDetailsState != null &&
         businessDetailsState.isBusinessDetailsExpanded &&
         (_businessNameController.text != '8Masons' ||
-         _businessPhoneController.text != '+91 9333938493' ||
-         _gstNumberController.text != '07ABCDE1234F1Z5' ||
-         _msmeNumberController.text != 'UAN1234567890');
-    
+            _businessPhoneController.text != '+91 9333938493' ||
+            _gstNumberController.text != '07ABCDE1234F1Z5' ||
+            _msmeNumberController.text != 'UAN1234567890');
+
     // If no changes at all, show message and return
     if (!hasUserChanges && !hasBusinessChanges) {
       if (mounted) {
@@ -372,8 +402,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     // Step 2: Update user information only if there are user changes
     if (hasUserChanges) {
       final updatedUser = userDetails.copyWith(
-        userName:
-            _usernameController.text.isNotEmpty ? _usernameController.text : null,
+        userName: _usernameController.text.isNotEmpty
+            ? _usernameController.text
+            : null,
         name: _nameController.text.isNotEmpty ? _nameController.text : null,
         phoneNumber:
             _phoneController.text.isNotEmpty ? _phoneController.text : null,
@@ -381,14 +412,16 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         profileImage: newImageUrl ?? userDetails.profileImage,
       );
 
-      final userUpdateResult = await ref.read(userRepositoryProvider).editUser(updatedUser);
-      
+      final userUpdateResult =
+          await ref.read(userRepositoryProvider).editUser(updatedUser);
+
       // Step 3: Handle user update result
       userUpdateResult.fold(
         (failure) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(failure.message ?? 'Failed to update profile')),
+              SnackBar(
+                  content: Text(failure.message ?? 'Failed to update profile')),
             );
           }
           return;
@@ -404,26 +437,34 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     }
   }
 
-  Future<void> _handleEnterpriseVerification(bool hasUserChanges, bool hasBusinessChanges) async {
+  Future<void> _handleEnterpriseVerification(
+      bool hasUserChanges, bool hasBusinessChanges) async {
     // Check if business details section is expanded and has data
     final businessDetailsState = _businessDetailsKey.currentState as dynamic;
-    if (businessDetailsState != null && businessDetailsState.isBusinessDetailsExpanded && hasBusinessChanges) {
+    if (businessDetailsState != null &&
+        businessDetailsState.isBusinessDetailsExpanded &&
+        hasBusinessChanges) {
       // Submit enterprise verification
-      final verificationSubmitted = await businessDetailsState.submitEnterpriseVerification();
-      
+      final verificationSubmitted =
+          await businessDetailsState.submitEnterpriseVerification();
+
       if (verificationSubmitted) {
         // Wait for the provider to update with the correct message
         await Future.delayed(const Duration(milliseconds: 100));
         final verificationState = ref.read(enterpriseVerificationProvider);
-        
+
         if (mounted) {
           if (hasUserChanges) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Profile updated and verification submitted successfully')),
+              const SnackBar(
+                  content: Text(
+                      'Profile updated and verification submitted successfully')),
             );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(verificationState.message ?? 'Verification submitted successfully')),
+              SnackBar(
+                  content: Text(verificationState.message ??
+                      'Verification submitted successfully')),
             );
           }
           Navigator.pop(context);
@@ -446,7 +487,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         Navigator.pop(context);
       }
     }
-    
+
     setState(() {
       _selectedImage = null;
     });

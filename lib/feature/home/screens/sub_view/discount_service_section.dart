@@ -11,7 +11,8 @@ import '../../providers/discounted_services_provider.dart';
 import '../../widgets/task_card.dart';
 
 class DiscountServicesSection extends ConsumerWidget {
-  const DiscountServicesSection({super.key});
+  DiscountServicesSection({super.key, this.color});
+  Color? color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,7 +50,9 @@ class DiscountServicesSection extends ConsumerWidget {
                   ),
                   GestureDetector(
                     onTap: () {
-                      ref.read(selectedDiscountedCategoryProvider.notifier).state = null;
+                      ref
+                          .read(selectedDiscountedCategoryProvider.notifier)
+                          .state = null;
                       context.router.push(TaskCategoriesRoute(
                           categoryId: 0,
                           categoryName: "Today's Discounted tasks",
@@ -82,6 +85,7 @@ class DiscountServicesSection extends ConsumerWidget {
                       return Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: TaskCard(
+                            color: color ?? const Color(0xffF2F2F2),
                             isMobile: true,
                             isDiscounted: true,
                             service: services?[index],

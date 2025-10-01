@@ -89,8 +89,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             ),
                             verticalSpaceMediumLarge,
                             Padding(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: isMobile ? 8.0 : 121),
+                              padding: EdgeInsets.symmetric(horizontal: isMobile ? 8.0 : 121),
                               child: const DiscountServicesWidget(),
                             ),
                             const SizedBox(
@@ -99,8 +98,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             homeDataAsync.when(
                               data: (homeData) {
                                 if (homeData == null) {
-                                  return const Center(
-                                      child: Text('Failed to load home data'));
+                                  return const Center(child: Text('Failed to load home data'));
                                 }
                                 return isDesktop
                                     ? HomeContentWeb(homeData: homeData)

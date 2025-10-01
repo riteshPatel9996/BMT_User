@@ -7,6 +7,8 @@ import 'package:bookmytask/feature/cart/repository/cart_repository.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/discounted_category_filter_widget.dart';
 import 'package:bookmytask/feature/task/widgets/discounted_services_list.dart';
+import 'package:bookmytask/feature/task/widgets/happy_hour_category_filter_widget.dart';
+import 'package:bookmytask/feature/task/widgets/happy_hour_services.dart';
 import 'package:bookmytask/feature/task/widgets/services_packages_list.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
 import 'package:bookmytask/feature/task/widgets/task_lisitng.dart';
@@ -30,11 +32,13 @@ class TaskCategoriesPage extends ConsumerStatefulWidget {
       required this.categoryId,
        this.categoryImage,
       this.isComeFromDiscountedServices = false,
+      this.isComeFromHappyHourServices = false,
       super.key});
   final int categoryId;
   final String categoryName;
   final String? categoryImage;
   final bool isComeFromDiscountedServices;
+  final bool isComeFromHappyHourServices;
 
   @override
   ConsumerState<TaskCategoriesPage> createState() => _TaskCategoriesPageState();
@@ -56,7 +60,8 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
           categoryName: widget.categoryName,
           categoryId: widget.categoryId,
           categoryImage: widget.categoryImage,
-          isComeFromDiscountedServices: widget.isComeFromDiscountedServices),
+          isComeFromDiscountedServices: widget.isComeFromDiscountedServices,
+          isComeFromHappyHourServices: widget.isComeFromHappyHourServices),
     );
   }
 }
@@ -66,9 +71,10 @@ class ServicesListWidget extends ConsumerWidget {
     super.key,
     required this.tagIdToPass,
     required this.categoryName,
-     this.categoryImage,
+    this.categoryImage,
     required this.categoryId,
     required this.isComeFromDiscountedServices,
+    required this.isComeFromHappyHourServices,
   });
 
   final int? tagIdToPass;
@@ -76,6 +82,7 @@ class ServicesListWidget extends ConsumerWidget {
   final String? categoryImage;
   final int categoryId;
   final bool isComeFromDiscountedServices;
+  final bool isComeFromHappyHourServices;
   @override
   Widget build(BuildContext context,WidgetRef ref) {
     return SafeArea(
@@ -84,11 +91,14 @@ class ServicesListWidget extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TaskCategoryAppBar(categoryName, isComeFromDiscountedServices),
+              TaskCategoryAppBar(categoryName, isComeFromDiscountedServices,
+                  isComeFromHappyHourServices: isComeFromHappyHourServices),
               // Category Filter Bar
               isComeFromDiscountedServices
                   ? const DiscountedTaskCategoryFilterWidget()
-                  : const TaskCategoryFilterWidget(),
+                  : isComeFromHappyHourServices
+                      ? const HappyHourCategoryFilterWidget()
+                      : const TaskCategoryFilterWidget(),
               Expanded(
                 child: ScrollConfiguration(
                   behavior: ScrollConfiguration.of(context)
@@ -112,10 +122,15 @@ class ServicesListWidget extends ConsumerWidget {
                         verticalSpaceRegular,
                         isComeFromDiscountedServices
                             ? DiscountedServicesList(categoryId: categoryId)
-                            : ServicesList(categoryId: categoryId, tagId: tagIdToPass),
+                            : isComeFromHappyHourServices
+                                ? HappyHourServicesList(categoryId: categoryId)
+                                : ServicesList(
+                                    categoryId: categoryId, tagId: tagIdToPass),
                         AnotherServicesListings(
                             width: MediaQuery.of(context).size.width),
-                        const DemandTaskWidget(),
+                        DemandTaskWidget(
+                          services: const [],
+                        ),
                       ],
                     ),
                   ),
@@ -214,10 +229,7 @@ class _BookMyTaskBenfietsCard extends StatelessWidget {
 }
 
 class TaskCategoryBanner extends StatelessWidget {
-  const TaskCategoryBanner({
-    super.key,
-    this.categoryImage
-  });
+  const TaskCategoryBanner({super.key, this.categoryImage});
   final String? categoryImage;
 
   @override
@@ -230,7 +242,8 @@ class TaskCategoryBanner extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: CachedNetworkImage(
-        imageUrl: categoryImage ?? 'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
+        imageUrl: categoryImage ??
+            'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
         fit: BoxFit.cover,
         placeholder: (context, url) => Container(
           color: Colors.grey[300],
@@ -249,10 +262,11 @@ class TaskCategoryBanner extends StatelessWidget {
 
 class TaskCategoryAppBar extends ConsumerWidget {
   TaskCategoryAppBar(this.categoryName, this.isComeFromDiscountedServices,
-      {this.comeFromCart = false});
+      {this.comeFromCart = false, this.isComeFromHappyHourServices = false});
   final String categoryName;
-  bool comeFromCart;
+  final bool comeFromCart;
   final bool isComeFromDiscountedServices;
+  final bool isComeFromHappyHourServices;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
@@ -279,11 +293,13 @@ class TaskCategoryAppBar extends ConsumerWidget {
               horizontalSpaceSmall,
               isComeFromDiscountedServices
                   ? Text(categoryName, style: appTextTheme.titleSmall)
-                  : Text(
-                      comeFromCart
-                          ? "Your task list"
-                          : '$categoryName in Mumbai',
-                      style: appTextTheme.titleSmall),
+                  : isComeFromHappyHourServices
+                      ? Text(categoryName, style: appTextTheme.titleSmall)
+                      : Text(
+                          comeFromCart
+                              ? "Your task list"
+                              : '$categoryName in Mumbai',
+                          style: appTextTheme.titleSmall),
             ],
           ),
           const Spacer(),

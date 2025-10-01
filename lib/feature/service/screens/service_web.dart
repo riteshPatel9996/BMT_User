@@ -15,7 +15,8 @@ class ServiceWebPage extends StatelessWidget {
       {super.key,
       @PathParam('categoryName') required this.categoryName,
       @PathParam('categoryId') required this.categoryId,
-      @PathParam('isComeFromDiscountedServices') required this.isComeFromDiscountedServices});
+      @PathParam('isComeFromDiscountedServices')
+      required this.isComeFromDiscountedServices});
 
   final int categoryId;
   final String categoryName;
@@ -40,7 +41,12 @@ class ServiceWebPage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            ServiceBodyWeb(categoryName: categoryName,categoryId: categoryId, isComeFromDiscountedServices: isComeFromDiscountedServices,),
+                            ServiceBodyWeb(
+                              categoryName: categoryName,
+                              categoryId: categoryId,
+                              isComeFromDiscountedServices:
+                                  isComeFromDiscountedServices,
+                            ),
                             const WebFooterSection()
                           ],
                         ),
@@ -58,6 +64,7 @@ class ServiceWebPage extends StatelessWidget {
               categoryId: categoryId,
               tagIdToPass: null,
               isComeFromDiscountedServices: false,
+              isComeFromHappyHourServices: false,
             ));
   }
 }

@@ -162,18 +162,12 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                     const JoinRegisterButtons(),
                     verticalSpaceMedium,
                     const BmTaskAssuranceCard(),
+                     verticalSpaceMedium,
+                     TaskNotesCard(serviceId: widget.service.id ?? 0,),
                     verticalSpaceMedium,
-                    TaskNotesCard(
-                      serviceId: widget.service.id ?? 0,
-                    ),
+                     ServiceProcedureCard(serviceId:widget.service.id ?? 0,),
                     verticalSpaceMedium,
-                    ServiceProcedureCard(
-                      serviceId: widget.service.id ?? 0,
-                    ),
-                    verticalSpaceMedium,
-                    TaskFaqWidget(
-                      serviceId: widget.service.id ?? 0,
-                    ),
+                     TaskFaqWidget(serviceId: widget.service.id ?? 0,),
                     verticalSpaceMedium,
                     Text(
                       "Best selling service",
@@ -624,6 +618,7 @@ class TaskNotesCard extends ConsumerWidget {
     );
   }
 }
+
 
 class ServiceProcedureCard extends ConsumerWidget {
   ServiceProcedureCard({required this.serviceId, super.key});

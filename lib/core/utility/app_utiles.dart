@@ -9,9 +9,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'design_utility.dart';
 
 class AppUtils {
-
   static String formatStatus(String status) {
-    if (status == "pending_payment" || status == "payment_completed" ||  status ==  "pay_later") {
+    if (status == "pending_payment" ||
+        status == "payment_completed" ||
+        status == "pay_later") {
       return "Booked";
     }
     if (status.isEmpty) return "Booked";
@@ -93,16 +94,17 @@ class AppUtils {
   /// Example: "2025-08-19T18:30:00.000+05:30"
   static String? formatScheduleSlot(DateTime? dateTime) {
     if (dateTime == null) return null;
-    
+
     // Get the timezone offset in hours and minutes
     final offset = dateTime.timeZoneOffset;
     final offsetHours = offset.inHours.abs();
     final offsetMinutes = (offset.inMinutes.abs() % 60);
-    
+
     // Format the offset string
     final offsetSign = offset.isNegative ? '-' : '+';
-    final offsetString = '${offsetSign}${offsetHours.toString().padLeft(2, '0')}:${offsetMinutes.toString().padLeft(2, '0')}';
-    
+    final offsetString =
+        '${offsetSign}${offsetHours.toString().padLeft(2, '0')}:${offsetMinutes.toString().padLeft(2, '0')}';
+
     // Format the date and time
     final year = dateTime.year.toString().padLeft(4, '0');
     final month = dateTime.month.toString().padLeft(2, '0');
@@ -111,19 +113,20 @@ class AppUtils {
     final minute = dateTime.minute.toString().padLeft(2, '0');
     final second = dateTime.second.toString().padLeft(2, '0');
     final millisecond = dateTime.millisecond.toString().padLeft(3, '0');
-    
+
     return '$year-$month-${day}T$hour:$minute:$second.$millisecond$offsetString';
   }
 
   /// Creates a referral link using AppsFlyer OneLink
   static String createReferralLink(String referralCode) {
     try {
-      final String referralLink = AppsFlyerService.createReferralLink(referralCode);
+      final String referralLink =
+          AppsFlyerService.createReferralLink(referralCode);
       debugPrint('Created referral link: $referralLink');
-      
+
       // Track the referral share event
       AppsFlyerService.trackReferralShare(referralCode);
-      
+
       return referralLink;
     } catch (e) {
       debugPrint('Error creating referral link: $e');
@@ -133,12 +136,16 @@ class AppUtils {
   }
 
   /// Sends SMS with referral link using AppsFlyer OneLink
-  static Future<void> sendSmsLink(String phoneNumber, String referralCode) async {
+  static Future<void> sendSmsLink(
+      String phoneNumber, String referralCode) async {
     try {
       final String referralLink = createReferralLink(referralCode);
-      final String messageBody = "Hey! Download BookMyTask app using this link: $referralLink";
-      final String cleanPhoneNumber = phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
-      final Uri smsUri = Uri.parse('sms:$cleanPhoneNumber?body=${Uri.encodeComponent(messageBody)}');
+      final String messageBody =
+          "Hey! Download BookMyTask app using this link: $referralLink";
+      final String cleanPhoneNumber =
+          phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
+      final Uri smsUri = Uri.parse(
+          'sms:$cleanPhoneNumber?body=${Uri.encodeComponent(messageBody)}');
 
       debugPrint('Launching SMS with URI: ${smsUri.toString()}');
 
@@ -165,6 +172,86 @@ class AppUtils {
     }
   }
 
+  /// Launches SMS app with a message to the specified phone number
+  static Future<void> launchSms(String phoneNumber, {String? message}) async {
+    try {
+      debugPrint('=== SMS Launch Debug ===');
+      debugPrint('Original phone number: $phoneNumber');
+
+      final String cleanPhoneNumber =
+          phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
+      debugPrint('Cleaned phone number: $cleanPhoneNumber');
+
+      final Uri smsUri = message != null
+          ? Uri.parse(
+              'sms:$cleanPhoneNumber?body=${Uri.encodeComponent(message)}')
+          : Uri.parse('sms:$cleanPhoneNumber');
+
+      debugPrint('SMS URI: ${smsUri.toString()}');
+      debugPrint('SMS URI scheme: ${smsUri.scheme}');
+      debugPrint('SMS URI path: ${smsUri.path}');
+      debugPrint('SMS URI query: ${smsUri.query}');
+
+      debugPrint('Checking if can launch URL...');
+      final canLaunch = await canLaunchUrl(smsUri);
+      debugPrint('Can launch URL: $canLaunch');
+
+      if (canLaunch) {
+        debugPrint('Launching SMS URL...');
+        await launchUrl(
+          smsUri,
+          mode: LaunchMode.externalApplication,
+        );
+        debugPrint('SMS URL launched successfully');
+      } else {
+        debugPrint('Cannot launch SMS URL');
+        throw 'Could not launch SMS - URL not supported';
+      }
+    } catch (e) {
+      debugPrint('Error launching SMS: $e');
+      debugPrint('Error type: ${e.runtimeType}');
+      rethrow;
+    }
+  }
+
+  /// Launches phone dialer with the specified phone number
+  static Future<void> launchPhoneCall(String phoneNumber) async {
+    try {
+      debugPrint('=== Phone Call Launch Debug ===');
+      debugPrint('Original phone number: $phoneNumber');
+
+      final String cleanPhoneNumber =
+          phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
+      debugPrint('Cleaned phone number: $cleanPhoneNumber');
+
+      final Uri phoneUri = Uri.parse('tel:$cleanPhoneNumber');
+
+      debugPrint('Phone URI: ${phoneUri.toString()}');
+      debugPrint('Phone URI scheme: ${phoneUri.scheme}');
+      debugPrint('Phone URI path: ${phoneUri.path}');
+
+      debugPrint('Checking if can launch URL...');
+      final canLaunch = await canLaunchUrl(phoneUri);
+      debugPrint('Can launch URL: $canLaunch');
+
+      if (canLaunch) {
+        debugPrint('Launching phone URL...');
+        await launchUrl(
+          phoneUri,
+          mode: LaunchMode.externalApplication,
+        );
+        debugPrint('Phone URL launched successfully');
+      } else {
+        debugPrint('Cannot launch phone URL');
+        throw 'Could not launch phone dialer - URL not supported';
+      }
+    } catch (e) {
+      debugPrint('Error launching phone call: $e');
+      debugPrint('Error type: ${e.runtimeType}');
+      rethrow;
+    }
+  }
+
   String formatDate(DateTime dateTime) {
     return DateFormat('d MMMM').format(dateTime); // Example: 23 June
   }
@@ -180,7 +267,8 @@ class AppUtils {
         padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: const BorderRadius.only(topLeft: Radius.circular(30), topRight: Radius.circular(30)),
+          borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(30), topRight: Radius.circular(30)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.2),
@@ -190,22 +278,24 @@ class AppUtils {
           ],
         ),
         child: ElevatedButton(
-            onPressed: isLoading ? null : () {
-              onPressed();
-            },
-            child: isLoading 
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2.0,
-                  ),
-                )
-              : Text(
-                  text,
-                  style: appTextTheme.bodyMedium,
-                )));
+            onPressed: isLoading
+                ? null
+                : () {
+                    onPressed();
+                  },
+            child: isLoading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2.0,
+                    ),
+                  )
+                : Text(
+                    text,
+                    style: appTextTheme.bodyMedium,
+                  )));
   }
 
   static void showCustomDialog({
@@ -267,7 +357,6 @@ class AppUtils {
     );
   }
 }
-
 
 extension SnackbarX on BuildContext {
   void _showCustomSnackbar({

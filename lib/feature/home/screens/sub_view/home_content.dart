@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/home/widgets/enterprise_solution_card.dart';
 import 'package:bookmytask/feature/home/widgets/interior_design_services.dart';
 import 'package:bookmytask/feature/home/widgets/service_category_bar.dart';
 import 'package:bookmytask/feature/home/widgets/today_disocunted_services.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/utility/design_utility.dart';
@@ -22,7 +23,6 @@ class HomeContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sections = homeData.sections ?? [];
-
     return Column(
       children: sections
           .where((section) => section.isActive == true)
@@ -67,7 +67,7 @@ class HomeContent extends StatelessWidget {
       case HomeSectionEnum.dynamicDiscountedServices:
         return Column(
           children: [
-            const DiscountServicesSection(),
+            DiscountServicesSection(),
             verticalSpace48,
           ],
         );
@@ -80,25 +80,23 @@ class HomeContent extends StatelessWidget {
             ),
             verticalSpace48,
             InfoChipsSection(section: section),
-             verticalSpaceLarge,
-                          InteriorDesignServices(width: MediaQuery.of(context).size.width),
-                          verticalSpaceMedium,
-                          const ServiceCategoryBar(),
-                          verticalSpaceMedium,
-                          Container(
-                            padding: const EdgeInsets.symmetric(vertical: 24),
-                            color: const Color(0xffF2F2F2),
-                            child: Column(
-                              children: [
-                                const EnterpriseSolutionCard(),
-                                verticalSpaceMedium,
-                                const TodayDiscountedServices(),
-                              ],
-                            ),
-                          ),
-                          verticalSpaceMedium,
-                          const DemandTaskWidget(),
-                          verticalSpaceMedium
+            verticalSpaceLarge,
+            // InteriorDesignServices(width: MediaQuery.of(context).size.width),
+            verticalSpaceMedium,
+            const ServiceCategoryBar(),
+            verticalSpaceMedium,
+            // Container(
+            //   padding: const EdgeInsets.symmetric(vertical: 24),
+            //   color: const Color(0xffF2F2F2),
+            //   child: Column(
+            //     children: [
+            //       // const EnterpriseSolutionCard(),
+            //       verticalSpaceMedium,
+            //       DiscountServicesSection(color: Colors.white),
+            //     ],
+            //   ),
+            // ),
+            // verticalSpaceMedium,
           ],
         );
 
@@ -109,6 +107,16 @@ class HomeContent extends StatelessWidget {
       // return AggregatedServicesSection(section: section);
 
       case HomeSectionEnum.curatedServiceList:
+        return Column(
+          children: [
+            DemandTaskWidget(
+                services: section.items
+                        ?.map((item) => item.data?.service ?? ServiceModel())
+                        .toList() ??
+                    []),
+            verticalSpaceMedium,
+          ],
+        );
       // return CuratedServicesSection(section: section);
 
       case HomeSectionEnum.enterpriseOnlyDynamicDiscountedServices:

@@ -21,7 +21,7 @@ class ServiceModel {
   num? avgDurationBookingDetails;
   bool? enabled;
   bool? isHappyHour;
-  num? happyHourDiscount;
+  Map<String, dynamic>? happyHourDiscount;
 
   ServiceModel({
     this.id,

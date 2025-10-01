@@ -22,11 +22,13 @@ class JoinRegisterButtons extends ConsumerWidget {
       data: (user) {
         // Check if user has membership
         final membershipName = user?.membership?.name;
-        
+
         // Check if user is club member or enterprise member
-        final isClubMember = membershipName == "Club Members" || membershipName == "CLUB_MEMBERS";
-        final isEnterpriseMember = membershipName == "Enterprise Solutions" || membershipName == "ENTERPRISE";
-        
+        final isClubMember = membershipName == "Club Members" ||
+            membershipName == "CLUB_MEMBERS";
+        final isEnterpriseMember = membershipName == "Enterprise Solutions" ||
+            membershipName == "ENTERPRISE";
+
         // Hide Join Now button if user is club member or enterprise member
         final shouldShowJoinNow = !isClubMember && !isEnterpriseMember;
 
@@ -37,8 +39,8 @@ class JoinRegisterButtons extends ConsumerWidget {
                 context.router.push(const BmtClubRoute());
               },
               child: Container(
-                padding:
-                    EdgeInsets.symmetric(vertical: 16, horizontal: isWeb ? 58 : 28),
+                padding: const EdgeInsets.symmetric(
+                    vertical: 16, horizontal: isWeb ? 58 : 28),
                 decoration: BoxDecoration(
                   gradient: Gradients.secondaryGradient,
                   borderRadius: BorderRadius.circular(8),
@@ -51,30 +53,30 @@ class JoinRegisterButtons extends ConsumerWidget {
             ),
             isWeb ? horizontalSpaceSmall : horizontalSpaceTiny,
           ],
-          InkWell(
-            onTap: () {
-              if (isWeb) {
-                // For web, navigate to profile page with Your Information tab (index 2)
-                context.router.push(ProfileRoute(initialTabIndex: 2));
-              } else {
-                // For mobile, navigate to edit profile page
-                context.router.push(const EditProfileRoute());
-              }
-            },
-            child: Container(
-              padding:
-                  EdgeInsets.symmetric(vertical: 16, horizontal: isWeb ? 45 : 15),
-              decoration: BoxDecoration(
-                color: AppColors.orangeColor,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text("Register Now",
-                  style: appTextTheme.titleSmall?.copyWith(
-                      fontSize: 14,
-                      color: Colors.white,
-                      fontWeight: isWeb ? FontWeight.w400 : FontWeight.w500)),
-            ),
-          )
+          // InkWell(
+          //   onTap: () {
+          //     if (isWeb) {
+          //       // For web, navigate to profile page with Your Information tab (index 2)
+          //       context.router.push(ProfileRoute(initialTabIndex: 2));
+          //     } else {
+          //       // For mobile, navigate to edit profile page
+          //       context.router.push(const EditProfileRoute());
+          //     }
+          //   },
+          //   child: Container(
+          //     padding:
+          //         EdgeInsets.symmetric(vertical: 16, horizontal: isWeb ? 45 : 15),
+          //     decoration: BoxDecoration(
+          //       color: AppColors.orangeColor,
+          //       borderRadius: BorderRadius.circular(8),
+          //     ),
+          //     child: Text("Register Now",
+          //         style: appTextTheme.titleSmall?.copyWith(
+          //             fontSize: 14,
+          //             color: Colors.white,
+          //             fontWeight: isWeb ? FontWeight.w400 : FontWeight.w500)),
+          //   ),
+          // )
         ]);
       },
       loading: () => _buildShimmerButtons(isWeb),

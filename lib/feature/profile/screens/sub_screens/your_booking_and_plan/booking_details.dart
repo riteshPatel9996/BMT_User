@@ -82,7 +82,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
   Widget build(BuildContext context) {
     // final bookingConfirmDetails = ref.watch(bookingConfirmedProvider(widget.bookingId ?? 0));
 
-    final bookingConfirmDetails =ref.watch(getServiceBookingDetailsProvider(widget.bookingId));
+    final bookingConfirmDetails =
+        ref.watch(getServiceBookingDetailsProvider(widget.bookingId));
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
     final pendingAddonActions =
@@ -111,7 +112,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                   return RefreshIndicator(
                     onRefresh: () async {
                       // Invalidate the provider to refresh data
-                      ref.invalidate(getServiceBookingDetailsProvider(widget.bookingId));
+                      ref.invalidate(
+                          getServiceBookingDetailsProvider(widget.bookingId));
                     },
                     color: AppColors.primary,
                     child: SingleChildScrollView(
@@ -168,10 +170,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                       const SizedBox.shrink(),
                                 ),
                                 verticalSpaceMedium,
-                                // Taskman Details Container
                                 TaskmanDetailsCard(
-                                  taskman: data.taskman ?? Taskman(),
-                                  rating: data.taskman?.rating,
+                                  taskmen: data.taskman ?? [],
                                   isTaskCompleted: data.status == "completed",
                                   bookingId: data.id ?? 0,
                                 ),
@@ -229,7 +229,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 16, vertical: 16),
                                     decoration: BoxDecoration(
-                                      color:const Color(0xffF2F2F2),
+                                      color: const Color(0xffF2F2F2),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Row(
@@ -239,7 +239,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                         Text(
                                           "View Payment Summary",
                                           style: appTextTheme.titleSmall
-                                              ?.copyWith(color: AppColors.primary),
+                                              ?.copyWith(
+                                                  color: AppColors.primary),
                                         ),
                                         const Icon(
                                           Icons.arrow_forward_ios,
@@ -284,7 +285,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     ),
                                     verticalSpaceMedium,
                                     if (_isBookingCompleted(data.status) ==
-                                        false && !_isBookingCancelled(data.status))
+                                            false &&
+                                        !_isBookingCancelled(data.status))
                                       OutlinedButton(
                                         onPressed: () {
                                           CancellationBottomSheet(
@@ -406,14 +408,16 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                   Text(
                                     title,
                                     style: appTextTheme.labelMedium
-                                        ?.copyWith(color:Colors.white),
+                                        ?.copyWith(color: Colors.white),
                                   ),
                                   Text(
-                                    otpValue.length == 6 && otpValue != "✓ Done" && otpValue != "Pending..." && otpValue != "Waiting..."
+                                    otpValue.length == 6 &&
+                                            otpValue != "✓ Done" &&
+                                            otpValue != "Pending..." &&
+                                            otpValue != "Waiting..."
                                         ? '${otpValue.substring(0, 3)} ${otpValue.substring(3)}'
                                         : otpValue,
-                                    style: appTextTheme.titleMedium
-                                        ?.copyWith(
+                                    style: appTextTheme.titleMedium?.copyWith(
                                         fontWeight: FontWeight.w700,
                                         color: Colors.white),
                                   ),
