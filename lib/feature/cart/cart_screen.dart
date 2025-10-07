@@ -93,8 +93,8 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
     }
 
     return cart.when(
-        data: (cart) {
-          return (cart.cart == null || (cart.cart!.serviceItems.isEmpty && cart.cart!.packageData == null))
+        data: (cartData) {
+          return (cartData.cart == null || (cartData.cart!.serviceItems.isEmpty && cartData.cart!.packageData == null))
               ? const EmptyCartScreen()
               : Scaffold(
             body: SafeArea(
@@ -120,110 +120,110 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                       behavior: ScrollConfiguration.of(context)
                           .copyWith(overscroll: false),
                       child: SingleChildScrollView(
-                        physics: const ClampingScrollPhysics(),
+                        physics: const AlwaysScrollableScrollPhysics(),
                         child: SymmetricPadding(
-                          vertical: 22,
-                          child: Column(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                            children: [
-                              header(context),
-                              verticalSpaceRegular,
-                              Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: const Color(0XFFF2F2F2),
-                                  borderRadius:
-                                  BorderRadius.circular(12),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Column(
-                                      children: [
-                                        TaskCartDetails(
-                                          serviceItems:
-                                          cart.cart?.serviceItems ?? [],
-                                          addonsDetails: cart.cart?.addonsDetails,
-                                          packageData: cart.cart?.packageData,
-                                        ),
-                                      ],
-                                    ),
-                                    // Add the note at the end of all services
-                                    Text(
-                                      "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-                                      style: appTextTheme
-                                          .headlineSmall
-                                          ?.copyWith(
-                                          color: AppColors
-                                              .secondary),
-                                    ),
-                                  ],
-                                ),
+                        vertical: 22,
+                        child: Column(
+                          crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                          children: [
+                            header(context),
+                            verticalSpaceRegular,
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: const Color(0XFFF2F2F2),
+                                borderRadius:
+                                BorderRadius.circular(12),
                               ),
-                              verticalSpaceMedium,
+                              child: Column(
+                                children: [
+                                  Column(
+                                    children: [
+                                      TaskCartDetails(
+                                        serviceItems:
+                                        cartData.cart?.serviceItems ?? [],
+                                        addonsDetails: cartData.cart?.addonsDetails,
+                                        packageData: cartData.cart?.packageData,
+                                      ),
+                                    ],
+                                  ),
+                                  // Add the note at the end of all services
+                                  Text(
+                                    "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+                                    style: appTextTheme
+                                        .headlineSmall
+                                        ?.copyWith(
+                                        color: AppColors
+                                            .secondary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            verticalSpaceMedium,
 
-                               // Only show ClubCardTask if user doesn't have membership
-                               if (userData?.membership == null) ...[
-                                 const ClubCardTask(),
-                                 verticalSpaceRegular,
-                               ],
-                               // Only show note widget for services, not packages
-                               if (cart.cart?.packageData == null) ...[
-                                 NoteTakeWidget(
-                                   hasNote: _note != null && _note!.isNotEmpty,
-                                   currentNote: _note,
-                                   onNoteUpdated: (newNote) async {
-                                     setState(() {
-                                       _note = newNote;
-                                     });
-                                     // Update cart with new note
-                                     await _updateCartNote(newNote, ref);
-                                   },
-                                 ),
-                                 verticalSpaceRegular,
-                               ],
+                             // Only show ClubCardTask if user doesn't have membership
+                             if (userData?.membership == null) ...[
+                               const ClubCardTask(),
+                               verticalSpaceRegular,
+                             ],
+                             // Only show note widget for services, not packages
+                             if (cartData.cart?.packageData == null) ...[
+                               NoteTakeWidget(
+                                 hasNote: _note != null && _note!.isNotEmpty,
+                                 currentNote: _note,
+                                 onNoteUpdated: (newNote) async {
+                                   setState(() {
+                                     _note = newNote;
+                                   });
+                                   // Update cart with new note
+                                   await _updateCartNote(newNote, ref);
+                                 },
+                               ),
+                               verticalSpaceRegular,
+                             ],
 
-                              Text(
-                                "Tasks often booked together",
-                                style: appTextTheme.bodyMedium
-                                    ?.copyWith(
-                                    fontSize: 20,
-                                    color: AppColors.primary),
-                              ),
-                              verticalSpaceRegular,
-                              const otherServicesList(),
-                              verticalSpaceRegular,
-                               const CouponWidgetCart(),
-                               // Only show booking confirmation section for services, not packages
-                               if (cart.cart?.packageData == null) ...[
-                                 const BookingConfirmationSection(),
-                               ],
-                              verticalSpaceMedium,
-                              const ServiceAgreementList(),
-                              verticalSpaceRegular,
+                            // Text(
+                            //   "Tasks often booked together",
+                            //   style: appTextTheme.bodyMedium
+                            //       ?.copyWith(
+                            //       fontSize: 20,
+                            //       color: AppColors.primary),
+                            // ),
+                            // verticalSpaceRegular,
+                            // const otherServicesList(),
+                            // verticalSpaceRegular,
+                            //  const CouponWidgetCart(),
+                             // Only show booking confirmation section for services, not packages
+                             if (cartData.cart?.packageData == null) ...[
+                               const BookingConfirmationSection(),
+                             ],
+                            verticalSpaceMedium,
+                            const ServiceAgreementList(),
+                            verticalSpaceRegular,
 
-                              const Divider(
-                                color: AppColors.secondary,
-                              ),
-                              verticalSpaceRegular,
-                              const CancellationPolicyWidget(),
-                              verticalSpaceRegular,
-                              BillingSection(
-                                breakDownPrice: cart.cart?.pricingSummary ?? BreakDownPrice(),
-                              ),
-                              verticalSpaceRegular,
-                            ],
-                          ),
+                            const Divider(
+                              color: AppColors.secondary,
+                            ),
+                            verticalSpaceRegular,
+                            const CancellationPolicyWidget(),
+                            verticalSpaceRegular,
+                            BillingSection(
+                              breakDownPrice: cartData.cart?.pricingSummary ?? BreakDownPrice(),
+                            ),
+                            verticalSpaceRegular,
+                          ],
                         ),
                       ),
                     ),
+                                        ),
                   ),
                    //payment button
                    BookTaskNewPaymentButton(
                      bookingData: bookingData,
                      isLoadingNotifier: isLoading,
-                     handleBookTask: () => _handleBookTask(context, ref, cart.cart),
-                     isPackageServiceBooking: cart.cart?.packageData != null,
+                     handleBookTask: () => _handleBookTask(context, ref, cartData.cart),
+                     isPackageServiceBooking: cartData.cart?.packageData != null,
                     payNow: _payNow,
                     useWallet: _useWallet,
                     onPayNowChanged: (value) {
@@ -410,9 +410,7 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
           print('❌ Failed to update cart from booking provider: ${failure.message}');
         },
             (success) {
-          // Refresh cart data
           ref.invalidate(fetchCartProvider);
-          // Update local note to stay in sync
           setState(() {
             _note = bookingData.notes;
           });
@@ -428,9 +426,6 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
 
     try {
       isLoading.value = true;
-
-      // Call the bookTaskFromCart function from TaskService
-      // The function handles all payment logic, navigation, and error handling internally
       await ref.read(taskServiceProvider).bookTaskFromCart(
         context: context,
         payNow: _payNow,

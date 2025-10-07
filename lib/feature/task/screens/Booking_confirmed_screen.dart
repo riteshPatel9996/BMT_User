@@ -20,6 +20,8 @@ import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_pr
 import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
 
+import '../../../core/widgets/loader.dart';
+
 class BookingConfirmedScreen extends ConsumerStatefulWidget {
   const BookingConfirmedScreen(
       {this.bookingId, this.isPackage = false, super.key});
@@ -202,7 +204,7 @@ class _BookingConfirmationContentState
                       },
                       error: (er, st) => Text(er.toString()),
                       loading: () =>
-                          const Center(child: CircularProgressIndicator()))
+                          const Center(child: Expanded(child: CommonScreenNavLoader())))
                   : bookingConfirmDetails.when(
                       data: (details) {
                         return bookingBody(
@@ -212,7 +214,7 @@ class _BookingConfirmationContentState
                       },
                       error: (er, st) => Text(er.toString()),
                       loading: () =>
-                          const Center(child: CircularProgressIndicator()))),
+                          const Center(child: Expanded(child: CommonScreenNavLoader())))),
         ),
       ),
     );
@@ -749,38 +751,38 @@ class TaskDetailsCard extends StatelessWidget {
                             ?.copyWith(color: AppColors.primary, fontSize: 18),
                       ),
                       verticalSpaceTiny,
-                      Row(
-                        children: [
-                          Text(
-                            packageDetails?.package?.categoryNames
-                                    ?.join(' / ') ??
-                                '',
-                            style: appTextTheme.headlineSmall?.copyWith(
-                              color: const Color(0xFF6A6A6A),
-                            ),
-                          ),
-                          Text(
-                            ' | ',
-                            style: appTextTheme.headlineSmall?.copyWith(
-                              color: const Color(0xFF6A6A6A),
-                            ),
-                          ),
-                          Text(
-                            packageDetails?.package?.averageServiceDuration !=
-                                    null
-                                ? '${packageDetails?.package?.averageServiceDuration} hours'
-                                : 'Multiple services',
-                            style: appTextTheme.headlineSmall?.copyWith(
-                              color: const Color(0xFF6A6A6A),
-                            ),
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     Text(
+                      //       packageDetails?.package?.categoryNames
+                      //               ?.join(' / ') ??
+                      //           '',
+                      //       style: appTextTheme.headlineSmall?.copyWith(
+                      //         color: const Color(0xFF6A6A6A),
+                      //       ),
+                      //     ),
+                      //     Text(
+                      //       ' | ',
+                      //       style: appTextTheme.headlineSmall?.copyWith(
+                      //         color: const Color(0xFF6A6A6A),
+                      //       ),
+                      //     ),
+                      //     // Text(
+                      //     //   packageDetails?.package?.averageServiceDuration !=
+                      //     //           null
+                      //     //       ? '${packageDetails?.package?.averageServiceDuration} hours'
+                      //     //       : 'Multiple services',
+                      //     //   style: appTextTheme.headlineSmall?.copyWith(
+                      //     //     color: const Color(0xFF6A6A6A),
+                      //     //   ),
+                      //     // ),
+                      //   ],
+                      // ),
                     ],
                   ),
                 ),
                 Text(
-                  "₹${packageDetails?.package?.startingPrice}",
+                  "₹${packageDetails?.pricingBreakdown?.toPay}",
                   style: appTextTheme.headlineSmall
                       ?.copyWith(color: AppColors.secondary, fontSize: 18),
                 ),

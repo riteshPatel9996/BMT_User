@@ -2,6 +2,7 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
@@ -16,7 +17,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/widgets/bmt_assurance_web_common.dart';
 import '../../widgets/join_register_button.dart';
-import '../../service/task_service.dart';
 
 class WebTaskDetailsPage extends ConsumerStatefulWidget {
   const WebTaskDetailsPage({
@@ -125,16 +125,21 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
                           : () async {
                               _isLoadingNotifier.value = true;
                               try {
-                                  await ref.read(taskServiceProvider).addTask(
-                                        widget.service,
-                                        widget.categoryId,
-                                        context,
-                                        ref,
+                                  await ref.read(cartNotifierProvider.notifier).addToCart(
+                                        service: widget.service,
+                                        context: context,
+                                        categoryId: widget.categoryId,
                                         packageId: widget.packageId,
                                         packageBookingId: widget.packageBookingId,
                                         isPackageServiceBooking: widget.isPackageServiceBooking,
                                         isFromTaskDetails: true,
                                       );
+                              } catch (e) {
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Failed to add service: $e')),
+                                  );
+                                }
                               } finally {
                                 _isLoadingNotifier.value = false;
                               }

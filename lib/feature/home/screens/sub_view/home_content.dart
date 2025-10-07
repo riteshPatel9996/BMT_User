@@ -2,10 +2,7 @@ import 'package:bookmytask/feature/home/screens/sub_view/testimonial_section_dat
 import 'package:bookmytask/feature/home/screens/sub_view/video_banner.dart';
 import 'package:bookmytask/feature/home/widgets/animated_text_carousel.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
-import 'package:bookmytask/feature/home/widgets/enterprise_solution_card.dart';
-import 'package:bookmytask/feature/home/widgets/interior_design_services.dart';
 import 'package:bookmytask/feature/home/widgets/service_category_bar.dart';
-import 'package:bookmytask/feature/home/widgets/today_disocunted_services.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -23,9 +20,21 @@ class HomeContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sections = homeData.sections ?? [];
+    final activeSections = sections.where((section) => section.isActive == true).toList();
+    
+    
+    // Count CURATED_SERVICE_LIST sections
+    final curatedSections = activeSections.where((section) => section.type == HomeSectionEnum.curatedServiceList).toList();
+    
+    if (curatedSections.length > 1) {
+      debugPrint('DUPLICATE DETECTED! Found ${curatedSections.length} CURATED_SERVICE_LIST sections:');
+      for (int i = 0; i < curatedSections.length; i++) {
+        debugPrint('  Section $i: "${curatedSections[i].title}" (ID: ${curatedSections[i].id})');
+      }
+    }
+    
     return Column(
-      children: sections
-          .where((section) => section.isActive == true)
+      children: activeSections
           .map((section) => buildSectionWidget(section, context))
           .toList(),
     );
@@ -82,21 +91,9 @@ class HomeContent extends StatelessWidget {
             InfoChipsSection(section: section),
             verticalSpaceLarge,
             // InteriorDesignServices(width: MediaQuery.of(context).size.width),
-            verticalSpaceMedium,
+            // verticalSpaceMedium,
             const ServiceCategoryBar(),
             verticalSpaceMedium,
-            // Container(
-            //   padding: const EdgeInsets.symmetric(vertical: 24),
-            //   color: const Color(0xffF2F2F2),
-            //   child: Column(
-            //     children: [
-            //       // const EnterpriseSolutionCard(),
-            //       verticalSpaceMedium,
-            //       DiscountServicesSection(color: Colors.white),
-            //     ],
-            //   ),
-            // ),
-            // verticalSpaceMedium,
           ],
         );
 
@@ -107,6 +104,14 @@ class HomeContent extends StatelessWidget {
       // return AggregatedServicesSection(section: section);
 
       case HomeSectionEnum.curatedServiceList:
+    
+        
+        // Only show "Tasks in demand" section, skip "Categorised" section
+        if (section.title != "Tasks in demand") {
+          debugPrint('Skipping section: "${section.title}"');
+          return const SizedBox.shrink();
+        }
+        
         return Column(
           children: [
             DemandTaskWidget(

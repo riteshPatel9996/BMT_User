@@ -108,16 +108,13 @@ class CartNotifier extends StateNotifier<CartState> {
       if (!isPackage) {
         hasAddons = await _checkIfServiceHasAddons(service);
         
-        // Check if service already exists in cart
-        final cartAsync = ref.read(fetchCartProvider);
-        final cart = cartAsync.when(
-          data: (data) => data,
-          loading: () => null,
-          error: (error, stack) => null,
-        );
-        
-        if (cart?.cart != null) {
-          serviceAlreadyExists = cart!.cart!.serviceItems.any((item) => item.serviceId == service.id);
+        // Check if service already exists in cart using proper async pattern
+        final cartResult = await _cartRepository.getCart();
+        if (cartResult.isRight()) {
+          final cart = cartResult.getOrElse(() => CartResponseModel());
+          if (cart.cart != null) {
+            serviceAlreadyExists = cart.cart!.serviceItems.any((item) => item.serviceId == service.id);
+          }
         }
       }
       
@@ -177,20 +174,20 @@ class CartNotifier extends StateNotifier<CartState> {
         return true;
       }
 
-      // Get current cart data
-      final cartAsync = ref.read(fetchCartProvider);
-      final cart = cartAsync.when(
-        data: (data) => data,
-        loading: () => null,
-        error: (error, stack) => null,
-      );
-
-      if (cart?.cart == null) {
+      // Get current cart data using proper async pattern
+      final cartResult = await _cartRepository.getCart();
+      if (!cartResult.isRight()) {
+        // If cart fetch fails, allow adding to cart (no conflict)
+        return true;
+      }
+      
+      final cart = cartResult.getOrElse(() => CartResponseModel());
+      if (cart.cart == null) {
         // No cart data, no conflict
         return true;
       }
 
-      final cartData = cart!.cart!;
+      final cartData = cart.cart!;
       final hasServices = cartData.serviceItems.isNotEmpty;
       final hasPackage = cartData.packageData != null;
       final isAddingPackage = service.type == "PACKAGE" || isPackageServiceBooking;
@@ -521,14 +518,13 @@ class CartNotifier extends StateNotifier<CartState> {
         return;
       }
 
-      // Get current addons for this service from the cart
-      final cartAsync = ref.read(fetchCartProvider);
-      final cart = cartAsync.when(
-        data: (data) => data,
-        loading: () => throw Exception("Cart is loading"),
-        error: (error, stack) => throw Exception("Error loading cart: $error"),
-      );
+      // Get current addons for this service from the cart using proper async pattern
+      final cartResult = await _cartRepository.getCart();
+      if (!cartResult.isRight()) {
+        throw Exception("Error loading cart: ${cartResult.fold((l) => l.message, (r) => 'Unknown error')}");
+      }
       
+      final cart = cartResult.getOrElse(() => CartResponseModel());
       final serviceAddons = cart.cart?.addons?.where((addon) => addon.serviceId == item.serviceId).toList() ?? [];
       final availableAddons = await ref.read(addOnsProvider(item.serviceId).future);
 
@@ -648,14 +644,13 @@ class CartNotifier extends StateNotifier<CartState> {
   }) async {
     try {
 
-      // Get current cart data
-      final cartAsync = ref.read(fetchCartProvider);
-      final cart = cartAsync.when(
-        data: (data) => data,
-        loading: () => throw Exception("Cart is loading"),
-        error: (error, stack) => throw Exception("Error loading cart: $error"),
-      );
+      // Get current cart data using proper async pattern
+      final cartResult = await _cartRepository.getCart();
+      if (!cartResult.isRight()) {
+        throw Exception("Error loading cart: ${cartResult.fold((l) => l.message, (r) => 'Unknown error')}");
+      }
       
+      final cart = cartResult.getOrElse(() => CartResponseModel());
       // Get current addons for this service from cart
       final currentServiceAddons = cart.cart?.addons?.where((addon) => addon.serviceId == serviceId).toList() ?? [];
       final currentAddonIds = currentServiceAddons.map((a) => a.id).toSet();

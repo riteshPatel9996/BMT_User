@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 class DemandTaskWidget extends StatelessWidget {
   DemandTaskWidget({super.key, required this.services});
-  List<ServiceModel> services;
+  final List<ServiceModel> services;
 
   @override
   Widget build(BuildContext context) {
@@ -85,18 +85,12 @@ class DemandTaskWidget extends StatelessWidget {
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16,
               ),
-              itemCount: 10,
+              itemCount: services.length,
               itemBuilder: (context, index) {
                 return TaskCard(
                   isMobile: false,
                   isDiscounted: true,
-                  service: ServiceModel(
-                    id: index,
-                    name: 'hello',
-                    description: 'Description $index',
-                    price: index * 100,
-                    imageUrl: '',
-                  ),
+                  service: services[index],
                 );
               },
             ),

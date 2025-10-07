@@ -5,15 +5,14 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/core/widgets/checkmark_indicator.dart';
+import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -489,18 +488,26 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                   ? null
                   : () async {
                       _isLoadingNotifier.value = true;
-                      await ref.read(taskServiceProvider).addTask(
-                            widget.service,
-                            categoryId,
-                            context,
-                            ref,
-                            packageId: widget.packageId,
-                            packageBookingId: widget.packageBookingId,
-                            isPackageServiceBooking:
-                                widget.isPackageServiceBooking,
-                            isFromTaskDetails: true,
+                      try {
+                        await ref.read(cartNotifierProvider.notifier).addToCart(
+                              service: widget.service,
+                              context: context,
+                              categoryId: categoryId,
+                              packageId: widget.packageId,
+                              packageBookingId: widget.packageBookingId,
+                              isPackageServiceBooking:
+                                  widget.isPackageServiceBooking,
+                              isFromTaskDetails: true,
+                            );
+                      } catch (e) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Failed to add service: $e')),
                           );
-                      _isLoadingNotifier.value = false;
+                        }
+                      } finally {
+                        _isLoadingNotifier.value = false;
+                      }
                     },
               child: isLoading
                   ? const SizedBox(

@@ -235,13 +235,17 @@ class HomeItemDataModel {
 class ActionModel {
   final String? type;
   final String? value;
+  final List<int>? categoryIds;
 
-  ActionModel({this.type, this.value});
+  ActionModel({this.type, this.value, this.categoryIds});
 
   factory ActionModel.fromJson(Map<String, dynamic> json) {
     return ActionModel(
       type: json['type'] as String?,
       value: json['value'] as String?,
+      categoryIds: json['category_ids'] != null
+          ? List<int>.from(json['category_ids'])
+          : null,
     );
   }
 
@@ -249,6 +253,7 @@ class ActionModel {
     return {
       'type': type,
       'value': value,
+      'category_ids': categoryIds,
     };
   }
 }

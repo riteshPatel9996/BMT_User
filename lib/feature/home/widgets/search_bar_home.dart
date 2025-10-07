@@ -34,7 +34,8 @@ class _SearchBarHomeState extends ConsumerState<SearchBarHome> {
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
-    ref.read(selectedSearchResultProvider.notifier).state = null;
+    // Don't use ref in dispose - it can cause "Cannot use ref after widget was disposed" error
+    // The provider will be reset when the widget is rebuilt
     super.dispose();
   }
 

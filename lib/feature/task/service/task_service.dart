@@ -513,7 +513,47 @@ class TaskService {
         }
 
         // Handle payment flow based on payment method
-        if (context.mounted && payNow) {
+        if (context.mounted) {
+          if (!payNow) {
+            // Pay Later: Direct navigation to booking confirmation
+            debugPrint('Pay Later booking detected, navigating to confirmation');
+            
+            try {
+              if (kIsWeb) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => WebBookingConfirmationScreen(
+                      isComeFromBookingDetailConfirmation: false,
+                      bookingId: bookingId!,
+                      isPackage: isFromPackage,
+                    ),
+                  ),
+                ).then((_) {
+                  _resetStateAfterBooking(useWallet: useWallet);
+                }).catchError((error) {
+                  debugPrint('Navigation error: $error');
+                });
+              } else {
+                navigator.pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => BookingConfirmedScreen(
+                      bookingId: bookingId!,
+                      isPackage: isFromPackage,
+                    ),
+                  ),
+                ).then((_) {
+                  _resetStateAfterBooking(useWallet: useWallet);
+                }).catchError((error) {
+                  debugPrint('Navigation error: $error');
+                });
+              }
+            } catch (e) {
+              debugPrint('Error during navigation: $e');
+              _showToast('Navigation error occurred');
+            }
+            return bookingId;
+          } else if (payNow) {
           // Check if this is a complete wallet payment (no Razorpay order needed)
           if (razorpayOrderId == null && useWallet) {
             // Complete wallet payment - navigate directly to confirmation
@@ -589,6 +629,7 @@ class TaskService {
               });
             }
           }
+          }
         }
         return bookingId;
       }
@@ -610,6 +651,7 @@ class TaskService {
       // Clear the cart after successful booking
       ref.read(cartProvider.notifier).clearCart();
       ref.invalidate(cartProvider);
+      ref.invalidate(fetchCartProvider);
       // Invalidate wallet balance if wallet was used
       if (useWallet) {
         ref.invalidate(walletBalanceProvider);
@@ -689,8 +731,21 @@ class TaskService {
     final navigator = Navigator.of(context);
 
     final bookingData = ref.read(bookingProvider);
-    final userDetails = ref.read(fetchCurrentUserProvider).value;
-    final addresses = ref.read(addressProvider).value;
+    // Get user details using proper async pattern
+    final userAsync = ref.read(fetchCurrentUserProvider);
+    final userDetails = await userAsync.when(
+      data: (user) => user,
+      loading: () => throw Exception('User not loaded'),
+      error: (error, stack) => throw Exception('User loading error: $error'),
+    );
+    
+    // Get addresses using proper async pattern
+    final addressesAsync = ref.read(addressProvider);
+    final addresses = await addressesAsync.when(
+      data: (addresses) => addresses,
+      loading: () => throw Exception('Addresses not loaded'),
+      error: (error, stack) => throw Exception('Addresses loading error: $error'),
+    );
 
     if (!isFromPackage && bookingData.taskSchedule == null) {
       _showToast('Please select a date and time to schedule the task');
@@ -703,14 +758,14 @@ class TaskService {
 
     final name = bookingData.name?.isNotEmpty == true
         ? bookingData.name
-        : userDetails?.name;
+        : userDetails.name;
 
     final phone = bookingData.phoneNumber?.isNotEmpty == true
         ? bookingData.phoneNumber
-        : userDetails?.phoneNumber;
+        : userDetails.phoneNumber;
 
     final addressId = bookingData.address?.id ??
-        (addresses != null && addresses.isNotEmpty ? addresses[0].id : null);
+        (addresses.isNotEmpty ? addresses[0].id : null);
 
     try {
       int? bookingId;

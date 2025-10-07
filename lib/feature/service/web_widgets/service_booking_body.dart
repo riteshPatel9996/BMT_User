@@ -30,7 +30,6 @@ import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/dotted_line_painter_widget.dart';
 import '../../cart/cart_screen.dart';
 import '../../home/widgets/task_card.dart';
-import '../../task/screens/cart_screen.dart';
 import 'billing_section_web_widget.dart';
 
 class ServiceBookingBody extends ConsumerStatefulWidget {
