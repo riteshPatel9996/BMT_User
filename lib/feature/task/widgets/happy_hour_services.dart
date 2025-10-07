@@ -19,8 +19,7 @@ class _HappyHourServicesListState extends ConsumerState<HappyHourServicesList> {
   Widget build(BuildContext context) {
     final selectedHappyHourCategoryId =
         ref.watch(selectedHappyHourCategoryProvider);
-    final happyHourServices =
-        ref.watch(happyHourServicesProvider(HappyHourServicesParams(
+    final happyHourServices =ref.watch(happyHourServicesProvider(HappyHourServicesParams(
       categoryId: selectedHappyHourCategoryId,
       limit: 5,
     )));

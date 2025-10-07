@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/config/config.dart';
 import 'package:bookmytask/core/constants/prefs_keys.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
@@ -22,7 +23,7 @@ class AuthInterceptor implements Interceptor {
       try {
         print('401 error - attempting to refresh session...');
         final response = await Supabase.instance.client.auth.refreshSession();
-        
+
         if (response.session != null) {
           print('Session refreshed successfully');
           // Retry the original request with the refreshed session
@@ -46,7 +47,8 @@ class AuthInterceptor implements Interceptor {
   }
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  void onRequest(
+      RequestOptions options, RequestInterceptorHandler handler) async {
     // Get current session from Supabase - it handles token refresh automatically
     final session = Supabase.instance.client.auth.currentSession;
 
@@ -56,7 +58,6 @@ class AuthInterceptor implements Interceptor {
     } else {
       print('No session found - Authorization header not set');
     }
-
     handler.next(options);
   }
 

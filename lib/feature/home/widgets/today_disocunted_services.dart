@@ -6,6 +6,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/providers/discounted_services_provider.dart';
 import 'package:bookmytask/feature/home/widgets/task_card.dart';
 import 'package:bookmytask/feature/task/providers/selected_discount_category_provider.dart';
+import 'package:bookmytask/feature/task/providers/selected_happy_hour_category_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -62,11 +63,13 @@ class TodayDiscountedServices extends ConsumerWidget {
                       ref
                           .read(selectedDiscountedCategoryProvider.notifier)
                           .state = null;
-                      context.router.push(ServiceWebRoute(
-                        categoryId: 0,
-                        categoryName: "Today's Discounted tasks",
-                        isComeFromDiscountedServices: true,
-                      ));
+                      ref
+                          .read(selectedHappyHourCategoryProvider.notifier)
+                          .state = null;
+                      context.router.push(TaskCategoriesRoute(
+                          categoryId: 0,
+                          categoryName: "Today's Discounted tasks",
+                          isComeFromDiscountedServices: true));
                     },
                     child: Container(
                         padding: const EdgeInsets.all(8),

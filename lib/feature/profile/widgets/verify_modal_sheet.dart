@@ -1,3 +1,4 @@
+import 'package:bookmytask/feature/auth/widgets/otp_input_field.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
@@ -5,7 +6,8 @@ import '../../../core/widgets/symmetric_padding.dart';
 import '../../auth/screens/otp_verification_page.dart';
 
 class VerifyModalSheet extends StatelessWidget {
-  const VerifyModalSheet({super.key});
+  VerifyModalSheet({super.key});
+  final TextEditingController controller = TextEditingController();
 
   static Future<void> show(BuildContext context) {
     return showModalBottomSheet<void>(
@@ -16,7 +18,7 @@ class VerifyModalSheet extends StatelessWidget {
           top: Radius.circular(20),
         ),
       ),
-      builder: (BuildContext context) => const VerifyModalSheet(),
+      builder: (BuildContext context) =>  VerifyModalSheet(),
     );
   }
 
@@ -43,7 +45,7 @@ class VerifyModalSheet extends StatelessWidget {
               style: appTextTheme.displaySmall?.copyWith(color: const Color(0xff6A6A6A)),
             ),
             verticalSpaceMedium,
-            const OtpInput(),
+            OtpInputField(controller: controller),
             verticalSpaceMedium,
             const Divider(
               color: Color(0xffCACACA),

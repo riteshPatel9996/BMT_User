@@ -74,8 +74,9 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
         // Call loginApiRequest for notification setup
         try {
           final deviceInfoService = ref.read(deviceInfoServiceProvider);
-          final deviceInfo = await deviceInfoService.getDeviceInfoForLogin(r.user!.id);
-          
+          final deviceInfo =
+              await deviceInfoService.getDeviceInfoForLogin(r.user!.id);
+
           // Create LoginApiRequest and call the API
           final loginRequest = LoginApiRequest(
             installationId: deviceInfo['installation_id']!,
@@ -91,7 +92,9 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
           );
 
           // Call the login API request
-          final loginApiResult = await ref.read(authRepositoryProvider).loginApiRequest(loginRequest);
+          final loginApiResult = await ref
+              .read(authRepositoryProvider)
+              .loginApiRequest(loginRequest);
           loginApiResult.fold(
             (failure) {
               if (kDebugMode) {
@@ -268,6 +271,13 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
               ),
             ),
           ],
+        ),
+        verticalSpaceRegular,
+        TextButton(
+          onPressed: () {
+            context.router.push(LoginRoute());
+          },
+          child: Text('Otp testing'),
         ),
       ],
     );

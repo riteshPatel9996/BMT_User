@@ -26,7 +26,6 @@ void main() async {
 
   // Initialize AppsFlyer
   await AppsFlyerService.initialize();
-
   // Initialize Device Info Service
   await DeviceInfoService.instance.initialize();
 
@@ -67,12 +66,12 @@ class _MyAppState extends ConsumerState<MyApp> {
           showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: Text('🎉 Referral Received!'),
+              title: const Text('🎉 Referral Received!'),
               content: Text('Referral Code: $referralCode'),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text('OK'),
+                  child: const Text('OK'),
                 ),
               ],
             ),

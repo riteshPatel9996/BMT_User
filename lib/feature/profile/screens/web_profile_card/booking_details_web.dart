@@ -267,7 +267,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
                   offset: const Offset(0, 4),
                 ),
               ],
-              color: Color(0xffFF9800),
+              color: const Color(0xffFF9800),
             ),
             child: startBooking.when(
               data: (startOtp) {

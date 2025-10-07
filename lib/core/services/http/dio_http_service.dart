@@ -37,10 +37,10 @@ class DioHttpService implements HttpService {
   Failure handleError(dynamic data) {
     if (data is Map) {
       if (data['error'] is String) {
-        return Failure(data[ 'error'], 1);
+        return Failure(data['error'], 1);
       }
       if (data['detail'] is String) {
-        return Failure( data['detail'], 1);
+        return Failure(data['detail'], 1);
       }
 
       if (data['detail'] is List) {
@@ -49,12 +49,12 @@ class DioHttpService implements HttpService {
           return Failure(err['msg'], 1);
         }
       }
-      
+
       if (data['message'] is String) {
         return Failure(data['message'], 1);
       }
     }
-    return const Failure( "Something went wrong",1);
+    return const Failure("Something went wrong", 1);
   }
 
   void initialize() {
@@ -159,10 +159,10 @@ class DioHttpService implements HttpService {
 
   @override
   Future<Either<Failure, ServerResponse>> delete(
-      String url, {
-        Object? body,
-        Map<String, dynamic>? headers,
-      }) async {
+    String url, {
+    Object? body,
+    Map<String, dynamic>? headers,
+  }) async {
     try {
       final Response response = await apiClient.delete(url,
           data: body, options: Options(headers: headers));
