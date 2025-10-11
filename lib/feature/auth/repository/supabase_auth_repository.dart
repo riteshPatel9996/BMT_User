@@ -13,10 +13,12 @@ class SupabaseAuthRepoistory implements AuthRepository {
   final GoTrueClient supabaseAuth;
   final Ref ref;
   final HttpService httpService;
-  SupabaseAuthRepoistory(this.ref,{required this.supabaseAuth,required this.httpService});
+  SupabaseAuthRepoistory(this.ref,
+      {required this.supabaseAuth, required this.httpService});
 
   @override
-  Future<Either<AuthFailure, AuthResponse>> signUpWithEmail(String email, String password) async {
+  Future<Either<AuthFailure, AuthResponse>> signUpWithEmail(
+      String email, String password) async {
     try {
       final user = await supabaseAuth.signUp(email: email, password: password);
       return Right(user);
@@ -26,8 +28,8 @@ class SupabaseAuthRepoistory implements AuthRepository {
   }
 
   @override
-  Future<Either<AuthFailure, AuthResponse>> signInWithEmail({
-      required String email, required String password}) async {
+  Future<Either<AuthFailure, AuthResponse>> signInWithEmail(
+      {required String email, required String password}) async {
     try {
       final user = await supabaseAuth.signInWithPassword(
           email: email, password: password);
@@ -50,7 +52,8 @@ class SupabaseAuthRepoistory implements AuthRepository {
   @override
   Future<Either<AuthFailure, void>> sendResetEmail(String email) async {
     try {
-      await supabaseAuth.resetPasswordForEmail(email,redirectTo: "com.flutternest.jammed://reset-callback");
+      await supabaseAuth.resetPasswordForEmail(email,
+          redirectTo: "com.flutternest.jammed://reset-callback");
       return Right('');
     } catch (e) {
       return Left(AuthFailure(e.toString(), e.toString()));
@@ -78,7 +81,8 @@ class SupabaseAuthRepoistory implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, String>> loginApiRequest(LoginApiRequest loginRequest) async {
+  Future<Either<Failure, String>> loginApiRequest(
+      LoginApiRequest loginRequest) async {
     try {
       final response = await httpService.post(
         url: '/login',
@@ -86,11 +90,11 @@ class SupabaseAuthRepoistory implements AuthRepository {
       );
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('Login API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('Login API Response Data: ${success.data}');
           if (success.data != null) {
             try {
@@ -100,7 +104,8 @@ class SupabaseAuthRepoistory implements AuthRepository {
               return Right(userId);
             } catch (parseError) {
               debugPrint("ERROR parsing login response: $parseError");
-              return Left(Failure('Failed to parse login response: $parseError', 500));
+              return Left(
+                  Failure('Failed to parse login response: $parseError', 500));
             }
           } else {
             debugPrint("ERROR: No data in login response");
@@ -115,7 +120,8 @@ class SupabaseAuthRepoistory implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, bool>> refreshTokenApi(LoginApiRequest refreshRequest) async {
+  Future<Either<Failure, bool>> refreshTokenApi(
+      LoginApiRequest refreshRequest) async {
     try {
       debugPrint("Refreshing push token...");
 
@@ -125,11 +131,11 @@ class SupabaseAuthRepoistory implements AuthRepository {
       );
 
       return response.fold(
-            (failure) {
+        (failure) {
           debugPrint('Refresh Push Token API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
+        (success) {
           debugPrint('Refresh Push Token API Response Data: ${success.data}');
           debugPrint("Push token refreshed successfully");
           return const Right(true);
@@ -141,4 +147,103 @@ class SupabaseAuthRepoistory implements AuthRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> sendOtp(String phone,
+      {bool resend = false}) async {
+    try {
+      debugPrint("Sending OTP to phone: $phone, resend: $resend");
+
+      final requestBody = {
+        'phone': phone,
+        if (resend) 'resend': true,
+      };
+
+      final response = await httpService.post(
+        url: '/auth_send_otp',
+        data: requestBody,
+      );
+
+      return response.fold(
+        (failure) {
+          debugPrint('Send OTP API Error: ${failure.message}');
+          return Left(failure);
+        },
+        (success) {
+          debugPrint('Send OTP API Response Data: ${success.data}');
+
+          // Check if the response indicates success
+          if (success.data != null && success.data['success'] == true) {
+            return Right({'success': true});
+          } else {
+            // Handle error cases based on response data
+            final error = success.data?['error'];
+            if (error == 'otp_already_sent') {
+              final retryInSeconds = success.data?['retry_in_seconds'] ?? 45;
+              return Left(Failure('Retry in ${retryInSeconds} seconds', 409));
+            } else if (error == 'resend_rate_limited') {
+              final retryInSeconds = success.data?['retry_in_seconds'] ?? 45;
+              return Left(Failure('Retry in ${retryInSeconds} seconds', 429));
+            } else if (error == 'sms_failed') {
+              return Left(Failure('sms_failed', 502));
+            } else {
+              return Left(Failure('Unknown error occurred', 500));
+            }
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in sendOtp: $e");
+      return Left(Failure('Exception occurred: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> verifyOtp(
+      String phone, String otp) async {
+    try {
+      debugPrint("Verifying OTP for phone: $phone");
+
+      final requestBody = {
+        'phone': phone,
+        'otp': otp,
+      };
+
+      final response = await httpService.post(
+        url: '/auth_verify_otp',
+        data: requestBody,
+      );
+
+      return response.fold(
+        (failure) {
+          debugPrint('Verify OTP API Error: ${failure.message}');
+          return Left(failure);
+        },
+        (success) {
+          debugPrint('Verify OTP API Response Data: ${success.data}');
+
+          // Check if the response indicates success
+          if (success.data != null && success.data['success'] == true) {
+            return Right({'success': true});
+          } else {
+            // Handle error cases based on response data
+            final error = success.data?['error'];
+            if (error == 'otp_not_found') {
+              return Left(Failure('otp_not_found', 400));
+            } else if (error == 'invalid_otp') {
+              return Left(Failure('invalid_otp', 400));
+            } else if (error == 'otp_expired') {
+              return Left(Failure('otp_expired', 400));
+            } else if (error == 'too_many_attempts') {
+              return Left(Failure('too_many_attempts', 429));
+            } else {
+              return Left(Failure('Invalid request', 400));
+            }
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in verifyOtp: $e");
+      return Left(Failure('Exception occurred: $e', 500));
+    }
+  }
 }

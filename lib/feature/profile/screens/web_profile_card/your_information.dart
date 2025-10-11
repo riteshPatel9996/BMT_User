@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/feature/auth/screens/otp_verification_page.dart';
+import 'package:bookmytask/feature/auth/widgets/otp_input_field.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
@@ -456,7 +457,8 @@ class _YourInformationState extends ConsumerState<YourInformation> {
 }
 
 class WebVerifyDialog extends StatelessWidget {
-  const WebVerifyDialog({super.key});
+  WebVerifyDialog({super.key});
+  final TextEditingController controller = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -480,7 +482,7 @@ class WebVerifyDialog extends StatelessWidget {
                   ?.copyWith(fontSize: 14, color: Color(0xff6A6A6A))),
           const SizedBox(height: 16),
 
-          const SizedBox(width: 480, child: OtpInput()),
+           SizedBox(width: 480, child: OtpInputField(controller: controller)),
           verticalSpaceSmall,
           const Divider(
             color: Color(0xffCACACA),

@@ -5,6 +5,9 @@ import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
+import 'package:bookmytask/feature/auth/services/otp_service.dart';
+import 'package:bookmytask/feature/auth/widgets/otp_timer.dart';
+import 'package:bookmytask/feature/auth/widgets/otp_input_field.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
@@ -14,7 +17,6 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:pinput/pinput.dart';
 
 @RoutePage()
 class OtpVerificationPage extends ConsumerStatefulWidget {
@@ -31,39 +33,82 @@ class OtpVerificationPage extends ConsumerStatefulWidget {
 }
 
 class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
+  final TextEditingController _otpController = TextEditingController();
+  final GlobalKey<OtpTimerState> _timerKey = GlobalKey<OtpTimerState>();
+
   @override
   void dispose() {
+    _otpController.dispose();
     super.dispose();
   }
 
-  Future<void> login() async {
+  Future<void> _resendOtp() async {
+    final otpService = ref.read(otpServiceProvider);
+    final success = await otpService.sendOtp(widget.phoneNumber, resend: true);
+
+    if (success) {
+      _timerKey.currentState?.resetTimer();
+    }
+  }
+
+  Future<void> _verifyAndLogin() async {
+    final otp = _otpController.text.trim();
+    final otpService = ref.read(otpServiceProvider);
+
+    if (!otpService.validateOtp(otp, 4)) {
+      return;
+    }
+
+    final otpVerified = await otpService.verifyOtp(widget.phoneNumber, otp);
+
+    if (!otpVerified) {
+      return;
+    }
+
+    // OTP verified successfully, now proceed with login
+    // await _proceedWithLogin();
+  }
+
+  Future<void> _proceedWithLogin() async {
     ref.read(isLoadingProvider.notifier).state = true;
-    final res = await ref.read(userRepositoryProvider).checkPhoneIsRegisteredOrNot(widget.phoneNumber);
-    res.fold((l) {
-      ref.read(isLoadingProvider.notifier).state = false;
-      Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
-    }, (isPhoneRegistered) async {
-      if (isPhoneRegistered) {
-        final res = await ref.read(userRepositoryProvider).fetchUserDetails(widget.phoneNumber);
-        res.fold((l) {
-          ref.read(isLoadingProvider.notifier).state = false;
-          Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
-        }, (user) {
-          setDataInPrefs(user);
-          ref.read(isLoadingProvider.notifier).state = false;
-          context.router.push(const HomeRoute());
-        });
-      } else {
+
+    try {
+      final res = await ref
+          .read(userRepositoryProvider)
+          .checkPhoneIsRegisteredOrNot(widget.phoneNumber);
+      res.fold((l) {
         ref.read(isLoadingProvider.notifier).state = false;
-        context.router.push(SignUpRoute(phoneNumber: widget.phoneNumber));
-      }
-    });
+        Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
+      }, (isPhoneRegistered) async {
+        if (isPhoneRegistered) {
+          final res = await ref
+              .read(userRepositoryProvider)
+              .fetchUserDetails(widget.phoneNumber);
+          res.fold((l) {
+            ref.read(isLoadingProvider.notifier).state = false;
+            Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
+          }, (user) {
+            setDataInPrefs(user);
+            ref.read(isLoadingProvider.notifier).state = false;
+            context.router.push(const HomeRoute());
+          });
+        } else {
+          ref.read(isLoadingProvider.notifier).state = false;
+          context.router.push(SignUpRoute(phoneNumber: widget.phoneNumber));
+        }
+      });
+    } catch (e) {
+      ref.read(isLoadingProvider.notifier).state = false;
+      Fluttertoast.showToast(msg: 'An error occurred. Please try again.');
+    }
   }
 
   Future<void> setDataInPrefs(UserModel user) async {
     ref.read(prefsProvider).setBool(PrefKeys.isLoggedIn, true);
-    ref.read(prefsProvider).setString(PrefKeys.userId, user.id! );
-    ref.read(prefsProvider).setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
+    ref.read(prefsProvider).setString(PrefKeys.userId, user.id!);
+    ref
+        .read(prefsProvider)
+        .setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
     ref.read(prefsProvider).setString(PrefKeys.userFullName, user.name ?? "");
     ref.read(prefsProvider).setString(PrefKeys.email, user.email ?? "");
   }
@@ -80,19 +125,28 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
               const _HeaderText(),
               _PhoneNumberDisplay(phoneNumber: widget.phoneNumber.substring(3)),
               verticalSpaceRegular,
-              const OtpInput(),
+              OtpInputField(
+                controller: _otpController,
+                onCompleted: (otp) => _verifyAndLogin(),
+              ),
               verticalSpaceMedium,
               Divider(
                 height: 2,
                 color: Colors.grey.shade700,
               ),
               verticalSpaceSmall,
-              const _Timer(),
+              OtpTimer(
+                key: _timerKey,
+                onResend: _resendOtp,
+                onEditNumber: () {
+                  context.router.pop();
+                },
+              ),
               const Spacer(),
               const _TermsAndConditions(),
               verticalSpaceRegular,
               _ConfirmButton(
-                onPressed: login,
+                onPressed: _verifyAndLogin,
               ),
               verticalSpaceRegular,
             ],
@@ -141,83 +195,6 @@ class _PhoneNumberDisplay extends StatelessWidget {
         color: AppColors.primary,
         fontSize: 32.sp,
       ),
-    );
-  }
-}
-
-class OtpInput extends StatelessWidget {
-  const OtpInput();
-
-  @override
-  Widget build(BuildContext context) {
-    final defaultPinTheme = PinTheme(
-      width: 70.w,
-      height: 70.h,
-      textStyle: appTextTheme.headlineMedium?.copyWith(
-        fontSize: 24.sp,
-      ),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.thirdColor),
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-    );
-
-    final focusedPinTheme = defaultPinTheme.copyWith(
-      decoration: defaultPinTheme.decoration!.copyWith(
-        border: Border.all(color: AppColors.primary, width: 2.w),
-      ),
-    );
-
-    return Pinput(
-      length: 4,
-      defaultPinTheme: defaultPinTheme,
-      focusedPinTheme: focusedPinTheme,
-      pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-      showCursor: true,
-      onCompleted: (pin) {
-        debugPrint('Pin: $pin');
-      },
-      hapticFeedbackType: HapticFeedbackType.lightImpact,
-      cursor: const Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [],
-      ),
-      errorPinTheme: defaultPinTheme.copyWith(
-        decoration: defaultPinTheme.decoration!.copyWith(
-          border: Border.all(color: Colors.red),
-        ),
-      ),
-    );
-  }
-}
-
-class _Timer extends StatelessWidget {
-  const _Timer();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          '00:32',
-          style: appTextTheme.bodySmall?.copyWith(
-            color: AppColors.thirdColor,
-            fontSize: 14.sp,
-          ),
-        ),
-        TextButton(
-          onPressed: () {},
-          child: Text(
-            'Edit number',
-            style: appTextTheme.bodySmall?.copyWith(
-              color: Colors.grey.shade600,
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

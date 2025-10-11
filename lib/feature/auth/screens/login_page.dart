@@ -5,6 +5,8 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/validation%20copy/validation.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/core/provider/is_loading_provider.dart';
+import 'package:bookmytask/feature/auth/services/otp_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +29,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final TextEditingController _phoneNumberController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
+  Future<void> _sendOtpAndNavigate() async {
+    final phoneNumber = "+91${_phoneNumberController.text.trim()}";
+
+    final otpService = ref.read(otpServiceProvider);
+    final success = await otpService.sendOtp(phoneNumber);
+
+    if (success) {
+      context.router.push(OtpVerificationRoute(phoneNumber: phoneNumber));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,7 +53,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 verticalSpaceMedium,
                 const _HeaderText(),
                 verticalSpaceMedium,
-                _PhoneNumberInput(phoneNumberController: _phoneNumberController),
+                _PhoneNumberInput(
+                    phoneNumberController: _phoneNumberController),
                 verticalSpaceSmall,
                 const _WhatsAppConsent(),
                 const Spacer(),
@@ -48,9 +62,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 verticalSpaceRegular,
                 _ProceedButton(onPressed: () async {
                   if (_formKey.currentState!.validate()) {
-                    context.router.push(OtpVerificationRoute(
-                        phoneNumber:
-                            "+91${_phoneNumberController.text.trim()}"));
+                    await _sendOtpAndNavigate();
                   }
                 }),
                 verticalSpaceRegular,
@@ -274,19 +286,29 @@ class _TermsAndConditions extends StatelessWidget {
   }
 }
 
-class _ProceedButton extends StatelessWidget {
+class _ProceedButton extends ConsumerWidget {
   final VoidCallback onPressed;
 
   const _ProceedButton({required this.onPressed});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoading = ref.watch(isLoadingProvider);
+
     return ElevatedButton(
-      onPressed: onPressed,
-      child: Text(
-        'Proceed',
-        style: appTextTheme.bodyMedium,
-      ),
+      onPressed: isLoading ? null : onPressed,
+      child: isLoading
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                color: Colors.white,
+              ),
+            )
+          : Text(
+              'Proceed',
+              style: appTextTheme.bodyMedium,
+            ),
     );
   }
 }

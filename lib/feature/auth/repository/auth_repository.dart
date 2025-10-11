@@ -10,7 +10,9 @@ import '../../../core/exceptions/failure.dart';
 import '../../../core/services/http/http_service_provider.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return SupabaseAuthRepoistory(ref,supabaseAuth: ref.watch(supabaseAuthProvider),httpService: ref.watch(httpServiceProvider));
+  return SupabaseAuthRepoistory(ref,
+      supabaseAuth: ref.watch(supabaseAuthProvider),
+      httpService: ref.watch(httpServiceProvider));
 });
 
 abstract class AuthRepository {
@@ -22,6 +24,10 @@ abstract class AuthRepository {
   Future<Either<AuthFailure, void>> sendResetEmail(String email);
   Future<Either<AuthFailure, void>> updatePassword(String password);
   Future<Either<AuthFailure, void>> updateEmail(String email);
-  Future<Either<Failure, String>> loginApiRequest(LoginApiRequest loginRequest) ;
+  Future<Either<Failure, String>> loginApiRequest(LoginApiRequest loginRequest);
   Future<Either<Failure, bool>> refreshTokenApi(LoginApiRequest refreshRequest);
+  Future<Either<Failure, Map<String, dynamic>>> sendOtp(String phone,
+      {bool resend = false});
+  Future<Either<Failure, Map<String, dynamic>>> verifyOtp(
+      String phone, String otp);
 }

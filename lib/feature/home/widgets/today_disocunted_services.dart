@@ -6,6 +6,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/providers/discounted_services_provider.dart';
 import 'package:bookmytask/feature/home/widgets/task_card.dart';
 import 'package:bookmytask/feature/task/providers/selected_discount_category_provider.dart';
+import 'package:bookmytask/feature/task/providers/selected_happy_hour_category_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
