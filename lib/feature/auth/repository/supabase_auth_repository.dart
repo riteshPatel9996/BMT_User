@@ -246,4 +246,64 @@ class SupabaseAuthRepoistory implements AuthRepository {
       return Left(Failure('Exception occurred: $e', 500));
     }
   }
+
+  @override
+  Future<Either<AuthFailure, AuthResponse>> signUpWithPhone(String phone) async {
+    try {
+      debugPrint("Signing up with phone: $phone");
+      
+      await supabaseAuth.signInWithOtp(phone: phone);
+      return Right(AuthResponse(
+        user: null,
+        session: null,
+      ));
+    } on AuthException catch (e) {
+      debugPrint("AuthException in signUpWithPhone: ${e.message}");
+      return Left(AuthFailure(e.code.toString(), e.message));
+    } catch (e) {
+      debugPrint("Exception in signUpWithPhone: $e");
+      return Left(AuthFailure('signup_phone_error', e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<AuthFailure, AuthResponse>> signInWithPhone(String phone) async {
+    try {
+      debugPrint("Signing in with phone: $phone");
+      await supabaseAuth.signInWithOtp(phone: phone);
+      return Right(AuthResponse(
+        user: null,
+        session: null,
+      ));
+    } on AuthException catch (e) {
+      debugPrint("AuthException in signInWithPhone: ${e.message}");
+      return Left(AuthFailure(e.code.toString(), e.message));
+    } catch (e) {
+      debugPrint("Exception in signInWithPhone: $e");
+      return Left(AuthFailure('signin_phone_error', e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<AuthFailure, AuthResponse>> verifyPhoneOtp({
+    required String phone,
+    required String token,
+    required OtpType type,
+  }) async {
+    try {
+      debugPrint("Verifying phone OTP for phone: $phone, type: $type");
+      final response = await supabaseAuth.verifyOTP(
+        phone: phone,
+        token: token,
+        type: type,
+      );
+      return Right(response);
+    } on AuthException catch (e) {
+      debugPrint("AuthException in verifyPhoneOtp: ${e.message}");
+      return Left(AuthFailure(e.code.toString(), e.message));
+    } catch (e) {
+      debugPrint("Exception in verifyPhoneOtp: $e");
+      return Left(AuthFailure('verify_phone_otp_error', e.toString()));
+    }
+  }
 }

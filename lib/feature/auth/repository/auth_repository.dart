@@ -30,4 +30,13 @@ abstract class AuthRepository {
       {bool resend = false});
   Future<Either<Failure, Map<String, dynamic>>> verifyOtp(
       String phone, String otp);
+  
+  // Phone authentication methods
+  Future<Either<AuthFailure, AuthResponse>> signUpWithPhone(String phone);
+  Future<Either<AuthFailure, AuthResponse>> signInWithPhone(String phone);
+  Future<Either<AuthFailure, AuthResponse>> verifyPhoneOtp({
+    required String phone,
+    required String token,
+    required OtpType type,
+  });
 }
