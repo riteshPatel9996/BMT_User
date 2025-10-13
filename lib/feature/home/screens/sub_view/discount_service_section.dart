@@ -55,7 +55,6 @@ class DiscountServicesSection extends ConsumerWidget {
                           .state = null;
                       context.router.push(TaskCategoriesRoute(
                           categoryId: 0,
-                          categoryName: "Today's Discounted tasks",
                           isComeFromDiscountedServices: true));
                     },
                     child: Container(

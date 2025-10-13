@@ -18,6 +18,7 @@ abstract class HomeRepository {
   Future<Either<Failure, List<CategoryModel>>> getCategories();
   Future<Either<Failure, List<CategoryModel>>> getSelectedCategories(
       List<int> categoryIds);
+  Future<Either<Failure, CategoryModel>> getCategoryDetailsById(int categoryId);
 
   Future<Either<Failure, List<Map<String, dynamic>>>> searchApi({
     required String searchTerm,

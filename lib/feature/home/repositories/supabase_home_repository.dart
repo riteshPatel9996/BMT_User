@@ -57,6 +57,28 @@ class HomeRepositoryImpl implements HomeRepository {
   }
 
   @override
+  Future<Either<Failure, CategoryModel>> getCategoryDetailsById(int categoryId) async {
+    try {
+      final response = await supabaseDatabase
+          .from('categories')
+          .select()
+          .eq('id', categoryId)
+          .eq('soft_delete', false)
+          .maybeSingle();
+
+      if (response == null) {
+        return const Left(Failure('Category not found', 404));
+      }
+
+      final category = CategoryModel.fromMap(response);
+      return Right(category);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+
+  @override
   Future<Either<Failure, List<Map<String, dynamic>>>> searchApi({
     required String searchTerm,
   }) async {

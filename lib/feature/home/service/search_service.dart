@@ -73,12 +73,10 @@ class SearchService {
     // Navigate based on platform
     if (kIsWeb) {
       context.router.push(ServiceWebRoute(
-        categoryName: name,
         categoryId: id, isComeFromDiscountedServices: false,
       ));
     } else {
       context.router.push(TaskCategoriesRoute(
-        categoryName: name,
         categoryId: id,
       ));
     }
@@ -110,12 +108,10 @@ class SearchService {
     // Navigate based on platform
     if (kIsWeb) {
       context.router.push(ServiceWebRoute(
-        categoryName: name,
         categoryId: categoryId, isComeFromDiscountedServices: false,
       ));
     } else {
       context.router.push(TaskCategoriesRoute(
-        categoryName: name,
         categoryId: categoryId,
       ));
     }
@@ -147,12 +143,10 @@ class SearchService {
     // Navigate based on platform
     if (kIsWeb) {
       context.router.push(ServiceWebRoute(
-        categoryName: name,
         categoryId: categoryId, isComeFromDiscountedServices: false,
       ));
     } else {
       context.router.push(TaskCategoriesRoute(
-        categoryName: name,
         categoryId: categoryId,
       ));
     }

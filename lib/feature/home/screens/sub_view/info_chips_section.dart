@@ -149,7 +149,6 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
     debugPrint('Navigating to TaskCategoriesPage with categoryId: $categoryId, title: $title');
     
     context.router.push(TaskCategoriesRoute(
-      categoryName: title,
       categoryId: categoryId,
     ));
   }

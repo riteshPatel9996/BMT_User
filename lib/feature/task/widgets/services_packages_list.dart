@@ -1,24 +1,16 @@
-import 'package:bookmytask/core/provider/check_device_provider.dart';
-import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/enquiry/enquiry_widget.dart';
-import 'package:bookmytask/feature/home/providers/discounted_services_provider.dart';
 import 'package:bookmytask/feature/home/providers/search_provider.dart';
-import 'package:bookmytask/feature/task/providers/selected_discount_category_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
-import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
-import 'package:bookmytask/feature/task/widgets/service_card.dart';
-import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/widgets/service_data_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ServicesList extends ConsumerStatefulWidget {
-  ServicesList({required this.tagId, required this.categoryId, super.key});
-  int categoryId;
-  int? tagId;
+  const ServicesList({required this.tagId, required this.categoryId, this.serviceId, super.key});
+  final int categoryId;
+  final int? tagId;
+  final int? serviceId;
 
   @override
   ConsumerState<ServicesList> createState() => _ServicesListState();
@@ -35,9 +27,13 @@ class _ServicesListState extends ConsumerState<ServicesList> {
         if (services.isEmpty) {
           return const Center(child: Text('No services found'));
         }
-        // Filter services based on selectedSearchResult
         List<ServiceModel> filteredServices = services;
-        if (selectedSearchResult != null) {
+        if (widget.serviceId != null) {
+          filteredServices = services.where((service) {
+            return service.id == widget.serviceId;
+          }).toList();
+        }
+        else if (selectedSearchResult != null) {
           final searchType = selectedSearchResult['type'] as String?;
           final searchId = selectedSearchResult['id'] as int?;
 

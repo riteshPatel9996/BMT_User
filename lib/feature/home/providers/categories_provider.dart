@@ -26,6 +26,18 @@ final categoriesProvider = FutureProvider<List<CategoryModel>>((ref) async {
   );
 });
 
+final categoryDetailsProvider = FutureProvider.family<CategoryModel, int>((ref, categoryId) async {
+  final repository = ref.watch(homeRepositoryProvider);
+
+  final result = await repository.getCategoryDetailsById(categoryId);
+  return result.fold(
+        (failure) => throw Exception(failure.message),
+        (category) {
+      final fallbackIcon = _defaultIcons[category.name] ?? Icons.category;
+      return category.copyWith(fallbackIcon: fallbackIcon);
+    },
+  );
+});
 
 
 final getSelectedCategoriesProvider = FutureProvider.family<List<CategoryModel>, List<int>>((ref, categoryIds) async {

@@ -183,7 +183,6 @@ class EmptyCartScreen extends ConsumerWidget {
                       ref.read(selectedDiscountedCategoryProvider.notifier).state = null;
                       context.router.push(TaskCategoriesRoute(
                           categoryId: 0,
-                          categoryName: "Happy Hour deals",
                           isComeFromHappyHourServices: true));
                     },
                     child: Text(

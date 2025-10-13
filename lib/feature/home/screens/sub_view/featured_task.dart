@@ -7,8 +7,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:auto_route/auto_route.dart';
 import '../../models/home_data_model.dart';
-import 'featured_task_model_sheet.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 
 class FeaturedTask extends ConsumerWidget {
   const FeaturedTask({
@@ -38,7 +39,7 @@ class FeaturedTask extends ConsumerWidget {
 
     return isDesktop
         ? GestureDetector(
-            onTap: () => _showFeaturedTaskModelSheet(context),
+            onTap: () => _navigateToTaskCategory(context),
             child: Container(
               width: screenWidth(context) * .27,
               height: 460,
@@ -164,7 +165,7 @@ class FeaturedTask extends ConsumerWidget {
             ),
           )
         : GestureDetector(
-            onTap: () => _showFeaturedTaskModelSheet(context),
+            onTap: () => _navigateToTaskCategory(context),
             child: SymmetricPadding.horizontal(
               child: Container(
                 clipBehavior: Clip.antiAlias,
@@ -277,13 +278,12 @@ class FeaturedTask extends ConsumerWidget {
           );
   }
 
-  void _showFeaturedTaskModelSheet(BuildContext context) {
+  void _navigateToTaskCategory(BuildContext context) {
     final items = section.items;
     if (items == null || items.isEmpty) return;
-    
+
     final firstItem = items.first;
     final data = firstItem.data;
-    final discountText = data?.discountText ?? 'Special Offer';
 
     final serviceIdString = data?.action?.value;
     if (serviceIdString == null) {
@@ -292,7 +292,7 @@ class FeaturedTask extends ConsumerWidget {
       );
       return;
     }
-    
+
     final serviceId = int.tryParse(serviceIdString);
     if (serviceId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -300,20 +300,21 @@ class FeaturedTask extends ConsumerWidget {
       );
       return;
     }
-    
+
+    // Get category ID from the action
+    final categoryIds = data?.action?.categoryIds;
+    final categoryId = (categoryIds != null && categoryIds.isNotEmpty) 
+        ? categoryIds.first 
+        : 1; // Default category ID
+
     // Debug logging
     debugPrint('FeaturedTask: Service ID = $serviceId');
-    debugPrint('FeaturedTask: Category IDs = ${data?.action?.categoryIds}');
-    
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => FeaturedTaskModelSheet(
-        section: section,
-        serviceId: serviceId,
-        discount: discountText,
-      ),
-    );
+    debugPrint('FeaturedTask: Category ID = $categoryId');
+
+    // Navigate to TaskCategoriesPage with the specific serviceId
+    context.router.push(TaskCategoriesRoute(
+      categoryId: categoryId,
+      serviceId: serviceId,
+    ));
   }
 }

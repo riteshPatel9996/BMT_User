@@ -69,11 +69,9 @@ class _DiscountServicesWidgetState
                         // Use SearchService to clear search state
                         ref.read(searchServiceProvider).clearSearchState();
                         context.router.push(TaskCategoriesRoute(
-                            categoryName: categories[index].name,
                             categoryId: categories[index].id,
-                            categoryImage: categories[index].imageUrl,
-
-                        ));
+                        )
+                        );
                       },
                       behavior: HitTestBehavior.opaque,
                       child: ServiceItemCard(
@@ -120,7 +118,7 @@ class _DiscountServicesWidgetState
                                 child: HoverableServiceCard(
                                   onTap: () {
                                     ref.read(searchServiceProvider).clearSearchState();
-                                    context.router.push(ServiceWebRoute(categoryName: categories[index].name,categoryId: categories[index].id,isComeFromDiscountedServices: false));
+                                    context.router.push(ServiceWebRoute(categoryId: categories[index].id,isComeFromDiscountedServices: false));
                                   },
                                   category: categories[index],
                                 ),

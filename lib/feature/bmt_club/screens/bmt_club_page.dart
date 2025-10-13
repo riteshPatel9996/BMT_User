@@ -500,8 +500,6 @@ class BmtClubPage extends ConsumerWidget {
                                               context.router.push(
                                                   TaskCategoriesRoute(
                                                       categoryId: 0,
-                                                      categoryName:
-                                                          "Happy Hour deals",
                                                       isComeFromDiscountedServices:
                                                           false,
                                                       isComeFromHappyHourServices:
