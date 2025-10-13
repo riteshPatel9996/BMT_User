@@ -23,7 +23,6 @@ class AddTaskDetailsMobile extends ConsumerStatefulWidget {
   final bool isYourTaskList;
   final List<AddOnModel>? currentAddons;
   final Map<int, dynamic>? currentAddonSelections;
-  final int categoryId;
   final int? packageId;
   final int? packageBookingId;
   final bool isPackageServiceBooking;
@@ -35,7 +34,6 @@ class AddTaskDetailsMobile extends ConsumerStatefulWidget {
     this.isYourTaskList = false,
     this.currentAddons,
     this.currentAddonSelections,
-    required this.categoryId,
     this.packageId,
     this.packageBookingId,
     this.isPackageServiceBooking = false,
@@ -272,20 +270,6 @@ class _AddTaskDetailsMobileState extends ConsumerState<AddTaskDetailsMobile> {
     );
   }
 
-  /// Show dialog when trying to add service from different category
-  Future<bool> _showCategoryConflictDialog() async {
-    final cartNotifier = ref.read(cartProvider.notifier);
-    final currentCategoryName = cartNotifier.getCartCategoryName();
-    final newCategoryName = cartNotifier.getCategoryNameById(widget.categoryId);
-
-    final result = await CategoryConflictDialog.show(
-      context,
-      currentCategoryName: currentCategoryName ?? 'Unknown Category',
-      newCategoryName: newCategoryName,
-      // No conflictType needed for category conflicts from addon screen
-    );
-    return result ?? false;
-  }
 
   /// Handle button action for both confirm and add task modes
   Future<void> _handleButtonAction() async {
@@ -338,7 +322,6 @@ class _AddTaskDetailsMobileState extends ConsumerState<AddTaskDetailsMobile> {
         await ref.read(cartNotifierProvider.notifier).addToCart(
           service: widget.service!,
           context: context,
-          categoryId: widget.categoryId,
           optionId: widget.optionId,
           packageId: widget.packageId,
           packageBookingId: widget.packageBookingId,

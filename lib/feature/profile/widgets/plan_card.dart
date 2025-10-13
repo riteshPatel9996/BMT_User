@@ -392,11 +392,6 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                       child: AddonScreenModelSheet(
                         service: service,
                         isYourTaskList: false,
-                        categoryId: widget.planBooking.package!.categoryIds
-                                    ?.isNotEmpty ==
-                                true
-                            ? widget.planBooking.package!.categoryIds!.first
-                            : 1,
                         packageId: widget.planBooking.package!.id,
                         packageBookingId:
                             isRenew ? null : widget.planBooking.id,
@@ -415,11 +410,6 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 builder: (context) => AddonScreenModelSheet(
                   service: service,
                   isYourTaskList: false,
-                  categoryId:
-                      widget.planBooking.package!.categoryIds?.isNotEmpty ==
-                              true
-                          ? widget.planBooking.package!.categoryIds!.first
-                          : 1,
                   packageId: widget.planBooking.package!.id,
                   packageBookingId: isRenew ? null : widget.planBooking.id,
                   isPackageServiceBooking: !isRenew,

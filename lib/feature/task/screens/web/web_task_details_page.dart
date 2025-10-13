@@ -128,7 +128,6 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
                                   await ref.read(cartNotifierProvider.notifier).addToCart(
                                         service: widget.service,
                                         context: context,
-                                        categoryId: widget.categoryId,
                                         packageId: widget.packageId,
                                         packageBookingId: widget.packageBookingId,
                                         isPackageServiceBooking: widget.isPackageServiceBooking,

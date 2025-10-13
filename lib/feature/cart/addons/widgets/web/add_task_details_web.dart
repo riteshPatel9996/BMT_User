@@ -21,7 +21,6 @@ class AddTaskDetailsWeb extends ConsumerStatefulWidget {
   final bool isYourTaskList;
   final List<AddOnModel>? currentAddons;
   final Map<int, dynamic>? currentAddonSelections;
-  final int categoryId;
   final int? packageId;
   final int? packageBookingId;
   final bool isPackageServiceBooking;
@@ -33,7 +32,6 @@ class AddTaskDetailsWeb extends ConsumerStatefulWidget {
     this.isYourTaskList = false,
     this.currentAddons,
     this.currentAddonSelections,
-    required this.categoryId,
     this.packageId,
     this.packageBookingId,
     this.isPackageServiceBooking = false,
@@ -153,7 +151,7 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
               valueListenable: _isLoadingNotifier,
               builder: (context, isLoading, _) {
                 return ElevatedButton(
-                  onPressed: isLoading ? null : _handleButtonAction,
+                  onPressed: isLoading ? null : (){} ,//_handleButtonAction,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -224,76 +222,61 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
     );
   }
 
-  Future<bool> _showCategoryConflictDialog() async {
-    final cartNotifier = ref.read(cartProvider.notifier);
-    final currentCategoryName = cartNotifier.getCartCategoryName();
-    final newCategoryName = cartNotifier.getCategoryNameById(widget.categoryId);
-
-    final result = await CategoryConflictDialog.show(
-      context,
-      currentCategoryName: currentCategoryName ?? 'Unknown Category',
-      newCategoryName: newCategoryName,
-      // No conflictType needed for category conflicts from addon screen
-    );
-    return result == true;
-  }
-
-  Future<void> _handleButtonAction() async {
-    _isLoadingNotifier.value = true;
-    
-    try {
-      if (widget.isYourTaskList) {
-        _isLoadingNotifier.value = false;
-        final result = _addonHandler.getSelectionResult();
-        Navigator.pop(context, result);
-      } else {
-        if (widget.isPackageServiceBooking) {
-          // For package service booking, don't add to cart count but navigate to cart
-          // The cart will handle the package service booking flow
-          ref.read(taskServiceProvider).navigateToCart(context);
-        } else {
-          final cartItem = CartItem(
-            service: widget.service!,
-            questionOptionId: widget.optionId,
-            addons: _addonHandler.tempSelectedAddons,
-            addonSelections: _addonHandler.addonSelections,
-            packageId: widget.packageId,
-            packageBookingId: widget.packageBookingId,
-            isPackageServiceBooking: widget.isPackageServiceBooking,
-            categoryId: widget.categoryId,
-          );
-
-          final cartNotifier = ref.read(cartProvider.notifier);
-
-          if (cartNotifier.hasDifferentCategory(widget.categoryId)) {
-            final shouldReplace = await _showCategoryConflictDialog();
-
-            if (!shouldReplace) {
-              _isLoadingNotifier.value = false;
-              return;
-            }
-
-            cartNotifier.replaceCartWithItem(cartItem);
-          } else {
-            cartNotifier.addToCart(cartItem);
-          }
-        }
-
-        _isLoadingNotifier.value = false;
-
-        if (!mounted) return;
-        Navigator.pop(context);
-
-        ref.read(taskServiceProvider).navigateToCart(context);
-      }
-    } catch (e) {
-      debugPrint('Error handling button action: $e');
-      _isLoadingNotifier.value = false;
-      
-      if (widget.isYourTaskList) {
-        final result = _addonHandler.getSelectionResult();
-        Navigator.pop(context, result);
-      }
-    }
-  }
+  // Future<void> _handleButtonAction() async {
+  //   _isLoadingNotifier.value = true;
+  //
+  //   try {
+  //     if (widget.isYourTaskList) {
+  //       _isLoadingNotifier.value = false;
+  //       final result = _addonHandler.getSelectionResult();
+  //       Navigator.pop(context, result);
+  //     } else {
+  //       if (widget.isPackageServiceBooking) {
+  //         // For package service booking, don't add to cart count but navigate to cart
+  //         // The cart will handle the package service booking flow
+  //         ref.read(taskServiceProvider).navigateToCart(context);
+  //       } else {
+  //         final cartItem = CartItem(
+  //           service: widget.service!,
+  //           questionOptionId: widget.optionId,
+  //           addons: _addonHandler.tempSelectedAddons,
+  //           addonSelections: _addonHandler.addonSelections,
+  //           packageId: widget.packageId,
+  //           packageBookingId: widget.packageBookingId,
+  //           isPackageServiceBooking: widget.isPackageServiceBooking,
+  //         );
+  //
+  //         final cartNotifier = ref.read(cartProvider.notifier);
+  //
+  //         if (cartNotifier.hasDifferentCategory()) {
+  //           final shouldReplace = await _showCategoryConflictDialog();
+  //
+  //           if (!shouldReplace) {
+  //             _isLoadingNotifier.value = false;
+  //             return;
+  //           }
+  //
+  //           cartNotifier.replaceCartWithItem(cartItem);
+  //         } else {
+  //           cartNotifier.addToCart(cartItem);
+  //         }
+  //       }
+  //
+  //       _isLoadingNotifier.value = false;
+  //
+  //       if (!mounted) return;
+  //       Navigator.pop(context);
+  //
+  //       ref.read(taskServiceProvider).navigateToCart(context);
+  //     }
+  //   } catch (e) {
+  //     debugPrint('Error handling button action: $e');
+  //     _isLoadingNotifier.value = false;
+  //
+  //     if (widget.isYourTaskList) {
+  //       final result = _addonHandler.getSelectionResult();
+  //       Navigator.pop(context, result);
+  //     }
+  //   }
+  // }
 }

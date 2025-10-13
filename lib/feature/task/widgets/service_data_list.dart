@@ -55,7 +55,6 @@ class _ServiceDataListState extends ConsumerState<ServiceDataList> {
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
                       builder: (context) => TaskDetailsScreen(
-                        categoryId: widget.categoryId,
                         service: service,
                       ),
                     );
@@ -95,7 +94,6 @@ class _ServiceDataListState extends ConsumerState<ServiceDataList> {
       await ref.read(cartNotifierProvider.notifier).addToCart(
         service: service,
         context: context,
-        categoryId: widget.categoryId,
         packageId: service.type == "PACKAGE" ? service.id : null,
         packageBookingId: null,
         isPackageServiceBooking: false,

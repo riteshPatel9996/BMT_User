@@ -46,6 +46,7 @@ abstract class TaskRepository {
       int parentOptionId,
       );
   Future<Either<Failure, ServiceModel>> getServiceById(int serviceId);
+  Future<Either<Failure, ServiceModel>> getPackageById(int packageId);
   Future<Either<Failure, List<InclusionExclusionModel>>>
       fetchInclusionExclusionList(int serviceId);
   Future<Either<Failure, List<ServiceNoteModel>>> fetchServiceNotes(

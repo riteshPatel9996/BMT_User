@@ -23,7 +23,6 @@ class HomeContent extends StatelessWidget {
     final activeSections = sections.where((section) => section.isActive == true).toList();
     
     
-    // Count CURATED_SERVICE_LIST sections
     final curatedSections = activeSections.where((section) => section.type == HomeSectionEnum.curatedServiceList).toList();
     
     if (curatedSections.length > 1) {
@@ -90,8 +89,6 @@ class HomeContent extends StatelessWidget {
             verticalSpace48,
             InfoChipsSection(section: section),
             verticalSpaceLarge,
-            // InteriorDesignServices(width: MediaQuery.of(context).size.width),
-            // verticalSpaceMedium,
             const ServiceCategoryBar(),
             verticalSpaceMedium,
           ],

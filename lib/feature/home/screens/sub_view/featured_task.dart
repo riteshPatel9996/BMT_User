@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../models/home_data_model.dart';
+import 'featured_task_model_sheet.dart';
 
 class FeaturedTask extends ConsumerWidget {
   const FeaturedTask({
@@ -27,7 +28,6 @@ class FeaturedTask extends ConsumerWidget {
     }
     final firstItem = items.first;
     final data = firstItem.data;
-
     final title = section.title ?? 'Featured Task';
     final name = data?.name ?? 'Service';
     final imageUrl = data?.imageUrl ?? '';
@@ -37,237 +37,283 @@ class FeaturedTask extends ConsumerWidget {
     final priceUnit = data?.priceUnit ?? 'HOUR';
 
     return isDesktop
-        ? Container(
-            width: screenWidth(context) * .27,
-            height: 460,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Featured Task and Discount header
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                        color: AppColors.orangeColor,
-                        child: Text('Featured Task',
-                            style: appTextTheme.bodyMedium),
-                      ),
-                    ),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                        color: AppColors.primary,
-                        child:
-                            Text(discountText, style: appTextTheme.bodyMedium),
-                      ),
-                    ),
-                  ],
-                ),
-                // Service content
-                Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xffB000E3),
-                        Color(0xff61007D),
-                      ],
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: appTextTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                  text: 'Starting at ',
-                                  style: appTextTheme.labelMedium),
-                              TextSpan(
-                                text: '₹$originalPrice ',
-                                style: appTextTheme.labelMedium?.copyWith(
-                                  color: AppColors.orangeColor,
-                                  decoration: TextDecoration.lineThrough,
-                                ),
-                              ),
-                              TextSpan(
-                                text: '₹$discountedPrice per $priceUnit',
-                                style: appTextTheme.bodyMedium
-                                    ?.copyWith(fontWeight: FontWeight.w400),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                // Image section
-                Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
+        ? GestureDetector(
+            onTap: () => _showFeaturedTaskModelSheet(context),
+            child: Container(
+              width: screenWidth(context) * .27,
+              height: 460,
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Featured Task and Discount header
+                  Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: CachedNetworkImage(
-                          imageUrl: imageUrl,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => Container(
-                            color: Colors.grey[300],
-                            child: const Center(
-                              child: CircularProgressIndicator(),
-                            ),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
                           ),
-                          errorWidget: (context, url, error) => Container(
-                            color: Colors.grey[300],
-                            child: const Icon(Icons.error),
-                          ),
+                          color: AppColors.orangeColor,
+                          child: Text('Featured Task',
+                              style: appTextTheme.bodyMedium),
                         ),
                       ),
-                      Positioned(
-                        right: 0,
-                        top: 80,
-                        child: SvgPicture.asset(
-                          SvgPaths.bookMyTaskClub,
-                          width: null,
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                          color: AppColors.primary,
+                          child:
+                              Text(discountText, style: appTextTheme.bodyMedium),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-          )
-        : SymmetricPadding.horizontal(
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0XFFB000E3),
-                    Color(0XFF61007D),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: IntrinsicHeight(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                        flex: 3,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.only(
-                                bottomRight: Radius.circular(8)),
-                            image: DecorationImage(
-                              image: CachedNetworkImageProvider(imageUrl),
-                              fit: BoxFit.cover,
+                  // Service content
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xffB000E3),
+                          Color(0xff61007D),
+                        ],
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            style: appTextTheme.titleLarge?.copyWith(
+                              color: Colors.white,
                             ),
                           ),
-                        )),
-                    Flexible(
-                        flex: 2,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 8,
-                              ),
-                              color: AppColors.orangeColor,
-                              child: Text(title,
+                          const SizedBox(height: 8),
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                    text: 'Starting at ',
+                                    style: appTextTheme.labelMedium),
+                                TextSpan(
+                                  text: '₹$originalPrice ',
+                                  style: appTextTheme.labelMedium?.copyWith(
+                                    color: AppColors.orangeColor,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: '₹$discountedPrice per $priceUnit',
                                   style: appTextTheme.bodyMedium
-                                      ?.copyWith(fontSize: 14)),
+                                      ?.copyWith(fontWeight: FontWeight.w400),
+                                ),
+                              ],
                             ),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 8,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // Image section
+                  Expanded(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: CachedNetworkImage(
+                            imageUrl: imageUrl,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) => Container(
+                              color: Colors.grey[300],
+                              child: const Center(
+                                child: CircularProgressIndicator(),
                               ),
-                              color: const Color(0XFF61007D),
-                              child: Text(discountText,
-                                  style: appTextTheme.titleSmall?.copyWith(
-                                      fontSize: 14, color: Colors.white)),
                             ),
-                            verticalSpaceSemiLarge,
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(name,
-                                      style: appTextTheme.bodyMedium?.copyWith(
-                                          fontSize: 18, color: Colors.white)),
-                                  verticalSpaceRegular,
-                                  RichText(
-                                    text: TextSpan(
-                                      children: [
-                                        TextSpan(
-                                            text: 'Starting at ',
+                            errorWidget: (context, url, error) => Container(
+                              color: Colors.grey[300],
+                              child: const Icon(Icons.error),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          top: 80,
+                          child: SvgPicture.asset(
+                            SvgPaths.bookMyTaskClub,
+                            width: null,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : GestureDetector(
+            onTap: () => _showFeaturedTaskModelSheet(context),
+            child: SymmetricPadding.horizontal(
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0XFFB000E3),
+                      Color(0XFF61007D),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                          flex: 3,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: const BorderRadius.only(
+                                  bottomRight: Radius.circular(8)),
+                              image: DecorationImage(
+                                image: CachedNetworkImageProvider(imageUrl),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          )),
+                      Flexible(
+                          flex: 2,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 8,
+                                ),
+                                color: AppColors.orangeColor,
+                                child: Text(title,
+                                    style: appTextTheme.bodyMedium
+                                        ?.copyWith(fontSize: 14)),
+                              ),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 8,
+                                ),
+                                color: const Color(0XFF61007D),
+                                child: Text(discountText,
+                                    style: appTextTheme.titleSmall?.copyWith(
+                                        fontSize: 14, color: Colors.white)),
+                              ),
+                              verticalSpaceSemiLarge,
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 8),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(name,
+                                        style: appTextTheme.bodyMedium?.copyWith(
+                                            fontSize: 18, color: Colors.white)),
+                                    verticalSpaceRegular,
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                              text: 'Starting at ',
+                                              style: appTextTheme.headlineSmall
+                                                  ?.copyWith(
+                                                      fontSize: 14,
+                                                      color:
+                                                          AppColors.orangeColor)),
+                                          TextSpan(
+                                            text: '₹$originalPrice ',
                                             style: appTextTheme.headlineSmall
                                                 ?.copyWith(
+                                                    color: AppColors.orangeColor,
                                                     fontSize: 14,
-                                                    color:
-                                                        AppColors.orangeColor)),
-                                        TextSpan(
-                                          text: '₹$originalPrice ',
-                                          style: appTextTheme.headlineSmall
-                                              ?.copyWith(
-                                                  color: AppColors.orangeColor,
-                                                  fontSize: 14,
-                                                  decoration: TextDecoration
-                                                      .lineThrough),
-                                        ),
-                                      ],
+                                                    decoration: TextDecoration
+                                                        .lineThrough),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  verticalSpaceSuperTiny,
-                                  Text('₹$discountedPrice per $priceUnit',
-                                      style: appTextTheme.headlineSmall
-                                          ?.copyWith(
-                                              fontSize: 14,
-                                              color: Colors.white)),
-                                  verticalSpaceRegular
-                                ],
+                                    verticalSpaceSuperTiny,
+                                    Text('₹$discountedPrice per $priceUnit',
+                                        style: appTextTheme.headlineSmall
+                                            ?.copyWith(
+                                                fontSize: 14,
+                                                color: Colors.white)),
+                                    verticalSpaceRegular
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        )),
-                  ],
+                            ],
+                          )),
+                    ],
+                  ),
                 ),
               ),
             ),
           );
+  }
+
+  void _showFeaturedTaskModelSheet(BuildContext context) {
+    final items = section.items;
+    if (items == null || items.isEmpty) return;
+    
+    final firstItem = items.first;
+    final data = firstItem.data;
+    final discountText = data?.discountText ?? 'Special Offer';
+
+    final serviceIdString = data?.action?.value;
+    if (serviceIdString == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Service ID not available')),
+      );
+      return;
+    }
+    
+    final serviceId = int.tryParse(serviceIdString);
+    if (serviceId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid Service ID')),
+      );
+      return;
+    }
+    
+    // Debug logging
+    debugPrint('FeaturedTask: Service ID = $serviceId');
+    debugPrint('FeaturedTask: Category IDs = ${data?.action?.categoryIds}');
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => FeaturedTaskModelSheet(
+        section: section,
+        serviceId: serviceId,
+        discount: discountText,
+      ),
+    );
   }
 }

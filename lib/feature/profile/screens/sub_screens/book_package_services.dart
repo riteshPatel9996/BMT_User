@@ -103,7 +103,6 @@ class _CategoryServiceListScreenState
                             isScrollControlled: true,
                             backgroundColor: Colors.transparent,
                             builder: (context) => TaskDetailsScreen(
-                              categoryId: widget.categoryId,
                               service: service,
                             ),
                           );
@@ -118,7 +117,6 @@ class _CategoryServiceListScreenState
                               builder: (context) => CommonBottomSheet(
                                 child: DynamicQuestionnaireWidget(
                                   service: service,
-                                  categoryId: widget.categoryId,
                                   serviceName: service.name ?? '-',
                                   serviceId: service.id ?? -999,
                                   packageId: widget.packageId,
@@ -545,7 +543,6 @@ class _CategoryServiceListScreenState
                                     height: MediaQuery.of(context).size.height *
                                         0.7,
                                     child: TaskDetailsScreen(
-                                      categoryId: widget.categoryId,
                                       service: service,
                                     ),
                                   ),
@@ -589,7 +586,6 @@ class _CategoryServiceListScreenState
                               child: IntrinsicHeight(
                                 child: DynamicQuestionnaireWidget(
                                   service: service,
-                                  categoryId: widget.categoryId,
                                   serviceName: service.name ?? '-',
                                   serviceId: service.id ?? -999,
                                   packageId: widget.packageId,

@@ -213,7 +213,6 @@ class TaskService {
                   child: IntrinsicHeight(
                     child: DynamicQuestionnaireWidget(
                       service: service,
-                      categoryId: categoryId,
                       serviceName: serviceNameToUse,
                       serviceId: serviceIdToUse,
                       packageId: packageId,
@@ -231,7 +230,6 @@ class TaskService {
               builder: (context) => CommonBottomSheet(
                 child: DynamicQuestionnaireWidget(
                   service: service,
-                  categoryId: categoryId,
                   serviceName: serviceNameToUse,
                   serviceId: serviceIdToUse,
                   packageId: packageId,
@@ -259,7 +257,6 @@ class TaskService {
                     child: AddonScreenModelSheet(
                       service: service,
                       isYourTaskList: false,
-                      categoryId: categoryId,
                       packageId: packageId,
                       packageBookingId: packageBookingId,
                       isPackageServiceBooking: isPackageServiceBooking,
@@ -276,7 +273,6 @@ class TaskService {
               builder: (context) => AddonScreenModelSheet(
                 service: service,
                 isYourTaskList: false,
-                categoryId: categoryId,
                 packageId: packageId,
                 packageBookingId: packageBookingId,
                 isPackageServiceBooking: isPackageServiceBooking,

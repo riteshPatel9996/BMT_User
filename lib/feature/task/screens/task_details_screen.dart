@@ -25,14 +25,13 @@ import '../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
   const TaskDetailsScreen(
-      {required this.categoryId,
+      {
       required this.service,
       this.packageId,
       this.packageBookingId,
       this.isPackageServiceBooking = false,
       super.key});
   final ServiceModel service;
-  final int categoryId;
   final int? packageId;
   final int? packageBookingId;
   final bool isPackageServiceBooking;
@@ -68,7 +67,6 @@ class TaskDetailsScreen extends StatelessWidget {
                   ),
                 ),
                 TaskDetails(
-                  categoryId: categoryId,
                   service: service,
                   scrollController: scrollController,
                   packageId: packageId,
@@ -85,7 +83,6 @@ class TaskDetailsScreen extends StatelessWidget {
 class TaskDetails extends ConsumerStatefulWidget {
   const TaskDetails(
       {required this.service,
-      required this.categoryId,
       required this.scrollController,
       this.packageId,
       this.packageBookingId,
@@ -93,7 +90,6 @@ class TaskDetails extends ConsumerStatefulWidget {
       super.key});
 
   final ServiceModel service;
-  final int categoryId;
   final ScrollController scrollController;
   final int? packageId;
   final int? packageBookingId;
@@ -196,7 +192,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
           ),
           Align(
               alignment: Alignment.bottomCenter,
-              child: _buildAddTaskButton(context, widget.categoryId)),
+              child: _buildAddTaskButton(context)),
         ],
       ),
     );
@@ -465,7 +461,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
     );
   }
 
-  Widget _buildAddTaskButton(BuildContext context, int categoryId) {
+  Widget _buildAddTaskButton(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final isMobileDevice = ref.watch(checkDeviceProvider);
@@ -492,7 +488,6 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                         await ref.read(cartNotifierProvider.notifier).addToCart(
                               service: widget.service,
                               context: context,
-                              categoryId: categoryId,
                               packageId: widget.packageId,
                               packageBookingId: widget.packageBookingId,
                               isPackageServiceBooking:

@@ -189,6 +189,21 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
+  Future<Either<Failure, ServiceModel>> getPackageById(int packageId) async {
+    try {
+      final response = await supabaseDatabase
+          .from('packages')
+          .select()
+          .eq('id', packageId)
+          .single();
+
+      return Right(ServiceModel.fromJson(response));
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
   Future<Either<Failure, List<InclusionExclusionModel>>>
       fetchInclusionExclusionList(
     int serviceId,

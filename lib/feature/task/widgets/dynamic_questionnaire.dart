@@ -15,7 +15,6 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
   DynamicQuestionnaireWidget({
     required this.serviceId,
     required this.serviceName,
-    required this.categoryId,
     required this.service,
     this.packageId,
     this.packageBookingId,
@@ -24,7 +23,6 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
   final int serviceId;
   final String serviceName;
   final ServiceModel service;
-  final int categoryId;
   final int? packageId;
   final int? packageBookingId;
 
@@ -121,7 +119,6 @@ class _DynamicQuestionnaireWidgetState
       await ref.read(cartNotifierProvider.notifier).addToCart(
         service: widget.service,
         context: context,
-        categoryId: widget.categoryId,
         optionId: optionId,
         packageId: null, // Normal service, no package
         packageBookingId: null,
@@ -146,7 +143,6 @@ class _DynamicQuestionnaireWidgetState
       await ref.read(cartNotifierProvider.notifier).addToCart(
         service: widget.service,
         context: context,
-        categoryId: widget.categoryId,
         optionId: optionId,
         packageId: widget.packageId ?? widget.service.id,
         packageBookingId: widget.packageBookingId,
@@ -174,7 +170,6 @@ class _DynamicQuestionnaireWidgetState
       await ref.read(cartNotifierProvider.notifier).addToCart(
         service: widget.service,
         context: context,
-        categoryId: widget.categoryId,
         optionId: optionId,
         packageId: widget.packageId,
         packageBookingId: widget.packageBookingId,

@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 class AddonScreenModelSheet extends StatelessWidget {
   const AddonScreenModelSheet({
     required this.service,
-    required this.categoryId,
     this.isYourTaskList = false,
     this.currentAddons,
     this.currentAddonSelections,
@@ -20,7 +19,6 @@ class AddonScreenModelSheet extends StatelessWidget {
   });
 
   final ServiceModel service;
-  final int categoryId;
   final bool isYourTaskList;
   final List<AddOnModel>? currentAddons;
   final Map<int, dynamic>? currentAddonSelections;
@@ -43,7 +41,6 @@ class AddonScreenModelSheet extends StatelessWidget {
             scrollController: ScrollController(),
             currentAddons: currentAddons,
             currentAddonSelections: currentAddonSelections,
-            categoryId: categoryId,
             packageId: packageId,
             packageBookingId: packageBookingId,
             isPackageServiceBooking: isPackageServiceBooking,
@@ -97,7 +94,6 @@ class AddonScreenModelSheet extends StatelessWidget {
                     scrollController: scrollController,
                     currentAddons: currentAddons,
                     currentAddonSelections: currentAddonSelections,
-                    categoryId: categoryId,
                     packageId: packageId,
                     packageBookingId: packageBookingId,
                     isPackageServiceBooking: isPackageServiceBooking,

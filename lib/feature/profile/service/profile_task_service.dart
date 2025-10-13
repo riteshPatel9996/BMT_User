@@ -306,9 +306,6 @@ class ProfileTaskService {
               child: AddonScreenModelSheet(
                 service: service,
                 isYourTaskList: false,
-                categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-                    ? userPackage.package!.categoryIds!.first
-                    : 1,
                 packageId: userPackage.package!.id,
                 packageBookingId: isPackageServiceBooking ? userPackage.id : null,
                 isPackageServiceBooking: isPackageServiceBooking,
@@ -326,9 +323,6 @@ class ProfileTaskService {
         builder: (context) => AddonScreenModelSheet(
           service: service,
           isYourTaskList: false,
-          categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-              ? userPackage.package!.categoryIds!.first
-              : 1,
           packageId: userPackage.package!.id,
           packageBookingId: isPackageServiceBooking ? userPackage.id : null,
           isPackageServiceBooking: isPackageServiceBooking,

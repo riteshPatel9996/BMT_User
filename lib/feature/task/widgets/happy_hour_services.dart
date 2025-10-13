@@ -5,6 +5,8 @@ import 'package:bookmytask/feature/task/widgets/service_data_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/text_theme.dart';
+
 class HappyHourServicesList extends ConsumerStatefulWidget {
   const HappyHourServicesList({required this.categoryId, super.key});
   final int categoryId;
@@ -26,7 +28,14 @@ class _HappyHourServicesListState extends ConsumerState<HappyHourServicesList> {
     return happyHourServices.when(
       data: (services) {
         if (services == null || services.isEmpty) {
-          return const Center(child: Text('No happy hour services found'));
+          return  Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 16),
+            child: Center(child:   Text('Currently, there are no happy hour services available.',
+                textAlign: TextAlign.center,
+                style: appTextTheme.bodyMedium
+                    ?.copyWith(color: AppColors.secondary)),
+            ),
+          );
         }
         return ServiceDataList(
             services: services, categoryId: widget.categoryId);

@@ -58,7 +58,6 @@ class CartNotifier extends StateNotifier<CartState> {
   Future<void> addToCart({
     required ServiceModel service,
     required BuildContext context,
-    required int categoryId,
     int? packageId,
     int? packageBookingId,
     bool isPackageServiceBooking = false,
@@ -95,7 +94,7 @@ class CartNotifier extends StateNotifier<CartState> {
           !isPackageServiceBooking;
 
       if (needsDynamicQuestions) {
-        _showDynamicQuestionnaireFlow(service, context, categoryId, packageId, packageBookingId, isPackageServiceBooking);
+        _showDynamicQuestionnaireFlow(service, context, packageId, packageBookingId, isPackageServiceBooking);
         return;
       }
 
@@ -120,7 +119,7 @@ class CartNotifier extends StateNotifier<CartState> {
       
       // If service has addons and doesn't already exist in cart, show addon screen
       if (hasAddons && !isFromTaskDetails && !serviceAlreadyExists) {
-        _showAddonSelectionFlow(service, context, categoryId, packageId, packageBookingId, isPackageServiceBooking, optionId);
+        _showAddonSelectionFlow(service, context, packageId, packageBookingId, isPackageServiceBooking, optionId);
         return;
       }
       
@@ -286,7 +285,6 @@ class CartNotifier extends StateNotifier<CartState> {
   void _showDynamicQuestionnaireFlow(
     ServiceModel service, 
     BuildContext context, 
-    int categoryId,
     int? packageId,
     int? packageBookingId,
     bool isPackageServiceBooking,
@@ -317,7 +315,6 @@ class CartNotifier extends StateNotifier<CartState> {
             child: IntrinsicHeight(
               child: DynamicQuestionnaireWidget(
                 service: service,
-                categoryId: categoryId,
                 serviceName: serviceNameToUse,
                 serviceId: serviceIdToUse,
                 packageId: packageId,
@@ -335,7 +332,6 @@ class CartNotifier extends StateNotifier<CartState> {
         builder: (context) => CommonBottomSheet(
           child: DynamicQuestionnaireWidget(
             service: service,
-            categoryId: categoryId,
             serviceName: serviceNameToUse,
             serviceId: serviceIdToUse,
             packageId: packageId,
@@ -350,7 +346,6 @@ class CartNotifier extends StateNotifier<CartState> {
   void _showAddonSelectionFlow(
     ServiceModel service, 
     BuildContext context, 
-    int categoryId,
     int? packageId,
     int? packageBookingId,
     bool isPackageServiceBooking,
@@ -372,7 +367,6 @@ class CartNotifier extends StateNotifier<CartState> {
               child: AddonScreenModelSheet(
                 service: service,
                 isYourTaskList: false,
-                categoryId: categoryId,
                 packageId: packageId,
                 packageBookingId: packageBookingId,
                 isPackageServiceBooking: isPackageServiceBooking,
@@ -392,7 +386,6 @@ class CartNotifier extends StateNotifier<CartState> {
         builder: (context) => AddonScreenModelSheet(
           service: service,
           isYourTaskList: false,
-          categoryId: categoryId,
           packageId: packageId,
           packageBookingId: packageBookingId,
           isPackageServiceBooking: isPackageServiceBooking,
@@ -564,7 +557,6 @@ class CartNotifier extends StateNotifier<CartState> {
                   isYourTaskList: true,
                   currentAddons: currentAddons,
                   currentAddonSelections: currentAddonSelections,
-                  categoryId: item.service.categories.id,
                   packageId: null,
                   packageBookingId: null,
                   isPackageServiceBooking: false,
@@ -588,7 +580,6 @@ class CartNotifier extends StateNotifier<CartState> {
             isYourTaskList: true,
             currentAddons: currentAddons,
             currentAddonSelections: currentAddonSelections,
-            categoryId: item.service.categories.id,
             packageId: null,
             packageBookingId: null,
             isPackageServiceBooking: false,
