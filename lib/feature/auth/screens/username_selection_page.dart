@@ -5,6 +5,8 @@ import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/feature/auth/provider/check_username_provider.dart';
+import 'package:bookmytask/feature/auth/provider/login_provider.dart';
+import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/provider/fetch_avaialble_usernames.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
@@ -32,23 +34,25 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
   final TextEditingController _usernameController = TextEditingController();
   Future<void> createAccount() async {
     ref.read(isLoadingProvider.notifier).state = true;
-    final user =
-        widget.user.copyWith(userName: _usernameController.text.trim());
-    final res = await ref.read(userRepositoryProvider).saveUser(user);
-    res.fold((l) {
-      Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
-      ref.read(isLoadingProvider.notifier).state = false;
-    }, (r) {
-      ref.read(isLoadingProvider.notifier).state = false;
-      setDataInPrefs(user);
-      context.router.replaceAll([const LocationSelectionRoute()]);
-    });
+    final user =widget.user.copyWith(userName: _usernameController.text.trim());
+      final res = await ref.read(userRepositoryProvider).saveUser(user);
+      res.fold((l) {
+        Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
+        ref.read(isLoadingProvider.notifier).state = false;
+      }, (r) async {
+        await setDataInPrefs(user);
+        await ref.read(authServiceProvider).login(user.id!, isSignUp: true);
+        ref.read(isLoadingProvider.notifier).state = false;
+        context.router.push(const LocationSelectionRoute());
+      });
   }
 
   Future<void> setDataInPrefs(UserModel user) async {
     ref.read(prefsProvider).setBool(PrefKeys.isLoggedIn, true);
     ref.read(prefsProvider).setString(PrefKeys.userId, user.id!);
-    ref.read(prefsProvider).setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
+    ref
+        .read(prefsProvider)
+        .setString(PrefKeys.userPhoneNumber, user.phoneNumber ?? "");
     ref.read(prefsProvider).setString(PrefKeys.userFullName, user.name ?? "");
     ref.read(prefsProvider).setString(PrefKeys.email, user.email ?? "");
   }

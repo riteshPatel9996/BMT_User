@@ -1,10 +1,16 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/constants/prefs_keys.dart';
 import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/select_location/select_location.dart';
+import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
+import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 
@@ -26,9 +32,14 @@ class _LocationBottomSheetPageState
   String? coordinates;
   String? addressName;
 
-
-  void _handleLocationData(String? building, String? houseFlat,
-      String? directions, String? pin, String? cityArea, String? coords,String? saveAs) {
+  void _handleLocationData(
+      String? building,
+      String? houseFlat,
+      String? directions,
+      String? pin,
+      String? cityArea,
+      String? coords,
+      String? saveAs) {
     setState(() {
       buildingName = building;
       houseFlatFloorNo = houseFlat;
@@ -120,31 +131,55 @@ class _LocationBottomSheetPageState
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: ElevatedButton(
-                        onPressed: (){
-                          // saveAddress();
-                          // Implement actual save functionality here
-                          print('Building: $buildingName');
-                          print('House/Flat: $houseFlatFloorNo');
-                          print('Directions: $directionsToLocation');
-                          print('Pincode: $pincode');
-                          print('Area: $area');
-                          print('Coordinates: $coordinates');
-                          // context.router.replaceAll([const HomeRoute()]);
-                        },
+                        onPressed: isLoading
+                            ? null
+                            : () async {
+                                ref.read(isLoadingProvider.notifier).state =
+                                    true;
+                                // saveAddress();
+                                // Implement actual save functionality here
+                                print('Building: $buildingName');
+                                print('House/Flat: $houseFlatFloorNo');
+                                print('Directions: $directionsToLocation');
+                                print('Pincode: $pincode');
+                                print('Area: $area');
+                                print('Coordinates: $coordinates');
+
+                                final addressModel = AddressModel(
+                                  createdAt: DateTime.now(),
+                                  updatedAt: DateTime.now(),
+                                  userId:
+                                      sharedPrefs.getString(PrefKeys.userId),
+                                  area: area,
+                                  buildingName: buildingName,
+                                  houseFlatFloorNo: houseFlatFloorNo,
+                                  directionsToLocation: directionsToLocation,
+                                  pincode: pincode,
+                                  coordinates: coordinates,
+                                  addressName: addressName,
+                                );
+                                final addressRes = await ref
+                                    .read(profileRepositoryProvider)
+                                    .saveAddress(addressModel);
+                                ref.read(isLoadingProvider.notifier).state =
+                                    false;
+                                context.router.replaceAll(
+                                    [BottomNavBarRoute(currentIndex: 0)]);
+                              },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                         ),
                         child: isLoading
                             ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                            ))
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                ))
                             : Text(
-                          'Confirm',
-                          style: appTextTheme.bodyMedium,
-                        ),
+                                'Confirm',
+                                style: appTextTheme.bodyMedium,
+                              ),
                       ),
                     ),
                     verticalSpaceRegular, // Add some spacing at the bottom

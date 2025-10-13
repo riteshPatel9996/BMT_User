@@ -33,7 +33,14 @@ class LocationSelectionPage extends StatelessWidget {
             ),
             SymmetricPadding.horizontal(
               child: ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const LocationBottomSheetPage(),
+                  );
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                 ),
@@ -63,7 +70,7 @@ class LocationSelectionPage extends StatelessWidget {
             ),
             TextButton(
               onPressed: () {
-                context.router.push(HomeRoute());
+                context.router.replaceAll([BottomNavBarRoute(currentIndex: 0)]);
               },
               child: Text(
                 'Setup later',

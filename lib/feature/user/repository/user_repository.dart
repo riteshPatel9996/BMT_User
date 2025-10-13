@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:bookmytask/core/exceptions/failure.dart';
 import 'package:bookmytask/core/provider/supabase_database_provider.dart';
 import 'package:bookmytask/core/provider/supabase_storage_provider.dart';
-import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/repository/supabase_user_repository.dart';
 import 'package:dartz/dartz.dart';
@@ -16,15 +15,16 @@ final userRepositoryProvider = Provider<UserRepository>((ref) {
 });
 
 abstract class UserRepository {
-
   Future<Either<Failure, UserModel>> fetchUserDetails(String userId);
   Future<Either<Failure, void>> editUser(UserModel user);
 
 //pawan work below
   Future<Either<Failure, void>> saveUser(UserModel user);
   Future<Either<Failure, bool>> checkUserNameisAvaialbaleOrNot(String userName);
-  // Future<Either<Failure, UserModel>> fetchUserDetails(String phoneNumber);
-  Future<Either<Failure, UserModel>> fetchUserDetailsUsingUserName(String userName);
+  Future<Either<Failure, UserModel>> fetchUserDetailsByPhone(
+      String phoneNumber);
+  Future<Either<Failure, UserModel>> fetchUserDetailsUsingUserName(
+      String userName);
   Future<Either<Failure, bool>> checkEmailIsRegisteredOrNot(String email);
   Future<String?> createUserName(String firstName);
   Future<Either<Failure, bool>> checkPhoneIsRegisteredOrNot(String phoneNumber);

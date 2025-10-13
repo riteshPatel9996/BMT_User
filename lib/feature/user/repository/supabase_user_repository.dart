@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:bookmytask/core/exceptions/failure.dart';
-import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:dartz/dartz.dart';
@@ -33,7 +32,7 @@ class SupabaseUserRepository implements UserRepository {
   @override
   Future<Either<Failure, void>> editUser(UserModel user) async {
     try {
-      final res = await supabaseDatabase
+      await supabaseDatabase
           .from('users')
           .update(user.toMap())
           .eq('id', user.id!);
@@ -47,28 +46,24 @@ class SupabaseUserRepository implements UserRepository {
   Future<Either<Failure, String>> uploadProfileImage(File file) async {
     try {
       final imagePath = 'user_profile_image/${Uuid().v4().toString()}';
-      final res = await supabaseStorage
-          .from('user-profile-image')
-          .upload(imagePath, file);
-      final downloadUrl = supabaseStorage.from('user-profile-image').getPublicUrl(imagePath);
+      await supabaseStorage.from('user-profile-image').upload(imagePath, file);
+      final downloadUrl =
+          supabaseStorage.from('user-profile-image').getPublicUrl(imagePath);
       return Right(downloadUrl);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
   }
 
-
   @override
   Future<Either<Failure, void>> saveUser(UserModel user) async {
     try {
-      final res = await supabaseDatabase.from('users').insert(user.toMap());
+      await supabaseDatabase.from('users').insert(user.toMap());
       return Right('');
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
   }
-
-
 
   Future<String?> createUserName(String firstName) async {
     // String username = AppUtils.generateUsername(firstName);
@@ -76,7 +71,7 @@ class SupabaseUserRepository implements UserRepository {
     if (await isUsernameAvailable(username) == false) {
       return username;
     }
-    await createUserName(firstName);
+    return await createUserName(firstName);
   }
 
   Future<bool> isUsernameAvailable(String username) async {
@@ -84,6 +79,22 @@ class SupabaseUserRepository implements UserRepository {
     return res.fold((l) => throw l, (r) {
       return r;
     });
+  }
+
+  @override
+  Future<Either<Failure, UserModel>> fetchUserDetailsByPhone(
+      String phoneNumber) async {
+    try {
+      final res = await supabaseDatabase
+          .from('users')
+          .select()
+          .eq('phone_number', phoneNumber)
+          .single();
+      final user = UserModel.fromMap(res);
+      return Right(user);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
   }
 
   @override
@@ -110,8 +121,8 @@ class SupabaseUserRepository implements UserRepository {
     try {
       final res = await supabaseDatabase
           .from('users')
-          .select('userName')
-          .eq('userName', userName);
+          .select('username')
+          .eq('username', userName);
       if (res.isEmpty) {
         return Right(false);
       }
@@ -144,8 +155,8 @@ class SupabaseUserRepository implements UserRepository {
     try {
       final res = await supabaseDatabase
           .from('users')
-          .select('phone')
-          .eq('phone', phoneNumber);
+          .select('phone_number')
+          .eq('phone_number', phoneNumber);
       if (res.isEmpty) {
         return Right(false);
       }
@@ -154,7 +165,6 @@ class SupabaseUserRepository implements UserRepository {
       return Left(Failure(e.toString(), e.hashCode));
     }
   }
-
 
   Future<Either<Failure, List<String>>> generateAvailableUsernames(
       String firstName) async {
@@ -188,7 +198,8 @@ class SupabaseUserRepository implements UserRepository {
 
       // If we don't have enough usernames, generate more with random numbers
       while (availableUsernames.length < 5) {
-        String newUsername ='${firstName.toLowerCase()}${Random().nextInt(99999)}';
+        String newUsername =
+            '${firstName.toLowerCase()}${Random().nextInt(99999)}';
         final isAvailable = await checkUserNameisAvaialbaleOrNot(newUsername);
         await isAvailable.fold(
           (failure) => throw failure,

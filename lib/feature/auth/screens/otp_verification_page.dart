@@ -1,13 +1,17 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/prefs_keys.dart';
+import 'package:bookmytask/core/provider/device_info_provider.dart';
 import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/feature/auth/model/login_request.dart';
+import 'package:bookmytask/feature/auth/provider/login_provider.dart';
+import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
-import 'package:bookmytask/feature/auth/services/otp_service.dart';
 import 'package:bookmytask/feature/auth/widgets/otp_timer.dart';
 import 'package:bookmytask/feature/auth/widgets/otp_input_field.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
@@ -17,6 +21,7 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 @RoutePage()
 class OtpVerificationPage extends ConsumerStatefulWidget {
@@ -43,33 +48,73 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
   }
 
   Future<void> _resendOtp() async {
-    final otpService = ref.read(otpServiceProvider);
-    final success = await otpService.sendOtp(widget.phoneNumber, resend: true);
+    ref.read(isLoadingProvider.notifier).state = true;
 
-    if (success) {
-      _timerKey.currentState?.resetTimer();
+    try {
+      final result =
+          await ref.read(authRepositoryProvider).resendOtp(widget.phoneNumber);
+
+      result.fold(
+        (failure) {
+          ref.read(isLoadingProvider.notifier).state = false;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(failure.message)),
+          );
+        },
+        (success) {
+          ref.read(isLoadingProvider.notifier).state = false;
+          _timerKey.currentState?.resetTimer();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('OTP sent successfully')),
+          );
+        },
+      );
+    } catch (e) {
+      ref.read(isLoadingProvider.notifier).state = false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Failed to resend OTP. Please try again.')),
+      );
     }
   }
 
   Future<void> _verifyAndLogin() async {
     final otp = _otpController.text.trim();
-    final otpService = ref.read(otpServiceProvider);
 
-    if (!otpService.validateOtp(otp, 4)) {
+    if (otp.length != 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid 4-digit OTP')),
+      );
       return;
     }
 
-    final otpVerified = await otpService.verifyOtp(widget.phoneNumber, otp);
+    ref.read(isLoadingProvider.notifier).state = true;
 
-    if (!otpVerified) {
-      return;
+    try {
+      final otpVerified = await ref.read(authRepositoryProvider).verifyPhoneOtp(
+          phone: widget.phoneNumber, token: otp, type: OtpType.sms);
+
+      otpVerified.fold(
+        (failure) {
+          ref.read(isLoadingProvider.notifier).state = false;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(failure.message)),
+          );
+        },
+        (success) {
+          // OTP verified successfully, now proceed with login
+          _proceedWithLogin(success);
+        },
+      );
+    } catch (e) {
+      ref.read(isLoadingProvider.notifier).state = false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('An error occurred. Please try again.')),
+      );
     }
-
-    // OTP verified successfully, now proceed with login
-    // await _proceedWithLogin();
   }
 
-  Future<void> _proceedWithLogin() async {
+  Future<void> _proceedWithLogin(AuthResponse authResponse) async {
     ref.read(isLoadingProvider.notifier).state = true;
 
     try {
@@ -83,18 +128,21 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
         if (isPhoneRegistered) {
           final res = await ref
               .read(userRepositoryProvider)
-              .fetchUserDetails(widget.phoneNumber);
+              .fetchUserDetailsByPhone(widget.phoneNumber);
           res.fold((l) {
             ref.read(isLoadingProvider.notifier).state = false;
             Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
-          }, (user) {
-            setDataInPrefs(user);
+          }, (user) async {
+            await setDataInPrefs(user);
+            await ref.read(authServiceProvider).login(authResponse.user?.id ?? '');
             ref.read(isLoadingProvider.notifier).state = false;
-            context.router.push(const HomeRoute());
+            context.router.push(BottomNavBarRoute(currentIndex: 0));
           });
         } else {
           ref.read(isLoadingProvider.notifier).state = false;
-          context.router.push(SignUpRoute(phoneNumber: widget.phoneNumber));
+          context.router.push(SignUpRoute(
+              phoneNumber: widget.phoneNumber,
+              uid: authResponse.user?.id ?? ''));
         }
       });
     } catch (e) {
@@ -113,6 +161,7 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
     ref.read(prefsProvider).setString(PrefKeys.email, user.email ?? "");
   }
 
+ 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -126,6 +175,7 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
               _PhoneNumberDisplay(phoneNumber: widget.phoneNumber.substring(3)),
               verticalSpaceRegular,
               OtpInputField(
+                length: 6,
                 controller: _otpController,
                 onCompleted: (otp) => _verifyAndLogin(),
               ),

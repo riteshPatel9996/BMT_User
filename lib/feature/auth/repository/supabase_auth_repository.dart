@@ -17,6 +17,21 @@ class SupabaseAuthRepoistory implements AuthRepository {
       {required this.supabaseAuth, required this.httpService});
 
   @override
+  Future<Either<AuthFailure, AuthResponse>> resendOtp(String phone) async {
+    try {
+      debugPrint("Resending OTP for phone: $phone");
+      await supabaseAuth.resend(phone: phone, type: OtpType.sms);
+      return Right(AuthResponse(user: null, session: null));
+    } on AuthException catch (e) {
+      debugPrint("AuthException in resendOtp: ${e.message}");
+      return Left(AuthFailure(e.code.toString(), e.message));
+    } catch (e) {
+      debugPrint("Exception in resendOtp: $e");
+      return Left(AuthFailure('resend_otp_error', e.toString()));
+    }
+  }
+
+  @override
   Future<Either<AuthFailure, AuthResponse>> signUpWithEmail(
       String email, String password) async {
     try {
@@ -31,8 +46,7 @@ class SupabaseAuthRepoistory implements AuthRepository {
   Future<Either<AuthFailure, AuthResponse>> signInWithEmail(
       {required String email, required String password}) async {
     try {
-      final user = await supabaseAuth.signInWithPassword(
-          email: email, password: password);
+      final user = await supabaseAuth.signInWithPassword(email: email, password: password);
       return Right(user);
     } on AuthException catch (e) {
       return Left(AuthFailure(e.code.toString(), e.message));
@@ -248,10 +262,11 @@ class SupabaseAuthRepoistory implements AuthRepository {
   }
 
   @override
-  Future<Either<AuthFailure, AuthResponse>> signUpWithPhone(String phone) async {
+  Future<Either<AuthFailure, AuthResponse>> signUpWithPhone(
+      String phone) async {
     try {
       debugPrint("Signing up with phone: $phone");
-      
+
       await supabaseAuth.signInWithOtp(phone: phone);
       return Right(AuthResponse(
         user: null,
@@ -267,7 +282,8 @@ class SupabaseAuthRepoistory implements AuthRepository {
   }
 
   @override
-  Future<Either<AuthFailure, AuthResponse>> signInWithPhone(String phone) async {
+  Future<Either<AuthFailure, AuthResponse>> signInWithPhone(
+      String phone) async {
     try {
       debugPrint("Signing in with phone: $phone");
       await supabaseAuth.signInWithOtp(phone: phone);
@@ -292,6 +308,7 @@ class SupabaseAuthRepoistory implements AuthRepository {
   }) async {
     try {
       debugPrint("Verifying phone OTP for phone: $phone, type: $type");
+      // supabaseAuth.signInWithPassword(password: password)
       final response = await supabaseAuth.verifyOTP(
         phone: phone,
         token: token,

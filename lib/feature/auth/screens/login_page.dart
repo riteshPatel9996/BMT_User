@@ -1,4 +1,6 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/constants/prefs_keys.dart';
+import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -6,7 +8,8 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/validation%20copy/validation.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/core/provider/is_loading_provider.dart';
-import 'package:bookmytask/feature/auth/services/otp_service.dart';
+import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,15 +33,34 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
 
   Future<void> _sendOtpAndNavigate() async {
-    final phoneNumber = "+91${_phoneNumberController.text.trim()}";
+    ref.read(isLoadingProvider.notifier).state = true;
 
-    final otpService = ref.read(otpServiceProvider);
-    final success = await otpService.sendOtp(phoneNumber);
+    try {
+      final phoneNumber = "+91${_phoneNumberController.text.trim()}";
+      final result =
+          await ref.read(authRepositoryProvider).signUpWithPhone(phoneNumber);
 
-    if (success) {
-      context.router.push(OtpVerificationRoute(phoneNumber: phoneNumber));
+      result.fold(
+        (failure) {
+          ref.read(isLoadingProvider.notifier).state = false;
+          // Show error message
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(failure.message)),
+          );
+        },
+        (success) {
+          ref.read(isLoadingProvider.notifier).state = false;
+          context.router.push(OtpVerificationRoute(phoneNumber: phoneNumber));
+        },
+      );
+    } catch (e) {
+      ref.read(isLoadingProvider.notifier).state = false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('An error occurred. Please try again.')),
+      );
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
