@@ -274,7 +274,6 @@ abstract class $AppRouter extends _i34.RootStackRouter {
       final pathParams = routeData.inheritedPathParams;
       final args = routeData.argsAs<ServiceWebRouteArgs>(
           orElse: () => ServiceWebRouteArgs(
-                categoryName: pathParams.getString('categoryName'),
                 categoryId: pathParams.getInt('categoryId'),
                 isComeFromDiscountedServices:
                     pathParams.getBool('isComeFromDiscountedServices'),
@@ -283,7 +282,6 @@ abstract class $AppRouter extends _i34.RootStackRouter {
         routeData: routeData,
         child: _i26.ServiceWebPage(
           key: args.key,
-          categoryName: args.categoryName,
           categoryId: args.categoryId,
           isComeFromDiscountedServices: args.isComeFromDiscountedServices,
         ),
@@ -316,11 +314,10 @@ abstract class $AppRouter extends _i34.RootStackRouter {
       return _i34.AutoRoutePage<dynamic>(
         routeData: routeData,
         child: _i30.TaskCategoriesPage(
-          categoryName: args.categoryName,
           categoryId: args.categoryId,
-          categoryImage: args.categoryImage,
           isComeFromDiscountedServices: args.isComeFromDiscountedServices,
           isComeFromHappyHourServices: args.isComeFromHappyHourServices,
+          serviceId: args.serviceId,
           key: args.key,
         ),
       );
@@ -955,7 +952,6 @@ class ReferAndEarnRoute extends _i34.PageRouteInfo<void> {
 class ServiceWebRoute extends _i34.PageRouteInfo<ServiceWebRouteArgs> {
   ServiceWebRoute({
     _i35.Key? key,
-    required String categoryName,
     required int categoryId,
     required bool isComeFromDiscountedServices,
     List<_i34.PageRouteInfo>? children,
@@ -963,12 +959,10 @@ class ServiceWebRoute extends _i34.PageRouteInfo<ServiceWebRouteArgs> {
           ServiceWebRoute.name,
           args: ServiceWebRouteArgs(
             key: key,
-            categoryName: categoryName,
             categoryId: categoryId,
             isComeFromDiscountedServices: isComeFromDiscountedServices,
           ),
           rawPathParams: {
-            'categoryName': categoryName,
             'categoryId': categoryId,
             'isComeFromDiscountedServices': isComeFromDiscountedServices,
           },
@@ -984,14 +978,11 @@ class ServiceWebRoute extends _i34.PageRouteInfo<ServiceWebRouteArgs> {
 class ServiceWebRouteArgs {
   const ServiceWebRouteArgs({
     this.key,
-    required this.categoryName,
     required this.categoryId,
     required this.isComeFromDiscountedServices,
   });
 
   final _i35.Key? key;
-
-  final String categoryName;
 
   final int categoryId;
 
@@ -999,7 +990,7 @@ class ServiceWebRouteArgs {
 
   @override
   String toString() {
-    return 'ServiceWebRouteArgs{key: $key, categoryName: $categoryName, categoryId: $categoryId, isComeFromDiscountedServices: $isComeFromDiscountedServices}';
+    return 'ServiceWebRouteArgs{key: $key, categoryId: $categoryId, isComeFromDiscountedServices: $isComeFromDiscountedServices}';
   }
 }
 
@@ -1073,21 +1064,19 @@ class SplashScreen extends _i34.PageRouteInfo<void> {
 /// [_i30.TaskCategoriesPage]
 class TaskCategoriesRoute extends _i34.PageRouteInfo<TaskCategoriesRouteArgs> {
   TaskCategoriesRoute({
-    required String categoryName,
     required int categoryId,
-    String? categoryImage,
     bool isComeFromDiscountedServices = false,
     bool isComeFromHappyHourServices = false,
+    int? serviceId,
     _i35.Key? key,
     List<_i34.PageRouteInfo>? children,
   }) : super(
           TaskCategoriesRoute.name,
           args: TaskCategoriesRouteArgs(
-            categoryName: categoryName,
             categoryId: categoryId,
-            categoryImage: categoryImage,
             isComeFromDiscountedServices: isComeFromDiscountedServices,
             isComeFromHappyHourServices: isComeFromHappyHourServices,
+            serviceId: serviceId,
             key: key,
           ),
           initialChildren: children,
@@ -1101,29 +1090,26 @@ class TaskCategoriesRoute extends _i34.PageRouteInfo<TaskCategoriesRouteArgs> {
 
 class TaskCategoriesRouteArgs {
   const TaskCategoriesRouteArgs({
-    required this.categoryName,
     required this.categoryId,
-    this.categoryImage,
     this.isComeFromDiscountedServices = false,
     this.isComeFromHappyHourServices = false,
+    this.serviceId,
     this.key,
   });
 
-  final String categoryName;
-
   final int categoryId;
-
-  final String? categoryImage;
 
   final bool isComeFromDiscountedServices;
 
   final bool isComeFromHappyHourServices;
 
+  final int? serviceId;
+
   final _i35.Key? key;
 
   @override
   String toString() {
-    return 'TaskCategoriesRouteArgs{categoryName: $categoryName, categoryId: $categoryId, categoryImage: $categoryImage, isComeFromDiscountedServices: $isComeFromDiscountedServices, isComeFromHappyHourServices: $isComeFromHappyHourServices, key: $key}';
+    return 'TaskCategoriesRouteArgs{categoryId: $categoryId, isComeFromDiscountedServices: $isComeFromDiscountedServices, isComeFromHappyHourServices: $isComeFromHappyHourServices, serviceId: $serviceId, key: $key}';
   }
 }
 
