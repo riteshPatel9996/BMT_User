@@ -4,7 +4,9 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:auto_route/auto_route.dart';
 import '../../models/home_data_model.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 
 class TestimonialSectionData extends StatelessWidget {
   const TestimonialSectionData(
@@ -78,7 +80,15 @@ class TestimonialSectionData extends StatelessWidget {
     required BuildContext context,
   }) {
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        // Navigate to MediaViewerPage if there's video or image content
+        if (videoUrl.isNotEmpty || imageUrl.isNotEmpty) {
+          context.router.push(MediaViewerRoute(
+            videoUrl: videoUrl,
+            imageUrl: imageUrl,
+          ));
+        }
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

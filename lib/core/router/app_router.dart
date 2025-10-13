@@ -45,5 +45,6 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: AddressRoute.page),
         AutoRoute(page: ReferAndEarnRoute.page),
         AutoRoute(page: BmtWalletRoute.page),
+        AutoRoute(page: MediaViewerRoute.page),
       ];
 }
