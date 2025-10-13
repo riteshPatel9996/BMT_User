@@ -1,4 +1,6 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -44,14 +46,33 @@ class TaskCard extends StatelessWidget {
     return '${text.substring(0, maxLength)}...';
   }
 
+  void _navigateToTaskCategory(BuildContext context) {
+    if (service?.id == null) {
+      debugPrint('TaskCard: Service ID is null, cannot navigate');
+      return;
+    }
+
+    final categoryIds = service?.categoryIds;
+    final categoryId = (categoryIds != null && categoryIds.isNotEmpty) 
+        ? categoryIds.first 
+        : 1; // Default category ID
+
+    context.router.push(TaskCategoriesRoute(
+      categoryId: categoryId,
+      serviceId: service?.id,
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: isMobile ? 180 : width,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(8),
-      ),
+    return GestureDetector(
+      onTap: () => _navigateToTaskCategory(context),
+      child: Container(
+        width: isMobile ? 180 : width,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(8),
+        ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,6 +182,7 @@ class TaskCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

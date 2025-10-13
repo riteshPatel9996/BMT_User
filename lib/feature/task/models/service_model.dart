@@ -16,6 +16,7 @@ class ServiceModel {
   DateTime? createdAt;
   DateTime? updatedAt;
   List<dynamic>? categories;
+  List<int>? categoryIds;
   String? unitType;
   num? unitQuantity;
   num? avgDurationBookingDetails;
@@ -41,6 +42,7 @@ class ServiceModel {
     this.createdAt,
     this.updatedAt,
     this.categories,
+    this.categoryIds,
     this.unitType,
     this.unitQuantity,
     this.avgDurationBookingDetails,
@@ -72,6 +74,9 @@ class ServiceModel {
           ? DateTime.tryParse(json['updated_at'])?.toLocal()
           : null,
       categories: json['categories'] ?? [],
+      categoryIds: json['category_ids'] != null
+          ? List<int>.from(json['category_ids'])
+          : null,
       unitType: json['unit_type'],
       unitQuantity: json['unit_quantity'],
       avgDurationBookingDetails: json['avg_duration'],
@@ -100,6 +105,7 @@ class ServiceModel {
       'created_at': createdAt?.toUtc().toIso8601String(),
       'updated_at': updatedAt?.toUtc().toIso8601String(),
       'categories': categories,
+      'category_ids': categoryIds,
       'unit_type': unitType,
       'unit_quantity': unitQuantity,
       'avg_duration': avgDurationBookingDetails,
