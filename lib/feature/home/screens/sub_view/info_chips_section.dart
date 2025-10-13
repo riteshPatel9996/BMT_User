@@ -141,6 +141,23 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
   }
 
   void _navigateToTaskCategory(String title, ActionModel action) {
+    // Get the service ID from the action value
+    final serviceIdString = action.value;
+    if (serviceIdString == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Service ID not available')),
+      );
+      return;
+    }
+
+    final serviceId = int.tryParse(serviceIdString);
+    if (serviceId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid Service ID')),
+      );
+      return;
+    }
+
     // Get the first category ID from the action
     final categoryId = action.categoryIds?.isNotEmpty == true 
         ? action.categoryIds!.first 
@@ -150,6 +167,7 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
     
     context.router.push(TaskCategoriesRoute(
       categoryId: categoryId,
+      serviceId: serviceId,
     ));
   }
 

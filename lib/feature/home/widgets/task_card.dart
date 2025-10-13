@@ -99,7 +99,7 @@ class TaskCard extends StatelessWidget {
                         ),
                 ),
               ),
-              if (isDiscounted && service?.discountValue != null)
+              if (isDiscounted && service?.discountValue != null && service!.discountValue! > 0)
                 Positioned(
                   top: 0,
                   left: 0,

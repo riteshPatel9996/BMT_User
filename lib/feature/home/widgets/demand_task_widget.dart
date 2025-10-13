@@ -1,3 +1,5 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/task_card.dart';
@@ -7,6 +9,22 @@ import 'package:flutter/material.dart';
 class DemandTaskWidget extends StatelessWidget {
   DemandTaskWidget({super.key, required this.services});
   final List<ServiceModel> services;
+
+  void _navigateToTaskCategory(BuildContext context, ServiceModel service) {
+    if (service.id == null) {
+      return;
+    }
+
+    final categoryIds = service.categoryIds;
+    final categoryId = (categoryIds != null && categoryIds.isNotEmpty) 
+        ? categoryIds.first 
+        : 1; // Default category ID
+
+    context.router.push(TaskCategoriesRoute(
+      categoryId: categoryId,
+      serviceId: service.id,
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,15 +81,19 @@ class DemandTaskWidget extends StatelessWidget {
                     children: List.generate(services.length, (index) {
                   return Padding(
                       padding: const EdgeInsets.only(right: 12),
-                      child: TaskCard(
-                        isMobile: true,
-                        isDiscounted: true,
-                        service: ServiceModel(
-                          id: index,
-                          name: services[index].name ?? '',
-                          description: services[index].description ?? '',
-                          price: services[index].price ?? 0,
-                          imageUrl: null,
+                      child: GestureDetector(
+                        onTap: () => _navigateToTaskCategory(context, services[index]),
+                        child: TaskCard(
+                          isMobile: true,
+                          isDiscounted: true,
+                          service: ServiceModel(
+                            id: services[index].id,
+                            name: services[index].name ?? '',
+                            description: services[index].description ?? '',
+                            price: services[index].price ?? 0,
+                            imageUrl: services[index].imageUrl,
+                            categoryIds: services[index].categoryIds,
+                          ),
                         ),
                       ));
                 })))
@@ -87,10 +109,13 @@ class DemandTaskWidget extends StatelessWidget {
               ),
               itemCount: services.length,
               itemBuilder: (context, index) {
-                return TaskCard(
-                  isMobile: false,
-                  isDiscounted: true,
-                  service: services[index],
+                return GestureDetector(
+                  onTap: () => _navigateToTaskCategory(context, services[index]),
+                  child: TaskCard(
+                    isMobile: false,
+                    isDiscounted: true,
+                    service: services[index],
+                  ),
                 );
               },
             ),

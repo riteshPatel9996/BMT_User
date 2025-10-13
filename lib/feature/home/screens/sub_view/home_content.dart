@@ -9,6 +9,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../models/enum/home_section_enum.dart';
 import '../../models/home_data_model.dart';
+import 'aggregated_services_section.dart';
 import 'discount_service_section.dart';
 import 'featured_task.dart';
 import 'info_chips_section.dart';
@@ -88,9 +89,9 @@ class HomeContent extends StatelessWidget {
             ),
             verticalSpace48,
             InfoChipsSection(section: section),
-            verticalSpaceLarge,
-            const ServiceCategoryBar(),
-            verticalSpaceMedium,
+            verticalSpace48,
+            // const ServiceCategoryBar(),
+            // verticalSpaceMedium,
           ],
         );
 
@@ -98,12 +99,14 @@ class HomeContent extends StatelessWidget {
       // return InteriorSection(section: section);
 
       case HomeSectionEnum.aggregatedServiceList:
-      // return AggregatedServicesSection(section: section);
+       return Column(
+         children: [
+           AggregatedServicesSection(section: section),
+           verticalSpaceMedium
+         ],
+       );
 
       case HomeSectionEnum.curatedServiceList:
-    
-        
-        // Only show "Tasks in demand" section, skip "Categorised" section
         if (section.title != "Tasks in demand") {
           debugPrint('Skipping section: "${section.title}"');
           return const SizedBox.shrink();
@@ -113,7 +116,36 @@ class HomeContent extends StatelessWidget {
           children: [
             DemandTaskWidget(
                 services: section.items
-                        ?.map((item) => item.data?.service ?? ServiceModel())
+                        ?.map((item) {
+                          final data = item.data;
+                          if (data == null) return ServiceModel();
+                          
+                          final service = data.service ?? ServiceModel();
+                          
+                          return ServiceModel(
+                            id: data.serviceId ?? service.id,
+                            name: service.name,
+                            description: service.description,
+                            imageUrl: service.imageUrl,
+                            price: service.price,
+                            startingPrice: service.startingPrice,
+                            discountType: service.discountType,
+                            discountValue: service.discountValue,
+                            finalPrice: service.finalPrice,
+                            membershipName: service.membershipName,
+                            pricingType: service.pricingType,
+                            createdAt: service.createdAt,
+                            updatedAt: service.updatedAt,
+                            categories: service.categories,
+                            categoryIds: service.categories?.cast<int>(),
+                            unitType: service.unitType,
+                            unitQuantity: service.unitQuantity,
+                            avgDurationBookingDetails: service.avgDurationBookingDetails,
+                            enabled: service.enabled,
+                            isHappyHour: service.isHappyHour,
+                            happyHourDiscount: service.happyHourDiscount,
+                          );
+                        })
                         .toList() ??
                     []),
             verticalSpaceMedium,
