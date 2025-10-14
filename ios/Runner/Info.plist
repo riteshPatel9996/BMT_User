@@ -50,7 +50,6 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
-		<string>background-processing</string>
 	</array>
 	
 	<!-- Location Permissions -->
@@ -72,5 +71,9 @@
 	<!-- Notification Permission -->
 	<key>NSUserNotificationUsageDescription</key>
 	<string>This app needs to send you notifications about your task bookings, updates, and important information.</string>
+	
+	<!-- Google Maps API Key -->
+	<key>GMSApiKey</key>
+	<string>AIzaSyCvrnHd1ou0gYz1iHjCSbPXRbTzVMbXrv4</string>
 </dict>
 </plist>
