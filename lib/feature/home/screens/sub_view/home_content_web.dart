@@ -12,13 +12,29 @@ class HomeContentWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sections = homeData.sections ?? [];
+    final activeSections = sections.where((section) => section.isActive == true).toList();
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    
+    final hasBannerSections = activeSections.any((section) =>
+        section.type == HomeSectionEnum.videoBanner ||
+        section.type == HomeSectionEnum.featuredTasks ||
+        section.type == HomeSectionEnum.testimonialCarousel);
+    
+    List<Widget> children = [];
+    
+    if (hasBannerSections) {
+      children.add(HomeBannerGroup(homeData: homeData, isDesktop: isDesktop));
+      children.add(verticalSpace48);
+    }
+    
+    for (final section in activeSections) {
+      final widget = buildSectionWidget(section, context);
+      if (widget is! SizedBox || (widget as SizedBox).height != 0) {
+        children.add(widget);
+      }
+    }
 
-    return Column(
-      children: sections
-          .where((section) => section.isActive == true)
-          .map((section) => buildSectionWidget(section, context))
-          .toList(),
-    );
+    return Column(children: children);
   }
 
   Widget buildSectionWidget(HomeSectionModel section, BuildContext context) {
@@ -29,12 +45,7 @@ class HomeContentWeb extends StatelessWidget {
       case HomeSectionEnum.videoBanner:
       case HomeSectionEnum.featuredTasks:
       case HomeSectionEnum.testimonialCarousel:
-        return Column(
-          children: [
-            HomeBannerGroup(homeData: homeData, isDesktop: isDesktop),
-            verticalSpace48,
-          ],
-        );
+        return const SizedBox.shrink();
 
       // case HomeSectionEnum.dynamicDiscountedServices:
       //   return Column(

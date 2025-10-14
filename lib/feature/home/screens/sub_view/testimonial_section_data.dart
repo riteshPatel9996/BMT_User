@@ -5,17 +5,18 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../models/home_data_model.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 
 class TestimonialSectionData extends StatelessWidget {
   const TestimonialSectionData(
-      {required this.isDesktop, required this.section, super.key});
+      {required this.section, super.key});
   final HomeSectionModel section;
-  final bool isDesktop;
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final items = section.items;
     if (items == null || items.isEmpty) {
       return const SizedBox.shrink();
@@ -24,64 +25,70 @@ class TestimonialSectionData extends StatelessWidget {
     return isDesktop
         ? Container(
             height: 460,
-            width: screenWidth(context) *.27,
+            width: screenWidth(context) * .27,
             decoration: BoxDecoration(
               color: const Color(0xfff2f2f2).withOpacity(0.5),
               borderRadius: const BorderRadius.all(Radius.circular(8)),
             ),
-            child: _buildTestimonialCard(
-              name: items.first.data?.name ?? 'name',
-              description: items.first.data?.description ?? 'Great service!',
-              imageUrl: items.first.data?.imageUrl ?? "",
-              videoUrl: items.first.data?.videoUrl ?? "",
-              rating: items.first.data?.rating ?? 5,
-              context: context,
-            ),
-          )
+            child: TestimonialCard(
+              name: items?.first.data?.name ?? 'name',
+              description: items?.first.data?.description ?? 'Great service!',
+              imageUrl: items?.first.data?.imageUrl ?? "",
+              videoUrl: items?.first.data?.videoUrl ?? "",
+              rating: items?.first.data?.rating ?? 5,
+            ))
         : SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
-                children: items.map((item) {
+                children: items!.map((item) {
                   final data = item.data;
 
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: Container(
-                      width: 223,
-                      decoration: BoxDecoration(
-                        color: const Color(0xfff2f2f2).withOpacity(0.5),
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(8)),
-                      ),
-                      child: _buildTestimonialCard(
-                        name: data?.name ?? 'name',
-                        description: data?.description ?? 'Great service!',
-                        imageUrl: data?.imageUrl ?? "",
-                        videoUrl: data?.videoUrl ?? "",
-                        rating: data?.rating ?? 5,
-                        context: context,
-                      ),
-                    ),
+                        width: 223,
+                        decoration: BoxDecoration(
+                          color: const Color(0xfff2f2f2).withOpacity(0.5),
+                          borderRadius:
+                              const BorderRadius.all(Radius.circular(8)),
+                        ),
+                        child: TestimonialCard(
+                          name: data?.name ?? 'name',
+                          description: data?.description ?? 'Great service!',
+                          imageUrl: data?.imageUrl ?? "",
+                          videoUrl: data?.videoUrl ?? "",
+                          rating: data?.rating ?? 5,
+                        )),
                   );
                 }).toList(),
               ),
             ),
           );
   }
+}
 
-  Widget _buildTestimonialCard({
-    required String name,
-    required String description,
-    required String imageUrl,
-    required String videoUrl,
-    required int rating,
-    required BuildContext context,
-  }) {
+class TestimonialCard extends StatelessWidget {
+  const TestimonialCard(
+      {super.key,
+      required this.name,
+      required this.description,
+      required this.imageUrl,
+      required this.videoUrl,
+      required this.rating});
+  final String name;
+  final String description;
+  final String imageUrl;
+  final String videoUrl;
+  final int rating;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
     return GestureDetector(
       onTap: () {
-        // Navigate to MediaViewerPage if there's video or image content
         if (videoUrl.isNotEmpty || imageUrl.isNotEmpty) {
           context.router.push(MediaViewerRoute(
             videoUrl: videoUrl,
@@ -93,9 +100,9 @@ class TestimonialSectionData extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width:double.infinity,
+            width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            height: isDesktop ? 373 :245,
+            height: isDesktop ? 373 : 245,
             decoration: BoxDecoration(
               color: const Color(0xfff2f2f2),
               borderRadius: const BorderRadius.all(Radius.circular(8)),
@@ -131,18 +138,15 @@ class TestimonialSectionData extends StatelessWidget {
                 Text(
                   name,
                   style: appTextTheme.labelMedium?.copyWith(
-                    color: AppColors.primary,
-                    fontSize: isDesktop ? 24:18
-                  ),
+                      color: AppColors.primary, fontSize: isDesktop ? 24 : 18),
                 ),
                 verticalSpaceTiny,
                 Text(
                   description,
                   style: appTextTheme.headlineSmall?.copyWith(
-                    color: AppColors.secondary,
-                    fontWeight: isDesktop ?FontWeight.w500 : FontWeight.w400,
-                    fontSize: isDesktop ? 16:14
-                  ),
+                      color: AppColors.secondary,
+                      fontWeight: isDesktop ? FontWeight.w500 : FontWeight.w400,
+                      fontSize: isDesktop ? 16 : 14),
                 ),
               ],
             ),

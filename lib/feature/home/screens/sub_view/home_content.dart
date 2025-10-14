@@ -68,7 +68,7 @@ class HomeContent extends StatelessWidget {
       case HomeSectionEnum.testimonialCarousel:
         return Column(
           children: [
-            TestimonialSectionData(section: section, isDesktop: isDesktop),
+            TestimonialSectionData(section: section),
             verticalSpace48,
           ],
         );
