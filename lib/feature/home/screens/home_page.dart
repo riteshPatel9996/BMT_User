@@ -148,50 +148,42 @@ class _HomePageState extends ConsumerState<HomePage> {
                             //           ),
                             //         ),
                             // ),
-                            verticalSpaceLarge120,
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
-                              child: AnimatedTextCarousel(
-                                isMobileDevice: isMobile,
-                                isTablet: isTablet,
-                              ),
-                            ),
-                            verticalSpaceLarge120,
-                            const TodayDiscountedServices(),
-                            verticalSpaceLarge120,
-                            const MembershipCard(),
-                            verticalSpaceLarge120,
-                            ScrollingServices(width: constraints.maxWidth),
-                            verticalSpaceLargest,
-                            InteriorDesignServices(width: constraints.maxWidth),
-                            verticalSpaceLarge100,
-                            const ServiceCategoryBar(),
-                            verticalSpaceMediumLarge,
-                            Container(
-                              color: const Color(0XFFF2F2F2),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: isMobile
-                                        ? 16
-                                        : isTablet
-                                            ? 24
-                                            : 120,
-                                    vertical: isMobile
-                                        ? 24
-                                        : isTablet
-                                            ? 30
-                                            : 60),
-                                child: Column(
-                                  children: [
-                                    const EnterpriseSolutionCard(),
-                                    verticalSpaceLargest,
-                                    const EnterpriseTasks(),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            verticalSpaceLarge100,
+                            //
+                            // verticalSpaceLarge120,
+                            // const TodayDiscountedServices(),
+                            // verticalSpaceLarge120,
+                            // const MembershipCard(),
+                            // verticalSpaceLarge120,
+                            // ScrollingServices(width: constraints.maxWidth),
+                            // verticalSpaceLargest,
+                            // InteriorDesignServices(width: constraints.maxWidth),
+                            // verticalSpaceLarge100,
+                            // const ServiceCategoryBar(),
+                            // verticalSpaceMediumLarge,
+                            // Container(
+                            //   color: const Color(0XFFF2F2F2),
+                            //   child: Padding(
+                            //     padding: EdgeInsets.symmetric(
+                            //         horizontal: isMobile
+                            //             ? 16
+                            //             : isTablet
+                            //                 ? 24
+                            //                 : 120,
+                            //         vertical: isMobile
+                            //             ? 24
+                            //             : isTablet
+                            //                 ? 30
+                            //                 : 60),
+                            //     child: Column(
+                            //       children: [
+                            //         const EnterpriseSolutionCard(),
+                            //         verticalSpaceLargest,
+                            //         const EnterpriseTasks(),
+                            //       ],
+                            //     ),
+                            //   ),
+                            // ),
+                            // verticalSpaceLarge100,
                             const AppPromotion(),
                             verticalSpaceLarge100,
                             const WebFooterSection(),

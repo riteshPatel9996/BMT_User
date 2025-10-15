@@ -11,8 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
-import '../../task/providers/selected_happy_hour_category_provider.dart';
-
 class TodayDiscountedServices extends ConsumerWidget {
   const TodayDiscountedServices({super.key, this.isComeFromCart = false});
   final bool isComeFromCart;
@@ -69,8 +67,7 @@ class TodayDiscountedServices extends ConsumerWidget {
                           .read(selectedHappyHourCategoryProvider.notifier)
                           .state = null;
                       context.router.push(TaskCategoriesRoute(
-                          categoryId: 0,
-                          isComeFromDiscountedServices: true));
+                          categoryId: 0, isComeFromDiscountedServices: true));
                     },
                     child: Container(
                         padding: const EdgeInsets.all(8),
@@ -85,26 +82,6 @@ class TodayDiscountedServices extends ConsumerWidget {
                               fontSize: isMobileDevice ? 12 : 18),
                         )),
                   )
-                  // OutlinedButton(
-                  //   style: OutlinedButton.styleFrom(
-                  //     shape: RoundedRectangleBorder(
-                  //       borderRadius: BorderRadius.circular(8),
-                  //     ),
-                  //   ),
-                  //   onPressed: () {},
-                  //   child: Padding(
-                  //     padding: EdgeInsets.symmetric(
-                  //       vertical: isMobileDevice ? 8 : 10,
-                  //     ),
-                  //     child: Text(
-                  //       'View all',
-                  //       style: appTextTheme.labelMedium?.copyWith(
-                  //         color: AppColors.primary,
-                  //         fontSize: isMobileDevice ? 12:18
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
                 ],
               ),
               isMobileDevice ? verticalSpaceMedium : verticalSpaceSemiLarge,
@@ -125,64 +102,20 @@ class TodayDiscountedServices extends ConsumerWidget {
                     }),
                   ),
                 )
-              // SizedBox(
-              //   height: 230, // Adjust this height as needed
-              //   child: ListView.builder(
-              //     scrollDirection: Axis.horizontal,
-              //     itemCount: 10,
-              //     itemBuilder: (context, index) {
-              //       return const Padding(
-              //         padding: EdgeInsets.only(right: 16.0),
-              //         child: SizedBox(
-              //           width: 160, // Adjust this width as needed
-              //           child: TaskCard(
-              //             isDiscounted: true,
-              //           ),
-              //         ),
-              //       );
-              //     },
-              //   ),
-              // )
               else
-                Column(
-                  children: [
-                    // First row - first 5 items
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: List.generate(
-                        (services?.length ?? 0) > 5
-                            ? 5
-                            : (services?.length ?? 0),
-                        (index) => Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                                right: 16.0, bottom: 16.0),
-                            child: TaskCard(
-                                isMobile: false,
-                                isDiscounted: true,
-                                service: services?[index]),
-                          ),
-                        ),
-                      ),
-                    ),
-                    // Second row - next 5 items (items 5-9, limited to 5)
-                    if ((services?.length ?? 0) > 5)
-                      Row(
-                        children: List.generate(
-                          (services?.length ?? 0) > 10
-                              ? 5
-                              : ((services?.length ?? 0) - 5),
-                          (index) => Padding(
-                            padding: const EdgeInsets.only(right: 16.0),
-                            child: TaskCard(
-                                width: 226,
-                                isMobile: false,
-                                isDiscounted: true,
-                                service: services?[index + 5]),
-                          ),
-                        ),
-                      ),
-                  ],
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: (services ?? [])
+                      .take(10)
+                      .toList()
+                      .map((service) => TaskCard(
+                        width: 226,
+                        isMobile: false,
+                        isDiscounted: true,
+                        service: service,
+                      ))
+                      .toList(),
                 ),
             ],
           ),

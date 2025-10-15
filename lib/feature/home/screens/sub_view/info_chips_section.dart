@@ -206,10 +206,8 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
       serviceTags.add(rowData);
     }
 
-    return SizedBox(
-      height: isMobileDevice ? 250 : 230,
-      child: Column(
-        children: List.generate(expectedControllerCount, (lineIndex) {
+    return Column(
+      children: List.generate(expectedControllerCount, (lineIndex) {
           // Safety check for serviceTags array
           if (lineIndex >= serviceTags.length) {
             return const SizedBox.shrink();
@@ -230,6 +228,7 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
               height: 40,
               margin: const EdgeInsets.symmetric(vertical: 10),
               child: ListView.builder(
+                clipBehavior: Clip.none,
                 controller: lineIndex < _controllers!.length ? _controllers![lineIndex] : null,
                 scrollDirection: Axis.horizontal,
                 itemCount: serviceTags[lineIndex].length * 2,
@@ -320,7 +319,6 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
             ),
           );
         }),
-      ),
     );
   }
 

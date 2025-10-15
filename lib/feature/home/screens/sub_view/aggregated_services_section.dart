@@ -9,6 +9,7 @@ import 'package:bookmytask/feature/home/widgets/task_card.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 
 class AggregatedServicesSection extends ConsumerStatefulWidget {
   const AggregatedServicesSection({
@@ -137,33 +138,10 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
         .toList() ?? [];
   }
 
-  double _getHorizontalPadding(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    if (width > 1200) {
-      return width * 0.1;
-    } else if (width > 800) {
-      return width * 0.05;
-    }
-    return 16.0;
-  }
-
-
-  double _getCardHeight(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    if (width > 1200) {
-      return 250;
-    } else if (width > 800) {
-      return 230;
-    } else if (width > 600) {
-      return 220;
-    }
-    return 200;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final isDesktopView = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final isMobile = ref.watch(checkDeviceProvider);
-    final cardHeight = _getCardHeight(context);
 
     if (filterTitles.isEmpty) {
       return const SizedBox.shrink();
@@ -181,7 +159,7 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
               controller: _tabController,
               physics: const BouncingScrollPhysics(),
               children: filterKeys.map((filterKey) => 
-                _buildTaskList(cardHeight, true, filterKey)).toList(),
+                _buildTaskList(true, filterKey)).toList(),
             ),
           ),
         ],
@@ -191,7 +169,7 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
     return DefaultTabController(
       length: filterTitles.length,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: _getHorizontalPadding(context)),
+        padding: EdgeInsets.symmetric(horizontal:isDesktopView ? 121 : 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -226,7 +204,7 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
                 controller: _tabController,
                 physics: const NeverScrollableScrollPhysics(),
                 children: filterKeys.map((filterKey) => 
-                  _buildTaskList(cardHeight, false, filterKey)).toList(),
+                  _buildTaskList(false, filterKey)).toList(),
               ),
             ),
           ],
@@ -300,7 +278,7 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
           );
   }
 
-  Widget _buildTaskList(double cardHeight, bool isMobile, String filterKey) {
+  Widget _buildTaskList( bool isMobile, String filterKey) {
     final services = _getServicesForFilter(filterKey);
     
     if (services.isEmpty) {

@@ -52,11 +52,11 @@ class _AnimatedTextCarouselState extends State<AnimatedTextCarousel>
   void initState() {
     super.initState();
     _enterController = AnimationController(
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 1200),
       vsync: this,
     );
     _exitController = AnimationController(
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 1000),
       vsync: this,
     );
     
@@ -82,8 +82,8 @@ class _AnimatedTextCarouselState extends State<AnimatedTextCarousel>
   void _startAnimation() {
     _enterController.forward();
     
-    // Wait for 4 seconds before moving to next text
-    Future.delayed(const Duration(seconds: 4), () {
+    // Wait for 5 seconds before moving to next text
+    Future.delayed(const Duration(seconds: 5), () {
       if (mounted) {
         // First, make current text exit upward
         setState(() {

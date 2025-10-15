@@ -32,6 +32,7 @@ class HomeBannerGroup extends StatelessWidget {
     
 
     return SingleChildScrollView(
+      clipBehavior: Clip.none,
       scrollDirection: Axis.horizontal,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 121),

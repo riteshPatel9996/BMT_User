@@ -4,6 +4,11 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../models/enum/home_section_enum.dart';
 import '../../models/home_data_model.dart';
+import '../../widgets/animated_text_carousel.dart';
+import '../../widgets/membership_card.dart';
+import 'aggregated_services_section.dart';
+import 'discount_service_section.dart';
+import 'info_chips_section.dart';
 
 class HomeContentWeb extends StatelessWidget {
   const HomeContentWeb({required this.homeData, super.key});
@@ -24,7 +29,6 @@ class HomeContentWeb extends StatelessWidget {
     
     if (hasBannerSections) {
       children.add(HomeBannerGroup(homeData: homeData, isDesktop: isDesktop));
-      children.add(verticalSpace48);
     }
     
     for (final section in activeSections) {
@@ -33,12 +37,12 @@ class HomeContentWeb extends StatelessWidget {
         children.add(widget);
       }
     }
-
     return Column(children: children);
   }
 
   Widget buildSectionWidget(HomeSectionModel section, BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
     switch (section.type) {
@@ -47,30 +51,43 @@ class HomeContentWeb extends StatelessWidget {
       case HomeSectionEnum.testimonialCarousel:
         return const SizedBox.shrink();
 
-      // case HomeSectionEnum.dynamicDiscountedServices:
-      //   return Column(
-      //     children: [
-      //       const DiscountServicesSection(),
-      //       verticalSpace48,
-      //     ],
-      //   );
-      // case HomeSectionEnum.infoChips:
-      //   return Column(
-      //     children: [
-      //       AnimatedTextCarousel(
-      //         isMobileDevice: isMobile,
-      //         isTablet: !isDesktop,
-      //       ),
-      //       verticalSpace48,
-      //       InfoChipsSection(section: section),
-      //     ],
-      //   );
+      case HomeSectionEnum.dynamicDiscountedServices:
+        return Column(
+          children: [
+            verticalSpaceLarge120,
+            Padding(
+              padding:
+              const EdgeInsets.symmetric(horizontal: 16),
+              child: AnimatedTextCarousel(
+                isMobileDevice: isMobile,
+                isTablet: isTablet,
+              ),
+            ),
+            verticalSpaceLarge120,
+            DiscountServicesSection(),
+            // verticalSpaceLarge120,
+            // const MembershipCard(),
+            verticalSpaceLarge120,
+          ],
+        );
+      case HomeSectionEnum.infoChips:
+        return Column(
+          children: [
+            InfoChipsSection(section: section),
+            verticalSpaceLarge120,
+          ],
+        );
 
       case HomeSectionEnum.staticInteriorSection:
       // return InteriorSection(section: section);
 
       case HomeSectionEnum.aggregatedServiceList:
-      // return AggregatedServicesSection(section: section);
+      return Column(
+        children: [
+          AggregatedServicesSection(section: section),
+          verticalSpaceLarge120,
+        ],
+      );
 
       case HomeSectionEnum.curatedServiceList:
       // return CuratedServicesSection(section: section);

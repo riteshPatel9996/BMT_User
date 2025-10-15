@@ -19,12 +19,12 @@ class DiscountServicesSection extends ConsumerWidget {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
-    final discountService = ref.watch(discountedOfferingsServicesProvider(const DiscountedOfferingsParams(categoryId: null, includeFreeDiscounts: true, limit: 6)));
+    final discountService = ref.watch(discountedOfferingsServicesProvider(const DiscountedOfferingsParams(categoryId: null, includeFreeDiscounts: true, limit: 10)));
 
     return discountService.when(
       data: (services) {
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding:  EdgeInsets.symmetric(horizontal: isMobile || isTablet ? 16 : 121),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -93,40 +93,19 @@ class DiscountServicesSection extends ConsumerWidget {
                   ),
                 )
               else
-                Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: List.generate(
-                        5,
-                        (index) => Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                                right: 16.0, bottom: 16.0),
-                            child: TaskCard(
-                                isMobile: false,
-                                isDiscounted: true,
-                                service: services?[index]),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: List.generate(
-                        5,
-                        (index) => Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 16.0),
-                            child: TaskCard(
-                                isMobile: false,
-                                isDiscounted: true,
-                                service: services?[index]),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: (services ?? [])
+                      .take(10)
+                      .toList()
+                      .map((service) => TaskCard(
+                    width: 226,
+                    isMobile: false,
+                    isDiscounted: true,
+                    service: service,
+                  ))
+                      .toList(),
                 ),
             ],
           ),
