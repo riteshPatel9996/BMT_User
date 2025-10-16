@@ -214,68 +214,38 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
   }
 
   Widget _buildMobileCategoryChips() {
-    return filterTitles.length <= 3
-        ? Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(filterTitles.length, (index) {
-              final isSelected = index == selectedIndex;
-              return GestureDetector(
-                onTap: () {
-                  setState(() => selectedIndex = index);
-                  _tabController.animateTo(index);
-                },
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primary : Colors.white,
-                    border: Border.all(color: AppColors.primary),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    filterTitles[index],
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.primary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: List.generate(filterTitles.length, (index) {
+          final isSelected = index == selectedIndex;
+          return GestureDetector(
+            onTap: () {
+              setState(() => selectedIndex = index);
+              _tabController.animateTo(index);
+            },
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.primary : Colors.white,
+                border: Border.all(color: AppColors.primary),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                filterTitles[index],
+                style: TextStyle(
+                  color: isSelected ? Colors.white : AppColors.primary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w400,
                 ),
-              );
-            }),
-          )
-        : SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: List.generate(filterTitles.length, (index) {
-                final isSelected = index == selectedIndex;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() => selectedIndex = index);
-                    _tabController.animateTo(index);
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : Colors.white,
-                      border: Border.all(color: AppColors.primary),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      filterTitles[index],
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.primary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ),
-                );
-              }),
+              ),
             ),
           );
+        }),
+      ),
+    );
   }
 
   Widget _buildTaskList( bool isMobile, String filterKey) {
