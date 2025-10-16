@@ -84,8 +84,6 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
         final addonsAsync = ref.watch(addOnsProvider(item.serviceId));
           final hasSelectedAddons = serviceAddonDetails.isNotEmpty;
           final isThisServiceLoading = loadingServiceId.value == item.serviceId;
-          final isThisServiceAddonLoading =
-              loadingAddonServiceId.value == item.serviceId;
 
           // Packages should not show addons, only package service bookings can have addons
           final isPackage =
@@ -248,63 +246,73 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                                         .toList(),
                                   ],
                                   if (hasAddonsAvailable)
-                                    InkWell(
-                                              onTap: isThisServiceAddonLoading
-                                                  ? null
-                                                  : () async {
-                                                      loadingAddonServiceId
-                                                              .value =
-                                                          item.serviceId;
-                                                      try {
-                                                        await ref
-                                                            .read(
-                                                                cartNotifierProvider
-                                                                    .notifier)
-                                                            .openAddonScreen(
-                                                              item: item,
-                                                              context: context,
-                                                            );
-                                                      } catch (e) {
-                                                        if (mounted) {
-                                                          ScaffoldMessenger.of(
-                                                                  context)
-                                                              .showSnackBar(
-                                                            SnackBar(
-                                                                content: Text(
-                                                                    'Failed to open addon screen: $e')),
-                                                          );
-                                                        }
-                                                      } finally {
-                                                        if (mounted) {
-                                                          loadingAddonServiceId
-                                                              .value = null;
-                                                        }
-                                                      }
+                                    ValueListenableBuilder<int?>(
+                                      valueListenable: loadingAddonServiceId,
+                                      builder: (context, loadingServiceId, child) {
+                                        final isThisServiceAddonLoading = loadingServiceId == item.serviceId;
+                                        return InkWell(
+                                          onTap: isThisServiceAddonLoading
+                                              ? null
+                                              : () async {
+                                                  loadingAddonServiceId.value = item.serviceId;
+                                                  try {
+                                                    await ref
+                                                        .read(cartNotifierProvider.notifier)
+                                                        .openAddonScreen(
+                                                          item: item,
+                                                          context: context,
+                                                        );
+                                                  } catch (e) {
+                                                    if (mounted) {
+                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                        SnackBar(
+                                                          content: Text('Failed to open addon screen: $e')
+                                                        ),
+                                                      );
+                                                    }
+                                                  } finally {
+                                                    if (mounted) {
+                                                      loadingAddonServiceId.value = null;
+                                                    }
+                                                  }
+                                                },
+                                          child: Row(
+                                            children: [
+                                              if (isThisServiceAddonLoading)
+                                                const SizedBox(
+                                                  width: 16,
+                                                  height: 16,
+                                                  child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                                      AppColors.primary,
+                                                    ),
+                                                  ),
+                                                )
+                                              else
+                                                Text(
+                                                  hasSelectedAddons
+                                                      ? 'Edit Add-ons'
+                                                      : 'Add Add-ons',
+                                                  style: appTextTheme.titleSmall?.copyWith(
+                                                    fontSize: isTablet ? 16 : 14,
+                                                    color: AppColors.primary,
+                                                  ),
+                                                ),
+                                              if (!isThisServiceAddonLoading) ...[
+                                                isMobile
+                                                    ? horizontalSpaceTiny
+                                                    : horizontalSpaceSmall,
+                                                Icon(
+                                                  Icons.arrow_forward_ios,
+                                                  size: isMobile ? 12 : 16,
+                                                  color: AppColors.primary,
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        );
                                       },
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            hasSelectedAddons
-                                                ? 'Edit Add-ons'
-                                                : 'Add Add-ons',
-                                                    style: appTextTheme
-                                                        .titleSmall
-                                                ?.copyWith(
-                                                      fontSize:
-                                                          isTablet ? 16 : 14,
-                                              color: AppColors.primary,
-                                            ),
-                                          ),
-                                          isMobile
-                                              ? horizontalSpaceTiny
-                                              : horizontalSpaceSmall,
-                                          Icon(
-                                            Icons.arrow_forward_ios,
-                                            size: isMobile ? 12 : 16,
-                                            color: AppColors.primary,
-                                          ),
-                                        ],
-                                      ),
                                     ),
                                 ],
                               ),
