@@ -15,8 +15,9 @@ import '../../../core/theme/app_colors.dart';
 
 @RoutePage()
 class SignUpPage extends ConsumerStatefulWidget {
-const SignUpPage({super.key, required this.phoneNumber});
+const SignUpPage({super.key, required this.phoneNumber, required this.uid});
   final String phoneNumber;
+  final String uid;
   @override
   ConsumerState<SignUpPage> createState() => _SignUpPageState();
 }
@@ -66,13 +67,9 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
                     ref.read(isLoadingProvider.notifier).state = true;
-                    final checkEmail = await ref
-                        .read(userRepositoryProvider)
-                        .checkEmailIsRegisteredOrNot(
-                            _emailController.text.trim());
+                    final checkEmail = await ref.read(userRepositoryProvider).checkEmailIsRegisteredOrNot(_emailController.text.trim());
                     checkEmail.fold((l) {
-                      Fluttertoast.showToast(
-                          msg: l.message ?? 'Something went wrong');
+                      Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
                       ref.read(isLoadingProvider.notifier).state = false;
                     }, (isEmailRegistered) {
                       if (isEmailRegistered) {
@@ -80,7 +77,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                         Fluttertoast.showToast(msg: 'Email already registered');
                       } else {
                         UserModel user = UserModel(
-                            id: const Uuid().v4().toString(),
+                            id: widget.uid,
                             name: _nameController.text.trim(),
                             email: _emailController.text.trim(),
                             phoneNumber: widget.phoneNumber.trim(),

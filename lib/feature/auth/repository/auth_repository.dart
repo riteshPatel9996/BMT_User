@@ -39,4 +39,5 @@ abstract class AuthRepository {
     required String token,
     required OtpType type,
   });
+  Future<Either<AuthFailure, AuthResponse>> resendOtp(String phone);
 }
