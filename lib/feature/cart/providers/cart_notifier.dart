@@ -54,7 +54,7 @@ class CartNotifier extends StateNotifier<CartState> {
   // SERVICE OPERATIONS
   // ============================================================================
 
-  /// Add service or package to cart with smart flow handling
+  /// Add service or package to cart
   Future<void> addToCart({
     required ServiceModel service,
     required BuildContext context,
@@ -64,6 +64,8 @@ class CartNotifier extends StateNotifier<CartState> {
     int? optionId,
     bool isFromTaskDetails = false,
     List<InputAddon>? preSelectedAddons,
+    bool isFromQuestionnaire = false,
+    bool isFromAddonScreen = false,
   }) async {
     try {
       
@@ -83,6 +85,8 @@ class CartNotifier extends StateNotifier<CartState> {
           packageId: packageId,
           packageBookingId: packageBookingId,
           isPackageServiceBooking: isPackageServiceBooking,
+          isFromQuestionnaire: isFromQuestionnaire,
+          isFromAddonScreen: isFromAddonScreen,
         );
         return;
       }
@@ -119,7 +123,7 @@ class CartNotifier extends StateNotifier<CartState> {
       
       // If service has addons and doesn't already exist in cart, show addon screen
       if (hasAddons && !isFromTaskDetails && !serviceAlreadyExists) {
-        _showAddonSelectionFlow(service, context, packageId, packageBookingId, isPackageServiceBooking, optionId);
+        _showAddonSelectionFlow(service, context, packageId, packageBookingId, isPackageServiceBooking, optionId, isFromQuestionnaire: isFromQuestionnaire);
         return;
       }
       
@@ -147,6 +151,8 @@ class CartNotifier extends StateNotifier<CartState> {
         packageId: packageId,
         packageBookingId: packageBookingId,
         isPackageServiceBooking: isPackageServiceBooking,
+        isFromQuestionnaire: isFromQuestionnaire,
+        isFromAddonScreen: isFromAddonScreen,
       );
 
     } catch (e) {
@@ -349,14 +355,20 @@ class CartNotifier extends StateNotifier<CartState> {
     int? packageId,
     int? packageBookingId,
     bool isPackageServiceBooking,
-    int? optionId,
-  ) {
+    int? optionId, {
+    bool isFromQuestionnaire = false,
+  }) {
     // Prevent opening multiple addon screens
     if (_isAddonScreenOpen) {
       return;
     }
     
     _isAddonScreenOpen = true;
+    
+    // Close questionnaire if coming from questionnaire flow
+    if (isFromQuestionnaire) {
+      Navigator.of(context).pop();
+    }
     
     if (kIsWeb) {
       showDialog(
@@ -406,6 +418,8 @@ class CartNotifier extends StateNotifier<CartState> {
     int? packageId,
     int? packageBookingId,
     bool isPackageServiceBooking = false,
+    bool isFromQuestionnaire = false,
+    bool isFromAddonScreen = false,
   }) async {
     try {
       if (isPackageServiceBooking) {
@@ -416,6 +430,8 @@ class CartNotifier extends StateNotifier<CartState> {
           service.id,
           addons,
           context,
+          isFromQuestionnaire: isFromQuestionnaire,
+          isFromAddonScreen: isFromAddonScreen,
         );
       } else if (service.type == "PACKAGE") {
         await _addPackageToCart(
@@ -423,6 +439,8 @@ class CartNotifier extends StateNotifier<CartState> {
           context,
           questionOptionId: questionOptionId,
           addons: addons,
+          isFromQuestionnaire: isFromQuestionnaire,
+          isFromAddonScreen: isFromAddonScreen,
         );
       } else {
         await _addRegularServiceToCart(
@@ -430,6 +448,8 @@ class CartNotifier extends StateNotifier<CartState> {
           context,
           questionOptionId: questionOptionId,
           addons: addons,
+          isFromQuestionnaire: isFromQuestionnaire,
+          isFromAddonScreen: isFromAddonScreen,
         );
       }
     } catch (e) {
@@ -443,13 +463,15 @@ class CartNotifier extends StateNotifier<CartState> {
     BuildContext context, {
     int? questionOptionId,
     List<InputAddon>? addons,
+    bool isFromQuestionnaire = false,
+    bool isFromAddonScreen = false,
   }) async {
     final result = await _cartRepository.addServiceToCart(
       serviceId: service.id ?? 0,
       questionOptionId: questionOptionId,
       addons: addons,
     );
-    _handleCartApiResponse(result, context, "add service");
+    _handleCartApiResponse(result, context, "add service", isFromQuestionnaire: isFromQuestionnaire, isFromAddonScreen: isFromAddonScreen);
   }
 
   /// Add package to cart
@@ -458,13 +480,15 @@ class CartNotifier extends StateNotifier<CartState> {
     BuildContext context, {
     int? questionOptionId,
     List<InputAddon>? addons,
+    bool isFromQuestionnaire = false,
+    bool isFromAddonScreen = false,
   }) async {
     final result = await _cartRepository.addPackageToCart(
       packageId: packageId,
       selectedServiceOptionId: questionOptionId,
       addons: addons,
     );
-    _handleCartApiResponse(result, context, "add package");
+    _handleCartApiResponse(result, context, "add package", isFromQuestionnaire: isFromQuestionnaire, isFromAddonScreen: isFromAddonScreen);
   }
 
   /// Add package service to cart
@@ -474,8 +498,10 @@ class CartNotifier extends StateNotifier<CartState> {
     int? selectedServiceOptionId,
     int? serviceId,
     List<InputAddon>? addons,
-    BuildContext context,
-  ) async {
+    BuildContext context, {
+    bool isFromQuestionnaire = false,
+    bool isFromAddonScreen = false,
+  }) async {
     final result = await _cartRepository.addPackageServiceToCart(
       packageBookingId: packageBookingId,
       packageServiceId: packageServiceId,
@@ -483,7 +509,7 @@ class CartNotifier extends StateNotifier<CartState> {
       serviceId: serviceId,
       addons: addons,
     );
-    _handleCartApiResponse(result, context, "add package service");
+    _handleCartApiResponse(result, context, "add package service", isFromQuestionnaire: isFromQuestionnaire, isFromAddonScreen: isFromAddonScreen);
   }
 
   // ============================================================================
@@ -810,6 +836,8 @@ class CartNotifier extends StateNotifier<CartState> {
     BuildContext context,
     String operationType, {
     bool shouldNavigateToCart = true,
+    bool isFromQuestionnaire = false,
+    bool isFromAddonScreen = false,
   }) {
     result.fold(
       (failure) {
@@ -848,6 +876,17 @@ class CartNotifier extends StateNotifier<CartState> {
       },
       (success) {
         ref.invalidate(fetchCartProvider);
+        
+        // Close questionnaire sheet if coming from questionnaire
+        if (isFromQuestionnaire) {
+          Navigator.of(context).pop();
+        }
+        
+        // Close addon screen if coming from addon screen
+        if (isFromAddonScreen) {
+          Navigator.of(context).pop();
+        }
+        
         if (shouldNavigateToCart) {
           Navigator.push(
             context,

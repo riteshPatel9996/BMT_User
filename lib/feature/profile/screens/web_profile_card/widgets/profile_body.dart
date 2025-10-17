@@ -303,7 +303,8 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
         ),
       );
     }, (r) {
-      context.router.replaceAll([const EmailLoginRoute()]);
+      context.router.replaceAll([const LoginRoute()]);
+      // context.router.replaceAll([const EmailLoginRoute()]);
     });
   }
 

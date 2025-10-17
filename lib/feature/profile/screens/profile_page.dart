@@ -332,7 +332,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                                       authRepositoryProvider);
                                                   ref.invalidate(prefsProvider);
                                                   context.router.replace(
-                                                      const EmailLoginRoute());
+                                                      const LoginRoute());
+                                                  // context.router.replace(
+                                                  //     const EmailLoginRoute());
                                                 });
                                               },
                                               style: TextButton.styleFrom(

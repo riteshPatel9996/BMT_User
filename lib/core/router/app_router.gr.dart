@@ -313,6 +313,7 @@ abstract class $AppRouter extends _i35.RootStackRouter {
         child: _i29.SignUpPage(
           key: args.key,
           phoneNumber: args.phoneNumber,
+          uid: args.uid,
         ),
       );
     },
@@ -764,7 +765,7 @@ class MediaViewerRouteArgs {
 class OtpVerificationRoute
     extends _i35.PageRouteInfo<OtpVerificationRouteArgs> {
   OtpVerificationRoute({
-    _i36.Key? key,
+    _i37.Key? key,
     required String phoneNumber,
     List<_i35.PageRouteInfo>? children,
   }) : super(
@@ -788,7 +789,7 @@ class OtpVerificationRouteArgs {
     required this.phoneNumber,
   });
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   final String phoneNumber;
 
@@ -1070,12 +1071,14 @@ class SignUpRoute extends _i35.PageRouteInfo<SignUpRouteArgs> {
   SignUpRoute({
     _i36.Key? key,
     required String phoneNumber,
+    required String uid,
     List<_i35.PageRouteInfo>? children,
   }) : super(
           SignUpRoute.name,
           args: SignUpRouteArgs(
             key: key,
             phoneNumber: phoneNumber,
+            uid: uid,
           ),
           initialChildren: children,
         );
@@ -1090,15 +1093,18 @@ class SignUpRouteArgs {
   const SignUpRouteArgs({
     this.key,
     required this.phoneNumber,
+    required this.uid,
   });
 
   final _i36.Key? key;
 
   final String phoneNumber;
 
+  final String uid;
+
   @override
   String toString() {
-    return 'SignUpRouteArgs{key: $key, phoneNumber: $phoneNumber}';
+    return 'SignUpRouteArgs{key: $key, phoneNumber: $phoneNumber, uid: $uid}';
   }
 }
 

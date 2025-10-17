@@ -26,7 +26,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       if (supabaseAuth.currentSession != null) {
         context.router.replaceAll(kIsWeb ? [HomeRoute()] : [BottomNavBarRoute()]);
       } else {
-        context.router.replaceAll([const EmailLoginRoute()]);
+         context.router.replaceAll([const LoginRoute()]);
+        // context.router.replaceAll([const EmailLoginRoute()]);
       }
     });
   }

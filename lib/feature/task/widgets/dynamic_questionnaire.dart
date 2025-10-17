@@ -123,6 +123,7 @@ class _DynamicQuestionnaireWidgetState
         packageId: null, // Normal service, no package
         packageBookingId: null,
         isPackageServiceBooking: false,
+        isFromQuestionnaire: true,
       );
       // Navigation is handled by the service provider
     } catch (e) {
@@ -147,6 +148,7 @@ class _DynamicQuestionnaireWidgetState
         packageId: widget.packageId ?? widget.service.id,
         packageBookingId: widget.packageBookingId,
         isPackageServiceBooking: widget.packageBookingId != null,
+        isFromQuestionnaire: true,
       );
       
       // Navigation is handled by the service provider
@@ -174,6 +176,7 @@ class _DynamicQuestionnaireWidgetState
         packageId: widget.packageId,
         packageBookingId: widget.packageBookingId,
         isPackageServiceBooking: widget.packageBookingId != null,
+        isFromQuestionnaire: true,
       );
       
       // Navigation is handled by the service provider

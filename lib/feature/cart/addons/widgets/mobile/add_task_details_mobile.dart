@@ -327,6 +327,8 @@ class _AddTaskDetailsMobileState extends ConsumerState<AddTaskDetailsMobile> {
           packageBookingId: widget.packageBookingId,
           isPackageServiceBooking: widget.isPackageServiceBooking,
           preSelectedAddons: inputAddons,
+          isFromQuestionnaire: false, // Addon screen is not from questionnaire
+          isFromAddonScreen: true, // This is coming from addon screen
         );
       } catch (e) {
         debugPrint('Error handling button action: $e');

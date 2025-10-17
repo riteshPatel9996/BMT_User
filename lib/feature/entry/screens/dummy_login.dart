@@ -11,7 +11,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/prefs_keys.dart';
 import '../../../core/provider/shared_prefs_provider.dart';
 import '../../../core/provider/device_info_provider.dart';
@@ -273,12 +272,6 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
           ],
         ),
         verticalSpaceRegular,
-        TextButton(
-          onPressed: () {
-            context.router.push(LoginRoute());
-          },
-          child: Text('Otp testing'),
-        ),
       ],
     );
   }

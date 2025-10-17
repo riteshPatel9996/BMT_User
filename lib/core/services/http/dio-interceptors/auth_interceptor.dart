@@ -69,6 +69,7 @@ class AuthInterceptor implements Interceptor {
   Future<void> _signOut() async {
     await ref.read(prefsProvider).clear();
     await Supabase.instance.client.auth.signOut();
-    ref.read(routerProvider).replaceAll([const EmailLoginRoute()]);
+    ref.read(routerProvider).replaceAll([const LoginRoute()]);
+    // ref.read(routerProvider).replaceAll([const EmailLoginRoute()]);
   }
 }

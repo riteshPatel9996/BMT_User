@@ -1,6 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:bookmytask/core/constants/prefs_keys.dart';
-import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -61,7 +59,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -80,6 +77,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 verticalSpaceSmall,
                 const _WhatsAppConsent(),
                 const Spacer(),
+                InkWell(
+                    onTap: () {
+                      context.router.push(const EmailLoginRoute());
+                    },
+                    child: Row(
+                      children: [
+                        Icon(Icons.login),
+                        horizontalSpaceTiny,
+                        Text("Dummy login Email"),
+                      ],
+                    )),
                 const _TermsAndConditions(),
                 verticalSpaceRegular,
                 _ProceedButton(onPressed: () async {
