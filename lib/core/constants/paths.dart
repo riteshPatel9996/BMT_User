@@ -139,6 +139,7 @@ class SvgPaths {
 
 class AppPaths {
   static const String tableImg = 'assets/images/tableImg.png';
+  static const String reqServiceImg = 'assets/images/servicxe.jpg';
   static const String map = 'assets/images/map.png';
   static const String interior = 'assets/images/interior.png';
   static const String card = 'assets/images/card.png';

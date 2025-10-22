@@ -113,17 +113,13 @@ class ServicesListWidget extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         verticalSpaceRegular,
-                        InkWell(
-                            onTap: (){
-                              ref.read(cartRepositoryProvider).removeAllServiceFromCart();
-                            },
-                            child: SymmetricPadding.horizontal(
-                              child: categoryDetails.when(
-                                data: (category) => TaskCategoryBanner(categoryImage: category.imageUrl),
-                                loading: () => const TaskCategoryBanner(),
-                                error: (error, stack) => const TaskCategoryBanner(),
-                              ),
-                            )),
+                        SymmetricPadding.horizontal(
+                          child: categoryDetails.when(
+                            data: (category) => TaskCategoryBanner(categoryImage: category.imageUrl),
+                            loading: () => const TaskCategoryBanner(),
+                            error: (error, stack) => const TaskCategoryBanner(),
+                          ),
+                        ),
 
                         verticalSpaceRegular,
                         const SymmetricPadding.horizontal(

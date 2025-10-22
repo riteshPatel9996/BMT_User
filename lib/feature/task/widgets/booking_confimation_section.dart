@@ -17,7 +17,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 class BookingConfirmationSection extends ConsumerWidget {
-  const BookingConfirmationSection({super.key});
+  final bool? showSchedule;
+  
+  const BookingConfirmationSection({
+    super.key,
+    this.showSchedule = true,
+  });
 
   Widget _taskInfoCard(BuildContext context, Widget icon, Widget details,
       void Function() onTap) {
@@ -120,51 +125,53 @@ class BookingConfirmationSection extends ConsumerWidget {
                   );
                 },
               ),
-              verticalSpaceSmall,
-              const Divider(
-                color: AppColors.secondary,
-              ),
-              verticalSpaceSmall,
-              _taskInfoCard(
-                  context,
-                  SvgPicture.asset(
-                      height: 20, width: 20, SvgPaths.calenderClock),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Task scheduled for',
-                          style: appTextTheme.titleSmall),
-                      Text(
-                        maxLines: 2,
-                        overflow: TextOverflow.clip,
-                        bookingData.taskSchedule != null
-                            ? AppUtils.formatScheduleDateTime(
-                                bookingData.taskSchedule!)
-                            : 'Choose a date to schedule',
-                        style: appTextTheme.titleSmall
-                            ?.copyWith(color: Colors.black),
-                      ),
-                    ],
-                  ), () {
-                // showModalBottomSheet(
-                //     context: context,
-                //     isScrollControlled: true,
-                //     backgroundColor: Colors.transparent,
-                //     builder: (context) => const TaskScheduleModelSheet());
+              if (showSchedule == true) ...[
+                verticalSpaceSmall,
+                const Divider(
+                  color: AppColors.secondary,
+                ),
+                verticalSpaceSmall,
+                _taskInfoCard(
+                    context,
+                    SvgPicture.asset(
+                        height: 20, width: 20, SvgPaths.calenderClock),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Task scheduled for',
+                            style: appTextTheme.titleSmall),
+                        Text(
+                          maxLines: 2,
+                          overflow: TextOverflow.clip,
+                          bookingData.taskSchedule != null
+                              ? AppUtils.formatScheduleDateTime(
+                                  bookingData.taskSchedule!)
+                              : 'Choose a date to schedule',
+                          style: appTextTheme.titleSmall
+                              ?.copyWith(color: Colors.black),
+                        ),
+                      ],
+                    ), () {
+                  // showModalBottomSheet(
+                  //     context: context,
+                  //     isScrollControlled: true,
+                  //     backgroundColor: Colors.transparent,
+                  //     builder: (context) => const TaskScheduleModelSheet());
 
-                if (isDesktopView || isTablet) {
-                  showDialog(
-                    context: context,
-                    builder: (context) => const TaskScheduleModelSheet()
-                  );
-                } else {
-                  showModalBottomSheet(
+                  if (isDesktopView || isTablet) {
+                    showDialog(
                       context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) => const TaskScheduleModelSheet());
-                }
-              }),
+                      builder: (context) => const TaskScheduleModelSheet()
+                    );
+                  } else {
+                    showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => const TaskScheduleModelSheet());
+                  }
+                }),
+              ],
             ],
           ),
         ),
