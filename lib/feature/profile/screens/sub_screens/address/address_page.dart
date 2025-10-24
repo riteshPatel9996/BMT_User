@@ -74,7 +74,7 @@ class _AddressPageState extends ConsumerState<AddressPage> {
                                       AddNewAddressSheet.show(context, addressToEdit: address);
                                     },
                                     child: AddressCardWidget(
-                                      initial: address.addressName?[0] ?? 'A',
+                                      initial: address.addressName?[0].toUpperCase() ?? 'A',
                                       title: address.addressName ?? 'Address',
                                       address: [
                                         address.buildingName,

@@ -102,97 +102,33 @@ class TestimonialCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-                width: double.infinity,
-                // padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                height: isDesktop ? 373 : 245,
-                decoration: const BoxDecoration(
-                  color: Color(0xfff2f2f2),
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              height: isDesktop ? 373 : 245,
+              decoration: BoxDecoration(
+                  color: const Color(0xfff2f2f2),
+                  borderRadius: const BorderRadius.all(Radius.circular(8)),
+                  image: DecorationImage(
+                    image: imageUrl.isNotEmpty
+                        ? CachedNetworkImageProvider(imageUrl) as ImageProvider
+                        : const AssetImage(AppPaths.profileImg)
+                            as ImageProvider,
+                    fit: BoxFit.cover,
+                  )),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: List.generate(
+                  5,
+                  (index) => Icon(
+                    Icons.star,
+                    color: index < rating
+                        ? AppColors.orangeColor
+                        : AppColors.thirdColor,
+                    size: isDesktop ? 24 : 16,
+                  ),
                 ),
-                child: videoUrl.isNotEmpty
-                    ? Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius:
-                                const BorderRadius.all(Radius.circular(8)),
-                            child: SizedBox(
-                              width: double.infinity,
-                              height: double.infinity,
-                              child: CachedVideoPlayer(
-                                videoUrl: videoUrl,
-                                autoPlay: true,
-                                looping: true,
-                                muted: true,
-                                fit: BoxFit.cover,
-                                placeholder: Container(
-                                  decoration: BoxDecoration(
-                                    image: imageUrl.isNotEmpty
-                                        ? DecorationImage(
-                                            image: CachedNetworkImageProvider(
-                                                imageUrl),
-                                            fit: BoxFit.cover,
-                                          )
-                                        : const DecorationImage(
-                                            image:
-                                                AssetImage(AppPaths.profileImg),
-                                            fit: BoxFit.cover,
-                                          ),
-                                  ),
-                                  child: const Center(
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2,
-                                    ),
-                                  ),
-                                ),
-                                errorWidget: Container(
-                                  decoration: BoxDecoration(
-                                    image: imageUrl.isNotEmpty
-                                        ? DecorationImage(
-                                            image: CachedNetworkImageProvider(
-                                                imageUrl),
-                                            fit: BoxFit.cover,
-                                          )
-                                        : const DecorationImage(
-                                            image:
-                                                AssetImage(AppPaths.profileImg),
-                                            fit: BoxFit.cover,
-                                          ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: isDesktop ? 20 : 10,
-                            left: isDesktop ? 20 : 8,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: List.generate(
-                                5,
-                                (index) => Icon(
-                                  Icons.star,
-                                  color: index < rating
-                                      ? AppColors.orangeColor
-                                      : AppColors.thirdColor,
-                                  size: isDesktop ? 24 : 16,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    : ClipRRect(
-                        borderRadius: const BorderRadius.all(Radius.circular(8)),
-                        child: imageUrl.isNotEmpty
-                            ? CachedNetworkImage(
-                                imageUrl: imageUrl,
-                                fit: BoxFit.cover,
-                              )
-                            : Image.asset(
-                                AppPaths.profileImg,
-                                fit: BoxFit.cover,
-                              ))),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
               child: Column(
@@ -201,14 +137,16 @@ class TestimonialCard extends StatelessWidget {
                   Text(
                     name,
                     style: appTextTheme.labelMedium?.copyWith(
-                        color: AppColors.primary, fontSize: isDesktop ? 24 : 18),
+                        color: AppColors.primary,
+                        fontSize: isDesktop ? 24 : 18),
                   ),
                   verticalSpaceTiny,
                   Text(
                     description,
                     style: appTextTheme.headlineSmall?.copyWith(
                         color: AppColors.secondary,
-                        fontWeight: isDesktop ? FontWeight.w500 : FontWeight.w400,
+                        fontWeight:
+                            isDesktop ? FontWeight.w500 : FontWeight.w400,
                         fontSize: isDesktop ? 16 : 14),
                   ),
                 ],

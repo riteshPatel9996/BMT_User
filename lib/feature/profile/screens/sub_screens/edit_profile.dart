@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -6,6 +7,7 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:bookmytask/feature/profile/provider/enterprise_verification_provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -51,6 +53,38 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     _gstNumberController.dispose();
     _msmeNumberController.dispose();
     super.dispose();
+  }
+  Widget _buildDefaultAvatar(String? userName) {
+    String initial = 'U';
+    if (userName != null && userName.isNotEmpty) {
+      initial = userName[0].toUpperCase();
+    }
+
+    return Container(
+      width: 100,
+      height: 100,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: [
+            AppColors.secondary.withOpacity(0.7),
+            AppColors.secondary,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Center(
+        child: Text(
+          initial,
+          style: const TextStyle(
+            fontSize: 40,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _refreshData() async {
@@ -116,30 +150,85 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                               Container(
                                 width: 100,
                                 height: 100,
-                                decoration: BoxDecoration(
+                                decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: const Color(0xffF2F2F2),
-                                  image: _selectedImage != null
-                                      ? DecorationImage(
-                                          image: FileImage(_selectedImage!),
-                                          fit: BoxFit.cover,
-                                        )
-                                      : user.profileImage != null
-                                          ? DecorationImage(
-                                              image: NetworkImage(
-                                                  user.profileImage!),
-                                              fit: BoxFit.cover,
-                                            )
-                                          : null,
+                                  color: Color(0xffF2F2F2),
                                 ),
-                                child: _selectedImage == null &&
-                                        user.profileImage == null
-                                    ? const Icon(
-                                        Icons.broken_image_outlined,
-                                        size: 40,
-                                        color: Color(0xffCACACA),
-                                      )
-                                    : null,
+                                child: ClipOval(
+                                  child: _selectedImage != null
+                                      ? Image.file(
+                                    _selectedImage!,
+                                    width: 100,
+                                    height: 100,
+                                    fit: BoxFit.cover,
+                                  )
+                                      : user.profileImage != null && user.profileImage!.isNotEmpty
+                                      ? CachedNetworkImage(
+                                    imageUrl: user.profileImage!,
+                                    width: 100,
+                                    height: 100,
+                                    fit: BoxFit.cover,
+                                    placeholder: (context, url) => const Center(
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                    errorWidget: (context, url, error) => Container(
+                                      width: 100,
+                                      height: 100,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            AppColors.secondary.withOpacity(0.7),
+                                            AppColors.secondary,
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          user.name != null && user.name!.isNotEmpty
+                                              ? user.name![0].toUpperCase()
+                                              : 'U',
+                                          style: const TextStyle(
+                                            fontSize: 40,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                      : Container(
+                                    width: 100,
+                                    height: 100,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          AppColors.secondary.withOpacity(0.7),
+                                          AppColors.secondary,
+                                        ],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        user.name != null && user.name!.isNotEmpty
+                                            ? user.name![0].toUpperCase()
+                                            : 'U',
+                                        style: const TextStyle(
+                                          fontSize: 40,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                               Positioned(
                                 bottom: 2,
@@ -161,7 +250,59 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                                 ),
                               ),
                             ],
-                          ),
+                          ),                          // Stack(
+                          //   children: [
+                          //     Container(
+                          //       width: 100,
+                          //       height: 100,
+                          //       decoration: BoxDecoration(
+                          //         shape: BoxShape.circle,
+                          //         color: const Color(0xffF2F2F2),
+                          //         image: _selectedImage != null
+                          //             ? DecorationImage(
+                          //                 image: FileImage(_selectedImage!),
+                          //                 fit: BoxFit.cover,
+                          //               )
+                          //             : user.profileImage != null
+                          //             ? DecorationImage(
+                          //           image: NetworkImage(user.profileImage!),
+                          //           fit: BoxFit.cover,
+                          //         )
+                          //             :  const DecorationImage(
+                          //           image: AssetImage(AppPaths.userImg),
+                          //           fit: BoxFit.cover,
+                          //         ),
+                          //       ),
+                          //       // child: _selectedImage == null &&
+                          //       //         user.profileImage == null
+                          //       //     ? const Icon(
+                          //       //         Icons.broken_image_outlined,
+                          //       //         size: 40,
+                          //       //         color: Color(0xffCACACA),
+                          //       //       )
+                          //       //     : null,
+                          //     ),
+                          //     Positioned(
+                          //       bottom: 2,
+                          //       right: 0,
+                          //       child: InkWell(
+                          //         onTap: _pickImage,
+                          //         child: Container(
+                          //           padding: const EdgeInsets.all(4),
+                          //           decoration: const BoxDecoration(
+                          //             color: Color(0xffCACACA),
+                          //             shape: BoxShape.circle,
+                          //           ),
+                          //           child: const Icon(
+                          //             Icons.edit_outlined,
+                          //             color: Colors.white,
+                          //             size: 20,
+                          //           ),
+                          //         ),
+                          //       ),
+                          //     ),
+                          //   ],
+                          // ),
                           verticalSpaceMedium,
                           LabeledWidget(
                             label: "Username",
