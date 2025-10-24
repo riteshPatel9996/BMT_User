@@ -30,12 +30,21 @@ class BMTGoalsPage extends StatelessWidget {
                 : _buildWebLayout())
         : Scaffold(
             body: SafeArea(
-              child: SymmetricPadding(
-                  vertical: 24,
-                  horizontal: 16,
-                  child: MobileBMTGoalBody(
-                    isMobile: isMobile,
-                  )),
+              child: Expanded(
+                child: SingleChildScrollView(
+                  child: SymmetricPadding(
+                    horizontal: 16,
+                    child: Column(
+                      children: [
+                        verticalSpaceMedium,
+                        MobileBMTGoalBody(
+                          isMobile: isMobile,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           );
   }

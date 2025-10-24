@@ -291,29 +291,36 @@ class SupabaseProfileRepository implements ProfileRepository {
           debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
-            (success) {
-          debugPrint('API Response Data: ${success.data}');
-          if (success.data != null) {
-            try {
-              final List<dynamic> bookingsJson = success.data is List
-                  ? success.data
-                  : [success.data]; // Handle single object response
+              (success) {
+            debugPrint('API Response Data: ${success.data}');
 
-              final List<UserServiceBooking> bookings = bookingsJson
-                  .map((booking) => UserServiceBooking.fromJson(booking))
-                  .toList();
+            if (success.data != null) {
+              try {
+                // Expecting a JSON map with a "bookings" key
+                final List<dynamic> bookingsJson = success.data['bookings'] ?? [];
 
-              debugPrint("Successfully parsed ${bookings.length} bookings");
-              return Right(bookings);
-            } catch (parseError) {
-              debugPrint("ERROR parsing bookings: $parseError");
-              return Left(Failure('Failed to parse bookings data: $parseError', 500));
+                if (bookingsJson.isEmpty) {
+                  debugPrint("No bookings found in response");
+                  return const Right([]);
+                }
+
+                final List<UserServiceBooking> bookings = bookingsJson
+                    .map((booking) => UserServiceBooking.fromJson(booking))
+                    .toList();
+
+                debugPrint("Successfully parsed ${bookings.length} bookings");
+                return Right(bookings);
+
+              } catch (e) {
+                debugPrint("ERROR parsing bookings: $e");
+                return Left(Failure('Failed to parse bookings data: $e', 500));
+              }
+            } else {
+              debugPrint("ERROR: No data in response");
+              return const Left(Failure('No data in response', 500));
             }
-          } else {
-            debugPrint("ERROR: No data in response");
-            return const Left(Failure('No data in response', 500));
           }
-        },
+
       );
     } catch (e) {
       debugPrint("EXCEPTION in getUserServiceBookings: $e");
@@ -338,19 +345,23 @@ class SupabaseProfileRepository implements ProfileRepository {
           if (success.data == null) {
             return const Left(Failure('No data in response', 500));
           }
-
           try {
-            final List<dynamic> packagesJson = success.data is List
-                ? success.data
-                : [success.data]; // Handle single object response
-
-            final List<UserPackage> packages = packagesJson
+            final data = success.data;
+            if (data == null || data["bookings"] == null) {
+              return const Right([]);
+            }
+            final bookingsList = data["bookings"] as List;
+            if (bookingsList.isEmpty) {
+              return const Right([]);
+            }
+            final packages = bookingsList
                 .map((package) => UserPackage.fromJson(package))
                 .toList();
 
             return Right(packages);
-          } catch (parseError) {
-            return Left(Failure('Failed to parse package bookings data: $parseError', 500));
+          }
+          catch (parseError) {
+            return Left(Failure('Failed to parse package bookings: $parseError', 500));
           }
         },
       );

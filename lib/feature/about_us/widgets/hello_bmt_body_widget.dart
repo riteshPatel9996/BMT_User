@@ -418,7 +418,7 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
           verticalSpaceRegular,
           Text(
             description,
-            style: appTextTheme.bodySmall?.copyWith(color: AppColors.secondary),
+            style: appTextTheme.bodySmall?.copyWith(color: AppColors.secondary,fontSize: 12),
           ),
         ],
       ),

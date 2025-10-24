@@ -32,13 +32,13 @@ class InvestorRelationsPage extends StatelessWidget {
           )
         : Scaffold(
             body: SafeArea(
-              child: SymmetricPadding(
-                vertical: 24,
-                horizontal: 16,
-                child: SingleChildScrollView(
+              child: SingleChildScrollView(
+                child: SymmetricPadding(
+                  horizontal: 16,
                   child: Column(
                     children: [
-                    CommonAppBar(title: 'Investor Relations'),
+                      verticalSpaceMedium,
+                    const CommonAppBar(title: 'Investor Relations'),
                       verticalSpaceSmall,
                       const MobileInvestorRelationsBody()
                     ],
@@ -133,13 +133,13 @@ class MobileInvestorRelationsBody extends StatelessWidget {
           verticalSpaceMedium,
           Text(
             """
-    We're beyond thrilled to announce that BookMyTask is gearing up for its next big leap! Our mission to make life simpler by redefining how everyday tasks get done is already making waves—and now, we're ready to take it to the next level.
+We're beyond thrilled to announce that BookMyTask is gearing up for its next big leap! Our mission to make life simpler by redefining how everyday tasks get done is already making waves—and now, we're ready to take it to the next level.
                 
-    As we expand, we're on the lookout for visionary investors who are as excited as we are about disrupting the on-demand services industry. If you've ever wished you could be part of something game-changing—this is your chance!
+As we expand, we're on the lookout for visionary investors who are as excited as we are about disrupting the on-demand services industry. If you've ever wished you could be part of something game-changing—this is your chance!
                 
-    Interested in learning more? Let's talk! Reach out to our CEO at ceo@bookmytask.com and let's explore how we can join forces to shape the future of hassle-free task completion, one click at a time.
+Interested in learning more? Let's talk! Reach out to our CEO at ceo@bookmytask.com and let's explore how we can join forces to shape the future of hassle-free task completion, one click at a time.
                 
-    Thank you for considering BookMyTask as your next big investment adventure. We can't wait to grow, innovate, and conquer the market with you!  """,
+Thank you for considering BookMyTask as your next big investment adventure. We can't wait to grow, innovate, and conquer the market with you!  """,
             style: appTextTheme.headlineSmall
                 ?.copyWith(color: AppColors.secondary),
           ),

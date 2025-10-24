@@ -3,6 +3,7 @@ import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_pr
 import 'package:bookmytask/feature/profile/widgets/plan_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/text_theme.dart';
 import '../../shimmer/plan_card_shimmer.dart';
 
 class PlansList extends ConsumerWidget {
@@ -21,11 +22,21 @@ class PlansList extends ConsumerWidget {
 
     return userPackageBookings.when(
       data: (data) {
-        if (data.isEmpty) {
-          return const Center(child: Text('No plans found'));
-        }
-
-        return RefreshIndicator(
+        return data.isEmpty
+            ? RefreshIndicator(
+          onRefresh: onRefresh,
+          color: AppColors.primary,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children:  [
+              Padding(
+                padding: const EdgeInsets.only(top: 100),
+                child: Center(child: Text("No package bookings found",style: appTextTheme.labelMedium?.copyWith(color: AppColors.secondary),)),
+              ),
+            ],
+          ),
+        ):
+         RefreshIndicator(
           onRefresh: onRefresh,
           color: AppColors.primary,
           backgroundColor: Colors.white,

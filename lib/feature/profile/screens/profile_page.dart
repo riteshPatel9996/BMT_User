@@ -206,25 +206,25 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               color: Color(0xff6A6A6A),
                             ),
                             verticalSpaceRegular,
-                            ProfileMenuItem(
-                              icon: SvgPaths.heartCheck,
-                              title: "Trust, safety, & reliability",
-                              onTap: () {
-                                showModalBottomSheet(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  backgroundColor: Colors.transparent,
-                                  builder: (context) =>
-                                      const PaymentProcessingSheet(),
-                                );
-                              },
-                            ),
-                            verticalSpaceRegular,
-                            const Divider(
-                              height: 0,
-                              color: Color(0xff6A6A6A),
-                            ),
-                            verticalSpaceRegular,
+                            // ProfileMenuItem(
+                            //   icon: SvgPaths.heartCheck,
+                            //   title: "Trust, safety, & reliability",
+                            //   onTap: () {
+                            //     showModalBottomSheet(
+                            //       context: context,
+                            //       isScrollControlled: true,
+                            //       backgroundColor: Colors.transparent,
+                            //       builder: (context) =>
+                            //           const PaymentProcessingSheet(),
+                            //     );
+                            //   },
+                            // ),
+                            // verticalSpaceRegular,
+                            // const Divider(
+                            //   height: 0,
+                            //   color: Color(0xff6A6A6A),
+                            // ),
+                            // verticalSpaceRegular,
                             ProfileMenuItem(
                               icon: SvgPaths.rateReview,
                               title: "Send feedback",

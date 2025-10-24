@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/feature/about_us/widgets/hello_bmt_body_widget.dart';
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,8 @@ import '../../../../../../core/constants/paths.dart';
 import '../../../../../../core/theme/text_theme.dart';
 import '../../../../../../core/utility/design_utility.dart';
 import '../../../../../../core/widgets/symmetric_padding.dart';
+import '../../../core/router/app_router.gr.dart';
+import '../../task/widgets/cart_icon_with_count.dart';
 
 @RoutePage()
 class HelloBMTPage extends StatefulWidget {
@@ -28,14 +31,14 @@ class _HelloBMTPageState extends State<HelloBMTPage> {
         ? MobileHelloBMTBody(isTablet: isTablet,isMobile :isMobile)
         : Scaffold(
             body: SafeArea(
-              child: SymmetricPadding(
-                vertical: 24,
-                horizontal: 16,
-                child: SingleChildScrollView(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(  horizontal: 16,),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CommonAppBar(title: 'Hello BMT!'),
+                      verticalSpaceMedium,
+                      const CommonAppBar(title: 'Hello BMT!'),
                       verticalSpaceSmall,
                       MobileHelloBMTBody(isTablet: isTablet,isMobile: isMobile,)
                     ],
@@ -45,9 +48,6 @@ class _HelloBMTPageState extends State<HelloBMTPage> {
             ),
           );
   }
-
-
-
 }
 
 
@@ -74,14 +74,16 @@ class CommonAppBar extends StatelessWidget {
           style: appTextTheme.titleSmall,
         ),
         const Spacer(),
-        SvgPicture.asset(
-          SvgPaths.checklists,
-          color: AppColors.greyColor2,
-        ),
+        const CartIconWithCount(),
         horizontalSpaceSmall,
-        const Icon(
-          Icons.person_outline,
-          color: AppColors.secondary,
+        InkWell(
+          onTap: () {
+            context.router.push(BottomNavBarRoute(currentIndex: 2));
+          },
+          child: const Icon(
+            Icons.person_outline,
+            color: AppColors.secondary,
+          ),
         ),
       ],
     );
