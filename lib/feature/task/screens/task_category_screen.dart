@@ -269,7 +269,7 @@ class TaskCategoryBanner extends StatelessWidget {
 
 class TaskCategoryAppBar extends ConsumerWidget {
   const TaskCategoryAppBar(this.categoryName, this.isComeFromDiscountedServices,
-      {this.comeFromCart = false, this.isComeFromHappyHourServices = false});
+      {super.key, this.comeFromCart = false, this.isComeFromHappyHourServices = false});
   final String categoryName;
   final bool comeFromCart;
   final bool isComeFromDiscountedServices;

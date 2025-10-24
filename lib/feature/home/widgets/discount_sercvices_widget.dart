@@ -118,7 +118,8 @@ class _DiscountServicesWidgetState
                                 child: HoverableServiceCard(
                                   onTap: () {
                                     ref.read(searchServiceProvider).clearSearchState();
-                                    context.router.push(ServiceWebRoute(categoryId: categories[index].id,isComeFromDiscountedServices: false));
+                                    context.router.push(TaskCategoriesWebRoute(
+                                        categoryId: categories[index].id,));
                                   },
                                   category: categories[index],
                                 ),

@@ -1,9 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flick_video_player/flick_video_player.dart';
+import 'package:cached_video_player_plus/cached_video_player_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
-import 'package:video_player/video_player.dart';
 
 @RoutePage()
 class MediaViewerPage extends StatefulWidget {
@@ -21,11 +20,13 @@ class MediaViewerPage extends StatefulWidget {
 }
 
 class _MediaViewerPageState extends State<MediaViewerPage> {
-  FlickManager? _flickManager;
-  VideoPlayerController? _videoController;
+  CachedVideoPlayerPlusController? _controller;
   bool _isVideoInitialized = false;
   bool _isLoading = true;
   String? _errorMessage;
+  bool _isDisposing = false;
+  bool _showControls = true;
+  bool _isPlaying = false;
 
   @override
   void initState() {
@@ -34,57 +35,125 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
   }
 
   Future<void> _initializeVideo() async {
+    if (_isDisposing) return;
+
     String videoUrl = widget.videoUrl ?? '';
     if (videoUrl.isEmpty) {
-      videoUrl = 'https://youtu.be/KEG7b851Ric?si=FbffTOHpvT-tTVAQ';
+      videoUrl = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
       debugPrint('MediaViewer: Using fallback test video URL');
     }
 
     try {
       debugPrint('MediaViewer: Initializing video with URL: $videoUrl');
-      setState(() {
-        _isLoading = true;
-        _errorMessage = null;
-      });
 
-      await _videoController?.dispose();
-      _videoController = null;
+      if (mounted && !_isDisposing) {
+        setState(() {
+          _isLoading = true;
+          _errorMessage = null;
+          _isVideoInitialized = false;
+        });
+      }
 
-      _videoController = VideoPlayerController.networkUrl(
+      // Dispose old controller if exists
+      if (_controller != null) {
+        await _controller!.dispose();
+        _controller = null;
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+
+      if (!mounted || _isDisposing) return;
+
+      // Create new controller with caching
+      _controller = CachedVideoPlayerPlusController.networkUrl(
         Uri.parse(videoUrl),
+        invalidateCacheIfOlderThan: const Duration(days: 7),
       );
-      await _videoController!.initialize();
 
-      if (mounted && _videoController != null) {
-        await _flickManager?.dispose();
-        _flickManager = null;
-        _flickManager = FlickManager(
-          videoPlayerController: _videoController!,
-          autoPlay: false,
-        );
-        debugPrint('MediaViewer: FlickManager created successfully');
+      // Add listener for play/pause state
+      _controller!.addListener(_videoListener);
 
+      await _controller!.initialize();
+
+      if (!mounted || _isDisposing) {
+        await _controller?.dispose();
+        _controller = null;
+        return;
+      }
+
+      _controller!.setLooping(false);
+
+      if (mounted && !_isDisposing) {
         setState(() {
           _isVideoInitialized = true;
           _isLoading = false;
+          _isPlaying = false;
         });
+        debugPrint('MediaViewer: Video initialization complete');
       }
     } catch (e) {
       debugPrint('MediaViewer: Error initializing video: $e');
-      if (mounted) {
+
+      if (_controller != null) {
+        await _controller!.dispose();
+        _controller = null;
+      }
+
+      if (mounted && !_isDisposing) {
         setState(() {
           _errorMessage = 'Failed to load video: ${e.toString()}';
           _isLoading = false;
+          _isVideoInitialized = false;
         });
       }
     }
   }
 
+  void _videoListener() {
+    if (_controller != null && mounted && !_isDisposing) {
+      final isPlaying = _controller!.value.isPlaying;
+      if (_isPlaying != isPlaying) {
+        setState(() {
+          _isPlaying = isPlaying;
+        });
+      }
+    }
+  }
+
+  void _togglePlayPause() {
+    if (_controller == null || !_isVideoInitialized) return;
+
+    setState(() {
+      if (_controller!.value.isPlaying) {
+        _controller!.pause();
+        _isPlaying = false;
+      } else {
+        _controller!.play();
+        _isPlaying = true;
+      }
+      _showControls = true;
+    });
+
+    // Hide controls after 3 seconds if playing
+    if (_isPlaying) {
+      Future.delayed(const Duration(seconds: 3), () {
+        if (mounted && _isPlaying) {
+          setState(() => _showControls = false);
+        }
+      });
+    }
+  }
+
   @override
   void dispose() {
-    _flickManager?.dispose();
-    _videoController?.dispose();
+    debugPrint('MediaViewer: Starting disposal');
+    _isDisposing = true;
+
+    _controller?.removeListener(_videoListener);
+    _controller?.dispose();
+    _controller = null;
+
     super.dispose();
+    debugPrint('MediaViewer: Disposal complete');
   }
 
   Widget _buildVideoPlayer() {
@@ -106,16 +175,17 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
             children: [
               const Icon(Icons.error, color: Colors.white, size: 50),
               const SizedBox(height: 16),
-              Text(
-                _errorMessage!,
-                style: const TextStyle(color: Colors.white),
-                textAlign: TextAlign.center,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Text(
+                  _errorMessage!,
+                  style: const TextStyle(color: Colors.white),
+                  textAlign: TextAlign.center,
+                ),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: () {
-                  _initializeVideo();
-                },
+                onPressed: _isDisposing ? null : _initializeVideo,
                 child: const Text('Retry'),
               ),
             ],
@@ -124,7 +194,7 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
       );
     }
 
-    if (!_isVideoInitialized || _flickManager == null || _videoController == null) {
+    if (!_isVideoInitialized || _controller == null) {
       return Container(
         color: Colors.black,
         child: const Center(
@@ -136,8 +206,78 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
       );
     }
 
-    return FlickVideoPlayer(
-      flickManager: _flickManager!,
+    return GestureDetector(
+      onTap: () {
+        setState(() => _showControls = !_showControls);
+        if (_showControls && _isPlaying) {
+          Future.delayed(const Duration(seconds: 3), () {
+            if (mounted && _isPlaying) {
+              setState(() => _showControls = false);
+            }
+          });
+        }
+      },
+      child: Container(
+        color: Colors.black,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Video player
+            Center(
+              child: AspectRatio(
+                aspectRatio: _controller!.value.aspectRatio,
+                child: CachedVideoPlayerPlus(_controller!),
+              ),
+            ),
+
+            // Play/Pause overlay
+            if (_showControls)
+              Container(
+                color: Colors.black.withOpacity(0.3),
+                child: Center(
+                  child: IconButton(
+                    iconSize: 64,
+                    icon: Icon(
+                      _isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled,
+                      color: Colors.white,
+                    ),
+                    onPressed: _togglePlayPause,
+                  ),
+                ),
+              ),
+
+            // Progress bar
+            if (_showControls)
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.8),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                  child: VideoProgressIndicator(
+                    _controller!,
+                    allowScrubbing: true,
+                    colors: const VideoProgressColors(
+                      playedColor: Colors.red,
+                      bufferedColor: Colors.grey,
+                      backgroundColor: Colors.white24,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -160,10 +300,6 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
   Widget build(BuildContext context) {
     final hasVideo = widget.videoUrl != null && widget.videoUrl!.isNotEmpty;
     final hasImage = widget.imageUrl != null && widget.imageUrl!.isNotEmpty;
-
-    debugPrint('MediaViewer: Build called - hasVideo: $hasVideo, hasImage: $hasImage');
-    debugPrint('MediaViewer: Video URL: ${widget.videoUrl}');
-    debugPrint('MediaViewer: Image URL: ${widget.imageUrl}');
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -199,13 +335,13 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
               child: hasVideo
                   ? _buildVideoPlayer()
                   : hasImage
-                      ? _buildImageViewer()
-                      : const Center(
-                          child: Text(
-                            'No media available',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
+                  ? _buildImageViewer()
+                  : const Center(
+                child: Text(
+                  'No media available',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
             ),
           ],
         ),

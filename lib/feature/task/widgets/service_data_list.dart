@@ -3,7 +3,7 @@ import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_widget.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
-import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
+import 'package:bookmytask/feature/task/screens/sub_screen/task_details_screen.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

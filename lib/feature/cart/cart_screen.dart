@@ -13,6 +13,7 @@ import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart'
 import 'package:bookmytask/feature/task/widgets/booking_confimation_section.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/app_colors.dart';
@@ -30,6 +31,7 @@ import '../../core/constants/prefs_keys.dart';
 import '../../core/provider/shared_prefs_provider.dart';
 import '../home/widgets/task_card.dart';
 import '../profile/repository/profile_repository.dart';
+import '../service/screens/web_service_booking_page.dart';
 import '../task/providers/coupon_provider.dart';
 import '../task/widgets/billing_section_widget.dart';
 import '../task/widgets/cart_widget/service_agrement.dart';
@@ -66,6 +68,7 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
     final cart = ref.watch(fetchCartProvider);
     final userDetailsMembership = ref.watch(userDetailsProvider);
     final userData = userDetailsMembership.value;
@@ -100,19 +103,14 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
             body: SafeArea(
               bottom: false,
               child:
-              // child: isDesktop
-              //     ? WebCartPage(
-              //   canEditAddons: true,
-              //   isLoading: isLoading,
-              //   service:  ServiceModel(),
-              //   isFromPackage: false,
-              //   optionId: null,
-              //   packageId: null,
-              //   packageBookingId:  null,
-              //   isPackageServiceBooking: false,
-              //   userData: userData ?? UserDetailsModel(),
-              // )
-              //
+              isDesktop
+                  ? WebCartPage(
+                cart: cartData,
+                serviceItems:
+                cartData.cart?.serviceItems ?? [],
+                addonsDetails: cartData.cart?.addonsDetails,
+                packageData: cartData.cart?.packageData,
+              ):
               Column(
                 children: [
                   Expanded(

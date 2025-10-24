@@ -18,10 +18,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import '../../../core/constants/paths.dart';
-import '../../interior/web_widgets/faq.dart';
-import '../../service/web_widgets/bmt_assurance.dart';
-import '../widgets/service_policy_widget.dart';
+import '../../../../core/constants/paths.dart';
+import '../../../interior/web_widgets/faq.dart';
+import '../../../service/web_widgets/bmt_assurance.dart';
+import '../../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
   const TaskDetailsScreen(

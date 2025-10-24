@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
-import 'package:bookmytask/core/constants/prefs_keys.dart';
-import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/provider/supbase_provider.dart';
+import 'package:bookmytask/core/provider/guest_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -24,10 +23,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     Timer(const Duration(seconds: 3), () {
       final supabaseAuth = ref.read(supabaseAuthProvider);
       if (supabaseAuth.currentSession != null) {
+        // User is logged in, disable guest mode
+        ref.read(guestProvider.notifier).state = false;
         context.router.replaceAll(kIsWeb ? [HomeRoute()] : [BottomNavBarRoute()]);
       } else {
-         context.router.replaceAll([const LoginRoute()]);
-        // context.router.replaceAll([const EmailLoginRoute()]);
+        // For web, navigate directly to home page for guest access
+        if (kIsWeb) {
+          // Enable guest mode for web users
+          ref.read(guestProvider.notifier).state = true;
+          context.router.replaceAll([HomeRoute()]);
+        } else {
+          // Mobile users need to login
+          ref.read(guestProvider.notifier).state = false;
+          context.router.replaceAll([const LoginRoute()]);
+        }
       }
     });
   }

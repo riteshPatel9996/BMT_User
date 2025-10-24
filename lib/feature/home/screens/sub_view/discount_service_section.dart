@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/feature/task/providers/selected_discount_category_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -19,12 +20,15 @@ class DiscountServicesSection extends ConsumerWidget {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
 
-    final discountService = ref.watch(discountedOfferingsServicesProvider(const DiscountedOfferingsParams(categoryId: null, includeFreeDiscounts: true, limit: 10)));
+    final discountService = ref.watch(discountedOfferingsServicesProvider(
+        const DiscountedOfferingsParams(
+            categoryId: null, includeFreeDiscounts: true, limit: 10)));
 
     return discountService.when(
       data: (services) {
         return Padding(
-          padding:  EdgeInsets.symmetric(horizontal: isMobile || isTablet ? 16 : 121),
+          padding:
+              EdgeInsets.symmetric(horizontal: isMobile || isTablet ? 16 : 121),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -53,9 +57,13 @@ class DiscountServicesSection extends ConsumerWidget {
                       ref
                           .read(selectedDiscountedCategoryProvider.notifier)
                           .state = null;
-                      context.router.push(TaskCategoriesRoute(
-                          categoryId: 0,
-                          isComeFromDiscountedServices: true));
+                      kIsWeb
+                          ? context.router.push(TaskCategoriesWebRoute(
+                              categoryId: 0,
+                              isComeFromDiscountedServices: true))
+                          : context.router.push(TaskCategoriesRoute(
+                              categoryId: 0,
+                              isComeFromDiscountedServices: true));
                     },
                     child: Container(
                         padding: const EdgeInsets.all(8),
@@ -100,11 +108,11 @@ class DiscountServicesSection extends ConsumerWidget {
                       .take(10)
                       .toList()
                       .map((service) => TaskCard(
-                    width: 226,
-                    isMobile: false,
-                    isDiscounted: true,
-                    service: service,
-                  ))
+                            width: 226,
+                            isMobile: false,
+                            isDiscounted: true,
+                            service: service,
+                          ))
                       .toList(),
                 ),
             ],

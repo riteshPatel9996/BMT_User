@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class DiscountedServicesListWeb extends ConsumerStatefulWidget {
   const DiscountedServicesListWeb({super.key, required this.categoryId});
-  final int categoryId;
+  final int? categoryId;
 
   @override
   ConsumerState<DiscountedServicesListWeb> createState() =>
@@ -82,7 +82,7 @@ class _DiscountedServicesListWebState extends ConsumerState<DiscountedServicesLi
                         itemBuilder: (context, index) {
                           final service = filteredServices[index];
                           return ServiceCardWithTitle(
-                              service: service, categoryId: widget.categoryId);
+                              service: service, categoryId: widget.categoryId ?? 0);
                         },
                         separatorBuilder: (context, index) =>
                             verticalSpaceMedium,

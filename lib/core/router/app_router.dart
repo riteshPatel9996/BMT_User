@@ -2,8 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../feature/profile/screens/bmt_wallet/bmt_wallet_screen.dart';
-
 final routerProvider = Provider<AppRouter>((ref) {
   return AppRouter();
 });
@@ -26,8 +24,8 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: InteriorRoute.page),
         AutoRoute(page: TaskCategoriesRoute.page),
         AutoRoute(
-          page: ServiceWebRoute.page,
-          path: '/service-web-route/:categoryName'
+          page: TaskCategoriesWebRoute.page,
+          path: '/service-web-route/:categoryId'
         ),
         AutoRoute(page: ServicesRoute.page),
         AutoRoute(page: ProfileRoute.page),

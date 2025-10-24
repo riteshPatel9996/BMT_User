@@ -48,12 +48,23 @@ class CategoryFilterWidget extends ConsumerWidget {
           ),
         ),
         verticalSpaceSmall,
-        Text(
-          text,
-          style: appTextTheme.displaySmall
-              ?.copyWith(color: const Color(0xff6A6A6A)),
-          textAlign: TextAlign.center,
+        SizedBox(
+          width: 65,
+          child: Text(
+            text,
+            style: appTextTheme.displaySmall
+                ?.copyWith(color: const Color(0xff6A6A6A)),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
+        // Text(
+        //   text,
+        //   style: appTextTheme.displaySmall
+        //       ?.copyWith(color: const Color(0xff6A6A6A)),
+        //   textAlign: TextAlign.center,
+        // ),
       ],
     );
   }

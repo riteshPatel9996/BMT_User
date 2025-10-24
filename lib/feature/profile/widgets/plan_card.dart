@@ -421,13 +421,13 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             if (addons != null) {
               // For renewal, we need to book the package directly
               if (isRenew) {
-                await ref.read(taskServiceProvider).updatePriceBreakdown(
-                      serviceId: service.id.toString(),
-                      optionId: optionId,
-                      isFromPackage: true,
-                      packageId: widget.planBooking.package!.id,
-                      isPackageServiceBooking: false,
-                    );
+                // await ref.read(taskServiceProvider).updatePriceBreakdown(
+                //       serviceId: service.id.toString(),
+                //       optionId: optionId,
+                //       isFromPackage: true,
+                //       packageId: widget.planBooking.package!.id,
+                //       isPackageServiceBooking: false,
+                //     );
 
                 if (mounted) {
                   // Add the service to cart and navigate to cart
@@ -454,13 +454,13 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 }
               } else {
                 // Regular service booking from a package
-                await ref.read(taskServiceProvider).updatePriceBreakdown(
-                      serviceId: service.id.toString(),
-                      optionId: optionId,
-                      isFromPackage: false,
-                      packageId: widget.planBooking.package!.id,
-                      isPackageServiceBooking: true,
-                    );
+                // await ref.read(taskServiceProvider).updatePriceBreakdown(
+                //       serviceId: service.id.toString(),
+                //       optionId: optionId,
+                //       isFromPackage: false,
+                //       packageId: widget.planBooking.package!.id,
+                //       isPackageServiceBooking: true,
+                //     );
 
                 if (mounted) {
                   // For package service booking, don't add to cart count but navigate to cart
@@ -477,13 +477,13 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
           } else {
             // No addons, proceed with normal flow
             if (isRenew) {
-              await ref.read(taskServiceProvider).updatePriceBreakdown(
-                    serviceId: service.id.toString(),
-                    optionId: optionId,
-                    isFromPackage: true,
-                    packageId: widget.planBooking.package!.id,
-                    isPackageServiceBooking: false,
-                  );
+              // await ref.read(taskServiceProvider).updatePriceBreakdown(
+              //       serviceId: service.id.toString(),
+              //       optionId: optionId,
+              //       isFromPackage: true,
+              //       packageId: widget.planBooking.package!.id,
+              //       isPackageServiceBooking: false,
+              //     );
 
               if (mounted) {
                 // Add the service to cart and navigate to cart
@@ -509,13 +509,13 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                 );
               }
             } else {
-              await ref.read(taskServiceProvider).updatePriceBreakdown(
-                    serviceId: service.id.toString(),
-                    optionId: optionId,
-                    isFromPackage: false,
-                    packageId: widget.planBooking.package!.id,
-                    isPackageServiceBooking: true,
-                  );
+              // await ref.read(taskServiceProvider).updatePriceBreakdown(
+              //       serviceId: service.id.toString(),
+              //       optionId: optionId,
+              //       isFromPackage: false,
+              //       packageId: widget.planBooking.package!.id,
+              //       isPackageServiceBooking: true,
+              //     );
 
               if (mounted) {
                 // For package service booking, don't add to cart count but navigate to cart
@@ -543,13 +543,13 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
               type: "PACKAGE",
             );
 
-            await ref.read(taskServiceProvider).updatePriceBreakdown(
-                  serviceId: service.id.toString(),
-                  optionId: null,
-                  isFromPackage: true,
-                  packageId: widget.planBooking.package!.id,
-                  isPackageServiceBooking: false,
-                );
+            // await ref.read(taskServiceProvider).updatePriceBreakdown(
+            //       serviceId: service.id.toString(),
+            //       optionId: null,
+            //       isFromPackage: true,
+            //       packageId: widget.planBooking.package!.id,
+            //       isPackageServiceBooking: false,
+            //     );
 
             if (mounted) {
               // Add the package to cart and navigate to cart
@@ -610,14 +610,14 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
             name: widget.planBooking.package!.name,
             type: "PACKAGE",
           );
-
-          await ref.read(taskServiceProvider).updatePriceBreakdown(
-                serviceId: service.id.toString(),
-                optionId: null,
-                isFromPackage: true,
-                packageId: widget.planBooking.package!.id,
-                isPackageServiceBooking: false,
-              );
+          //
+          // await ref.read(taskServiceProvider).updatePriceBreakdown(
+          //       serviceId: service.id.toString(),
+          //       optionId: null,
+          //       isFromPackage: true,
+          //       packageId: widget.planBooking.package!.id,
+          //       isPackageServiceBooking: false,
+          //     );
 
           if (mounted) {
             // Add the package to cart and navigate to cart

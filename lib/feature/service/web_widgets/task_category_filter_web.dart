@@ -16,24 +16,29 @@ class TaskCategoryFilterWeb extends ConsumerWidget {
       child: tagsAsync.when(
         loading: () => const CircularProgressIndicator(),
         error: (error, stackTrace) => Text('Error: ${error.toString()}'),
-        data: (tags) => Column(
-          children: tags.map((tag) {
-            final index = tags.indexOf(tag);
-            return Column(
-              children: [
-                CategoryFilterWidget(
-                  text: tag.name,
-                  tagId: tag.id,
-                  isSelected: tag.id == selectedTagId,
-                  onTap: () {
-                    ref.read(selectedTagProvider.notifier).state = tag.id;
-                  },
-                  icon: tag.icon ?? Icons.local_offer,
-                ),
-                if (index < tags.length - 1) verticalSpaceMedium,
-              ],
-            );
-          }).toList(),
+        data: (tags) => SizedBox(
+          height: MediaQuery.of(context).size.height * 0.85,
+          child: SingleChildScrollView(
+            child: Column(
+              children: tags.map((tag) {
+                final index = tags.indexOf(tag);
+                return Column(
+                  children: [
+                    CategoryFilterWidget(
+                      text: tag.name,
+                      tagId: tag.id,
+                      isSelected: tag.id == selectedTagId,
+                      onTap: () {
+                        ref.read(selectedTagProvider.notifier).state = tag.id;
+                      },
+                      icon: tag.icon ?? Icons.local_offer,
+                    ),
+                    if (index < tags.length - 1) verticalSpaceMedium,
+                  ],
+                );
+              }).toList(),
+            ),
+          ),
         ),
       ),
     );

@@ -7,7 +7,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
 import 'package:bookmytask/feature/task/providers/fetch_faq_provider.dart';
-import 'package:bookmytask/feature/task/screens/task_details_screen.dart';
+import 'package:bookmytask/feature/task/screens/sub_screen/task_details_screen.dart';
 import 'package:bookmytask/feature/task/web_widgets/inclusive_exclusive_widget.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/service_policy_widget.dart';

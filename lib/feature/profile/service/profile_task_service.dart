@@ -5,9 +5,7 @@ import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
-import 'package:bookmytask/feature/service/screens/web_service_booking_page.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
-import 'package:bookmytask/feature/user/model/user_model_api.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -158,34 +156,34 @@ class ProfileTaskService {
       type: "PACKAGE",
     );
 
-    await ref.read(taskServiceProvider).updatePriceBreakdown(
-      serviceId: service.id.toString(),
-      optionId: null,
-      isFromPackage: true,
-      packageId: userPackage.package!.id,
-      isPackageServiceBooking: false,
-    );
+    // await ref.read(taskServiceProvider).updatePriceBreakdown(
+    //   serviceId: service.id.toString(),
+    //   optionId: null,
+    //   isFromPackage: true,
+    //   packageId: userPackage.package!.id,
+    //   isPackageServiceBooking: false,
+    // );
 
     if (context.mounted) {
       if (kIsWeb) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => WebCartPage(
-              isLoading: false,
-              service: service,
-              // categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-              //     ? userPackage.package!.categoryIds!.first
-              //     : 1,
-              isFromPackage: true,
-              optionId: null,
-              packageId: userPackage.package!.id,
-              canEditAddons: false,
-              packageBookingId: null,
-              isPackageServiceBooking: false, userData: UserDetailsModel(),
-            ),
-          ),
-        );
+        // Navigator.push(
+        //   context,
+        //   MaterialPageRoute(
+        //     builder: (context) => WebCartPage(
+        //       isLoading: false,
+        //       service: service,
+        //       // categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
+        //       //     ? userPackage.package!.categoryIds!.first
+        //       //     : 1,
+        //       isFromPackage: true,
+        //       optionId: null,
+        //       packageId: userPackage.package!.id,
+        //       canEditAddons: false,
+        //       packageBookingId: null,
+        //       isPackageServiceBooking: false, userData: UserDetailsModel(),
+        //     ),
+        //   ),
+        // );
       } else {
         // Navigator.push(
         //   context,
@@ -340,34 +338,34 @@ class ProfileTaskService {
     required List<AddOnModel> addons,
     required BuildContext context,
   }) async {
-    await ref.read(taskServiceProvider).updatePriceBreakdown(
-      serviceId: service.id.toString(),
-      optionId: optionId,
-      isFromPackage: true,
-      packageId: userPackage.package!.id,
-      isPackageServiceBooking: false,
-    );
+    // await ref.read(taskServiceProvider).updatePriceBreakdown(
+    //   serviceId: service.id.toString(),
+    //   optionId: optionId,
+    //   isFromPackage: true,
+    //   packageId: userPackage.package!.id,
+    //   isPackageServiceBooking: false,
+    // );
 
     if (context.mounted) {
       if (kIsWeb) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => WebCartPage(
-              isLoading: false,
-              service: service,
-              // categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-              //     ? userPackage.package!.categoryIds!.first
-              //     : 1,
-              isFromPackage: true,
-              optionId: optionId,
-              packageId: userPackage.package!.id,
-              canEditAddons: false,
-              packageBookingId: null,
-              isPackageServiceBooking: false, userData: UserDetailsModel(),
-            ),
-          ),
-        );
+        // Navigator.push(
+        //   context,
+        //   MaterialPageRoute(
+        //     builder: (context) => WebCartPage(
+        //       isLoading: false,
+        //       service: service,
+        //       // categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
+        //       //     ? userPackage.package!.categoryIds!.first
+        //       //     : 1,
+        //       isFromPackage: true,
+        //       optionId: optionId,
+        //       packageId: userPackage.package!.id,
+        //       canEditAddons: false,
+        //       packageBookingId: null,
+        //       isPackageServiceBooking: false, userData: UserDetailsModel(),
+        //     ),
+        //   ),
+        // );
       } else {
         // Navigator.push(
         //   context,
@@ -399,34 +397,34 @@ class ProfileTaskService {
     required List<AddOnModel> addons,
     required BuildContext context,
   }) async {
-    await ref.read(taskServiceProvider).updatePriceBreakdown(
-      serviceId: service.id.toString(),
-      optionId: optionId,
-      isFromPackage: false,
-      packageId: userPackage.package!.id,
-      isPackageServiceBooking: true,
-    );
+    // await ref.read(taskServiceProvider).updatePriceBreakdown(
+    //   serviceId: service.id.toString(),
+    //   optionId: optionId,
+    //   isFromPackage: false,
+    //   packageId: userPackage.package!.id,
+    //   isPackageServiceBooking: true,
+    // );
 
     if (context.mounted) {
       if (kIsWeb) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => WebCartPage(
-              isLoading: false,
-              service: service,
-              // categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
-              //     ? userPackage.package!.categoryIds!.first
-              //     : 1,
-              isFromPackage: false,
-              optionId: optionId,
-              packageId: userPackage.package!.id,
-              canEditAddons: true,
-              packageBookingId: userPackage.id,
-              isPackageServiceBooking: true, userData: UserDetailsModel(),
-            ),
-          ),
-        );
+        // Navigator.push(
+        //   context,
+        //   MaterialPageRoute(
+        //     builder: (context) => WebCartPage(
+        //       isLoading: false,
+        //       service: service,
+        //       // categoryId: userPackage.package!.categoryIds?.isNotEmpty == true
+        //       //     ? userPackage.package!.categoryIds!.first
+        //       //     : 1,
+        //       isFromPackage: false,
+        //       optionId: optionId,
+        //       packageId: userPackage.package!.id,
+        //       canEditAddons: true,
+        //       packageBookingId: userPackage.id,
+        //       isPackageServiceBooking: true, userData: UserDetailsModel(),
+        //     ),
+        //   ),
+        // );
       } else {
         // Navigator.push(
         //   context,

@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/config/config.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
+import 'package:bookmytask/core/provider/guest_provider.dart';
 import 'package:bookmytask/core/router/app_router.dart';
 import 'package:bookmytask/core/theme/app_theme.dart';
 import 'package:bookmytask/core/services/appsflyer_service.dart';
@@ -50,6 +51,9 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
+    
+    // Initialize auth state provider to listen for auth changes
+    ref.read(authStateProvider);
     
     // Initialize FCM notification service
     WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,10 +6,9 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../task/models/service_model.dart';
-import '../../../../task/models/cart_item.dart';
-import '../../../../task/providers/cart_provider.dart';
-import '../../../widgets/category_conflict_dialog.dart';
-import '../../../../task/service/task_service.dart';
+import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
+import 'package:bookmytask/feature/cart/model/add_cart_item_model.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import '../../model/addon_model.dart';
 import '../../provider/addon_provider.dart';
 import '../../service/service_addon_handler.dart';
@@ -151,7 +151,7 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
               valueListenable: _isLoadingNotifier,
               builder: (context, isLoading, _) {
                 return ElevatedButton(
-                  onPressed: isLoading ? null : (){} ,//_handleButtonAction,
+                  onPressed: isLoading ? null : _handleButtonAction,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -222,61 +222,60 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
     );
   }
 
-  // Future<void> _handleButtonAction() async {
-  //   _isLoadingNotifier.value = true;
-  //
-  //   try {
-  //     if (widget.isYourTaskList) {
-  //       _isLoadingNotifier.value = false;
-  //       final result = _addonHandler.getSelectionResult();
-  //       Navigator.pop(context, result);
-  //     } else {
-  //       if (widget.isPackageServiceBooking) {
-  //         // For package service booking, don't add to cart count but navigate to cart
-  //         // The cart will handle the package service booking flow
-  //         ref.read(taskServiceProvider).navigateToCart(context);
-  //       } else {
-  //         final cartItem = CartItem(
-  //           service: widget.service!,
-  //           questionOptionId: widget.optionId,
-  //           addons: _addonHandler.tempSelectedAddons,
-  //           addonSelections: _addonHandler.addonSelections,
-  //           packageId: widget.packageId,
-  //           packageBookingId: widget.packageBookingId,
-  //           isPackageServiceBooking: widget.isPackageServiceBooking,
-  //         );
-  //
-  //         final cartNotifier = ref.read(cartProvider.notifier);
-  //
-  //         if (cartNotifier.hasDifferentCategory()) {
-  //           final shouldReplace = await _showCategoryConflictDialog();
-  //
-  //           if (!shouldReplace) {
-  //             _isLoadingNotifier.value = false;
-  //             return;
-  //           }
-  //
-  //           cartNotifier.replaceCartWithItem(cartItem);
-  //         } else {
-  //           cartNotifier.addToCart(cartItem);
-  //         }
-  //       }
-  //
-  //       _isLoadingNotifier.value = false;
-  //
-  //       if (!mounted) return;
-  //       Navigator.pop(context);
-  //
-  //       ref.read(taskServiceProvider).navigateToCart(context);
-  //     }
-  //   } catch (e) {
-  //     debugPrint('Error handling button action: $e');
-  //     _isLoadingNotifier.value = false;
-  //
-  //     if (widget.isYourTaskList) {
-  //       final result = _addonHandler.getSelectionResult();
-  //       Navigator.pop(context, result);
-  //     }
-  //   }
-  // }
+  Future<void> _handleButtonAction() async {
+    _isLoadingNotifier.value = true;
+
+    try {
+      if (widget.isYourTaskList) {
+        // Handle editing existing addons
+        final result = _addonHandler.getSelectionResult();
+        await ref.read(cartNotifierProvider.notifier).manageAddonsForService(
+          serviceId: widget.service?.id ?? 0,
+          selectedAddons: result['addons'] as List<AddOnModel>,
+          addonSelections: result['addonSelections'] as Map<int, dynamic>,
+          context: context,
+        );
+        _isLoadingNotifier.value = false;
+        Navigator.pop(context);
+      } else {
+        // Handle adding new service with addons
+        final transformedAddons = _addonHandler.transformSelectedAddons();
+        final inputAddons = transformedAddons.map((addonData) => InputAddon(
+          id: addonData['id'] as int,
+          serviceId: widget.service?.id ?? 0,
+          selectedTypeId: addonData['selected_type_id'] as int?,
+          count: addonData['count'] as int?,
+          selectedQuestionOptionId: addonData['selected_question_option_id'] as int?,
+        )).toList();
+
+        await ref.read(cartNotifierProvider.notifier).addToCart(
+          service: widget.service!,
+          context: context,
+          optionId: widget.optionId,
+          packageId: widget.packageId,
+          packageBookingId: widget.packageBookingId,
+          isPackageServiceBooking: widget.isPackageServiceBooking,
+          preSelectedAddons: inputAddons,
+          isFromAddonScreen: true,
+        );
+        
+        _isLoadingNotifier.value = false;
+        
+        // Don't call Navigator.pop() here - let CartNotifier handle navigation
+      }
+    } catch (e) {
+      debugPrint('Error handling button action: $e');
+      _isLoadingNotifier.value = false;
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+      
+      if (widget.isYourTaskList) {
+        Navigator.pop(context);
+      }
+    }
+  }
 }

@@ -1,6 +1,8 @@
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/discount_category_filter_web.dart';
 import 'package:bookmytask/feature/service/web_widgets/discounted_services_web.dart';
+import 'package:bookmytask/feature/service/web_widgets/happy_hour_category_filter_web.dart';
+import 'package:bookmytask/feature/service/web_widgets/happy_hour_services_web.dart';
 import 'package:bookmytask/feature/service/web_widgets/service_list_web.dart';
 import 'package:bookmytask/feature/service/web_widgets/service_web_highlight_promotions.dart';
 import 'package:bookmytask/feature/service/web_widgets/task_category_filter_web.dart';
@@ -8,24 +10,53 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
+import '../../home/providers/categories_provider.dart';
 import '../../home/widgets/app_promotion.dart';
 
-class ServiceBodyWeb extends ConsumerStatefulWidget {
-  ServiceBodyWeb(
-      {required this.categoryName,
-      required this.categoryId,
-      required this.isComeFromDiscountedServices,
-      super.key});
-  int categoryId;
-  String categoryName;
+class TaskCategoriesWebBodyPage extends ConsumerStatefulWidget {
+  TaskCategoriesWebBodyPage({
+    required this.categoryId,
+    this.isComeFromDiscountedServices = false,
+    this.isComeFromHappyHourServices = false,
+    this.serviceId,
+  });
+
   final bool isComeFromDiscountedServices;
+  final bool isComeFromHappyHourServices;
+  final int? serviceId;
+  final int categoryId;
   @override
-  ConsumerState<ServiceBodyWeb> createState() => _ServiceBodyState();
+  ConsumerState<TaskCategoriesWebBodyPage> createState() =>
+      _TaskCategoriesWebBodyPageState();
 }
 
-class _ServiceBodyState extends ConsumerState<ServiceBodyWeb> {
+class _TaskCategoriesWebBodyPageState
+    extends ConsumerState<TaskCategoriesWebBodyPage> {
   @override
   Widget build(BuildContext context) {
+    // For discounted/happy hour services (categoryId = 0), we don't need to fetch category details
+    final shouldFetchCategory = widget.categoryId != 0;
+    final categoryDetails = shouldFetchCategory 
+        ? ref.watch(categoryDetailsProvider(widget.categoryId))
+        : null;
+
+    // Get the appropriate category name based on context
+    String getCategoryName() {
+      if (widget.isComeFromDiscountedServices) {
+        return "Today's discounted tasks";
+      } else if (widget.isComeFromHappyHourServices) {
+        return "Happy Hour deals";
+      } else if (shouldFetchCategory && categoryDetails != null) {
+        return categoryDetails.when(
+          data: (category) => category.name,
+          loading: () => "Loading...",
+          error: (error, stack) => "Error",
+        );
+      } else {
+        return "Services";
+      }
+    }
+
     return Column(
       children: [
         Padding(
@@ -33,21 +64,57 @@ class _ServiceBodyState extends ConsumerState<ServiceBodyWeb> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              widget.isComeFromDiscountedServices
-                  ? const DiscountCategoryFilterWeb()
-                  : const TaskCategoryFilterWeb(),
+              Row(
+                children: [
+                  widget.isComeFromDiscountedServices
+                      ? const DiscountCategoryFilterWeb()
+                      : widget.isComeFromHappyHourServices
+                          ? const HappyHourCategoryFilterWeb()
+                          : const TaskCategoryFilterWeb(),
+                ],
+              ),
               horizontalSpaceMedium,
               Expanded(
                   child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  widget.isComeFromDiscountedServices ? DiscountedServicesListWeb(categoryId: widget.categoryId): ServicesListWeb(categoryId: widget.categoryId),
+                  widget.isComeFromDiscountedServices
+                      ? DiscountedServicesListWeb(categoryId: widget.categoryId == 0 ? null : widget.categoryId)
+                      : widget.isComeFromHappyHourServices
+                          ? HappyHourServicesListWeb(
+                              categoryId: widget.categoryId == 0 ? null : widget.categoryId)
+                          : ServicesListWeb(categoryId: widget.categoryId),
                   horizontalSpaceMedium,
-                  ServiceWebHighlightPromotions(
-                    categoryName: widget.categoryName,
-                    isComeFromDiscountedServices:
-                        widget.isComeFromDiscountedServices,
-                  ),
+                  // For categoryId = 0, use the dynamic category name
+                  shouldFetchCategory && categoryDetails != null
+                      ? categoryDetails.when(
+                          data: (category) => ServiceWebHighlightPromotions(
+                            categoryName: category.name,
+                            isComeFromDiscountedServices:
+                                widget.isComeFromDiscountedServices,
+                            isComeFromHappyHourServices:
+                                widget.isComeFromHappyHourServices,
+                          ),
+                          loading: () => ServiceWebHighlightPromotions(
+                              categoryName: 'Loading...',
+                              isComeFromDiscountedServices:
+                                  widget.isComeFromDiscountedServices,
+                              isComeFromHappyHourServices:
+                                  widget.isComeFromHappyHourServices),
+                          error: (error, stack) => ServiceWebHighlightPromotions(
+                              categoryName: 'Error',
+                              isComeFromDiscountedServices:
+                                  widget.isComeFromDiscountedServices,
+                              isComeFromHappyHourServices:
+                                  widget.isComeFromHappyHourServices),
+                        )
+                      : ServiceWebHighlightPromotions(
+                          categoryName: getCategoryName(),
+                          isComeFromDiscountedServices:
+                              widget.isComeFromDiscountedServices,
+                          isComeFromHappyHourServices:
+                              widget.isComeFromHappyHourServices,
+                        ),
                 ],
               )),
             ],

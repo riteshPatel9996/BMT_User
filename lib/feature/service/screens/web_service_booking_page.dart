@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:auto_route/annotations.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/utility/design_utility.dart';
+import '../../cart/model/cart_model.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
 import '../../profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
@@ -14,63 +16,54 @@ import '../web_widgets/service_booking_body.dart';
 
 @RoutePage()
 class WebCartPage extends StatelessWidget {
-  const 
-  WebCartPage(
-      {super.key,
-      required this.isLoading,
-      required this.service,
-      required this.isFromPackage,
-      required this.optionId,
-      required this.packageId,
-      required this.canEditAddons,
-      this.packageBookingId,
-      required this.userData,
-      required this.isPackageServiceBooking});
-  final bool isLoading;
-  final ServiceModel service;
-  final UserDetailsModel userData;
-  final int? optionId;
-  final bool isFromPackage;
-  final int? packageId;
-  final bool canEditAddons;
-  final int? packageBookingId;
-  final bool isPackageServiceBooking;
+  const WebCartPage(
+      {required this.serviceItems,
+      required this.addonsDetails,
+      required this.packageData,
+      required this.cart,
+      super.key});
+  final CartResponseModel? cart;
+  final List<ServiceItemDetail> serviceItems;
+  final List<AddonDetailInfo>? addonsDetails;
+  final PackageData? packageData;
 
   @override
   Widget build(BuildContext context) {
-    return isLoading
-        ? const BookingPageShimmer()
-        : Column(
-            children: [
-              const TopNavBarWeb(),
-              verticalSpaceMediumLarge,
-              const ProfileSubHeaderCommon(),
-              verticalSpaceMediumLarge,
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ServiceBookingBody(
-                          service: service,
-                          // categoryId: categoryId,
-                          isFromPackage: isFromPackage,
-                          optionId: optionId,
-                          packageId: packageId,
-                          canEditAddons: canEditAddons,
-                          packageBookingId: packageBookingId,
-                          isPackageServiceBooking: isPackageServiceBooking, userData: userData,),
-                      verticalSpaceLarge100,
-                      verticalSpaceLarge200,
-                      const AppPromotion(),
-                      verticalSpaceLarge100,
-                      const WebFooterSection()
-                    ],
-                  ),
+    // return isLoading
+    //     ? const BookingPageShimmer()
+    //     :
+    return Column(
+      children: [
+        const TopNavBarWeb(),
+        verticalSpaceMediumLarge,
+        const ProfileSubHeaderCommon(),
+        verticalSpaceMediumLarge,
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ServiceBookingBody(
+                  service: ServiceModel(),
+                  // categoryId: categoryId,
+                  isFromPackage: false,
+                  optionId: null,
+                  packageId: null,
+                  canEditAddons: false,
+                  packageBookingId: null,
+                  isPackageServiceBooking: false, userData: UserDetailsModel(),
                 ),
-              ),
-            ],
-          );
+                verticalSpaceLarge100,
+                verticalSpaceLarge200,
+                const AppPromotion(),
+                verticalSpaceLarge100,
+                const WebFooterSection()
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 

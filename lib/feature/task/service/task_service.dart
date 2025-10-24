@@ -34,8 +34,9 @@ import 'package:bookmytask/core/config/config.dart';
 import '../../cart/addons/addon_screen.dart';
 import '../../cart/cart_screen.dart';
 import '../providers/fetch_booking_confirmed.dart';
-import '../screens/Booking_confirmed_screen.dart';
 import '../screens/web/web_booking_confirmation_screen.dart';
+import '../../../core/provider/guest_provider.dart';
+import '../../../core/widgets/guest_signup_popup.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
   final service = TaskService(ref: ref);
@@ -176,6 +177,13 @@ class TaskService {
     int? optionId,
     bool isFromTaskDetails = false,
   }) async {
+    // Check if user is in guest mode and show signup popup
+    final isGuest = ref.read(isGuestProvider);
+    if (isGuest) {
+      GuestSignupHelper.showSignupPopup(context);
+      return;
+    }
+
     if (isPackageServiceBooking && packageId == null) {
       _showToast('Package ID is required for package service booking');
       return;
@@ -1190,71 +1198,71 @@ class TaskService {
     }
   }
 
-  Future<void> updatePriceBreakdown({
-    required String? serviceId,
-    required int? optionId,
-    required bool isFromPackage,
-    required bool isPackageServiceBooking,
-    required int? packageId,
-    List<Map<String, dynamic>>? transformedAddons,
-  }) async {
-    try {
-      final bookingData = ref.read(bookingProvider);
-
-      // Use transformed addons if provided, otherwise fall back to old format
-      List<Map<String, dynamic>> addons;
-      if (transformedAddons != null) {
-        addons = transformedAddons;
-      } else {
-        // Fallback: convert existing addons to simple format
-        addons = bookingData.addons
-            .where((a) => a.id != null) // Filter out addons without IDs
-            .map((a) => {"id": a.id})
-            .toList();
-      }
-
-      print('Using addons for price breakdown: $addons');
-
-      BreakDownPrice breakdown;
-      if (isFromPackage && packageId != null) {
-        breakdown = await ref.read(breakdownPriceProvider((
-          packageId
-              .toString(), // Use packageId as serviceId for normal package booking
-          addons.isEmpty ? [] : addons,
-          optionId?.toString(),
-          "PACKAGE",
-          packageId.toString()
-        )).future);
-      } else if (isPackageServiceBooking == true) {
-        print('Using PACKAGE_BOOKING type');
-        if (packageId == null) {
-          throw Exception('packageId is required for package service booking');
-        }
-        breakdown = await ref.read(breakdownPriceProvider((
-          serviceId ?? '',
-          addons.isEmpty ? [] : addons,
-          optionId?.toString(),
-          "PACKAGE_BOOKING",
-          packageId.toString()
-        )).future);
-      } else {
-        breakdown = await ref.read(breakdownPriceProvider((
-          serviceId ?? '',
-          addons.isEmpty ? [] : addons,
-          optionId?.toString(),
-          "SERVICE",
-          null
-        )).future);
-      }
-
-      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
-      return;
-    } catch (e) {
-      _showToast('Error updating price breakdown: $e');
-      print('Error updating price breakdown: $e');
-      return;
-    }
-  }
+  // Future<void> updatePriceBreakdown({
+  //   required String? serviceId,
+  //   required int? optionId,
+  //   required bool isFromPackage,
+  //   required bool isPackageServiceBooking,
+  //   required int? packageId,
+  //   List<Map<String, dynamic>>? transformedAddons,
+  // }) async {
+  //   try {
+  //     final bookingData = ref.read(bookingProvider);
+  //
+  //     // Use transformed addons if provided, otherwise fall back to old format
+  //     List<Map<String, dynamic>> addons;
+  //     if (transformedAddons != null) {
+  //       addons = transformedAddons;
+  //     } else {
+  //       // Fallback: convert existing addons to simple format
+  //       addons = bookingData.addons
+  //           .where((a) => a.id != null) // Filter out addons without IDs
+  //           .map((a) => {"id": a.id})
+  //           .toList();
+  //     }
+  //
+  //     print('Using addons for price breakdown: $addons');
+  //
+  //     BreakDownPrice breakdown;
+  //     if (isFromPackage && packageId != null) {
+  //       breakdown = await ref.read(breakdownPriceProvider((
+  //         packageId
+  //             .toString(), // Use packageId as serviceId for normal package booking
+  //         addons.isEmpty ? [] : addons,
+  //         optionId?.toString(),
+  //         "PACKAGE",
+  //         packageId.toString()
+  //       )).future);
+  //     } else if (isPackageServiceBooking == true) {
+  //       print('Using PACKAGE_BOOKING type');
+  //       if (packageId == null) {
+  //         throw Exception('packageId is required for package service booking');
+  //       }
+  //       breakdown = await ref.read(breakdownPriceProvider((
+  //         serviceId ?? '',
+  //         addons.isEmpty ? [] : addons,
+  //         optionId?.toString(),
+  //         "PACKAGE_BOOKING",
+  //         packageId.toString()
+  //       )).future);
+  //     } else {
+  //       breakdown = await ref.read(breakdownPriceProvider((
+  //         serviceId ?? '',
+  //         addons.isEmpty ? [] : addons,
+  //         optionId?.toString(),
+  //         "SERVICE",
+  //         null
+  //       )).future);
+  //     }
+  //
+  //     ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+  //     return;
+  //   } catch (e) {
+  //     _showToast('Error updating price breakdown: $e');
+  //     print('Error updating price breakdown: $e');
+  //     return;
+  //   }
+  // }
 
   // New method for updating price breakdown with packages
   Future<void> updatePackagePriceBreakdown({

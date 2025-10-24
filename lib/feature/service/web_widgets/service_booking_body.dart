@@ -1,10 +1,12 @@
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:bookmytask/feature/cart/widgets/task_cart_details.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
-import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
-import 'package:bookmytask/feature/task/providers/cart_provider.dart';
+import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
+import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
+import 'package:bookmytask/feature/cart/model/cart_model.dart';
 import 'package:bookmytask/feature/task/providers/coupon_provider.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
@@ -28,8 +30,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/dotted_line_painter_widget.dart';
-import '../../cart/cart_screen.dart';
+import '../../../core/widgets/loader.dart';
 import '../../home/widgets/task_card.dart';
+import '../../task/providers/cart_provider.dart';
 import 'billing_section_web_widget.dart';
 
 class ServiceBookingBody extends ConsumerStatefulWidget {
@@ -192,203 +195,220 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
   Widget serviceBookingInfo(
       bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
-    final cartItems = ref.watch(cartProvider);
+    // final cartItems = ref.watch(cartProvider);
+    final cartAsync = ref.watch(fetchCartProvider);
 
     // Use the same package booking detection as DetailsForBooking
     final isPackageBooking = widget.isPackageServiceBooking;
 
-    return Column(
-      children: [
-        // Container(
-        //   decoration: BoxDecoration(
-        //     color: const Color(0XFFF2F2F2),
-        //     borderRadius: BorderRadius.circular(8),
-        //   ),
-        //   child: Column(
-        //     children: [
-        //       // Show cart items if available, otherwise show single service
-        //       if (cartItems.isNotEmpty) ...[
-        //         ...cartItems.asMap().entries.map((entry) {
-        //           final index = entry.key;
-        //           final cartItem = entry.value;
-        //           final isLast = index == cartItems.length - 1;
-        //
-        //           return Column(
-        //             children: [
-        //               verticalSpaceMedium,
-        //               Padding(
-        //                 padding: const EdgeInsets.symmetric(horizontal: 16),
-        //                 child: TaskDetailsListtile(
-        //                   cartItem: cartItem,
-        //                   canEditAddons: canEditAddons,
-        //                   service: cartItem.service,
-        //                   categoryId: cartItem.categoryId,
-        //                   onRemove: () {
-        //                     // Remove the service from cart
-        //                     ref.read(cartProvider.notifier).removeFromCart(cartItem);
-        //                     // Update price breakdown
-        //                     // ref.read(taskServiceProvider).updateMultiServicePriceBreakdown(categoryId: cartItem.categoryId,couponCode: cartItem.couponCode, );
-        //                   },
-        //                 ),
-        //               ),
-        //               if (!isLast) ...[
-        //                 const Divider(
-        //                   height: 1,
-        //                   thickness: 1,
-        //                   color: Color(0xFFE0E0E0),
-        //                 ),
-        //                 verticalSpaceSmall,
-        //               ],
-        //             ],
-        //           );
-        //         }).toList(),
-        //
-        //         // Note about booking - only show for non-package bookings
-        //         if (!isPackageBooking) ...[
-        //           Padding(
-        //             padding: const EdgeInsets.symmetric(horizontal: 16),
-        //             child: Text(
-        //               "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-        //               style: appTextTheme.headlineSmall?.copyWith(
-        //                 color: AppColors.secondary,
-        //               ),
-        //             ),
-        //           ),
-        //           verticalSpaceMedium,
-        //         ],
-        //       ] else ...[
-        //         verticalSpaceMedium,
-        //         Padding(
-        //           padding: const EdgeInsets.symmetric(horizontal: 16),
-        //           child: TaskDetailsListtile(
-        //             cartItem: CartItem(
-        //               service: service,
-        //               questionOptionId: widget.optionId,
-        //               // categoryId: widget.categoryId,
-        //                categoryId: 2,
-        //               packageId: widget.packageId,
-        //               packageBookingId: widget.packageBookingId,
-        //               isPackageServiceBooking: widget.isPackageServiceBooking,
-        //             ),
-        //             canEditAddons: canEditAddons,
-        //             service: service,
-        //             // categoryId: widget.categoryId,
-        //             categoryId: 2,
-        //           ),
-        //         ),
-        //       ],
-        //       // Only show ClubCardTask if user doesn't have membership
-        //       if (widget.userData.membership == null)
-        //         const Padding(
-        //           padding: EdgeInsets.all(16),
-        //           child: ClubCardTask(),
-        //         ),
-        //     ],
-        //   ),
-        // ),
-        verticalSpaceMedium,
-        // Only show note widget for non-package bookings
-        if (!isPackageBooking) ...[
-          InkWell(
-            onTap: () {
-              showDialog(
-                  context: context,
-                  builder: (dialogContext) => Builder(builder: (builderContext) {
-                        return CommonWebModalSheet(
-                            child: IntrinsicHeight(
-                          child: SizedBox(
-                              width:
-                                  MediaQuery.of(builderContext).size.width * 0.35,
-                              child: const AddNoteModelSheet()),
-                        ));
-                      }));
-            },
-            child: Container(
+    return cartAsync.when(
+      data: (cartData) {
+        return Column(
+          children: [
+            // Show cart items if available, otherwise show single service
+            if (cartData.cart != null &&
+                cartData.cart!.serviceItems.isNotEmpty) ...[
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0XFFF2F2F2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  children: [
+                    ...cartData.cart!.serviceItems.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final item = entry.value;
+                      final isLast =
+                          index == cartData.cart!.serviceItems.length - 1;
+
+                      return Column(
+                        children: [
+                          verticalSpaceMedium,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: TaskCartDetails(
+                              serviceItems: cartData.cart?.serviceItems ?? [],
+                              addonsDetails: cartData.cart?.addonsDetails,
+                              packageData: cartData.cart?.packageData,
+                            ),
+                          ),
+                          if (!isLast) ...[
+                            const Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: Color(0xFFE0E0E0),
+                            ),
+                            verticalSpaceSmall,
+                          ],
+                        ],
+                      );
+                    }).toList(),
+
+                    // Note about booking - only show for non-package bookings
+                    if (!isPackageBooking) ...[
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            color: AppColors.secondary,
+                          ),
+                        ),
+                      ),
+                      verticalSpaceMedium,
+                    ],
+                  ],
+                ),
+              ),
+            ] else ...[
+              // Show single service when no cart items
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0XFFF2F2F2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TaskCartDetails(
+                    serviceItems: cartData.cart?.serviceItems ?? [],
+                    addonsDetails: cartData.cart?.addonsDetails,
+                    packageData: cartData.cart?.packageData,
+                  ),
+                ),
+              ),
+            ],
+            // Only show ClubCardTask if user doesn't have membership
+            if (widget.userData.membership == null)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: ClubCardTask(),
+              ),
+            verticalSpaceMedium,
+            // Only show note widget for non-package bookings
+            if (!isPackageBooking) ...[
+              InkWell(
+                onTap: () {
+                  showDialog(
+                      context: context,
+                      builder: (dialogContext) =>
+                          Builder(builder: (builderContext) {
+                            return CommonWebModalSheet(
+                                child: IntrinsicHeight(
+                              child: SizedBox(
+                                  width:
+                                      MediaQuery.of(builderContext).size.width *
+                                          0.35,
+                                  child: const AddNoteModelSheet()),
+                            ));
+                          }));
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xffF2F2F2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 11, vertical: 11),
+                          decoration: const BoxDecoration(
+                            color: Color(0xffD9D9D9),
+                            shape: BoxShape.circle,
+                          ),
+                          child: SvgPicture.asset(
+                            SvgPaths.editIcon,
+                            width: 18,
+                            height: 18,
+                            color: AppColors.secondary,
+                          )),
+                      horizontalSpaceSmall,
+                      Expanded(
+                        child: Text(
+                          bookingData.notes != null &&
+                                  bookingData.notes!.isNotEmpty
+                              ? bookingData.notes!
+                              : "Add a note for the Service Executive",
+                          style: appTextTheme.titleSmall?.copyWith(
+                              fontSize: 18, color: AppColors.secondary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              verticalSpaceMedium,
+            ],
+            Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xffF2F2F2),
+                color: const Color(0XFFF2F2F2),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 11, vertical: 11),
-                      decoration: const BoxDecoration(
-                        color: Color(0xffD9D9D9),
-                        shape: BoxShape.circle,
-                      ),
-                      child: SvgPicture.asset(
-                        SvgPaths.editIcon,
-                        width: 18,
-                        height: 18,
-                        color: AppColors.secondary,
-                      )),
-                  horizontalSpaceSmall,
-                  Expanded(
-                    child: Text(
-                      bookingData.notes != null && bookingData.notes!.isNotEmpty
-                          ? bookingData.notes!
-                          : "Add a note for the Service Executive",
-                      style: appTextTheme.titleSmall
-                          ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                  Text(
+                    "Tasks often booked together",
+                    style: appTextTheme.bodyMedium
+                        ?.copyWith(fontSize: 24, color: AppColors.primary),
+                  ),
+                  verticalSpaceMedium,
+                  SizedBox(
+                    height: 220,
+                    child: ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: 10,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: EdgeInsets.only(right: isMobile ? 16.0 : 8),
+                          child: SizedBox(
+                            width: 160,
+                            child: TaskCard(
+                              isMobile: isMobile ? true : false,
+                              addIcon: true,
+                              isDiscounted: false,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
               ),
             ),
+            verticalSpaceMedium,
+            CouponWidgetWeb(),
+            verticalSpaceMedium,
+            (widget.isPackageServiceBooking &&
+                    (bookingData.priceBreakdown?.toPay == null ||
+                        (bookingData.priceBreakdown?.toPay ?? 0) <= 0))
+                ? const SizedBox()
+                : const BillingSectionWeb(),
+          ],
+        );
+      },
+      loading: () => CommonLoader(),
+      error: (error, stack) => Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0XFFF2F2F2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              'Error loading cart: $error',
+              style: appTextTheme.bodySmall?.copyWith(
+                color: Colors.red,
+              ),
+            ),
           ),
-          verticalSpaceMedium,
         ],
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0XFFF2F2F2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Tasks often booked together",
-                style: appTextTheme.bodyMedium
-                    ?.copyWith(fontSize: 24, color: AppColors.primary),
-              ),
-              verticalSpaceMedium,
-              SizedBox(
-                height: 220,
-                child: ListView.builder(
-                  physics: const BouncingScrollPhysics(),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: 10,
-                  itemBuilder: (context, index) {
-                    return Padding(
-                      padding: EdgeInsets.only(right: isMobile ? 16.0 : 8),
-                      child: SizedBox(
-                        width: 160,
-                        child: TaskCard(
-                          isMobile: isMobile ? true : false,
-                          addIcon: true,
-                          isDiscounted: false,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-        verticalSpaceMedium,
-        CouponWidgetWeb(),
-        verticalSpaceMedium,
-        (widget.isPackageServiceBooking &&
-                (bookingData.priceBreakdown?.toPay == null ||
-                    (bookingData.priceBreakdown?.toPay ?? 0) <= 0))
-            ? const SizedBox()
-            : const BillingSectionWeb(),
-      ],
+      ),
     );
   }
 }
@@ -677,7 +697,8 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
     return Column(
       children: [
         // Only show booking details for non-package bookings
-        if (widget.isFromPackage == false && !widget.isPackageServiceBooking) ...[
+        if (widget.isFromPackage == false &&
+            !widget.isPackageServiceBooking) ...[
           TaskInfoCard(
               iconPath: SvgPaths.person,
               title: "Booking for",
@@ -740,7 +761,8 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
           isLoading: isLoading,
           isFromPackage: widget.isFromPackage,
           bookingData: bookingData,
-          onTap: (bookingData.taskSchedule != null || widget.isFromPackage) && widget.isDignityPledgeAccepted
+          onTap: (bookingData.taskSchedule != null || widget.isFromPackage) &&
+                  widget.isDignityPledgeAccepted
               ? _handleBookTask
               : null,
           isPackageServiceBooking: widget.isPackageServiceBooking,
@@ -847,7 +869,8 @@ class _PaymentRowState extends State<PaymentRow> {
                         _buildPaymentOption(
                           path: SvgPaths.payments,
                           title: "Pay on arrival",
-                          isSelected: _selectedPaymentMethod == "Pay on arrival",
+                          isSelected:
+                              _selectedPaymentMethod == "Pay on arrival",
                         ),
                       ],
                       verticalSpaceRegular,
@@ -959,7 +982,7 @@ class _PaymentRowState extends State<PaymentRow> {
                             _isPaymentOptionsExpanded
                                 ? Icons.keyboard_arrow_up
                                 : Icons.keyboard_arrow_down,
-                             color: Colors.black,
+                            color: Colors.black,
                             size: 20,
                           ),
                         ],
@@ -971,7 +994,9 @@ class _PaymentRowState extends State<PaymentRow> {
                   ElevatedButton(
                     onPressed: widget.isLoading ? null : widget.onTap,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: widget.isDignityPledgeAccepted ? AppColors.primary : Colors.grey,
+                      backgroundColor: widget.isDignityPledgeAccepted
+                          ? AppColors.primary
+                          : Colors.grey,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 40, vertical: 16),
                       shape: RoundedRectangleBorder(

@@ -10,9 +10,11 @@ class ServiceWebHighlightPromotions extends StatelessWidget {
   const ServiceWebHighlightPromotions(
       {super.key,
       required this.categoryName,
-      required this.isComeFromDiscountedServices});
+      required this.isComeFromDiscountedServices,
+      this.isComeFromHappyHourServices = false});
   final String categoryName;
   final bool isComeFromDiscountedServices;
+  final bool isComeFromHappyHourServices;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,9 @@ class ServiceWebHighlightPromotions extends StatelessWidget {
           Text(
             isComeFromDiscountedServices
                 ? categoryName
-                : "$categoryName in Mumbai",
+                : isComeFromHappyHourServices
+                    ? categoryName
+                    : "$categoryName in Mumbai",
             style: appTextTheme.titleMedium?.copyWith(
               fontSize: 24,
               color: AppColors.primary,

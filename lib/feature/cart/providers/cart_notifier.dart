@@ -14,6 +14,8 @@ import '../../task/widgets/dynamic_questionnaire.dart';
 import '../../task/models/service_model.dart';
 import '../../task/providers/questionnaire_provider.dart';
 import '../../../core/widgets/common_model_sheet.dart';
+import '../../../core/provider/guest_provider.dart';
+import '../../../core/widgets/guest_signup_popup.dart';
 
 /// Cart state for managing loading and error states
 class CartState {
@@ -68,6 +70,12 @@ class CartNotifier extends StateNotifier<CartState> {
     bool isFromAddonScreen = false,
   }) async {
     try {
+      // Check if user is in guest mode and show signup popup
+      final isGuest = ref.read(isGuestProvider);
+      if (isGuest) {
+        GuestSignupHelper.showSignupPopup(context);
+        return;
+      }
       
       // CASE 1: Service with pre-selected addons (including empty list from addon screen)
       if (preSelectedAddons != null) {
