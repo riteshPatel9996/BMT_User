@@ -72,8 +72,8 @@ class FeaturedTask extends ConsumerWidget {
                             vertical: 12,
                           ),
                           color: AppColors.primary,
-                          child:
-                              Text(discountText, style: appTextTheme.bodyMedium),
+                          child: Text(discountText,
+                              style: appTextTheme.bodyMedium),
                         ),
                       ),
                     ],
@@ -116,7 +116,8 @@ class FeaturedTask extends ConsumerWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: '₹$discountedPrice per $priceUnit',
+                                  text:
+                                      '₹$discountedPrice an ${priceUnit.toLowerCase()}',
                                   style: appTextTheme.bodyMedium
                                       ?.copyWith(fontWeight: FontWeight.w400),
                                 ),
@@ -233,8 +234,10 @@ class FeaturedTask extends ConsumerWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(name,
-                                        style: appTextTheme.bodyMedium?.copyWith(
-                                            fontSize: 18, color: Colors.white)),
+                                        style: appTextTheme.bodyMedium
+                                            ?.copyWith(
+                                                fontSize: 18,
+                                                color: Colors.white)),
                                     verticalSpaceRegular,
                                     RichText(
                                       text: TextSpan(
@@ -244,13 +247,14 @@ class FeaturedTask extends ConsumerWidget {
                                               style: appTextTheme.headlineSmall
                                                   ?.copyWith(
                                                       fontSize: 14,
-                                                      color:
-                                                          AppColors.orangeColor)),
+                                                      color: AppColors
+                                                          .orangeColor)),
                                           TextSpan(
                                             text: '₹$originalPrice ',
                                             style: appTextTheme.headlineSmall
                                                 ?.copyWith(
-                                                    color: AppColors.orangeColor,
+                                                    color:
+                                                        AppColors.orangeColor,
                                                     fontSize: 14,
                                                     decoration: TextDecoration
                                                         .lineThrough),
@@ -259,7 +263,8 @@ class FeaturedTask extends ConsumerWidget {
                                       ),
                                     ),
                                     verticalSpaceSuperTiny,
-                                    Text('₹$discountedPrice per $priceUnit',
+                                    Text(
+                                        '₹$discountedPrice an ${priceUnit.toLowerCase()}',
                                         style: appTextTheme.headlineSmall
                                             ?.copyWith(
                                                 fontSize: 14,
@@ -303,8 +308,8 @@ class FeaturedTask extends ConsumerWidget {
 
     // Get category ID from the action
     final categoryIds = data?.action?.categoryIds;
-    final categoryId = (categoryIds != null && categoryIds.isNotEmpty) 
-        ? categoryIds.first 
+    final categoryId = (categoryIds != null && categoryIds.isNotEmpty)
+        ? categoryIds.first
         : 1; // Default category ID
 
     // Debug logging

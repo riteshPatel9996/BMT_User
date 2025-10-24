@@ -62,10 +62,9 @@ class ServiceItemCard extends ConsumerWidget {
                     maxLines: 3,
                     style: appTextTheme.titleSmall?.copyWith(
                         color: AppColors.greyColor2,
-                        fontWeight: isMobileDevice
-                            ? FontWeight.w400
-                            : FontWeight.w500,
-                        fontSize: isMobileDevice ? 14:16,
+                        fontWeight:
+                            isMobileDevice ? FontWeight.w400 : FontWeight.w500,
+                        fontSize: isMobileDevice ? 14 : 16,
                         overflow: TextOverflow.ellipsis),
                   )
                 ],
@@ -78,13 +77,13 @@ class ServiceItemCard extends ConsumerWidget {
   }
 
   Widget _buildCategoryIcon(bool isMobileDevice) {
-    final size = isMobileDevice ? 45.0 : 40.0;
+    final size = isMobileDevice ? 30.0 : 40.0;
 
     if (category.iconSvg != null && category.iconSvg!.isNotEmpty) {
       return SvgPicture.string(
         category.iconSvg!,
-        height: size,
-        width: size,
+        height: category.name == "Car & Bike Care" ? 24 :size,
+        width: category.name == "Car & Bike Care" ? 24 : size,
         colorFilter: const ColorFilter.mode(
           AppColors.orangeColor,
           BlendMode.srcIn,
@@ -106,61 +105,3 @@ class ServiceItemCard extends ConsumerWidget {
   }
 }
 
-// class ServiceCard extends StatelessWidget {
-//   final String title;
-//   final String iconPath;
-//   final VoidCallback? onTap;
-//
-//   const ServiceCard({
-//     super.key,
-//     required this.title,
-//     required this.iconPath,
-//     this.onTap,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return InkWell(
-//       onTap: onTap,
-//       child: Container(
-//         decoration: BoxDecoration(
-//           border: Border.all(color: Colors.blue.shade100),
-//           borderRadius: BorderRadius.circular(8),
-//           boxShadow: [
-//             BoxShadow(
-//               color: Colors.grey.withOpacity(0.1),
-//               offset: const Offset(2, 2),
-//               blurRadius: 2,
-//               spreadRadius: 0,
-//             ),
-//           ],
-//         ),
-//         padding: const EdgeInsets.all(16),
-//         child: Column(
-//           mainAxisAlignment: MainAxisAlignment.center,
-//           children: [
-//             SvgPicture.asset(
-//               iconPath,
-//               width: 40,
-//               height: 40,
-//               colorFilter: ColorFilter.mode(
-//                 Colors.orange.shade400,
-//                 BlendMode.srcIn,
-//               ),
-//             ),
-//             const SizedBox(height: 12),
-//             Text(
-//               title,
-//               textAlign: TextAlign.center,
-//               style: const TextStyle(
-//                 fontSize: 16,
-//                 fontWeight: FontWeight.w500,
-//                 color: Colors.black87,
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }

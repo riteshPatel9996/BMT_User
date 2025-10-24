@@ -31,11 +31,13 @@ class TaskCard extends StatelessWidget {
           service?.unitQuantity != 0 &&
           service?.unitType != null &&
           service?.unitType != '') {
-        price +='/${service?.unitQuantity == 1 || service?.unitQuantity == 0 ? '' : service?.unitQuantity ?? 0} ${service?.unitQuantity == 1 || service?.unitQuantity == 0 || service?.unitQuantity == 1 ? 'hour' : service?.unitType?.toLowerCase() ?? ''}';
+        price +=' an ${service?.unitQuantity == 1 || service?.unitQuantity == 0 ? '' : service?.unitQuantity ?? 0} ${service?.unitQuantity == 1 || service?.unitQuantity == 0 || service?.unitQuantity == 1 ? 'hour' : service?.unitType?.toLowerCase() ?? ''}';
       }
       return price;
     } else {
-      return 'Starting at ₹${service?.startingPrice ?? 0}';
+      return (service?.startingPrice != null && service!.startingPrice! > 0)
+          ? 'Starting at ₹${service.startingPrice}'
+          : 'Check starting at';
     }
   }
 
