@@ -1,15 +1,10 @@
 import 'package:bookmytask/core/constants/prefs_keys.dart';
 import 'package:bookmytask/core/provider/device_info_provider.dart';
-import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
-import 'package:bookmytask/core/router/app_router.dart';
-import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/feature/auth/model/login_request.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) {
   return AuthService(ref);
@@ -19,8 +14,23 @@ class AuthService {
   final Ref ref;
   AuthService(this.ref);
 
-  Future<void> login(String userId,
-      {bool isSignUp = false}) async {
+  Future<void> logout() async {
+    final logoutResult = await ref.read(authRepositoryProvider).logoutApi();
+    logoutResult.fold(
+      (failure) {
+        if (kDebugMode) {
+          print('Logout API failed: ${failure.message}');
+        }
+      },
+      (success) {
+        if (kDebugMode) {
+          print('Logout API successful');
+        }
+      },
+    );
+  }
+
+  Future<void> login(String userId, {bool isSignUp = false}) async {
     await ref.read(prefsProvider).setString(PrefKeys.userId, userId);
     // Call loginApiRequest for notification setup
     try {
@@ -39,7 +49,6 @@ class AuthService {
         userId: deviceInfo['user_id']!,
         userType: deviceInfo['user_type']!,
       );
-
       // Call the login API request
       final loginApiResult =
           await ref.read(authRepositoryProvider).loginApiRequest(loginRequest);

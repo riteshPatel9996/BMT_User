@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/services/device_info_service.dart';
 import 'package:bookmytask/feature/auth/failures/auth_failure.dart';
 import 'package:bookmytask/feature/auth/model/login_request.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
@@ -46,7 +47,8 @@ class SupabaseAuthRepoistory implements AuthRepository {
   Future<Either<AuthFailure, AuthResponse>> signInWithEmail(
       {required String email, required String password}) async {
     try {
-      final user = await supabaseAuth.signInWithPassword(email: email, password: password);
+      final user = await supabaseAuth.signInWithPassword(
+          email: email, password: password);
       return Right(user);
     } on AuthException catch (e) {
       return Left(AuthFailure(e.code.toString(), e.message));
@@ -321,6 +323,41 @@ class SupabaseAuthRepoistory implements AuthRepository {
     } catch (e) {
       debugPrint("Exception in verifyPhoneOtp: $e");
       return Left(AuthFailure('verify_phone_otp_error', e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> logoutApi() async {
+    try {
+      debugPrint("Calling logout API...");
+
+      // Get installation ID from device info service
+      final installationId =
+          await DeviceInfoService.instance.getInstallationId();
+
+      final requestBody = {
+        'installation_id': installationId,
+      };
+
+      final response = await httpService.post(
+        url: '/logout',
+        data: requestBody,
+      );
+
+      return response.fold(
+        (failure) {
+          debugPrint('Logout API Error: ${failure.message}');
+          return Left(failure);
+        },
+        (success) {
+          debugPrint('Logout API Response Data: ${success.data}');
+          debugPrint("Logout API call successful");
+          return const Right(true);
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in logoutApi: $e");
+      return Left(Failure('Exception occurred: $e', 500));
     }
   }
 }

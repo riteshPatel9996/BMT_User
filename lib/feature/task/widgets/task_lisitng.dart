@@ -1,3 +1,5 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/providers/categories_provider.dart';
@@ -20,14 +22,15 @@ class AnotherServicesListings extends ConsumerWidget {
 
     return Padding(
       padding:
-    EdgeInsets.symmetric(horizontal: isMobile ? 0 : horizontalPadding),
+          EdgeInsets.symmetric(horizontal: isMobile ? 0 : horizontalPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           verticalSpaceMedium,
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('Looking for something else?', style: appTextTheme.titleMedium),
+            child: Text('Looking for something else?',
+                style: appTextTheme.titleMedium),
           ),
           verticalSpaceMedium,
           categoriesAsync.when(
@@ -48,13 +51,20 @@ class AnotherServicesListings extends ConsumerWidget {
                   itemCount: categories.length,
                   itemBuilder: (context, index) {
                     final selectedCategory = ref.read(selectedCategoryProvider);
-                    if(categories[index].id == selectedCategory){
+                    if (categories[index].id == selectedCategory) {
                       return const SizedBox();
                     }
-                    return ServiceItemCard(
-                      category: categories[index],
-                      first: index == 0,
-                      last: index == categories.length - 1
+                    return GestureDetector(
+                      onTap: () {
+                        ref.read(selectedCategoryProvider.notifier).state =
+                            categories[index].id;
+                        context.router.replace(TaskCategoriesRoute(
+                            categoryId: categories[index].id));
+                      },
+                      child: ServiceItemCard(
+                          category: categories[index],
+                          first: index == 0,
+                          last: index == categories.length - 1),
                     );
                   },
                   separatorBuilder: (BuildContext context, int index) {

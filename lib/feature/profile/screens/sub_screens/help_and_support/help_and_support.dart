@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
+import '../../../../../core/utility/url_launcher_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../widgets/wallet_card_section_widget.dart';
 import 'account_related.dart';
@@ -32,7 +33,11 @@ class HelpAndSupportPage extends StatelessWidget {
                   children: [
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
+                      child: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 16,
+                        color: AppColors.secondary,
+                      ),
                     ),
                     horizontalSpaceTiny,
                     Text(
@@ -42,18 +47,27 @@ class HelpAndSupportPage extends StatelessWidget {
                   ],
                 ),
                 verticalSpaceMedium,
-                const WalletCardSectionWidget(showRow: false,),
+                const WalletCardSectionWidget(
+                  showRow: false,
+                ),
                 verticalSpaceMedium,
                 _buildSupportCard(
                   icon: Icons.phone_outlined,
                   title: "Call your personal relationship manager",
                   content: "Ashish | +91 82938 39384",
+                  onTap: () {
+                    UrlLauncherUtility.launchPhoneDialer(
+                        "+918293839384", context);
+                  },
                 ),
                 verticalSpaceSmall,
                 _buildSupportCard(
                   icon: SvgPaths.checklistPurple,
                   title: "Chat with us",
                   content: "Next support executive is available in 2 min",
+                  onTap: () {
+                    UrlLauncherUtility.launchBookMyTaskWhatsApp(context);
+                  },
                 ),
                 verticalSpaceSmall,
                 _buildHelpCategory(
@@ -163,70 +177,75 @@ class HelpAndSupportPage extends StatelessWidget {
     required dynamic icon,
     required String title,
     required String content,
+    Function()? onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF2F2F2),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0XFFCACACA),
-              borderRadius: BorderRadius.circular(100),
-            ),
-            child: icon is IconData 
-              ? Icon(icon, color: Colors.white, size: 20)
-              : SvgPicture.asset(
-                  icon,
-                  color: Colors.white,
-                  height: 20,
-                  width: 20,
-                ),
-          ),
-          horizontalSpaceSmall,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: appTextTheme.titleSmall
-                    ?.copyWith(fontSize: 14, color: Colors.black),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF2F2F2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0XFFCACACA),
+                borderRadius: BorderRadius.circular(100),
               ),
-              verticalSpaceTiny,
-              content.contains("+91 82938 39384") 
-                ? RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text: "Ashish | ",
-                          style: appTextTheme.titleSmall?.copyWith(
-                            color: const Color(0xFF6A6A6A),
-                            fontSize: 14,
-                          ),
-                        ),
-                        TextSpan(
-                          text: "+91 82938 39384",
-                          style: appTextTheme.titleSmall?.copyWith(
-                            color: const Color(0xFF6A6A6A),
-                            fontSize: 14,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ],
+              child: icon is IconData
+                  ? Icon(icon, color: Colors.white, size: 20)
+                  : SvgPicture.asset(
+                      icon,
+                      color: Colors.white,
+                      height: 20,
+                      width: 20,
                     ),
-                  )
-                : Text(
-                    content,
-                    style: appTextTheme.titleSmall
-                        ?.copyWith(color: const Color(0xFF6A6A6A), fontSize: 14),
-                  ),
-            ],
-          ),
-        ],
+            ),
+            horizontalSpaceSmall,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: appTextTheme.titleSmall
+                      ?.copyWith(fontSize: 14, color: Colors.black),
+                ),
+                verticalSpaceTiny,
+                content.contains("+91 82938 39384")
+                    ? RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "Ashish | ",
+                              style: appTextTheme.titleSmall?.copyWith(
+                                color: const Color(0xFF6A6A6A),
+                                fontSize: 14,
+                              ),
+                            ),
+                            TextSpan(
+                              text: "+91 82938 39384",
+                              style: appTextTheme.titleSmall?.copyWith(
+                                color: const Color(0xFF6A6A6A),
+                                fontSize: 14,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Text(
+                        content,
+                        style: appTextTheme.titleSmall?.copyWith(
+                            color: const Color(0xFF6A6A6A), fontSize: 14),
+                      ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -248,9 +267,7 @@ class HelpAndSupportPage extends StatelessWidget {
             Text(
               title,
               style: appTextTheme.bodySmall
-                  ?.copyWith(
-                  fontSize: 18,
-                  color: const Color(0xff6A6A6A)),
+                  ?.copyWith(fontSize: 18, color: const Color(0xff6A6A6A)),
             ),
             const Spacer(),
             const Icon(
@@ -263,5 +280,4 @@ class HelpAndSupportPage extends StatelessWidget {
       ),
     );
   }
-
 }

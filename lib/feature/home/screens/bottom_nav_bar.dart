@@ -1,5 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/constants/prefs_keys.dart';
+import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/feature/home/screens/home_page.dart';
@@ -7,19 +9,19 @@ import 'package:bookmytask/feature/home/screens/services_page.dart';
 import 'package:bookmytask/feature/home/widgets/scrolling_services.dart';
 import 'package:bookmytask/feature/profile/screens/profile_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 @RoutePage()
-class BottomNavBarPage extends StatefulWidget {
+class BottomNavBarPage extends ConsumerStatefulWidget {
   BottomNavBarPage({super.key, this.currentIndex = 0});
   int currentIndex;
 
   @override
-  State<BottomNavBarPage> createState() => _BottomNavBarState();
+  ConsumerState<BottomNavBarPage> createState() => _BottomNavBarState();
 }
 
-class _BottomNavBarState extends State<BottomNavBarPage> {
-
+class _BottomNavBarState extends ConsumerState<BottomNavBarPage> {
   List<Widget> screens = [
     HomePage(),
     ServicesPage(),
@@ -84,7 +86,7 @@ class _BottomNavBarState extends State<BottomNavBarPage> {
       ),
     );
   }
-  
+
   Widget _buildNavItem({
     required String icon,
     required int index,
@@ -96,7 +98,10 @@ class _BottomNavBarState extends State<BottomNavBarPage> {
       alignment: alignment,
       padding: padding,
       child: IconButton(
-        onPressed: () => setState(() => widget.currentIndex = index),
+        onPressed: () {
+          print("${ref.read(prefsProvider).getString(PrefKeys.userId)}");
+          setState(() => widget.currentIndex = index);
+        },
         icon: SvgPicture.asset(
           icon,
           color: isSelected ? AppColors.primary : AppColors.greyColor2,

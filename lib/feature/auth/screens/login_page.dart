@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bookmytask/core/utility/url_launcher_utility.dart';
 
 @RoutePage()
 class LoginPage extends ConsumerStatefulWidget {
@@ -77,18 +78,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 verticalSpaceSmall,
                 const _WhatsAppConsent(),
                 const Spacer(),
-                InkWell(
-                    onTap: () {
-                      context.router.push(const EmailLoginRoute());
-                    },
-                    child: Row(
-                      children: [
-                        Icon(Icons.login),
-                        horizontalSpaceTiny,
-                        Text("Dummy login Email"),
-                      ],
-                    )),
-                const _TermsAndConditions(),
+                _TermsAndConditions(
+                  onTermsTap: () =>
+                      UrlLauncherUtility.launchTermsOfService(context),
+                  onPrivacyTap: () =>
+                      UrlLauncherUtility.launchPrivacyPolicy(context),
+                ),
                 verticalSpaceRegular,
                 _ProceedButton(onPressed: () async {
                   if (_formKey.currentState!.validate()) {
@@ -116,7 +111,7 @@ class _HeaderText extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Enter Your',
+            'Enter your',
             style: appTextTheme.titleLarge,
           ),
           Text(
@@ -276,7 +271,13 @@ class _WhatsAppConsent extends StatelessWidget {
 }
 
 class _TermsAndConditions extends StatelessWidget {
-  const _TermsAndConditions();
+  final VoidCallback onTermsTap;
+  final VoidCallback onPrivacyTap;
+
+  const _TermsAndConditions({
+    required this.onTermsTap,
+    required this.onPrivacyTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +296,7 @@ class _TermsAndConditions extends StatelessWidget {
               fontSize: 10,
               color: Colors.grey.shade900,
             ),
-            recognizer: TapGestureRecognizer()..onTap = () {},
+            recognizer: TapGestureRecognizer()..onTap = onTermsTap,
           ),
           const TextSpan(text: ', and '),
           TextSpan(
@@ -304,10 +305,7 @@ class _TermsAndConditions extends StatelessWidget {
               fontSize: 10,
               color: Colors.grey.shade900,
             ),
-            recognizer: TapGestureRecognizer()
-              ..onTap = () {
-                // Handle Privacy Policy tap
-              },
+            recognizer: TapGestureRecognizer()..onTap = onPrivacyTap,
           ),
           const TextSpan(text: '.'),
         ],

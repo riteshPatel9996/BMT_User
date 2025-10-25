@@ -7,6 +7,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/about_us/about_us_screen.dart';
+import 'package:bookmytask/feature/auth/provider/login_provider.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_body.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
@@ -16,7 +17,6 @@ import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:responsive_framework/responsive_framework.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
 import '../widgets/profile_header_card.dart';
@@ -37,8 +37,6 @@ class ProfilePage extends ConsumerStatefulWidget {
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   Widget build(BuildContext context) {
-    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
-    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final userDetails = ref.watch(fetchCurrentUserProvider);
     return kIsWeb
         ? Scaffold(
@@ -309,33 +307,48 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                           Expanded(
                                             child: TextButton(
                                               onPressed: () async {
-                                                final value = await ref
+                                                await ref
+                                                    .read(authServiceProvider)
+                                                    .logout();
+                                                final signOutResult = await ref
                                                     .read(
                                                         authRepositoryProvider)
                                                     .signOut();
-                                                value.fold((l) {
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                          "Error when try to logout ${l.toString()}"),
-                                                      backgroundColor:
-                                                          Colors.red,
-                                                      behavior: SnackBarBehavior
-                                                          .floating,
-                                                    ),
-                                                  );
-                                                }, (r) {
-                                                  ref.invalidate(
-                                                      fetchCurrentUserProvider);
-                                                  ref.invalidate(
-                                                      authRepositoryProvider);
-                                                  ref.invalidate(prefsProvider);
-                                                  context.router.replace(
-                                                      const LoginRoute());
-                                                  // context.router.replace(
-                                                  //     const EmailLoginRoute());
-                                                });
+                                                signOutResult.fold(
+                                                  (failure) {
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                            "Error during logout: ${failure.message}"),
+                                                        backgroundColor:
+                                                            Colors.red,
+                                                        behavior:
+                                                            SnackBarBehavior
+                                                                .floating,
+                                                      ),
+                                                    );
+                                                  },
+                                                  (success) {
+                                                    ref.read(prefsProvider).clear();
+                                                    ref.invalidate(prefsProvider);
+                                                    ref.invalidate(fetchCurrentUserProvider);
+                                                    context.router.replaceAll(
+                                                        [const LoginRoute()]);
+                                                  },
+                                                );
+                                                // final value = await ref.read(authRepositoryProvider).signOut();
+                                                // value.fold((l) {
+                                                //   ScaffoldMessenger.of(context).showSnackBar(
+                                                //     SnackBar(
+                                                //       content: Text("Error when try to logout ${l.toString()}"),
+                                                //       backgroundColor:Colors.red,
+                                                //       behavior: SnackBarBehavior.floating,
+                                                //     ),
+                                                //   );
+                                                // }, (r) async {
+                                                // });
                                               },
                                               style: TextButton.styleFrom(
                                                 backgroundColor: Colors.red,

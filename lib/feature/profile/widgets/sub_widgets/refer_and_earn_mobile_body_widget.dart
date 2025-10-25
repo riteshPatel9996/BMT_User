@@ -1,24 +1,27 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/cupons_refer_and_earn_modelsheet_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-class ReferAndEarnMobileBody extends StatefulWidget {
+class ReferAndEarnMobileBody extends ConsumerStatefulWidget {
   const ReferAndEarnMobileBody({super.key});
 
   @override
-  State<ReferAndEarnMobileBody> createState() => _ReferAndEarnMobileBodyState();
+  ConsumerState<ReferAndEarnMobileBody> createState() => _ReferAndEarnMobileBodyState();
 }
 
-class _ReferAndEarnMobileBodyState extends State<ReferAndEarnMobileBody> {
+class _ReferAndEarnMobileBodyState extends ConsumerState<ReferAndEarnMobileBody> {
   int? expandedIndex;
 
   @override
   Widget build(BuildContext context) {
+    final walletBalanceAsync = ref.watch(walletBalanceProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
