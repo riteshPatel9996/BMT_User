@@ -28,13 +28,20 @@ class HomePage extends ConsumerStatefulWidget {
   ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends ConsumerState<HomePage> {
+class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   final GlobalKey _pageWrapperKey = GlobalKey();
+  final SearchBarHomeController _searchBarController = SearchBarHomeController();
+  final ScrollController _webScrollController = ScrollController();
+  final ScrollController _mobileScrollController = ScrollController();
   bool _hasRequestedNotificationPermission = false;
 
   @override
   void initState() {
     super.initState();
+    
+    // Add scroll listeners to close search bar when scrolling
+    _webScrollController.addListener(_onScroll);
+    _mobileScrollController.addListener(_onScroll);
     
     // Request notification permission when user first visits home page
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -50,6 +57,31 @@ class _HomePageState extends ConsumerState<HomePage> {
         }
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _webScrollController.dispose();
+    _mobileScrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    // Close search bar when scrolling
+    _searchBarController.closeSearchBar();
+  }
+
+  @override
+  void didPopNext() {
+    // Called when returning to this page from another page
+    super.didPopNext();
+  }
+
+  @override
+  void didPushNext() {
+    // Called when navigating away from this page
+    _searchBarController.closeSearchBar();
+    super.didPushNext();
   }
 
   Future<void> _requestNotificationPermissionIfNeeded() async {
@@ -90,6 +122,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     const HomeAppBar(),
                     Expanded(
                       child: SingleChildScrollView(
+                        controller: _webScrollController,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -102,7 +135,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                         ? 40
                                         : 267,
                               ),
-                              child: const SearchBarHome(),
+                              child: SearchBarHome(controller: _searchBarController),
                             ),
                             verticalSpaceMediumLarge,
                             Padding(
@@ -223,6 +256,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   verticalSpaceMedium,
                   Expanded(
                     child: SingleChildScrollView(
+                      controller: _mobileScrollController,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -230,7 +264,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             padding: EdgeInsets.symmetric(
                               horizontal: isMobile ? 16 : 267,
                             ),
-                            child: const SearchBarHome(),
+                            child: SearchBarHome(controller: _searchBarController),
                           ),
                           verticalSpaceSemiLarge,
                           Padding(

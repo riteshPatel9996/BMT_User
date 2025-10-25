@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -11,12 +12,32 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../../core/constants/paths.dart';
+import '../../../core/router/app_router.gr.dart';
 
 class SearchBarHome extends ConsumerStatefulWidget {
-  const SearchBarHome({super.key});
+  final VoidCallback? onCloseSearch;
+  final SearchBarHomeController? controller;
+  
+  const SearchBarHome({super.key, this.onCloseSearch, this.controller});
 
   @override
   ConsumerState<SearchBarHome> createState() => _SearchBarHomeState();
+}
+
+class SearchBarHomeController {
+  dynamic _state;
+  
+  void attach(dynamic state) {
+    _state = state;
+  }
+  
+  void detach() {
+    _state = null;
+  }
+  
+  void closeSearchBar() {
+    _state?.closeSearchBar();
+  }
 }
 
 class _SearchBarHomeState extends ConsumerState<SearchBarHome> {
@@ -28,10 +49,12 @@ class _SearchBarHomeState extends ConsumerState<SearchBarHome> {
   void initState() {
     super.initState();
     _searchFocusNode.addListener(_onFocusChange);
+    widget.controller?.attach(this);
   }
 
   @override
   void dispose() {
+    widget.controller?.detach();
     _searchController.dispose();
     _searchFocusNode.dispose();
     // Don't use ref in dispose - it can cause "Cannot use ref after widget was disposed" error
@@ -56,6 +79,12 @@ class _SearchBarHomeState extends ConsumerState<SearchBarHome> {
   }
 
   void _onSearchComplete() {
+    setState(() => _showSearchResults = false);
+    _searchFocusNode.unfocus();
+    _searchController.clear();
+  }
+
+  void closeSearchBar() {
     setState(() => _showSearchResults = false);
     _searchFocusNode.unfocus();
     _searchController.clear();
@@ -243,6 +272,7 @@ class _RequestServiceWidget extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () {
                 onSearchComplete();
+                context.router.push(const RequestServiceRoute());
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF6B2C91), // Purple background

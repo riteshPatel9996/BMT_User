@@ -157,6 +157,7 @@ class _LocationSelectionWidgetState
 
   Future<void> _addMarker(LatLng position) async {
     try {
+      debugPrint('📍 Adding marker at: ${position.latitude}, ${position.longitude}');
       // Create a custom dark purple marker
       final BitmapDescriptor icon =
           BitmapDescriptor.defaultMarkerWithHue(270.0); // Dark purple hue
@@ -181,9 +182,10 @@ class _LocationSelectionWidgetState
             ),
           );
         });
+        debugPrint('📍 Marker added successfully. Total markers: ${markers.length}');
       }
     } catch (e) {
-      debugPrint('Error adding marker: $e');
+      debugPrint('❌ Error adding marker: $e');
       // Fallback to default marker if custom fails
       if (mounted) {
         setState(() {
@@ -204,6 +206,7 @@ class _LocationSelectionWidgetState
             ),
           );
         });
+        debugPrint('📍 Fallback marker added');
       }
     }
   }
@@ -640,6 +643,10 @@ class _LocationSelectionWidgetState
                         zoom: 15,
                       ),
                       onMapCreated: (controller) {
+                        debugPrint('🗺️ GoogleMap: Map created successfully!');
+                        debugPrint('🗺️ Map controller: $controller');
+                        debugPrint('🗺️ Initial position: ${selectedLocation.latitude}, ${selectedLocation.longitude}');
+                        debugPrint('🗺️ Map container size: ${context.size}');
                         mapController = controller;
                         setState(() {
                           _isMapLoading = false;
@@ -647,6 +654,7 @@ class _LocationSelectionWidgetState
 
                         // When map is created, animate to the selected location
                         Future.delayed(const Duration(milliseconds: 500), () {
+                          debugPrint('🗺️ Adding marker and animating to position...');
                           if (isEditMode &&
                               widget.initialAddressData?.coordinates != null) {
                             // In edit mode, make sure we're showing the exact coordinates from the model

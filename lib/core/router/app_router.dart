@@ -28,6 +28,7 @@ class AppRouter extends $AppRouter {
           path: '/service-web-route/:categoryId'
         ),
         AutoRoute(page: ServicesRoute.page),
+        AutoRoute(page: RequestServiceRoute.page),
         AutoRoute(page: ProfileRoute.page),
         AutoRoute(page: EditProfileRoute.page),
         AutoRoute(page: BmtClubRoute.page),
