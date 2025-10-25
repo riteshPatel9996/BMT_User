@@ -2,27 +2,19 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/provider/fcm_notification_provider.dart';
 import 'package:bookmytask/feature/home/screens/sub_view/home_content.dart';
 import 'package:bookmytask/feature/home/screens/sub_view/home_content_web.dart';
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
-import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
-import 'package:bookmytask/feature/home/widgets/enterise_tasks.dart';
-import 'package:bookmytask/feature/home/widgets/enterprise_solution_card.dart';
 import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
-import 'package:bookmytask/feature/home/widgets/membership_card.dart';
-import 'package:bookmytask/feature/home/widgets/scrolling_services.dart';
 import 'package:bookmytask/feature/home/widgets/search_bar_home.dart';
-import 'package:bookmytask/feature/home/widgets/today_disocunted_services.dart';
 import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';
 import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
-import 'package:bookmytask/feature/home/widgets/animated_text_carousel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:bookmytask/feature/home/widgets/service_category_bar.dart';
-import 'package:bookmytask/feature/home/widgets/interior_design_services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
@@ -38,11 +30,16 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   final GlobalKey _pageWrapperKey = GlobalKey();
+  bool _hasRequestedNotificationPermission = false;
 
   @override
   void initState() {
     super.initState();
+    
+    // Request notification permission when user first visits home page
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _requestNotificationPermissionIfNeeded();
+      
       final element = _pageWrapperKey.currentContext?.findRenderObject();
       if (element != null) {
         try {
@@ -53,6 +50,26 @@ class _HomePageState extends ConsumerState<HomePage> {
         }
       }
     });
+  }
+
+  Future<void> _requestNotificationPermissionIfNeeded() async {
+    if (_hasRequestedNotificationPermission) return;
+    
+    try {
+      _hasRequestedNotificationPermission = true;
+      
+      // Request notification permission
+      final fcmService = ref.read(fcmNotificationServiceProvider);
+      final hasPermission = await fcmService.requestPermissionsWhenNeeded();
+      
+      if (hasPermission) {
+        debugPrint('Notification permission granted on home page');
+      } else {
+        debugPrint('Notification permission denied on home page');
+      }
+    } catch (e) {
+      debugPrint('Error requesting notification permission: $e');
+    }
   }
 
   @override

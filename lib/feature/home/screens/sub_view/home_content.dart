@@ -77,7 +77,7 @@ class HomeContent extends StatelessWidget {
         return Column(
           children: [
             DiscountServicesSection(),
-            verticalSpace48,
+            verticalSpaceLarge80,
           ],
         );
       case HomeSectionEnum.infoChips:
@@ -87,7 +87,7 @@ class HomeContent extends StatelessWidget {
               isMobileDevice: isMobile,
               isTablet: isTablet,
             ),
-            verticalSpace48,
+            verticalSpaceLarge80,
             InfoChipsSection(section: section),
             verticalSpace48,
             // const ServiceCategoryBar(),

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -22,19 +21,64 @@ class FcmNotificationsService {
 
   Future<void> initialize() async {
     try {
-      await requestPermissionsForiOS();
+      // Don't request permissions on startup - only initialize basic functionality
       await _getFcmToken();
-          _setupTokenRefresh();
-          handleMessages();
+      _setupTokenRefresh();
+      handleMessages();
       handleNotificationTap();
       
       if (kDebugMode) {
-        print('FCM: Service initialized successfully');
+        print('FCM: Service initialized successfully (without permissions)');
       }
     } catch (e) {
       if (kDebugMode) {
         print('FCM: Error initializing service: $e');
       }
+    }
+  }
+
+  /// Check if notification permissions are already granted
+  Future<bool> hasNotificationPermission() async {
+    try {
+      final settings = await fcm.getNotificationSettings();
+      return settings.authorizationStatus == AuthorizationStatus.authorized;
+    } catch (e) {
+      if (kDebugMode) {
+        print('FCM: Error checking permission status: $e');
+      }
+      return false;
+    }
+  }
+
+  /// Request notification permissions when user is on home page
+  Future<bool> requestPermissionsWhenNeeded() async {
+    try {
+      // First check if we already have permission
+      final alreadyHasPermission = await hasNotificationPermission();
+      if (alreadyHasPermission) {
+        if (kDebugMode) {
+          print('FCM: Permission already granted, skipping request');
+        }
+        return true;
+      }
+      
+      final hasPermission = await requestPermissionsForiOS();
+      
+      if (hasPermission) {
+        // Re-get FCM token after permission is granted
+        await _getFcmToken();
+        
+        if (kDebugMode) {
+          print('FCM: Permissions granted and token updated');
+        }
+      }
+      
+      return hasPermission;
+    } catch (e) {
+      if (kDebugMode) {
+        print('FCM: Error requesting permissions: $e');
+      }
+      return false;
     }
   }
 

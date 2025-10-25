@@ -817,27 +817,14 @@ class _DynamicQuestionnaireWidgetState
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
             child: isLoading
-                ? Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        'Adding...',
-                        style: appTextTheme.bodyMedium?.copyWith(
-                          color: Colors.white,
-                          fontSize: kIsWeb ? 24 : 18,
-                        ),
-                      ),
-                    ],
-                  )
+                ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
                 : Text(
                     'Add Task',
                     style: appTextTheme.bodyMedium?.copyWith(

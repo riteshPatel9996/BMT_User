@@ -73,7 +73,7 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
     final userDetailsMembership = ref.watch(userDetailsProvider);
     final userData = userDetailsMembership.value;
     final bookingData = ref.watch(bookingProvider);
-    
+
     // Watch for changes in bookingProvider and update cart
     ref.listen<BookingData>(bookingProvider, (previous, next) {
       if (previous != null && 
@@ -318,6 +318,10 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
         // Also directly update the cart with initial user information
         final cart = ref.read(fetchCartProvider).value;
         if (cart?.cart != null) {
+          // Get user membership status
+          final userMembershipData = ref.read(userDetailsProvider);
+          final shouldAddMembership = userMembershipData.value?.membership == null;
+          
           await ref.read(cartRepositoryProvider).updateCartInfo(
             cartInfo: CartInfo(
               name: userName,
@@ -326,7 +330,7 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
               note: cart!.cart!.note,
               scheduleSlot: cart.cart!.scheduleSlot,
               couponCode: cart.cart!.couponCode,
-              addMembership: cart.cart!.addMembership,
+              addMembership: shouldAddMembership,
             ),
           );
           // Refresh cart data

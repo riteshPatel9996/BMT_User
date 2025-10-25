@@ -62,7 +62,7 @@ class EnterpriseVerificationNotifier extends StateNotifier<EnterpriseVerificatio
         error: (error, stack) => throw Exception('User loading error: $error'),
       );
 
-      final result = await _profileRepository.fetchLatestEnterpriseStatus(user.id ?? '');
+      final result = await _profileRepository.fetchLatestEnterpriseStatus(user?.id ?? '');
       
       result.fold(
         (failure) {

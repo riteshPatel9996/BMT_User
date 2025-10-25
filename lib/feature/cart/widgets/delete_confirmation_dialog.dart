@@ -90,21 +90,6 @@ class _DeleteConfirmationDialogContentState
               color: AppColors.secondary,
             ),
           ),
-          verticalSpaceSmall,
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.primary),
-            ),
-            child: Center(
-                child: Text(
-              widget.serviceName,
-              style: appTextTheme.titleSmall
-                  ?.copyWith(color: AppColors.primary, fontSize: 14),
-            )),
-          ),
           verticalSpaceRegular,
           ValueListenableBuilder<bool>(
               valueListenable: isLoading,

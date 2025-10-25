@@ -10,9 +10,9 @@ class UserDetailsModel {
   final String? username;
   final String? profileUrl;
   final String? phoneNumber;
-  final int? totalReferralEarnings;
-  final int? totalClubMembershipSavings;
-  final int? totalEnterpriseMembershipSavings;
+  final double? totalReferralEarnings;
+  final double? totalClubMembershipSavings;
+  final double? totalEnterpriseMembershipSavings;
   final Membership? membership;
 
   UserDetailsModel({
@@ -41,9 +41,9 @@ class UserDetailsModel {
     String? username,
     String? profileUrl,
     String? phoneNumber,
-    int? totalReferralEarnings,
-    int? totalClubMembershipSavings,
-    int? totalEnterpriseMembershipSavings,
+    double? totalReferralEarnings,
+    double? totalClubMembershipSavings,
+    double? totalEnterpriseMembershipSavings,
     Membership? membership,
   }) =>
       UserDetailsModel(
@@ -76,9 +76,9 @@ class UserDetailsModel {
     username: json["username"],
     profileUrl: json["profile_url"],
     phoneNumber: json["phone_number"],
-    totalReferralEarnings: json["total_referral_earnings"],
-    totalClubMembershipSavings: json["total_club_membership_savings"],
-    totalEnterpriseMembershipSavings: json["total_enterprise_membership_savings"],
+    totalReferralEarnings: json["total_referral_earnings"]?.toDouble(),
+    totalClubMembershipSavings: json["total_club_membership_savings"]?.toDouble(),
+    totalEnterpriseMembershipSavings: json["total_enterprise_membership_savings"]?.toDouble(),
     membership: json["membership"] == null
         ? null
         : Membership.fromJson(json["membership"]),

@@ -102,8 +102,8 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                 children: [
                   SvgPicture.string(
                     item.service.categories.icon,
-                    height: 30,
-                    width: 30,
+                    height: 16,
+                    width: 16,
                     colorFilter: const ColorFilter.mode(
                             // Color(0xffD9D9D9),
                             Color(0xffCACACA),

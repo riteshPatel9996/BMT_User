@@ -718,6 +718,7 @@ class TaskService {
       payNow: payNow,
       useWallet: useWallet,
       couponCode: cart.couponCode,
+      addMembership: cart.addMembership, // Include addMembership from cart
     );
   }
 

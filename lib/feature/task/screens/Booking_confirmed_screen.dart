@@ -204,7 +204,12 @@ class _BookingConfirmationContentState
                       },
                       error: (er, st) => Text(er.toString()),
                       loading: () =>
-                          const Center(child: Expanded(child: CommonScreenNavLoader())))
+                          SizedBox(
+                            height: MediaQuery.of(context).size.height * 1,
+                            child: const Center(
+                              child: CommonScreenNavLoader(),
+                            ),
+                          ),)
                   : bookingConfirmDetails.when(
                       data: (details) {
                         return bookingBody(
@@ -214,7 +219,14 @@ class _BookingConfirmationContentState
                       },
                       error: (er, st) => Text(er.toString()),
                       loading: () =>
-                          const Center(child: Expanded(child: CommonScreenNavLoader())))),
+
+                          SizedBox(
+                            height: MediaQuery.of(context).size.height * 1,
+                            child: const Center(
+                              child: CommonScreenNavLoader(),
+                            ),
+                          ),)
+          ),
         ),
       ),
     );
