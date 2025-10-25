@@ -256,16 +256,33 @@ class SupabaseProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<Either<Failure, WalletModel>> fetchWalletBalanceById(String userId) async {
+  Future<Either<Failure, WalletModel>> fetchWalletBalanceById(
+      String userId) async {
     try {
-      final response = await supabase
-          .from('user_wallet')
-          .select()
-          .eq('user_id', userId)
-          .single();
+      final response =
+          await supabase.from('user_wallet').select().eq('user_id', userId);
 
-      final balance = WalletModel.fromJson(response);
-      return Right(balance);
+      // Handle cases where multiple rows or no rows are returned
+      if (response.isEmpty) {
+        // No wallet record found, return wallet with 0 balance
+        final emptyWallet = WalletModel(
+          id: userId,
+          balance: 0,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+        return Right(emptyWallet);
+      } else if (response.length > 1) {
+        // Multiple rows found, take the first one and log a warning
+        debugPrint(
+            'Warning: Multiple wallet records found for user $userId, using the first one');
+        final balance = WalletModel.fromJson(response.first);
+        return Right(balance);
+      } else {
+        // Exactly one row found (normal case)
+        final balance = WalletModel.fromJson(response.first);
+        return Right(balance);
+      }
     } on PostgrestException catch (e) {
       debugPrint('Supabase Error: ${e.message}');
       return Left(Failure('Database error: ${e.message}', 500));

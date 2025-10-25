@@ -8,6 +8,7 @@ import 'package:bookmytask/feature/auth/model/login_request.dart';
 import 'package:bookmytask/feature/auth/provider/login_provider.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
+import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:bookmytask/feature/auth/widgets/otp_timer.dart';
 import 'package:bookmytask/feature/auth/widgets/otp_input_field.dart';
@@ -93,7 +94,6 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
     try {
       final otpVerified = await ref.read(authRepositoryProvider).verifyPhoneOtp(
           phone: widget.phoneNumber, token: otp, type: OtpType.sms);
-
       otpVerified.fold(
         (failure) {
           ref.read(isLoadingProvider.notifier).state = false;
@@ -129,15 +129,14 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
           final res = await ref
               .read(userRepositoryProvider)
               .fetchUserDetailsByPhone(widget.phoneNumber);
-          res.fold((l) {
-            ref.read(isLoadingProvider.notifier).state = false;
-            Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
-          }, (user) async {
-            await setDataInPrefs(user);
-            await ref.read(authServiceProvider).login(authResponse.user?.id ?? '');
-            ref.read(isLoadingProvider.notifier).state = false;
-            context.router.push(BottomNavBarRoute(currentIndex: 0));
-          });
+          final user = res.fold((l) => throw Exception(l.message), (r) => r);
+          await setDataInPrefs(user);
+          await ref
+              .read(authServiceProvider)
+              .login(authResponse.user?.id ?? '');
+          ref.invalidate(fetchCurrentUserProvider);
+          ref.read(isLoadingProvider.notifier).state = false;
+          context.router.push(BottomNavBarRoute(currentIndex: 0));
         } else {
           ref.read(isLoadingProvider.notifier).state = false;
           context.router.push(SignUpRoute(
@@ -161,7 +160,6 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
     ref.read(prefsProvider).setString(PrefKeys.email, user.email ?? "");
   }
 
- 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -222,7 +220,7 @@ class _HeaderText extends StatelessWidget {
           ),
         ),
         Text(
-          '4 digit code sent to',
+          '6 digit code sent to',
           style: appTextTheme.titleLarge?.copyWith(
             fontSize: 32.sp,
           ),

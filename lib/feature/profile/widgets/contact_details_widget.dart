@@ -3,6 +3,7 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/utility/url_launcher_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/core/widgets/loader.dart';
 import 'package:bookmytask/feature/service/web_widgets/billing_section_web_widget.dart';
@@ -387,7 +388,6 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
   }
 }
 
-
 class RescheduleBottomSheet {
   final BuildContext context;
 
@@ -420,8 +420,6 @@ class RescheduleBottomSheet {
   }
 }
 
-
-
 class SupportButtonsWidget extends StatelessWidget {
   const SupportButtonsWidget({
     super.key,
@@ -443,7 +441,7 @@ class SupportButtonsWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16.0),
             ),
             onPressed: () {
-              // Add chat button functionality here
+              UrlLauncherUtility.launchBookMyTaskWhatsApp(context);
             },
             child: Text(
               'Chat with us now',
@@ -463,7 +461,7 @@ class SupportButtonsWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16.0),
             ),
             onPressed: () {
-              // Add WhatsApp support functionality here
+              UrlLauncherUtility.launchBookMyTaskWhatsApp(context);
             },
             child: Text(
               'Whatsapp our support',
@@ -484,7 +482,7 @@ class SupportButtonsWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16.0),
             ),
             onPressed: () {
-              // Add call button functionality here
+              UrlLauncherUtility.launchBookMyTaskPhoneCall(context);
             },
             child: Text(
               'Call us at 1800 3000 5149',

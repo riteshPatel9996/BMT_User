@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/feature/entry/screens/task_list_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final routerProvider = Provider<AppRouter>((ref) {
@@ -44,5 +45,7 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: ReferAndEarnRoute.page),
         AutoRoute(page: BmtWalletRoute.page),
         AutoRoute(page: MediaViewerRoute.page),
+        AutoRoute(page: TaskListRoute.page)
+
       ];
 }

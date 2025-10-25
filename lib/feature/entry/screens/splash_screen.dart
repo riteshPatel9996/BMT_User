@@ -4,6 +4,7 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/provider/supbase_provider.dart';
 import 'package:bookmytask/core/provider/guest_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/feature/entry/screens/task_list_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,7 +26,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       if (supabaseAuth.currentSession != null) {
         // User is logged in, disable guest mode
         ref.read(guestProvider.notifier).state = false;
-        context.router.replaceAll(kIsWeb ? [HomeRoute()] : [BottomNavBarRoute()]);
+        context.router
+            .replaceAll(kIsWeb ? [HomeRoute()] : [BottomNavBarRoute()]);
       } else {
         // For web, navigate directly to home page for guest access
         if (kIsWeb) {
@@ -33,9 +35,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           ref.read(guestProvider.notifier).state = true;
           context.router.replaceAll([HomeRoute()]);
         } else {
-          // Mobile users need to login
           ref.read(guestProvider.notifier).state = false;
-          context.router.replaceAll([const LoginRoute()]);
+          context.router.replace(TaskListRoute());
         }
       }
     });

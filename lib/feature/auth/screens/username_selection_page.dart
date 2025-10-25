@@ -6,9 +6,9 @@ import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/feature/auth/provider/check_username_provider.dart';
 import 'package:bookmytask/feature/auth/provider/login_provider.dart';
-import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/provider/fetch_avaialble_usernames.dart';
+import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,8 +22,8 @@ import '../../../core/utility/design_utility.dart';
 
 @RoutePage()
 class UsernameSelectionPage extends ConsumerStatefulWidget {
-  UsernameSelectionPage({Key? key, required this.user}) : super(key: key);
-  UserModel user;
+  const UsernameSelectionPage({Key? key, required this.user}) : super(key: key);
+  final UserModel user;
 
   @override
   ConsumerState<UsernameSelectionPage> createState() =>
@@ -32,19 +32,37 @@ class UsernameSelectionPage extends ConsumerStatefulWidget {
 
 class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
   final TextEditingController _usernameController = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  bool _isAutoValidateEnabled = true;
   Future<void> createAccount() async {
+    // Enable autovalidate mode when create account button is clicked
+    setState(() {
+      _isAutoValidateEnabled = true;
+    });
+
+    // Check if form is valid before proceeding
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
     ref.read(isLoadingProvider.notifier).state = true;
-    final user =widget.user.copyWith(userName: _usernameController.text.trim());
-      final res = await ref.read(userRepositoryProvider).saveUser(user);
-      res.fold((l) {
-        Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
-        ref.read(isLoadingProvider.notifier).state = false;
-      }, (r) async {
-        await setDataInPrefs(user);
-        await ref.read(authServiceProvider).login(user.id!, isSignUp: true);
-        ref.read(isLoadingProvider.notifier).state = false;
-        context.router.push(const LocationSelectionRoute());
+    final user =
+        widget.user.copyWith(userName: _usernameController.text.trim());
+    final res = await ref.read(userRepositoryProvider).saveUser(user);
+    res.fold((l) {
+      Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
+      ref.read(isLoadingProvider.notifier).state = false;
+      // Keep autovalidate mode enabled when there's an error
+      setState(() {
+        _isAutoValidateEnabled = true;
       });
+    }, (r) async {
+      await setDataInPrefs(user);
+      await ref.read(authServiceProvider).login(user.id!, isSignUp: true);
+      ref.invalidate(fetchCurrentUserProvider);
+      ref.read(isLoadingProvider.notifier).state = false;
+      context.router.push(const LocationSelectionRoute());
+    });
   }
 
   Future<void> setDataInPrefs(UserModel user) async {
@@ -74,54 +92,57 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
     final isLoader = ref.watch(isLoadingProvider);
     return Scaffold(
       body: SafeArea(
-        child: SymmetricPadding.horizontal(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              verticalSpaceMedium,
-              Text(
-                'Hey Abhishek!\nLet\'s also have a cool\nusername for you',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              verticalSpaceMedium,
-              _buildTextField(
-                  isLoading, isUserName, _usernameController.text.trim()),
-              verticalSpaceRegular,
-              Text(
-                'Suggested usernames:',
-                style: appTextTheme.headlineSmall,
-              ),
-              verticalSpaceSmall,
-              fetchAvaialbleUsernames.when(
-                data: (data) => Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: data
-                      .map((username) => _buildUsernameChip(username))
-                      .toList(),
+        child: Form(
+          key: _formKey,
+          child: SymmetricPadding.horizontal(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                verticalSpaceMedium,
+                Text(
+                  'Hey ${widget.user.name}!\nLet\'s also have a cool\nusername for you',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
-                error: (error, stackTrace) => Text('Error: $error'),
-                loading: () => _buildShimmerLoading(),
-              ),
-              const Spacer(),
-              ElevatedButton(
-                onPressed: () async {
-                  await createAccount();
-                },
-                child: isLoader
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                        ))
-                    : Text('Next', style: appTextTheme.bodyMedium),
-              ),
-              verticalSpaceRegular,
-            ],
+                verticalSpaceMedium,
+                _buildTextField(
+                    isLoading, isUserName, _usernameController.text.trim()),
+                verticalSpaceRegular,
+                Text(
+                  'Suggested usernames:',
+                  style: appTextTheme.headlineSmall,
+                ),
+                verticalSpaceSmall,
+                fetchAvaialbleUsernames.when(
+                  data: (data) => Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: data
+                        .map((username) => _buildUsernameChip(username))
+                        .toList(),
+                  ),
+                  error: (error, stackTrace) => Text('Error: $error'),
+                  loading: () => _buildShimmerLoading(),
+                ),
+                const Spacer(),
+                ElevatedButton(
+                  onPressed: () async {
+                    await createAccount();
+                  },
+                  child: isLoader
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                          ))
+                      : Text('Next', style: appTextTheme.bodyMedium),
+                ),
+                verticalSpaceRegular,
+              ],
+            ),
           ),
         ),
       ),
@@ -131,7 +152,7 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
   Widget _buildTextField(bool isLoading, bool? isUserName, String username) {
     return TextFormField(
       onChanged: (value) {
-        Future.delayed(const Duration(seconds: 2));
+        // Future.delayed(const Duration(seconds: 2));
         ref.invalidate(checkUserNameProvider(username));
       },
       validator: (value) {
@@ -145,7 +166,9 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
         return null;
       },
       controller: _usernameController,
-      autovalidateMode: AutovalidateMode.always,
+      autovalidateMode: _isAutoValidateEnabled
+          ? AutovalidateMode.always
+          : AutovalidateMode.disabled,
       decoration: InputDecoration(
         hintText: 'Username',
         prefixIcon: const _InputPrefix(),
@@ -162,6 +185,7 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
     return InkWell(
       onTap: () {
         _usernameController.text = username;
+        ref.invalidate(checkUserNameProvider);
       },
       child: Container(
         padding: const EdgeInsets.all(8),

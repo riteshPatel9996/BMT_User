@@ -1,5 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/service/profile_service.dart';
@@ -69,9 +71,9 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
 
     try {
       await ref.read(profileServiceProvider).addMoneyToWallet(
-        amount: amount,
-        context: context,
-      );
+            amount: amount,
+            context: context,
+          );
 
       // Clear the text field after successful payment initiation
       _amountController.clear();
@@ -90,9 +92,10 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
   @override
   Widget build(BuildContext context) {
     final walletBalance = ref.watch(walletBalanceProvider);
+    final userDetailsAsync = ref.watch(userDetailsProvider);
     final faqWallet = ref.watch(fetchProfileFAQWithSearchProvider((
-    key: 'wallet',
-    searchQuery: '',
+      key: 'wallet',
+      searchQuery: '',
     )));
 
     return Scaffold(
@@ -102,7 +105,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
             vertical: 24,
             horizontal: 16,
             child:
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(
                 children: [
                   InkWell(
@@ -119,28 +122,83 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
               Row(
                 children: [
                   Expanded(
-                    child: WalletCard(
-                        startColor: const Color(0xff61007D),
-                        endColor: const Color(0xffB000E3),
-                        subtitle: "Savings ₹1,200",
-                        action: "Explore benefits",
-                        icon: Icons.chevron_right,
-                        isTrue: true,
-                        isPrice: false,
-                        isTitle: false),
+                    child: userDetailsAsync.when(
+                      data: (userDetails) => WalletCard(
+                          onPressed: () {
+                            context.router.push(const BmtClubRoute());
+                          },
+                          startColor: const Color(0xff61007D),
+                          endColor: const Color(0xffB000E3),
+                          subtitle:
+                              "Savings ₹${userDetails?.totalClubMembershipSavings?.toString() ?? '0'}",
+                          action: "Explore benefits",
+                          icon: Icons.chevron_right,
+                          isTrue: true,
+                          isPrice: false,
+                          isTitle: false),
+                      loading: () => WalletCard(
+                          onPressed: () {
+                            context.router.push(const BmtClubRoute());
+                          },
+                          startColor: const Color(0xff61007D),
+                          endColor: const Color(0xffB000E3),
+                          subtitle: "Savings Loading...",
+                          action: "Explore benefits",
+                          icon: Icons.chevron_right,
+                          isTrue: true,
+                          isPrice: false,
+                          isTitle: false),
+                      error: (error, stackTrace) => WalletCard(
+                          onPressed: () {
+                            context.router.push(const BmtClubRoute());
+                          },
+                          startColor: const Color(0xff61007D),
+                          endColor: const Color(0xffB000E3),
+                          subtitle: "Savings ₹0",
+                          action: "Explore benefits",
+                          icon: Icons.chevron_right,
+                          isTrue: true,
+                          isPrice: false,
+                          isTitle: false),
+                    ),
                   ),
                   horizontalSpaceSmall,
                   Expanded(
-                    child: WalletCard(
-                      startColor: Color(0xffF2F2F2),
-                      endColor: Color(0xffF2F2F2),
-                      title: "Earned via referrals",
-                      subtitle: "₹0",
-                      action: "Start earning",
-                      icon: Icons.chevron_right,
-                      isTrue: false,
-                      isTitle: true,
-                      isPrice: false,
+                    child: userDetailsAsync.when(
+                      data: (userDetails) => WalletCard(
+                        startColor: const Color(0xffF2F2F2),
+                        endColor: const Color(0xffF2F2F2),
+                        title: "Earned via referrals",
+                        subtitle:
+                            "₹${userDetails?.totalReferralEarnings?.toString() ?? '0'}",
+                        action: "Start earning",
+                        icon: Icons.chevron_right,
+                        isTrue: false,
+                        isTitle: true,
+                        isPrice: false,
+                      ),
+                      loading: () => WalletCard(
+                        startColor: const Color(0xffF2F2F2),
+                        endColor: const Color(0xffF2F2F2),
+                        title: "Earned via referrals",
+                        subtitle: "Loading...",
+                        action: "Start earning",
+                        icon: Icons.chevron_right,
+                        isTrue: false,
+                        isTitle: true,
+                        isPrice: false,
+                      ),
+                      error: (error, stackTrace) => WalletCard(
+                        startColor: const Color(0xffF2F2F2),
+                        endColor: const Color(0xffF2F2F2),
+                        title: "Earned via referrals",
+                        subtitle: "₹0",
+                        action: "Start earning",
+                        icon: Icons.chevron_right,
+                        isTrue: false,
+                        isTitle: true,
+                        isPrice: false,
+                      ),
                     ),
                   ),
                 ],
@@ -171,19 +229,19 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                       ),
                       child: isLoading
                           ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor:
-                          AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                      )
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
                           : Text(
-                        'Add money',
-                        style: appTextTheme.headlineSmall
-                            ?.copyWith(color: Colors.white),
-                      ),
+                              'Add money',
+                              style: appTextTheme.headlineSmall
+                                  ?.copyWith(color: Colors.white),
+                            ),
                     ),
                   ),
                 ),
@@ -200,7 +258,6 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
               ),
               verticalSpaceRegular,
               Row(
-
                 children: [
                   // Text(
                   //   "Got a sweet deal? ",
@@ -253,7 +310,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                                     ?.copyWith(color: Colors.white),
                               ),
                               Text(
-                                "₹${wallet.balance?.toStringAsFixed(0)}",
+                                "₹${(wallet.balance ?? 0).toStringAsFixed(0)}",
                                 style: appTextTheme.titleLarge?.copyWith(
                                     fontSize: 48, color: Colors.white),
                               ),
@@ -300,7 +357,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                                 },
                                 title: faq.question ?? "Question not available",
                                 expandedText:
-                                faq.answer ?? "Answer not available",
+                                    faq.answer ?? "Answer not available",
                               ),
                               if (index < faqList.length - 1)
                                 const Divider(
@@ -408,4 +465,3 @@ class ExpandableSection extends StatelessWidget {
     );
   }
 }
-
