@@ -625,6 +625,86 @@ class PackageData {
   }
 }
 
+class AddonPricing {
+  final double price;
+  final AddonDiscount? discount;
+  final double finalPrice;
+
+  AddonPricing({
+    required this.price,
+    this.discount,
+    required this.finalPrice,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'price': price,
+      'discount': discount?.toMap(),
+      'final_price': finalPrice,
+    };
+  }
+
+  String toJson() => json.encode(toMap());
+
+  factory AddonPricing.fromMap(Map<String, dynamic> map) {
+    return AddonPricing(
+      price: (map['price'] ?? 0).toDouble(),
+      discount: map['discount'] != null ? AddonDiscount.fromMap(map['discount']) : null,
+      finalPrice: (map['final_price'] ?? 0).toDouble(),
+    );
+  }
+
+  factory AddonPricing.fromJson(String source) =>
+      AddonPricing.fromMap(json.decode(source));
+
+  @override
+  String toString() {
+    return 'AddonPricing(price: $price, discount: $discount, finalPrice: $finalPrice)';
+  }
+}
+
+class AddonDiscount {
+  final double amount;
+  final String type;
+  final String description;
+  final bool isMembershipDiscount;
+
+  AddonDiscount({
+    required this.amount,
+    required this.type,
+    required this.description,
+    required this.isMembershipDiscount,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'amount': amount,
+      'type': type,
+      'description': description,
+      'is_membership_discount': isMembershipDiscount,
+    };
+  }
+
+  String toJson() => json.encode(toMap());
+
+  factory AddonDiscount.fromMap(Map<String, dynamic> map) {
+    return AddonDiscount(
+      amount: (map['amount'] ?? 0).toDouble(),
+      type: map['type'] ?? '',
+      description: map['description'] ?? '',
+      isMembershipDiscount: map['is_membership_discount'] ?? false,
+    );
+  }
+
+  factory AddonDiscount.fromJson(String source) =>
+      AddonDiscount.fromMap(json.decode(source));
+
+  @override
+  String toString() {
+    return 'AddonDiscount(amount: $amount, type: $type, description: $description, isMembershipDiscount: $isMembershipDiscount)';
+  }
+}
+
 class AddonDetailInfo {
   final int id;
   final int serviceId;
@@ -637,6 +717,7 @@ class AddonDetailInfo {
   final String? selectedQuestionOptionTitle;
   final int? count;
   final List<SelectedServiceUnderAddon> selectedServicesUnderAddon;
+  final AddonPricing? pricing;
 
   AddonDetailInfo({
     required this.id,
@@ -650,6 +731,7 @@ class AddonDetailInfo {
     this.selectedQuestionOptionTitle,
     this.count,
     required this.selectedServicesUnderAddon,
+    this.pricing,
   });
 
   Map<String, dynamic> toMap() {
@@ -665,6 +747,7 @@ class AddonDetailInfo {
       'selected_question_option_title': selectedQuestionOptionTitle,
       'count': count,
       'selected_services_under_addon': selectedServicesUnderAddon.map((x) => x.toMap()).toList(),
+      'pricing': pricing?.toMap(),
     };
   }
 
@@ -687,6 +770,7 @@ class AddonDetailInfo {
               (map['selected_services_under_addon'] as List)
                   .map((x) => SelectedServiceUnderAddon.fromMap(x)))
           : [],
+      pricing: map['pricing'] != null ? AddonPricing.fromMap(map['pricing']) : null,
     );
   }
 
