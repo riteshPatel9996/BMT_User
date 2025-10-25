@@ -65,7 +65,6 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
@@ -76,16 +75,16 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
 
     // Watch for changes in bookingProvider and update cart
     ref.listen<BookingData>(bookingProvider, (previous, next) {
-      if (previous != null && 
-          (previous.name != next.name || 
-           previous.phoneNumber != next.phoneNumber || 
-           previous.address?.id != next.address?.id ||
-           previous.notes != next.notes ||
-           previous.taskSchedule != next.taskSchedule)) {
+      if (previous != null &&
+          (previous.name != next.name ||
+              previous.phoneNumber != next.phoneNumber ||
+              previous.address?.id != next.address?.id ||
+              previous.notes != next.notes ||
+              previous.taskSchedule != next.taskSchedule)) {
         _updateCartFromBookingProvider(ref);
       }
     });
-    
+
     // Initialize note from cart data
     if (cart.value?.cart?.note != null && cart.value!.cart!.note != _note) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -97,153 +96,168 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
 
     return cart.when(
         data: (cartData) {
-          return (cartData.cart == null || (cartData.cart!.serviceItems.isEmpty && cartData.cart!.packageData == null))
+          return (cartData.cart == null ||
+                  (cartData.cart!.serviceItems.isEmpty &&
+                      cartData.cart!.packageData == null))
               ? const EmptyCartScreen()
               : Scaffold(
-            body: SafeArea(
-              bottom: false,
-              child:
-              isDesktop
-                  ? WebCartPage(
-                cart: cartData,
-                serviceItems:
-                cartData.cart?.serviceItems ?? [],
-                addonsDetails: cartData.cart?.addonsDetails,
-                packageData: cartData.cart?.packageData,
-              ):
-              Column(
-                children: [
-                  Expanded(
-                    child: ScrollConfiguration(
-                      behavior: ScrollConfiguration.of(context)
-                          .copyWith(overscroll: false),
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: SymmetricPadding(
-                        vertical: 22,
-                        child: Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
-                          children: [
-                            header(context),
-                            verticalSpaceRegular,
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: const Color(0XFFF2F2F2),
-                                borderRadius:
-                                BorderRadius.circular(12),
-                              ),
-                              child: Column(
-                                children: [
-                                  Column(
-                                    children: [
-                                      TaskCartDetails(
-                                        serviceItems:
-                                        cartData.cart?.serviceItems ?? [],
-                                        addonsDetails: cartData.cart?.addonsDetails,
-                                        packageData: cartData.cart?.packageData,
+                  body: SafeArea(
+                    bottom: false,
+                    child: isDesktop
+                        ? WebCartPage(
+                            cart: cartData,
+                            serviceItems: cartData.cart?.serviceItems ?? [],
+                            addonsDetails: cartData.cart?.addonsDetails,
+                            packageData: cartData.cart?.packageData,
+                          )
+                        : Column(
+                            children: [
+                              Expanded(
+                                child: ScrollConfiguration(
+                                  behavior: ScrollConfiguration.of(context)
+                                      .copyWith(overscroll: false),
+                                  child: SingleChildScrollView(
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    child: SymmetricPadding(
+                                      vertical: 22,
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          header(context),
+                                          verticalSpaceRegular,
+                                          Container(
+                                            padding: const EdgeInsets.all(16),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0XFFF2F2F2),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                            child: Column(
+                                              children: [
+                                                Column(
+                                                  children: [
+                                                    TaskCartDetails(
+                                                      serviceItems: cartData
+                                                              .cart
+                                                              ?.serviceItems ??
+                                                          [],
+                                                      addonsDetails: cartData
+                                                          .cart?.addonsDetails,
+                                                      packageData: cartData
+                                                          .cart?.packageData,
+                                                    ),
+                                                  ],
+                                                ),
+                                                // Add the note at the end of all services
+                                                Text(
+                                                  "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+                                                  style: appTextTheme
+                                                      .headlineSmall
+                                                      ?.copyWith(
+                                                          color: AppColors
+                                                              .secondary),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          verticalSpaceMedium,
+
+                                          // Only show ClubCardTask if user doesn't have membership
+                                          if (userData?.membership == null) ...[
+                                            const ClubCardTask(),
+                                            verticalSpaceRegular,
+                                          ],
+                                          // Only show note widget for services, not packages
+                                          if (cartData.cart?.packageData ==
+                                              null) ...[
+                                            NoteTakeWidget(
+                                              hasNote: _note != null &&
+                                                  _note!.isNotEmpty,
+                                              currentNote: _note,
+                                              onNoteUpdated: (newNote) async {
+                                                setState(() {
+                                                  _note = newNote;
+                                                });
+                                                // Update cart with new note
+                                                await _updateCartNote(
+                                                    newNote, ref);
+                                              },
+                                            ),
+                                          ],
+
+                                          // Text(
+                                          //   "Tasks often booked together",
+                                          //   style: appTextTheme.bodyMedium
+                                          //       ?.copyWith(
+                                          //       fontSize: 20,
+                                          //       color: AppColors.primary),
+                                          // ),
+                                          // verticalSpaceRegular,
+                                          // const otherServicesList(),
+                                           verticalSpaceMedium,
+                                           if (cartData.cart?.packageData ==
+                                               null) ...[
+                                             const CouponWidgetCart(),
+                                           ],
+                                          // Only show booking confirmation section for services, not packages
+                                          if (cartData.cart?.packageData ==
+                                              null) ...[
+                                            const BookingConfirmationSection(),
+                                            verticalSpaceMedium,
+                                          ],
+                                          const ServiceAgreementList(),
+                                          verticalSpaceRegular,
+
+                                          const Divider(
+                                            color: AppColors.secondary,
+                                          ),
+                                          verticalSpaceRegular,
+                                          const CancellationPolicyWidget(),
+                                          verticalSpaceRegular,
+                                          BillingSection(
+                                            breakDownPrice:
+                                                cartData.cart?.pricingSummary ??
+                                                    BreakDownPrice(),
+                                          ),
+                                          verticalSpaceRegular,
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
-                                  // Add the note at the end of all services
-                                  Text(
-                                    "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-                                    style: appTextTheme
-                                        .headlineSmall
-                                        ?.copyWith(
-                                        color: AppColors
-                                            .secondary),
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
-                            verticalSpaceMedium,
-
-                             // Only show ClubCardTask if user doesn't have membership
-                             if (userData?.membership == null) ...[
-                               const ClubCardTask(),
-                               verticalSpaceRegular,
-                             ],
-                             // Only show note widget for services, not packages
-                             if (cartData.cart?.packageData == null) ...[
-                               NoteTakeWidget(
-                                 hasNote: _note != null && _note!.isNotEmpty,
-                                 currentNote: _note,
-                                 onNoteUpdated: (newNote) async {
-                                   setState(() {
-                                     _note = newNote;
-                                   });
-                                   // Update cart with new note
-                                   await _updateCartNote(newNote, ref);
-                                 },
-                               ),
-                               verticalSpaceRegular,
-                             ],
-
-                            // Text(
-                            //   "Tasks often booked together",
-                            //   style: appTextTheme.bodyMedium
-                            //       ?.copyWith(
-                            //       fontSize: 20,
-                            //       color: AppColors.primary),
-                            // ),
-                            // verticalSpaceRegular,
-                            // const otherServicesList(),
-                            // verticalSpaceRegular,
-                            //  const CouponWidgetCart(),
-                             // Only show booking confirmation section for services, not packages
-                             if (cartData.cart?.packageData == null) ...[
-                               const BookingConfirmationSection(),
-                             ],
-                            verticalSpaceMedium,
-                            const ServiceAgreementList(),
-                            verticalSpaceRegular,
-
-                            const Divider(
-                              color: AppColors.secondary,
-                            ),
-                            verticalSpaceRegular,
-                            const CancellationPolicyWidget(),
-                            verticalSpaceRegular,
-                            BillingSection(
-                              breakDownPrice: cartData.cart?.pricingSummary ?? BreakDownPrice(),
-                            ),
-                            verticalSpaceRegular,
-                          ],
-                        ),
-                      ),
-                    ),
-                                        ),
+                              //payment button
+                              BookTaskNewPaymentButton(
+                                bookingData: bookingData,
+                                isLoadingNotifier: isLoading,
+                                handleBookTask: () => _handleBookTask(
+                                    context, ref, cartData.cart),
+                                isPackageServiceBooking:
+                                    cartData.cart?.packageData != null,
+                                payNow: _payNow,
+                                useWallet: _useWallet,
+                                onPayNowChanged: (value) {
+                                  setState(() {
+                                    _payNow = value;
+                                    // Reset wallet usage when switching to Pay Later
+                                    if (!value) {
+                                      _useWallet = false;
+                                    }
+                                  });
+                                },
+                                onUseWalletChanged: (value) {
+                                  // Add new callback
+                                  setState(() {
+                                    _useWallet = value;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
                   ),
-                   //payment button
-                   BookTaskNewPaymentButton(
-                     bookingData: bookingData,
-                     isLoadingNotifier: isLoading,
-                     handleBookTask: () => _handleBookTask(context, ref, cartData.cart),
-                     isPackageServiceBooking: cartData.cart?.packageData != null,
-                    payNow: _payNow,
-                    useWallet: _useWallet,
-                    onPayNowChanged: (value) {
-                      setState(() {
-                        _payNow = value;
-                        // Reset wallet usage when switching to Pay Later
-                        if (!value) {
-                          _useWallet = false;
-                        }
-                      });
-                    },
-                    onUseWalletChanged: (value) {
-                      // Add new callback
-                      setState(() {
-                        _useWallet = value;
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ),
-          );
+                );
         },
         error: (er, st) => Text(er.toString()),
         loading: () => const CommonScreenNavLoader());
@@ -289,9 +303,9 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
     if (userId != null) {
       try {
         final userDetails =
-        await ref.read(userRepositoryProvider).fetchUserDetails(userId);
+            await ref.read(userRepositoryProvider).fetchUserDetails(userId);
         final addressDetails =
-        await ref.read(profileRepositoryProvider).fetchAddress(userId);
+            await ref.read(profileRepositoryProvider).fetchAddress(userId);
 
         // Extract user details
         String? userName;
@@ -305,12 +319,15 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
         }
 
         if (addressDetails.isRight()) {
-          final addresses = addressDetails.fold((l) => <AddressModel>[], (r) => r);
+          final addresses =
+              addressDetails.fold((l) => <AddressModel>[], (r) => r);
           address = addresses.isNotEmpty ? addresses.first : null;
         }
 
         // Update bookingProvider with user details
-        ref.read(bookingProvider.notifier).updateNameAndPhoneNumber(userName ?? '', userPhone ?? '');
+        ref
+            .read(bookingProvider.notifier)
+            .updateNameAndPhoneNumber(userName ?? '', userPhone ?? '');
         if (address != null) {
           ref.read(bookingProvider.notifier).updateAddress(address);
         }
@@ -320,19 +337,20 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
         if (cart?.cart != null) {
           // Get user membership status
           final userMembershipData = ref.read(userDetailsProvider);
-          final shouldAddMembership = userMembershipData.value?.membership == null;
-          
+          final shouldAddMembership =
+              userMembershipData.value?.membership == null;
+
           await ref.read(cartRepositoryProvider).updateCartInfo(
-            cartInfo: CartInfo(
-              name: userName,
-              phone: userPhone,
-              addressId: address?.id,
-              note: cart!.cart!.note,
-              scheduleSlot: cart.cart!.scheduleSlot,
-              couponCode: cart.cart!.couponCode,
-              addMembership: shouldAddMembership,
-            ),
-          );
+                cartInfo: CartInfo(
+                  name: userName,
+                  phone: userPhone,
+                  addressId: address?.id,
+                  note: cart!.cart!.note,
+                  scheduleSlot: cart.cart!.scheduleSlot,
+                  couponCode: cart.cart!.couponCode,
+                  addMembership: shouldAddMembership,
+                ),
+              );
           // Refresh cart data
           ref.invalidate(fetchCartProvider);
         }
@@ -348,19 +366,19 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
       final cart = ref.read(fetchCartProvider).value;
 
       final result = await ref.read(cartRepositoryProvider).updateCartInfo(
-        cartInfo: CartInfo(
-          name: bookingData.name,
-          phone: bookingData.phoneNumber,
-          addressId: bookingData.address?.id,
-          note: note,
-          scheduleSlot: bookingData.taskSchedule?.toIso8601String(),
-          couponCode: cart?.cart?.couponCode,
-          addMembership: cart?.cart?.addMembership ?? false,
-        ),
-      );
+            cartInfo: CartInfo(
+              name: bookingData.name,
+              phone: bookingData.phoneNumber,
+              addressId: bookingData.address?.id,
+              note: note,
+              scheduleSlot: bookingData.taskSchedule?.toIso8601String(),
+              couponCode: cart?.cart?.couponCode,
+              addMembership: cart?.cart?.addMembership ?? false,
+            ),
+          );
 
       result.fold(
-            (failure) {
+        (failure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to update note: ${failure.message}'),
@@ -368,7 +386,7 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
             ),
           );
         },
-            (success) {
+        (success) {
           // Refresh cart data
           ref.invalidate(fetchCartProvider);
           ScaffoldMessenger.of(context).showSnackBar(
@@ -394,24 +412,25 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
       final bookingData = ref.read(bookingProvider);
       final cart = ref.read(fetchCartProvider).value;
 
-
       final result = await ref.read(cartRepositoryProvider).updateCartInfo(
-        cartInfo: CartInfo(
-          name: bookingData.name,
-          phone: bookingData.phoneNumber,
-          addressId: bookingData.address?.id,
-          note: bookingData.notes, // Use the note from bookingProvider directly
-          scheduleSlot: bookingData.taskSchedule?.toIso8601String(),
-          couponCode: cart?.cart?.couponCode,
-          addMembership: cart?.cart?.addMembership ?? false,
-        ),
-      );
+            cartInfo: CartInfo(
+              name: bookingData.name,
+              phone: bookingData.phoneNumber,
+              addressId: bookingData.address?.id,
+              note: bookingData
+                  .notes, // Use the note from bookingProvider directly
+              scheduleSlot: bookingData.taskSchedule?.toIso8601String(),
+              couponCode: cart?.cart?.couponCode,
+              addMembership: cart?.cart?.addMembership ?? false,
+            ),
+          );
 
       result.fold(
-            (failure) {
-          print('❌ Failed to update cart from booking provider: ${failure.message}');
+        (failure) {
+          print(
+              '❌ Failed to update cart from booking provider: ${failure.message}');
         },
-            (success) {
+        (success) {
           ref.invalidate(fetchCartProvider);
           setState(() {
             _note = bookingData.notes;
@@ -429,10 +448,10 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
     try {
       isLoading.value = true;
       await ref.read(taskServiceProvider).bookTaskFromCart(
-        context: context,
-        payNow: _payNow,
-        useWallet: _useWallet,
-      );
+            context: context,
+            payNow: _payNow,
+            useWallet: _useWallet,
+          );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -444,7 +463,6 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
       isLoading.value = false;
     }
   }
-
 }
 
 class otherServicesList extends StatelessWidget {
@@ -601,7 +619,7 @@ class _BookTaskNewPaymentButtonState
       loading: () => null,
       error: (error, stack) => null,
     );
-    
+
     if (cart?.pricingSummary?.toPay != null) {
       return cart!.pricingSummary!.toPay!.toStringAsFixed(0);
     }
@@ -871,13 +889,25 @@ class CouponWidgetCart extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final couponsAsync = ref.watch(couponsProvider);
-    final cartItems = ref.watch(cartProvider);
+    final cartAsync = ref.watch(fetchCartProvider);
 
-    // Get the applied coupon from cart items
-    final appliedCoupon =
-        cartItems.isNotEmpty ? cartItems.first.couponCode : null;
+    // Get the applied coupon from the new cart system
+    final appliedCoupon = cartAsync.when(
+      data: (cartData) => cartData.cart?.couponCode,
+      loading: () => null,
+      error: (_, __) => null,
+    );
     final hasCoupon = appliedCoupon != null && appliedCoupon.isNotEmpty;
 
+    // Handle coupon loading errors gracefully
+    return couponsAsync.when(
+      data: (couponResponse) => _buildCouponWidget(context, ref, appliedCoupon, hasCoupon, couponsAsync),
+      loading: () => _buildCouponWidget(context, ref, appliedCoupon, hasCoupon, couponsAsync),
+      error: (error, __) => _buildCouponWidget(context, ref, appliedCoupon, hasCoupon, couponsAsync),
+    );
+  }
+
+  Widget _buildCouponWidget(BuildContext context, WidgetRef ref, String? appliedCoupon, bool hasCoupon, AsyncValue couponsAsync) {
     return InkWell(
       onTap: () async {
         await showModalBottomSheet(
@@ -959,7 +989,13 @@ class CouponWidgetCart extends ConsumerWidget {
                         AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 ),
-                error: (_, __) => const SizedBox.shrink(), // Hide on error
+                error: (error, __) => Text(
+                  "Error loading coupons",
+                  style: appTextTheme.bodySmall?.copyWith(
+                    color: Colors.red,
+                    fontSize: 12,
+                  ),
+                ),
               )
             else
               const SizedBox.shrink(), // Placeholder when coupon is applied

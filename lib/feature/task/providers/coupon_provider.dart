@@ -1,7 +1,7 @@
 import 'package:bookmytask/feature/task/models/coupon_model.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
-import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
+import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Parameters class for the coupon request
@@ -55,23 +55,44 @@ class CouponRequestParams {
 
 // Provider for current coupon request parameters
 final couponRequestParamsProvider = Provider<CouponRequestParams>((ref) {
-  final cartItems = ref.watch(cartProvider);
+  final cartAsync = ref.watch(fetchCartProvider);
   final bookingData = ref.watch(bookingProvider);
 
-  final serviceIds = cartItems
-      .map((item) => item.service.id)
-      .where((id) => id != null)
-      .cast<int>()
-      .toList();
-  final categoryIds =
-      cartItems.isNotEmpty ? [cartItems.first.categoryId] : <int>[];
-  final breakdown = bookingData.priceBreakdown?.toJson() ?? {};
+  return cartAsync.when(
+    data: (cartData) {
+      // Get service IDs from cart service items
+      final serviceIds = cartData.cart?.serviceItems
+          .map((item) => item.serviceId)
+          .toList() ?? <int>[];
+      
+      // Get category IDs from cart service items
+      final categoryIds = cartData.cart?.serviceItems
+          .map((item) => item.service.categories.id)
+          .toList() ?? <int>[];
+      
+      // Use pricing breakdown from cart, fallback to booking data
+      final breakdown = cartData.cart?.pricingSummary?.toJson() ?? 
+          bookingData.priceBreakdown?.toJson() ?? {};
 
-  return CouponRequestParams(
-    bookingType: 'service',
-    breakdown: breakdown,
-    serviceIds: serviceIds,
-    categoryIds: categoryIds,
+      return CouponRequestParams(
+        bookingType: 'service',
+        breakdown: breakdown,
+        serviceIds: serviceIds,
+        categoryIds: categoryIds,
+      );
+    },
+    loading: () => CouponRequestParams(
+      bookingType: 'service',
+      breakdown: {},
+      serviceIds: [],
+      categoryIds: [],
+    ),
+    error: (_, __) => CouponRequestParams(
+      bookingType: 'service',
+      breakdown: {},
+      serviceIds: [],
+      categoryIds: [],
+    ),
   );
 });
 

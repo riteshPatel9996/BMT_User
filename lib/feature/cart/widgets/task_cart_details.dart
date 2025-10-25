@@ -8,8 +8,6 @@ import '../../../core/utility/design_utility.dart';
 import '../addons/provider/addon_provider.dart';
 import '../model/cart_model.dart';
 import '../providers/cart_notifier.dart';
-import '../providers/fetch_cart_provider.dart';
-import '../repository/cart_repository.dart';
 import 'delete_confirmation_dialog.dart';
 
 class TaskCartDetails extends ConsumerStatefulWidget {
@@ -213,7 +211,7 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                         Row(
                           children: [
                             const Icon(
-                                      size: 30,
+                                      size: 16,
                               Icons.electrical_services_rounded,
                               color: Colors.transparent,
                             ),
@@ -232,6 +230,7 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                                                         const EdgeInsets.only(
                                                             bottom: 4),
                                                     child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                       children: [
                                     Text(
                                                           addonDetail.name,
@@ -241,6 +240,14 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                                                                   color: AppColors
                                                                       .secondary),
                                         ),
+                                                        Text(
+                                                            '₹${addonDetail.pricing!.finalPrice.toInt()}',
+                                                          style: appTextTheme
+                                                              .headlineSmall
+                                                              ?.copyWith(
+                                                              color: AppColors
+                                                                  .secondary),
+                                                        ),
                                                       ],
                                                     )))
                                         .toList(),

@@ -296,23 +296,39 @@ class SupabaseProfileRepository implements ProfileRepository {
 
             if (success.data != null) {
               try {
-                // Expecting a JSON map with a "bookings" key
-                final List<dynamic> bookingsJson = success.data['bookings'] ?? [];
+                // The response is directly an array of bookings, not wrapped in an object
+                final List<dynamic> bookingsJson = success.data is List 
+                    ? success.data as List<dynamic>
+                    : [];
 
                 if (bookingsJson.isEmpty) {
                   debugPrint("No bookings found in response");
                   return const Right([]);
                 }
 
-                final List<UserServiceBooking> bookings = bookingsJson
-                    .map((booking) => UserServiceBooking.fromJson(booking))
-                    .toList();
+                debugPrint("Processing ${bookingsJson.length} bookings...");
+                
+                final List<UserServiceBooking> bookings = [];
+                for (int i = 0; i < bookingsJson.length; i++) {
+                  try {
+                    debugPrint("Processing booking $i: ${bookingsJson[i]}");
+                    final booking = UserServiceBooking.fromJson(bookingsJson[i]);
+                    bookings.add(booking);
+                    debugPrint("Successfully parsed booking $i");
+                  } catch (e) {
+                    debugPrint("ERROR parsing booking $i: $e");
+                    debugPrint("Booking data: ${bookingsJson[i]}");
+                    // Continue with other bookings instead of failing completely
+                    continue;
+                  }
+                }
 
-                debugPrint("Successfully parsed ${bookings.length} bookings");
+                debugPrint("Successfully parsed ${bookings.length} out of ${bookingsJson.length} bookings");
                 return Right(bookings);
 
               } catch (e) {
                 debugPrint("ERROR parsing bookings: $e");
+                debugPrint("Full response data: ${success.data}");
                 return Left(Failure('Failed to parse bookings data: $e', 500));
               }
             } else {

@@ -116,26 +116,14 @@ class _CouponContentState extends ConsumerState<CouponContent> {
   final TextEditingController _couponController = TextEditingController();
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _isListLoadingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<String?> _errorMessageNotifier = ValueNotifier<String?>(null);
   final FocusNode _focusNode = FocusNode();
   final Set<String> _expandedCoupons = <String>{};
-
-  String? _selectedCouponCode;
-  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    // Check if there's already an applied coupon
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final cartAsync = ref.read(fetchCartProvider);
-      cartAsync.whenData((cart) {
-        if (cart.cart?.couponCode != null) {
-          setState(() {
-            _couponController.text = cart.cart!.couponCode!;
-          });
-        }
-      });
-    });
+    // Keep textfield empty when opening modal
   }
 
   @override
@@ -143,6 +131,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
     _couponController.dispose();
     _isLoadingNotifier.dispose();
     _isListLoadingNotifier.dispose();
+    _errorMessageNotifier.dispose();
     _focusNode.dispose();
     super.dispose();
   }
@@ -160,27 +149,18 @@ class _CouponContentState extends ConsumerState<CouponContent> {
 
     // Validate coupon code
     if (enteredCode.isEmpty) {
-      setState(() {
-        _errorMessage = "Please enter a coupon code";
-      });
+      _errorMessageNotifier.value = "Please enter a coupon code";
       return;
     }
 
     // Check if coupon is valid
-
     if (!_isValidCoupon(enteredCode, coupons)) {
-      setState(() {
-        _errorMessage = "Invalid coupon code";
-      });
+      _errorMessageNotifier.value = "Invalid coupon code";
       return;
     }
 
-    if (_errorMessage != null) return;
-
     // Clear any previous error
-    setState(() {
-      _errorMessage = null;
-    });
+    _errorMessageNotifier.value = null;
 
     // Set loading state based on source
     if (isFromList) {
@@ -210,9 +190,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
           result.fold(
             (failure) {
               if (mounted) {
-                setState(() {
-                  _errorMessage = "Failed to apply coupon: ${failure.message}";
-                });
+                _errorMessageNotifier.value = "Failed to apply coupon: ${failure.message}";
               }
             },
             (success) {
@@ -231,9 +209,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
     } catch (e) {
       // Handle error
       if (mounted) {
-        setState(() {
-          _errorMessage = "Failed to apply coupon: $e";
-        });
+        _errorMessageNotifier.value = "Failed to apply coupon: $e";
       }
     } finally {
       if (isFromList) {
@@ -241,6 +217,58 @@ class _CouponContentState extends ConsumerState<CouponContent> {
       } else {
         _isLoadingNotifier.value = false;
       }
+    }
+  }
+
+  // Method to apply coupon directly from list without filling textfield
+  Future<void> _applyCouponDirectly(String couponCode, List<CouponModel> coupons) async {
+    // Set loading state
+    _isListLoadingNotifier.value = true;
+
+    try {
+      final cartAsync = ref.read(fetchCartProvider);
+      cartAsync.whenData((cart) async {
+        if (cart.cart != null) {
+          // Update coupon in cart using the new cart system
+          final result = await ref.read(cartRepositoryProvider).updateCartInfo(
+            cartInfo: CartInfo(
+              name: cart.cart!.name,
+              phone: cart.cart!.phone,
+              addressId: cart.cart!.addressId,
+              scheduleSlot: cart.cart!.scheduleSlot,
+              note: cart.cart!.note,
+              categoryId: cart.cart!.categoryId,
+              addMembership: cart.cart!.addMembership,
+              couponCode: couponCode,
+            ),
+          );
+
+          result.fold(
+            (failure) {
+              if (mounted) {
+                _errorMessageNotifier.value = "Failed to apply coupon: ${failure.message}";
+              }
+            },
+            (success) {
+              // Coupon applied successfully
+              // Refresh cart data
+              ref.invalidate(fetchCartProvider);
+
+              // Close the modal
+              if (mounted) {
+                Navigator.pop(context, couponCode);
+              }
+            },
+          );
+        }
+      });
+    } catch (e) {
+      // Handle error
+      if (mounted) {
+        _errorMessageNotifier.value = "Failed to apply coupon: $e";
+      }
+    } finally {
+      _isListLoadingNotifier.value = false;
     }
   }
 
@@ -307,9 +335,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                                   focusNode: _focusNode,
                                   onChanged: (value) {
                                     // Clear error message when user starts typing
-                                    setState(() {
-                                      _errorMessage = null;
-                                    });
+                                    _errorMessageNotifier.value = null;
 
                                     // Coupon validation handled in _applyCoupon method
                                   },
@@ -369,11 +395,20 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                                             borderRadius:
                                                 const BorderRadius.all(
                                                     Radius.circular(8))),
-                                        child: Text(
-                                          "Apply",
-                                          style: appTextTheme.bodySmall
-                                              ?.copyWith(fontSize: 18),
-                                        ),
+                                        child: isLoading
+                                            ? const SizedBox(
+                                                width: 16,
+                                                height: 16,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.secondary),
+                                                ),
+                                              )
+                                            : Text(
+                                                "Apply",
+                                                style: appTextTheme.bodySmall
+                                                    ?.copyWith(fontSize: 18),
+                                              ),
                                       ),
                                     );
                                   },
@@ -381,28 +416,38 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                             ],
                           ),
                           // Error message display
-                          if (_errorMessage != null) ...[
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.error_outline,
-                                  color: Colors.red[600],
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    _errorMessage!,
-                                    style: appTextTheme.bodySmall?.copyWith(
-                                      color: Colors.red[600],
-                                      fontSize: 14,
+                          ValueListenableBuilder<String?>(
+                            valueListenable: _errorMessageNotifier,
+                            builder: (context, errorMessage, _) {
+                              if (errorMessage != null) {
+                                return Column(
+                                  children: [
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.error_outline,
+                                          color: Colors.red[600],
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            errorMessage,
+                                            style: appTextTheme.bodySmall?.copyWith(
+                                              color: Colors.red[600],
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                                  ],
+                                );
+                              }
+                              return const SizedBox.shrink();
+                            },
+                          ),
                           verticalSpaceMedium,
                           // Offers for you section
                           Text(
@@ -467,10 +512,27 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                 if (!kIsWeb)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: ElevatedButton(
-                      onPressed: () =>
-                          _applyCoupon(isFromList: false, coupons: coupons),
-                      child: Text("Apply", style: appTextTheme.bodyMedium),
+                    child: ValueListenableBuilder<bool>(
+                      valueListenable: _isLoadingNotifier,
+                      builder: (context, isLoading, _) {
+                        final hasText = _couponController.text.trim().isNotEmpty;
+                        
+                        return ElevatedButton(
+                          onPressed: isLoading || !hasText
+                              ? null
+                              : () => _applyCoupon(isFromList: false, coupons: coupons),
+                          child: isLoading
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                )
+                              : Text("Apply", style: appTextTheme.bodyMedium),
+                        );
+                      },
                     ),
                   ),
                 verticalSpaceSmall,
@@ -569,15 +631,8 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                   onTap: isLoading
                       ? null
                       : () {
-                          setState(() {
-                            _selectedCouponCode = coupon.code;
-                            _couponController.text = coupon.code;
-                            _errorMessage = null; // Clear any previous error
-                          });
-                          _selectedCouponCode = coupon.code;
-                          _couponController.text = coupon.code;
-                          _errorMessage = null;
-                          _applyCoupon(isFromList: true, coupons: coupons);
+                          _errorMessageNotifier.value = null; // Clear any previous error
+                          _applyCouponDirectly(coupon.code, coupons);
                         },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -586,12 +641,21 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                       color: AppColors.thirdColor.withOpacity(0.3),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(
-                      "Apply",
-                      style: appTextTheme.displaySmall?.copyWith(
-                        color: AppColors.secondary,
-                      ),
-                    ),
+                    child: isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.secondary),
+                            ),
+                          )
+                        : Text(
+                            "Apply",
+                            style: appTextTheme.displaySmall?.copyWith(
+                              color: AppColors.secondary,
+                            ),
+                          ),
                   ),
                 );
               },
