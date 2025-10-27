@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../model/booking_detail_model.dart';
 import '../repository/profile_repository.dart';
 
-final userServiceBookingsProvider = FutureProvider<List<UserServiceBooking>>((ref) async {
+final userServiceBookingsProvider = FutureProvider.autoDispose<List<UserServiceBooking>>((ref) async {
   final result = await ref.read(profileRepositoryProvider).getUserServiceBookings();
   return result.fold(
         (failure) => throw Exception('Failed to fetch bookings: ${failure.message}'),

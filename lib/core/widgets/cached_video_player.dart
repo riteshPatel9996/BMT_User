@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:cached_video_player_plus/cached_video_player_plus.dart';
+import 'package:video_player/video_player.dart';
 
 class CachedVideoPlayer extends StatefulWidget {
   final String videoUrl;
@@ -26,7 +26,7 @@ class CachedVideoPlayer extends StatefulWidget {
 }
 
 class _CachedVideoPlayerState extends State<CachedVideoPlayer> with AutomaticKeepAliveClientMixin {
-  CachedVideoPlayerPlusController? _controller;
+  VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _hasError = false;
   bool _isDisposed = false;
@@ -43,7 +43,9 @@ class _CachedVideoPlayerState extends State<CachedVideoPlayer> with AutomaticKee
   @override
   void dispose() {
     _isDisposed = true;
-    _controller?.dispose();
+    final controller = _controller;
+    _controller = null;
+    controller?.dispose();
     super.dispose();
   }
 
@@ -52,12 +54,17 @@ class _CachedVideoPlayerState extends State<CachedVideoPlayer> with AutomaticKee
 
     try {
       // Dispose existing controller before creating a new one
-      await _controller?.dispose();
+      final oldController = _controller;
+      if (oldController != null) {
+        await oldController.dispose();
+      }
 
-      // Create cached video player controller - this automatically handles caching
-      _controller = CachedVideoPlayerPlusController.networkUrl(
+      // Check if we've been disposed while disposing
+      if (_isDisposed || !mounted) return;
+
+      // Create video player controller without caching
+      _controller = VideoPlayerController.networkUrl(
         Uri.parse(widget.videoUrl),
-        invalidateCacheIfOlderThan: const Duration(days: 7),
       );
 
       await _controller!.initialize().timeout(
@@ -65,7 +72,11 @@ class _CachedVideoPlayerState extends State<CachedVideoPlayer> with AutomaticKee
         onTimeout: () => throw Exception('Video initialization timeout'),
       );
 
-      if (_isDisposed || !mounted) return;
+      if (_isDisposed || !mounted) {
+        await _controller?.dispose();
+        _controller = null;
+        return;
+      }
 
       _controller!.setLooping(widget.looping);
       _controller!.setVolume(widget.muted ? 0.0 : 1.0);
@@ -73,15 +84,26 @@ class _CachedVideoPlayerState extends State<CachedVideoPlayer> with AutomaticKee
         _controller!.play();
       }
 
-      if (mounted) {
+      if (mounted && !_isDisposed) {
         setState(() {
           _isInitialized = true;
           _hasError = false;
         });
       }
     } catch (e) {
-      debugPrint('CachedVideoPlayer initialization error: $e');
-      if (mounted) {
+      debugPrint('VideoPlayer initialization error: $e');
+      
+      // If there was an error during initialization, dispose the controller
+      if (_controller != null && !_isDisposed) {
+        try {
+          await _controller?.dispose();
+        } catch (_) {
+          // Ignore dispose errors
+        }
+        _controller = null;
+      }
+
+      if (mounted && !_isDisposed) {
         setState(() {
           _hasError = true;
           _isInitialized = false;
@@ -106,7 +128,7 @@ class _CachedVideoPlayerState extends State<CachedVideoPlayer> with AutomaticKee
       child: SizedBox(
         width: _controller!.value.size.width,
         height: _controller!.value.size.height,
-        child: CachedVideoPlayerPlus(_controller!),
+        child: VideoPlayer(_controller!),
       ),
     );
   }

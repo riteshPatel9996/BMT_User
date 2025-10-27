@@ -16,7 +16,7 @@ import '../model/user_package_details_model.dart';
 // });
 
 // API-based provider for package bookings
-final getUserPackageBookingsApiProvider = FutureProvider<List<UserPackage>>((ref) async {
+final getUserPackageBookingsApiProvider = FutureProvider.autoDispose<List<UserPackage>>((ref) async {
   final repository = ref.watch(profileRepositoryProvider);
   final result = await repository.getUserPackageBookingsApi();
   return result.fold(

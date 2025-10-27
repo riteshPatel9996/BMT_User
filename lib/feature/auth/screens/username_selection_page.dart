@@ -61,7 +61,7 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
       await ref.read(authServiceProvider).login(user.id!, isSignUp: true);
       ref.invalidate(fetchCurrentUserProvider);
       ref.read(isLoadingProvider.notifier).state = false;
-      context.router.push(const LocationSelectionRoute());
+      context.router.replaceAll([const LocationSelectionRoute()]);
     });
   }
 

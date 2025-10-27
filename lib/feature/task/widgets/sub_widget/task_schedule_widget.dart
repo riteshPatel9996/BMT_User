@@ -793,44 +793,41 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                         ),
                       ),
                       // Show loading indicator when checking availability
-                      ValueListenableBuilder<bool>(
-                        valueListenable: _isCheckingAvailability,
-                        builder: (context, isChecking, _) {
-                          if (isChecking) {
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 8.0),
-                              child: Row(
-                                children: [
-                                  const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                  horizontalSpaceSmall,
-                                  Text(
-                                    'Checking slot availability...',
-                                    style: appTextTheme.bodySmall?.copyWith(
-                                      color: AppColors.secondary,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
-                      verticalSpaceMedium,
                       Container(
                         constraints: BoxConstraints(
                           maxHeight: MediaQuery.of(context).size.height * 0.4,
                         ),
-                        child: timeSlots.isEmpty
-                            ? Center(
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: _isCheckingAvailability,
+                          builder: (context, isCheckingAvailability, _) {
+                            if (isCheckingAvailability) {
+                              // Show loading indicator when checking availability
+                              return Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const SizedBox(
+                                      width: 32,
+                                      height: 32,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 3,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                    verticalSpaceRegular,
+                                    Text(
+                                      'Checking slot availability...',
+                                      style: appTextTheme.bodyMedium?.copyWith(
+                                        color: AppColors.secondary,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            } else if (timeSlots.isEmpty) {
+                              // Show "no slots available" only after loading is complete
+                              return Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
@@ -852,8 +849,10 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                                     ),
                                   ],
                                 ),
-                              )
-                            : GridView.builder(
+                              );
+                            } else {
+                              // Show time slots grid
+                              return GridView.builder(
                                 shrinkWrap: true,
                                 physics: const BouncingScrollPhysics(),
                                 gridDelegate:
@@ -912,7 +911,10 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                                     ),
                                   );
                                 },
-                              ),
+                              );
+                            }
+                          },
+                        ),
                       ),
                       // Add padding at the bottom to ensure content doesn't get hidden behind the button
                       const SizedBox(height: 80),
@@ -1710,8 +1712,37 @@ class _TaskScheduleWebContentState
         verticalSpaceMedium,
         Expanded(
           child: SingleChildScrollView(
-            child: timeSlots.isEmpty
-                ? Center(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _isCheckingAvailability,
+              builder: (context, isCheckingAvailability, _) {
+                if (isCheckingAvailability) {
+                  // Show loading indicator when checking availability
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        verticalSpaceRegular,
+                        Text(
+                          'Checking slot availability...',
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: AppColors.secondary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  );
+                } else if (timeSlots.isEmpty) {
+                  // Show "no slots available" only after loading is complete
+                  return Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -1733,8 +1764,10 @@ class _TaskScheduleWebContentState
                         ),
                       ],
                     ),
-                  )
-                : GridView.builder(
+                  );
+                } else {
+                  // Show time slots grid
+                  return GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate:
@@ -1789,7 +1822,10 @@ class _TaskScheduleWebContentState
                         ),
                       );
                     },
-                  ),
+                  );
+                }
+              },
+            ),
           ),
         ),
         verticalSpaceMedium,

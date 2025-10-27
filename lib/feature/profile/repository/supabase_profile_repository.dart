@@ -365,6 +365,8 @@ class SupabaseProfileRepository implements ProfileRepository {
   @override
   Future<Either<Failure, List<UserPackage>>> getUserPackageBookingsApi() async {
     try {
+      debugPrint("Fetching user package bookings...");
+
       final response = await httpService.post(
         url: '/get_user_package_bookings',
         data: {},
@@ -372,33 +374,57 @@ class SupabaseProfileRepository implements ProfileRepository {
 
       return response.fold(
             (failure) {
+          debugPrint('API Error: ${failure.message}');
           return Left(failure);
         },
             (success) {
-          if (success.data == null) {
-            return const Left(Failure('No data in response', 500));
-          }
-          try {
-            final data = success.data;
-            if (data == null || data["bookings"] == null) {
-              return const Right([]);
-            }
-            final bookingsList = data["bookings"] as List;
-            if (bookingsList.isEmpty) {
-              return const Right([]);
-            }
-            final packages = bookingsList
-                .map((package) => UserPackage.fromJson(package))
-                .toList();
+          debugPrint('API Response Data: ${success.data}');
 
-            return Right(packages);
-          }
-          catch (parseError) {
-            return Left(Failure('Failed to parse package bookings: $parseError', 500));
+          if (success.data != null) {
+            try {
+              // The response is directly an array of bookings, not wrapped in an object
+              final List<dynamic> bookingsJson = success.data is List 
+                  ? success.data as List<dynamic>
+                  : [];
+
+              if (bookingsJson.isEmpty) {
+                debugPrint("No package bookings found in response");
+                return const Right([]);
+              }
+
+              debugPrint("Processing ${bookingsJson.length} package bookings...");
+              
+              final List<UserPackage> packages = [];
+              for (int i = 0; i < bookingsJson.length; i++) {
+                try {
+                  debugPrint("Processing package booking $i: ${bookingsJson[i]}");
+                  final package = UserPackage.fromJson(bookingsJson[i]);
+                  packages.add(package);
+                  debugPrint("Successfully parsed package booking $i");
+                } catch (e) {
+                  debugPrint("ERROR parsing package booking $i: $e");
+                  debugPrint("Package booking data: ${bookingsJson[i]}");
+                  // Continue with other bookings instead of failing completely
+                  continue;
+                }
+              }
+
+              debugPrint("Successfully parsed ${packages.length} out of ${bookingsJson.length} package bookings");
+              return Right(packages);
+
+            } catch (e) {
+              debugPrint("ERROR parsing package bookings: $e");
+              debugPrint("Full response data: ${success.data}");
+              return Left(Failure('Failed to parse package bookings: $e', 500));
+            }
+          } else {
+            debugPrint("ERROR: No data in response");
+            return const Left(Failure('No data in response', 500));
           }
         },
       );
     } catch (e) {
+      debugPrint("EXCEPTION in getUserPackageBookingsApi: $e");
       return Left(Failure('Exception occurred: $e', 500));
     }
   }

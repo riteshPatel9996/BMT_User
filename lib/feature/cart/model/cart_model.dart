@@ -100,8 +100,15 @@ class Cart {
         addMembership: map['add_membership'] as bool? ?? false,
         couponCode: map['coupon_code'] as String?,
         serviceItems: map['service_items'] != null
-            ? List<ServiceItemDetail>.from((map['service_items'] as List)
-                .map((x) => ServiceItemDetail.fromMap(x)))
+            ? (map['service_items'] as List).map((x) {
+                try {
+                  return ServiceItemDetail.fromMap(x);
+                } catch (e) {
+                  debugPrint("❌ Error parsing service item: $e");
+                  debugPrint("❌ Service item data: $x");
+                  rethrow;
+                }
+              }).toList()
             : [],
         addons: map['addons'] != null
             ? List<AddonDetail>.from(
@@ -117,9 +124,9 @@ class Cart {
         pricingSummary: map['pricing_breakdown'] != null
             ? BreakDownPrice.fromJson(map['pricing_breakdown'])
             : null,
-        version: map['version'] as int? ?? 1, // Handle null version
+        version: (map['version'] as int?) ?? 1, // Handle null version
         updatedAt: map['updated_at'] != null 
-            ? DateTime.parse(map['updated_at'])
+            ? DateTime.parse(map['updated_at'] as String)
             : DateTime.now(), // Handle null updatedAt
       );
     } catch (e) {
@@ -165,17 +172,29 @@ class ServiceItemDetail {
   String toJson() => json.encode(toMap());
 
   factory ServiceItemDetail.fromMap(Map<String, dynamic> map) {
-    return ServiceItemDetail(
-      serviceId: map['service_id'] as int,
-      questionOptionId: map['question_option_id'] as int?,
-      specialOptionConfig: map['special_option_config'] != null
-          ? SpecialOptionConfig.fromMap(map['special_option_config'])
-          : null,
-      service: ServiceDetail.fromMap(map['service']),
-      pricing: map['pricing'] != null 
-          ? ItemPricingDetail.fromMap(map['pricing'])
-          : null,
-    );
+    try {
+      // Safely parse serviceId with null check
+      final serviceId = map['service_id'];
+      if (serviceId == null) {
+        throw Exception('service_id is required in ServiceItemDetail');
+      }
+      
+      return ServiceItemDetail(
+        serviceId: serviceId as int,
+        questionOptionId: map['question_option_id'] as int?,
+        specialOptionConfig: map['special_option_config'] != null
+            ? SpecialOptionConfig.fromMap(map['special_option_config'])
+            : null,
+        service: ServiceDetail.fromMap(map['service']),
+        pricing: map['pricing'] != null 
+            ? ItemPricingDetail.fromMap(map['pricing'])
+            : null,
+      );
+    } catch (e) {
+      debugPrint("❌ Error in ServiceItemDetail.fromMap: $e");
+      debugPrint("❌ Map data: $map");
+      rethrow;
+    }
   }
 
   factory ServiceItemDetail.fromJson(String source) =>
@@ -290,18 +309,28 @@ class ItemPricingDetail {
     try {
       debugPrint("🔍 ItemPricingDetail.fromMap - Processing map: $map");
       
+      // Safely parse required fields with null checks
+      final id = map['id'] ?? map['service_option_id'];
+      if (id == null) throw Exception('id is null in ItemPricingDetail');
+      
+      final serviceId = map['service_id'];
+      if (serviceId == null) throw Exception('service_id is null in ItemPricingDetail');
+      
+      final price = map['price'];
+      if (price == null) throw Exception('price is null in ItemPricingDetail');
+      
       return ItemPricingDetail(
-        id: map['id'] as int,
-        serviceId: map['service_id'] as int,
-        price: (map['price'] as num).toDouble(),
-        unitQuantity: map['unit_quantity'] as int? ?? 1, // Handle null with default
-        unitType: map['unit_type'] as String? ?? 'HOURS', // Handle null with default
+        id: id as int,
+        serviceId: serviceId as int,
+        price: (price as num).toDouble(),
+        unitQuantity: map['unit_quantity'] as int? ?? 1,
+        unitType: map['unit_type'] as String? ?? 'HOURS',
         discountFactor: map['discount_factor'] != null
             ? (map['discount_factor'] as num).toDouble()
             : null,
         createdAt: DateTime.parse(map['created_at']),
         updatedAt: DateTime.parse(map['updated_at']),
-        softDelete: map['soft_delete'] as bool? ?? false, // Handle null with default
+        softDelete: map['soft_delete'] as bool? ?? false,
         discount: map['discount'] != null
             ? DiscountDetail.fromMap(map['discount'])
             : null,
@@ -364,9 +393,19 @@ class DiscountDetail {
 
   factory DiscountDetail.fromMap(Map<String, dynamic> map) {
     try {
+      // Handle both service_id and service_option_id field names
+      final serviceIdValue = map['service_id'] ?? map['service_option_id'];
+      
+      // Safely parse id with null check
+      final id = map['id'];
+      if (id == null) throw Exception('id is null in DiscountDetail');
+      
+      // Safely parse serviceId with null check
+      if (serviceIdValue == null) throw Exception('service_id/service_option_id is null in DiscountDetail');
+      
       return DiscountDetail(
-        id: map['id'] as int,
-        serviceId: map['service_id'] as int,
+        id: id as int,
+        serviceId: serviceIdValue as int,
         planId: map['plan_id'] as int?,
         discountType: map['discount_type'] as String,
         flatDiscount: map['flat_discount'] != null
