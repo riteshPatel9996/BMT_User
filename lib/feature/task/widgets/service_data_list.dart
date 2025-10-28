@@ -91,14 +91,30 @@ class _ServiceDataListState extends ConsumerState<ServiceDataList> {
     
     try {
       loadingServiceId.value = service.id;
-      await ref.read(cartNotifierProvider.notifier).addToCart(
-        service: service,
-        context: context,
-        packageId: service.type == "PACKAGE" ? service.id : null,
-        packageBookingId: null,
-        isPackageServiceBooking: false,
-        isFromTaskDetails: false, // This is from service list, not task details
-      );
+      
+      // Check if service needs dynamic questionnaire
+      bool needsDynamicQuestions = (service.pricingType == "QUESTION_BASED" ||
+              (service.type == "PACKAGE" && service.packageSubtype == "LINKED_TO_SERVICE"));
+      
+      if (needsDynamicQuestions) {
+        // Show questionnaire with isFromHome: false
+        ref.read(cartNotifierProvider.notifier).showDynamicQuestionnaireFromCategory(
+          service: service,
+          context: context,
+          packageId: service.type == "PACKAGE" ? service.id : null,
+        );
+      } else {
+        // No questions, add to cart directly
+        await ref.read(cartNotifierProvider.notifier).addToCart(
+          service: service,
+          context: context,
+          packageId: service.type == "PACKAGE" ? service.id : null,
+          packageBookingId: null,
+          isPackageServiceBooking: false,
+          isFromTaskDetails: false,
+          isFromHome: false,
+        );
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

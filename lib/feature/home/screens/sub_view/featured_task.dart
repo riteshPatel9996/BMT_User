@@ -3,13 +3,12 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:bookmytask/feature/cart/widgets/service_detail_bottom_sheet.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:auto_route/auto_route.dart';
 import '../../models/home_data_model.dart';
-import 'package:bookmytask/core/router/app_router.gr.dart';
 
 class FeaturedTask extends ConsumerWidget {
   const FeaturedTask({
@@ -305,21 +304,13 @@ class FeaturedTask extends ConsumerWidget {
       );
       return;
     }
-
-    // Get category ID from the action
-    final categoryIds = data?.action?.categoryIds;
-    final categoryId = (categoryIds != null && categoryIds.isNotEmpty)
-        ? categoryIds.first
-        : 1; // Default category ID
-
-    // Debug logging
-    debugPrint('FeaturedTask: Service ID = $serviceId');
-    debugPrint('FeaturedTask: Category ID = $categoryId');
-
-    // Navigate to TaskCategoriesPage with the specific serviceId
-    context.router.push(TaskCategoriesRoute(
-      categoryId: categoryId,
-      serviceId: serviceId,
-    ));
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) => ServiceDetailBottomSheet(serviceId: serviceId),
+    );
   }
 }

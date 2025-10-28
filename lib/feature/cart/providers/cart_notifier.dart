@@ -68,6 +68,7 @@ class CartNotifier extends StateNotifier<CartState> {
     List<InputAddon>? preSelectedAddons,
     bool isFromQuestionnaire = false,
     bool isFromAddonScreen = false,
+    bool isFromHome = false,
   }) async {
     try {
       // Check if user is in guest mode and show signup popup
@@ -76,13 +77,12 @@ class CartNotifier extends StateNotifier<CartState> {
         GuestSignupHelper.showSignupPopup(context);
         return;
       }
-      
-      // CASE 1: Service with pre-selected addons (including empty list from addon screen)
+
+      // CASE 1: Service with pre-selected addons (from addon screen after showing addons)
       if (preSelectedAddons != null) {
-        // Check conflicts only when actually adding to cart
         final hasConflict = await _checkCartConflict(service, context, isPackageServiceBooking: isPackageServiceBooking, packageId: packageId);
-        if (hasConflict == false) {
-          return;
+        if (hasConflict != true) {
+          return; // User cancelled or returned false
         }
         
         await _addToCartInternal(
@@ -106,7 +106,13 @@ class CartNotifier extends StateNotifier<CartState> {
           !isPackageServiceBooking;
 
       if (needsDynamicQuestions) {
-        _showDynamicQuestionnaireFlow(service, context, packageId, packageBookingId, isPackageServiceBooking);
+        _showDynamicQuestionnaireFlow(
+          service, 
+          context, 
+          packageId, 
+          packageBookingId, 
+          isPackageServiceBooking,
+        );
         return;
       }
 
@@ -130,7 +136,8 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       
       // If service has addons and doesn't already exist in cart, show addon screen
-      if (hasAddons && !isFromTaskDetails && !serviceAlreadyExists) {
+      // BUT skip if coming from home questionnaire (addons already selected)
+      if (hasAddons && !isFromTaskDetails && !serviceAlreadyExists && !(isFromQuestionnaire && isFromHome)) {
         _showAddonSelectionFlow(service, context, packageId, packageBookingId, isPackageServiceBooking, optionId, isFromQuestionnaire: isFromQuestionnaire);
         return;
       }
@@ -148,8 +155,8 @@ class CartNotifier extends StateNotifier<CartState> {
 
       // CASE 4: Direct service - check conflicts and add to cart immediately
       final hasConflict = await _checkCartConflict(service, context, isPackageServiceBooking: isPackageServiceBooking, packageId: packageId);
-      if (hasConflict == false) {
-        return;
+      if (hasConflict != true) {
+        return; // User cancelled or returned false
       }
       
       await _addToCartInternal(
@@ -301,8 +308,10 @@ class CartNotifier extends StateNotifier<CartState> {
     BuildContext context, 
     int? packageId,
     int? packageBookingId,
-    bool isPackageServiceBooking,
-  ) async {
+    bool isPackageServiceBooking, {
+    List<InputAddon>? addonsFromHome,
+    bool isFromHome = false,
+  }) async {
     
     int serviceIdToUse = service.id!;
     String serviceNameToUse = service.name ?? '-';
@@ -333,6 +342,8 @@ class CartNotifier extends StateNotifier<CartState> {
                 serviceId: serviceIdToUse,
                 packageId: packageId,
                 packageBookingId: packageBookingId,
+                addonsFromHome: addonsFromHome,
+                isFromHome: isFromHome,
               ),
             ),
           ),
@@ -350,10 +361,46 @@ class CartNotifier extends StateNotifier<CartState> {
             serviceId: serviceIdToUse,
             packageId: packageId,
             packageBookingId: packageBookingId,
+            addonsFromHome: addonsFromHome,
+            isFromHome: isFromHome,
           ),
         ),
       );
     }
+  }
+
+  void showDynamicQuestionnaireFromHome({
+    required ServiceModel service,
+    required BuildContext context,
+    int? packageId,
+    List<InputAddon>? addonsFromHome,
+  }) {
+    _showDynamicQuestionnaireFlow(
+      service,
+      context,
+      packageId,
+      null, // packageBookingId
+      false, // isPackageServiceBooking
+      addonsFromHome: addonsFromHome,
+      isFromHome: true,
+    );
+  }
+
+  /// Show dynamic questionnaire from category (isFromHome: false)
+  void showDynamicQuestionnaireFromCategory({
+    required ServiceModel service,
+    required BuildContext context,
+    int? packageId,
+  }) {
+    _showDynamicQuestionnaireFlow(
+      service,
+      context,
+      packageId,
+      null, // packageBookingId
+      false, // isPackageServiceBooking
+      addonsFromHome: null,
+      isFromHome: false,
+    );
   }
 
   /// Show addon selection flow
@@ -712,8 +759,7 @@ class CartNotifier extends StateNotifier<CartState> {
         if (!isStillSelected) {
           operations.add(_removeAddon(addonId, context));
         }
-      }
-
+      }  
       // Wait for all operations to complete
       if (operations.isNotEmpty) {
         await Future.wait(operations);
@@ -822,17 +868,6 @@ class CartNotifier extends StateNotifier<CartState> {
     _handleCartApiResponse(result, context, "remove addon", shouldNavigateToCart: false);
   }
 
-  /// Remove service from cart
-  Future<void> removeServiceFromCart(int serviceId, BuildContext context) async {
-    try {
-      final result = await _cartRepository.removeServiceFromCart(serviceId: serviceId);
-      _handleCartApiResponse(result, context, "remove service");
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error removing service: $e')),
-      );
-    }
-  }
 
   // ============================================================================
   // RESPONSE HANDLING
@@ -885,21 +920,25 @@ class CartNotifier extends StateNotifier<CartState> {
       (success) {
         ref.invalidate(fetchCartProvider);
         
-        // Close questionnaire sheet if coming from questionnaire
-        if (isFromQuestionnaire) {
-          Navigator.of(context).pop();
-        }
-        
-        // Close addon screen if coming from addon screen
-        if (isFromAddonScreen) {
-          Navigator.of(context).pop();
-        }
-        
+        // Close any open modals/sheets before navigating
         if (shouldNavigateToCart) {
+          Navigator.of(context).popUntil((route) => route.isFirst || route.settings.name == '/');
+          
+          // Then navigate to cart
           Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => const CartScreenPage()),
           );
+        } else {
+          // Close questionnaire sheet if coming from questionnaire
+          if (isFromQuestionnaire) {
+            Navigator.of(context).pop();
+          }
+          
+          // Close addon screen if coming from addon screen
+          if (isFromAddonScreen) {
+            Navigator.of(context).pop();
+          }
         }
       },
     );

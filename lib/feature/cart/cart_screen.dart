@@ -7,7 +7,6 @@ import 'package:bookmytask/feature/cart/sub_screen/empty_cart_screen.dart';
 import 'package:bookmytask/feature/cart/widgets/task_cart_details.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
-import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/booking_confimation_section.dart';
@@ -59,10 +58,6 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
   @override
   void initState() {
     super.initState();
-    // Initialize user details and update cart
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      updatePersonalInfo();
-    });
   }
 
   @override
@@ -86,12 +81,20 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
     });
 
     // Initialize note from cart data
-    if (cart.value?.cart?.note != null && cart.value!.cart!.note != _note) {
+    if (cart.valueOrNull?.cart?.note != null &&
+        cart.valueOrNull!.cart!.note != _note) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         setState(() {
-          _note = cart.value!.cart!.note;
+          _note = cart.valueOrNull!.cart!.note;
         });
       });
+    }
+
+    // Show loader when either cart or user details are loading
+    final shouldShowLoader = cart.isLoading || userDetailsMembership.isLoading;
+
+    if (shouldShowLoader) {
+      return const Scaffold(body: CommonScreenNavLoader());
     }
 
     return cart.when(
@@ -165,7 +168,9 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                           verticalSpaceMedium,
 
                                           // Only show ClubCardTask if user doesn't have membership
-                                          if (userData?.membership == null) ...[
+                                          if (userData?.membership == null ||
+                                              userData?.membership?.name ==
+                                                  "GENERAL") ...[
                                             const ClubCardTask(),
                                             verticalSpaceRegular,
                                           ],
@@ -196,11 +201,11 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                           // ),
                                           // verticalSpaceRegular,
                                           // const otherServicesList(),
-                                           verticalSpaceMedium,
-                                           if (cartData.cart?.packageData ==
-                                               null) ...[
-                                             const CouponWidgetCart(),
-                                           ],
+                                          verticalSpaceMedium,
+                                          if (cartData.cart?.packageData ==
+                                              null) ...[
+                                            CouponWidgetCart(cart: cartData),
+                                          ],
                                           // Only show booking confirmation section for services, not packages
                                           if (cartData.cart?.packageData ==
                                               null) ...[
@@ -260,7 +265,7 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                 );
         },
         error: (er, st) => Text(er.toString()),
-        loading: () => const CommonScreenNavLoader());
+        loading: () => const Scaffold(body: CommonScreenNavLoader()));
   }
 
   Widget header(BuildContext context) {
@@ -325,34 +330,12 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
         }
 
         // Update bookingProvider with user details
+        // The listener will handle updating the cart, so we don't need to do it here
         ref
             .read(bookingProvider.notifier)
             .updateNameAndPhoneNumber(userName ?? '', userPhone ?? '');
         if (address != null) {
           ref.read(bookingProvider.notifier).updateAddress(address);
-        }
-
-        // Also directly update the cart with initial user information
-        final cart = ref.read(fetchCartProvider).value;
-        if (cart?.cart != null) {
-          // Get user membership status
-          final userMembershipData = ref.read(userDetailsProvider);
-          final shouldAddMembership =
-              userMembershipData.value?.membership == null;
-
-          await ref.read(cartRepositoryProvider).updateCartInfo(
-                cartInfo: CartInfo(
-                  name: userName,
-                  phone: userPhone,
-                  addressId: address?.id,
-                  note: cart!.cart!.note,
-                  scheduleSlot: cart.cart!.scheduleSlot,
-                  couponCode: cart.cart!.couponCode,
-                  addMembership: shouldAddMembership,
-                ),
-              );
-          // Refresh cart data
-          ref.invalidate(fetchCartProvider);
         }
       } catch (e) {
         print('Error in updatePersonalInfo: $e');
@@ -884,30 +867,34 @@ class _BookTaskNewPaymentButtonState
 }
 
 class CouponWidgetCart extends ConsumerWidget {
-  const CouponWidgetCart({super.key});
+  final CartResponseModel cart;
+
+  const CouponWidgetCart({
+    super.key,
+    required this.cart,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final couponsAsync = ref.watch(couponsProvider);
-    final cartAsync = ref.watch(fetchCartProvider);
 
     // Get the applied coupon from the new cart system
-    final appliedCoupon = cartAsync.when(
-      data: (cartData) => cartData.cart?.couponCode,
-      loading: () => null,
-      error: (_, __) => null,
-    );
+    final appliedCoupon = cart.cart?.couponCode;
     final hasCoupon = appliedCoupon != null && appliedCoupon.isNotEmpty;
 
     // Handle coupon loading errors gracefully
     return couponsAsync.when(
-      data: (couponResponse) => _buildCouponWidget(context, ref, appliedCoupon, hasCoupon, couponsAsync),
-      loading: () => _buildCouponWidget(context, ref, appliedCoupon, hasCoupon, couponsAsync),
-      error: (error, __) => _buildCouponWidget(context, ref, appliedCoupon, hasCoupon, couponsAsync),
+      data: (couponResponse) => _buildCouponWidget(
+          context, ref, appliedCoupon, hasCoupon, couponsAsync),
+      loading: () => _buildCouponWidget(
+          context, ref, appliedCoupon, hasCoupon, couponsAsync),
+      error: (error, __) => _buildCouponWidget(
+          context, ref, appliedCoupon, hasCoupon, couponsAsync),
     );
   }
 
-  Widget _buildCouponWidget(BuildContext context, WidgetRef ref, String? appliedCoupon, bool hasCoupon, AsyncValue couponsAsync) {
+  Widget _buildCouponWidget(BuildContext context, WidgetRef ref,
+      String? appliedCoupon, bool hasCoupon, AsyncValue couponsAsync) {
     return InkWell(
       onTap: () async {
         await showModalBottomSheet(

@@ -117,6 +117,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _isListLoadingNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<String?> _errorMessageNotifier = ValueNotifier<String?>(null);
+  final ValueNotifier<String?> _loadingCouponCodeNotifier = ValueNotifier<String?>(null);
   final FocusNode _focusNode = FocusNode();
   final Set<String> _expandedCoupons = <String>{};
 
@@ -132,6 +133,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
     _isLoadingNotifier.dispose();
     _isListLoadingNotifier.dispose();
     _errorMessageNotifier.dispose();
+    _loadingCouponCodeNotifier.dispose();
     _focusNode.dispose();
     super.dispose();
   }
@@ -164,7 +166,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
 
     // Set loading state based on source
     if (isFromList) {
-      _isListLoadingNotifier.value = true;
+      _loadingCouponCodeNotifier.value = enteredCode;
     } else {
       _isLoadingNotifier.value = true;
     }
@@ -191,15 +193,29 @@ class _CouponContentState extends ConsumerState<CouponContent> {
             (failure) {
               if (mounted) {
                 _errorMessageNotifier.value = "Failed to apply coupon: ${failure.message}";
+                // Reset loading state on error
+                if (isFromList) {
+                  _loadingCouponCodeNotifier.value = null;
+                } else {
+                  _isLoadingNotifier.value = false;
+                }
               }
             },
-            (success) {
+            (success) async {
               // Coupon applied successfully
               // Refresh cart data
               ref.invalidate(fetchCartProvider);
 
-              // Close the modal
+              // Wait a brief moment to ensure the provider enters loading state
+              await Future.delayed(const Duration(milliseconds: 100));
+
+              // Reset loading state before closing
               if (mounted) {
+                if (isFromList) {
+                  _loadingCouponCodeNotifier.value = null;
+                } else {
+                  _isLoadingNotifier.value = false;
+                }
                 Navigator.pop(context, enteredCode);
               }
             },
@@ -211,19 +227,20 @@ class _CouponContentState extends ConsumerState<CouponContent> {
       if (mounted) {
         _errorMessageNotifier.value = "Failed to apply coupon: $e";
       }
-    } finally {
-      if (isFromList) {
-        _isListLoadingNotifier.value = false;
-      } else {
-        _isLoadingNotifier.value = false;
+      if (mounted) {
+        if (isFromList) {
+          _loadingCouponCodeNotifier.value = null;
+        } else {
+          _isLoadingNotifier.value = false;
+        }
       }
     }
   }
 
   // Method to apply coupon directly from list without filling textfield
   Future<void> _applyCouponDirectly(String couponCode, List<CouponModel> coupons) async {
-    // Set loading state
-    _isListLoadingNotifier.value = true;
+    // Set loading state for this specific coupon
+    _loadingCouponCodeNotifier.value = couponCode;
 
     try {
       final cartAsync = ref.read(fetchCartProvider);
@@ -247,15 +264,20 @@ class _CouponContentState extends ConsumerState<CouponContent> {
             (failure) {
               if (mounted) {
                 _errorMessageNotifier.value = "Failed to apply coupon: ${failure.message}";
+                _loadingCouponCodeNotifier.value = null;
               }
             },
-            (success) {
+            (success) async {
               // Coupon applied successfully
               // Refresh cart data
               ref.invalidate(fetchCartProvider);
 
-              // Close the modal
+              // Wait a brief moment to ensure the provider enters loading state
+              await Future.delayed(const Duration(milliseconds: 100));
+
+              // Reset loading state before closing
               if (mounted) {
+                _loadingCouponCodeNotifier.value = null;
                 Navigator.pop(context, couponCode);
               }
             },
@@ -266,9 +288,8 @@ class _CouponContentState extends ConsumerState<CouponContent> {
       // Handle error
       if (mounted) {
         _errorMessageNotifier.value = "Failed to apply coupon: $e";
+        _loadingCouponCodeNotifier.value = null;
       }
-    } finally {
-      _isListLoadingNotifier.value = false;
     }
   }
 
@@ -624,9 +645,10 @@ class _CouponContentState extends ConsumerState<CouponContent> {
             ),
             const SizedBox(width: 12),
             // Apply button
-            ValueListenableBuilder<bool>(
-              valueListenable: _isListLoadingNotifier,
-              builder: (context, isLoading, _) {
+            ValueListenableBuilder<String?>(
+              valueListenable: _loadingCouponCodeNotifier,
+              builder: (context, loadingCouponCode, _) {
+                final isLoading = loadingCouponCode == coupon.code;
                 return GestureDetector(
                   onTap: isLoading
                       ? null

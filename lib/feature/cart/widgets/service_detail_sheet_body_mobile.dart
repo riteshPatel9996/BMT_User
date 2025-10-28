@@ -1,0 +1,243 @@
+import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/cart/addons/provider/addon_provider.dart';
+import 'package:bookmytask/feature/cart/model/add_cart_item_model.dart';
+import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
+import 'package:bookmytask/feature/cart/widgets/show_service_details.dart';
+import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../addons/widgets/common/addon_list_tile.dart';
+import '../providers/fetch_service_provider.dart';
+
+class ServiceDetailSheetBodyMobile extends ConsumerStatefulWidget {
+  final int? serviceId;
+
+  const ServiceDetailSheetBodyMobile({this.serviceId, super.key});
+
+  @override
+  ConsumerState<ServiceDetailSheetBodyMobile> createState() => _ServiceDetailSheetBodyMobileState();
+}
+
+class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailSheetBodyMobile> {
+  final Map<int, bool> selectedAddons = {};
+  final ValueNotifier<int?> isLoading = ValueNotifier<int?>(null);
+
+  @override
+  void dispose() {
+    isLoading.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.serviceId == null) {
+      return const Center(
+        child: Text('Service ID not available'),
+      );
+    }
+
+    final serviceAsync = ref.watch(fetchServiceByIdProvider(widget.serviceId!));
+
+    return serviceAsync.when(
+      data: (service) {
+        return Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ShowServiceDetail(service: service),
+                    verticalSpaceLarge,
+                    buildAddonsSection(context, ref, service.id, service),
+                    verticalSpaceLarge,
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SizedBox(
+                width: double.infinity,
+                child: ValueListenableBuilder<int?>(
+                  valueListenable: isLoading,
+                  builder: (context, loadingId, child) {
+                    final isCurrentlyLoading = loadingId == service.id;
+                    return ElevatedButton(
+                      onPressed: isCurrentlyLoading ? null : () {
+                        addServiceToCart(service, context);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: isCurrentlyLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              'Add task',
+                              style: appTextTheme.bodyMedium?.copyWith(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+      loading: () => const Center(
+        child: CircularProgressIndicator(),
+      ),
+      error: (error, stack) => Center(
+        child: Text('Error loading service: $error'),
+      ),
+    );
+  }
+
+  Widget buildAddonsSection(BuildContext context, WidgetRef ref,
+      int? serviceId, ServiceModel service) {
+    if (serviceId == null) {
+      return const SizedBox.shrink();
+    }
+
+    final addonsAsync = ref.watch(addOnsProvider(serviceId));
+
+    return addonsAsync.when(
+      data: (addons) {
+        if (addons.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF2F2F2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (service.discountValue != null &&
+                      service.discountValue != 0)
+                    Text(
+                      "Prebook and save ${service.discountValue}%",
+                      style: appTextTheme.titleMedium?.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  if (service.discountValue != null &&
+                      service.discountValue != 0)
+                    verticalSpaceSmall,
+
+                      ...addons.where((addon) => addon.id != null).map((addon) {
+                        final addonId = addon.id!;
+                        return CommonAddonListTile(
+                          addon: addon,
+                          isSelected: selectedAddons[addonId] ?? false,
+                          membershipType: addon.membershipType,
+                          onTap: () {
+                            setState(() {
+                              selectedAddons[addonId] = !(selectedAddons[addonId] ?? false);
+                            });
+                          },
+                          isWeb: false,
+                        );
+                      }),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+      loading: () => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(16.0),
+          child: CircularProgressIndicator(),
+        ),
+      ),
+      error: (error, stack) => const SizedBox.shrink(),
+    );
+  }
+
+
+  void addServiceToCart(ServiceModel service, BuildContext context) async {
+    if (service.id == null) return;
+    
+    try {
+      isLoading.value = service.id;
+      
+      // Get selected addons
+      final selectedAddonIds = selectedAddons.entries
+          .where((entry) => entry.value)
+          .map((entry) => entry.key)
+          .toList();
+
+      // Convert to InputAddon format
+      final inputAddons = selectedAddonIds.isEmpty
+          ? null
+          : selectedAddonIds.map((addonId) => InputAddon(
+                id: addonId,
+                serviceId: service.id!,
+              )).toList();
+      
+      // Check if service needs dynamic questionnaire
+      bool needsDynamicQuestions = (service.pricingType == "QUESTION_BASED" ||
+              (service.type == "PACKAGE" && service.packageSubtype == "LINKED_TO_SERVICE"));
+      if (needsDynamicQuestions) {
+        Navigator.of(context).pop();
+        ref.read(cartNotifierProvider.notifier).showDynamicQuestionnaireFromHome(
+          service: service,
+          context: context,
+          packageId: service.type == "PACKAGE" ? service.id : null,
+          addonsFromHome: inputAddons,
+        );
+      } else {
+        // No questions, add to cart directly with addons
+        await ref.read(cartNotifierProvider.notifier).addToCart(
+          service: service,
+          context: context,
+          packageId: service.type == "PACKAGE" ? service.id : null,
+          packageBookingId: null,
+          isPackageServiceBooking: false,
+          isFromTaskDetails: false,
+          preSelectedAddons: inputAddons,
+          isFromHome: true,
+        );
+      }
+    } catch (e) {
+      debugPrint('Error adding service to cart: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to add service: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        isLoading.value = null;
+      }
+    }
+  }
+
+}

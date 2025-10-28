@@ -8,6 +8,8 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../cart/widgets/service_detail_bottom_sheet.dart';
+
 class TaskCard extends StatelessWidget {
   final bool isMobile;
   final bool isDiscounted;
@@ -47,6 +49,7 @@ class TaskCard extends StatelessWidget {
     }
     return '${text.substring(0, maxLength)}...';
   }
+  
 
   void _navigateToTaskCategory(BuildContext context) {
     if (service?.id == null) {
@@ -54,16 +57,15 @@ class TaskCard extends StatelessWidget {
       return;
     }
 
-    final categoryIds = service?.categoryIds;
-    final categoryId = (categoryIds != null && categoryIds.isNotEmpty) 
-        ? categoryIds.first 
-        : 1; // Default category ID
-
-    context.router.push(TaskCategoriesRoute(
-      categoryId: categoryId,
-      serviceId: service?.id,
-    ));
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) => ServiceDetailBottomSheet(serviceId: service?.id,),
+    );
   }
+
 
   @override
   Widget build(BuildContext context) {

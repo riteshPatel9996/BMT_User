@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/extensions/string.dart';
+import 'package:bookmytask/feature/cart/model/add_cart_item_model.dart';
 import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
@@ -18,6 +19,8 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
     required this.service,
     this.packageId,
     this.packageBookingId,
+    this.addonsFromHome,
+    this.isFromHome = false,
     super.key,
   });
   final int serviceId;
@@ -25,6 +28,8 @@ class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
   final ServiceModel service;
   final int? packageId;
   final int? packageBookingId;
+  final List<InputAddon>? addonsFromHome;
+  final bool isFromHome;
 
   @override
   ConsumerState<DynamicQuestionnaireWidget> createState() =>
@@ -124,6 +129,8 @@ class _DynamicQuestionnaireWidgetState
         packageBookingId: null,
         isPackageServiceBooking: false,
         isFromQuestionnaire: true,
+        preSelectedAddons: widget.addonsFromHome,
+        isFromHome: widget.isFromHome, // Use the isFromHome flag passed to widget
       );
       // Navigation is handled by the service provider
     } catch (e) {
@@ -149,6 +156,8 @@ class _DynamicQuestionnaireWidgetState
         packageBookingId: widget.packageBookingId,
         isPackageServiceBooking: widget.packageBookingId != null,
         isFromQuestionnaire: true,
+        preSelectedAddons: widget.addonsFromHome,
+        isFromHome: widget.isFromHome, // Use the isFromHome flag passed to widget
       );
       
       // Navigation is handled by the service provider
@@ -177,6 +186,8 @@ class _DynamicQuestionnaireWidgetState
         packageBookingId: widget.packageBookingId,
         isPackageServiceBooking: widget.packageBookingId != null,
         isFromQuestionnaire: true,
+        preSelectedAddons: widget.addonsFromHome,
+        isFromHome: widget.isFromHome, // Use the isFromHome flag passed to widget
       );
       
       // Navigation is handled by the service provider

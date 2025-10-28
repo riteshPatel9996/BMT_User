@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../cart/cart_screen.dart';
+
 class CartIconWithCount extends ConsumerWidget {
   const CartIconWithCount({super.key, this.comeFromCart = false});
   final bool comeFromCart;
@@ -24,7 +26,12 @@ class CartIconWithCount extends ConsumerWidget {
         return InkWell(
           onTap: () {
             if(comeFromCart) return;
-            ref.read(taskServiceProvider).navigateToCart(context);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => CartScreenPage(),
+              ),
+            );
           },
           child: Stack(
             clipBehavior: Clip.none,
@@ -63,7 +70,12 @@ class CartIconWithCount extends ConsumerWidget {
       loading: () => InkWell(
         onTap: () {
           if(comeFromCart) return;
-          ref.read(taskServiceProvider).navigateToCart(context);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CartScreenPage(),
+            ),
+          );
         },
         child: SvgPicture.asset(
           height: kIsWeb ?32 : 24,
@@ -75,7 +87,12 @@ class CartIconWithCount extends ConsumerWidget {
       error: (error, stack) => InkWell(
         onTap: () {
           if(comeFromCart) return;
-          ref.read(taskServiceProvider).navigateToCart(context);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CartScreenPage(),
+            ),
+          );
         },
         child: SvgPicture.asset(
           height: kIsWeb ?32 : 24,

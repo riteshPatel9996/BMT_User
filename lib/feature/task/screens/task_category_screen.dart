@@ -3,7 +3,6 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/gradients.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:bookmytask/feature/cart/repository/cart_repository.dart';
 import 'package:bookmytask/feature/task/widgets/discounted_category_filter_widget.dart';
 import 'package:bookmytask/feature/task/widgets/discounted_services_list.dart';
 import 'package:bookmytask/feature/task/widgets/happy_hour_category_filter_widget.dart';
@@ -22,6 +21,7 @@ import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 
 import '../../../core/router/app_router.gr.dart';
+import '../../bmt_club/provider/user_details_provider.dart';
 import '../../service/web_widgets/bmt_assurance.dart';
 import '../widgets/cart_icon_with_count.dart';
 
@@ -63,7 +63,7 @@ class _TaskCategoriesPageState extends ConsumerState<TaskCategoriesPage> {
   }
 }
 
-class ServicesListWidget extends ConsumerWidget {
+class ServicesListWidget extends ConsumerStatefulWidget {
   const ServicesListWidget({
     super.key,
     required this.tagIdToPass,
@@ -78,9 +78,19 @@ class ServicesListWidget extends ConsumerWidget {
   final bool isComeFromDiscountedServices;
   final bool isComeFromHappyHourServices;
   final int? serviceId;
+
   @override
-  Widget build(BuildContext context,WidgetRef ref) {
-    final categoryDetails = ref.watch(categoryDetailsProvider(categoryId));
+  ConsumerState<ServicesListWidget> createState() => _ServicesListWidgetState();
+}
+
+class _ServicesListWidgetState extends ConsumerState<ServicesListWidget> {
+  bool _showBenefitsCard = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final categoryDetails =
+        ref.watch(categoryDetailsProvider(widget.categoryId));
+    final userData = ref.watch(userDetailsProvider);
 
     return SafeArea(
       child: Stack(
@@ -89,17 +99,23 @@ class ServicesListWidget extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               categoryDetails.when(
-                data: (category) => TaskCategoryAppBar(category.name, isComeFromDiscountedServices,
-                    isComeFromHappyHourServices: isComeFromHappyHourServices),
-                loading: () => TaskCategoryAppBar('Loading...', isComeFromDiscountedServices,
-                    isComeFromHappyHourServices: isComeFromHappyHourServices),
-                error: (error, stack) => TaskCategoryAppBar('Error', isComeFromDiscountedServices,
-                    isComeFromHappyHourServices: isComeFromHappyHourServices),
+                data: (category) => TaskCategoryAppBar(
+                    category.name, widget.isComeFromDiscountedServices,
+                    isComeFromHappyHourServices:
+                        widget.isComeFromHappyHourServices),
+                loading: () => TaskCategoryAppBar(
+                    'Loading...', widget.isComeFromDiscountedServices,
+                    isComeFromHappyHourServices:
+                        widget.isComeFromHappyHourServices),
+                error: (error, stack) => TaskCategoryAppBar(
+                    'Error', widget.isComeFromDiscountedServices,
+                    isComeFromHappyHourServices:
+                        widget.isComeFromHappyHourServices),
               ),
               // Category Filter Bar
-              isComeFromDiscountedServices
+              widget.isComeFromDiscountedServices
                   ? const DiscountedTaskCategoryFilterWidget()
-                  : isComeFromHappyHourServices
+                  : widget.isComeFromHappyHourServices
                       ? const HappyHourCategoryFilterWidget()
                       : const TaskCategoryFilterWidget(),
               Expanded(
@@ -115,7 +131,8 @@ class ServicesListWidget extends ConsumerWidget {
                         verticalSpaceRegular,
                         SymmetricPadding.horizontal(
                           child: categoryDetails.when(
-                            data: (category) => TaskCategoryBanner(categoryImage: category.imageUrl),
+                            data: (category) => TaskCategoryBanner(
+                                categoryImage: category.imageUrl),
                             loading: () => const TaskCategoryBanner(),
                             error: (error, stack) => const TaskCategoryBanner(),
                           ),
@@ -125,16 +142,19 @@ class ServicesListWidget extends ConsumerWidget {
                         const SymmetricPadding.horizontal(
                             child: BmTaskAssuranceCard()),
                         verticalSpaceRegular,
-                        isComeFromDiscountedServices
-                            ? DiscountedServicesList(categoryId: categoryId)
-                            : isComeFromHappyHourServices
-                                ? HappyHourServicesList(categoryId: categoryId)
+                        widget.isComeFromDiscountedServices
+                            ? DiscountedServicesList(
+                                categoryId: widget.categoryId)
+                            : widget.isComeFromHappyHourServices
+                                ? HappyHourServicesList(
+                                    categoryId: widget.categoryId)
                                 : ServicesList(
-                          serviceId:serviceId,
-                                    categoryId: categoryId, tagId: tagIdToPass),
+                                    serviceId: widget.serviceId,
+                                    categoryId: widget.categoryId,
+                                    tagId: widget.tagIdToPass),
                         AnotherServicesListings(
                             width: MediaQuery.of(context).size.width),
-                            verticalSpaceLarge,
+                        verticalSpaceLarge,
                         // DemandTaskWidget(
                         //   services: const [],
                         // ),
@@ -145,7 +165,25 @@ class ServicesListWidget extends ConsumerWidget {
               ),
             ],
           ),
-          const _BookMyTaskBenfietsCard(),
+          userData.when(
+              data: (user) {
+                final isGeneralOrNoMembership = user?.membership == null ||
+                    user?.membership?.name == "GENERAL";
+
+                if (isGeneralOrNoMembership && _showBenefitsCard) {
+                  return _BookMyTaskBenfietsCard(
+                    onDismiss: () {
+                      setState(() {
+                        _showBenefitsCard = false;
+                      });
+                    },
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+              error: (er, st) =>
+                  const Text("User membership Issue! Will fix it"),
+              loading: () => const SizedBox.shrink())
         ],
       ),
     );
@@ -153,7 +191,10 @@ class ServicesListWidget extends ConsumerWidget {
 }
 
 class _BookMyTaskBenfietsCard extends StatelessWidget {
-  const _BookMyTaskBenfietsCard();
+  const _BookMyTaskBenfietsCard({required this.onDismiss});
+
+  final VoidCallback onDismiss;
+
   @override
   Widget build(BuildContext context) {
     return Positioned(
@@ -192,30 +233,35 @@ class _BookMyTaskBenfietsCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 11.h,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.white, width: 1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            Text(
-                              'Explore 32+ benefits',
-                              style: appTextTheme.titleSmall?.copyWith(
-                                color: Colors.white,
+                      InkWell(
+                        onTap: () {
+                          context.router.push(const BmtClubRoute());
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 11.h,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.white, width: 1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                'Explore 32+ benefits',
+                                style: appTextTheme.titleSmall?.copyWith(
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                            horizontalSpaceSmall,
-                            const Icon(
-                              Icons.arrow_forward_ios,
-                              color: Colors.white,
-                              size: 13,
-                            ),
-                          ],
+                              horizontalSpaceSmall,
+                              const Icon(
+                                Icons.arrow_forward_ios,
+                                color: Colors.white,
+                                size: 13,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -227,7 +273,10 @@ class _BookMyTaskBenfietsCard extends StatelessWidget {
           Positioned(
             right: -8,
             top: -8,
-            child: SvgPicture.asset(SvgPaths.crossIcon, height: 16, width: 16),
+            child: InkWell(
+                onTap: onDismiss,
+                child: SvgPicture.asset(SvgPaths.crossIcon,
+                    height: 16, width: 16)),
           ),
         ],
       ),
@@ -269,7 +318,9 @@ class TaskCategoryBanner extends StatelessWidget {
 
 class TaskCategoryAppBar extends ConsumerWidget {
   const TaskCategoryAppBar(this.categoryName, this.isComeFromDiscountedServices,
-      {super.key, this.comeFromCart = false, this.isComeFromHappyHourServices = false});
+      {super.key,
+      this.comeFromCart = false,
+      this.isComeFromHappyHourServices = false});
   final String categoryName;
   final bool comeFromCart;
   final bool isComeFromDiscountedServices;
@@ -299,7 +350,8 @@ class TaskCategoryAppBar extends ConsumerWidget {
               ),
               horizontalSpaceSmall,
               isComeFromDiscountedServices
-                  ? Text("Today’s discounted tasks", style: appTextTheme.titleSmall)
+                  ? Text("Today’s discounted tasks",
+                      style: appTextTheme.titleSmall)
                   : isComeFromHappyHourServices
                       ? Text("Happy Hour deals", style: appTextTheme.titleSmall)
                       : Text(

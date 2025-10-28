@@ -5,8 +5,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
-import '../providers/fetch_cart_provider.dart';
-import '../repository/cart_repository.dart';
 
 class CategoryConflictDialog extends ConsumerStatefulWidget {
   final String currentCategoryName;
@@ -44,14 +42,6 @@ class CategoryConflictDialog extends ConsumerStatefulWidget {
 
 class _CategoryConflictDialogState
     extends ConsumerState<CategoryConflictDialog> {
-  final ValueNotifier<bool> isLoading = ValueNotifier<bool>(false);
-
-  @override
-  void dispose() {
-    isLoading.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -137,56 +127,27 @@ class _CategoryConflictDialogState
             )),
           ),
           verticalSpaceMedium,
-          ValueListenableBuilder<bool>(
-            valueListenable: isLoading,
-            builder: (context, isCurrentlyLoading, child) {
-              return InkWell(
-                onTap: isCurrentlyLoading
-                    ? null
-                    : () async {
-                        isLoading.value = true;
-                        try {
-                          await ref
-                              .read(cartRepositoryProvider)
-                              .removeAllServiceFromCart();
-                          ref.invalidate(fetchCartProvider);
-                          Navigator.of(context).pop(true);
-                        } catch (e) {
-                          // Handle error if needed
-                          isLoading.value = false;
-                        }
-                      },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.primary),
-                  ),
-                  child: isCurrentlyLoading
-                      ? const Center(
-                          child: SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
-                            ),
-                          ),
-                        )
-                      : Center(
-                          child: Text(
-                            "Remove",
-                            style: appTextTheme.labelMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                ),
-              );
+          InkWell(
+            onTap: () {
+              Navigator.of(context).pop(true);
             },
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.primary),
+              ),
+              child: Center(
+                child: Text(
+                  "Remove",
+                  style: appTextTheme.labelMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500),
+                ),
+              ),
+            ),
           ),
           verticalSpaceSmall,
           InkWell(
