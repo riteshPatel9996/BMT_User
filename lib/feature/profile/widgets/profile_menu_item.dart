@@ -7,18 +7,21 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
 
 class ProfileMenuItem extends StatelessWidget {
-  final String icon;
+  final String? icon;
+  final IconData? iconData;
   final String title;
   final VoidCallback onTap;
   final bool? isSelected;
 
   const ProfileMenuItem({
     super.key,
-    required this.icon,
+     this.icon,
+     this.iconData,
     required this.title,
     required this.onTap,
     this.isSelected = false,
   });
+
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +36,25 @@ class ProfileMenuItem extends StatelessWidget {
         ? 18.0
         : 16.0;
 
+
+
+    final iconWidget = iconData != null
+        ? Icon(
+            iconData,
+            size: isMobile ? 20 : 24,
+        color: isSelected == true
+            ? Colors.white
+            : const Color(0xff6A6A6A)
+          )
+        : SvgPicture.asset(
+            icon!,
+            width: isMobile ? 20 : 24,
+            height: isMobile ? 20 : 24,
+        color: isSelected == true
+            ? Colors.white
+            : const Color(0xff6A6A6A)
+          );
+
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -45,13 +67,7 @@ class ProfileMenuItem extends StatelessWidget {
                         ? AppColors.primary
                         : const Color(0xfff2f2f2),
                     borderRadius: BorderRadius.circular(50)),
-                child: SvgPicture.asset(
-                    icon,
-                    width: 24,
-                    height: 24,
-                    color: isSelected == true
-                        ? Colors.white
-                        : const Color(0xff6A6A6A)),
+                child: iconWidget,
               )
             : Row(
                 children: [
@@ -61,12 +77,7 @@ class ProfileMenuItem extends StatelessWidget {
                           decoration: BoxDecoration(
                               color: const Color(0xfff2f2f2),
                               borderRadius: BorderRadius.circular(50)),
-                          child: SvgPicture.asset(icon,
-                              width: isMobile ? 20 : 22,
-                              height: isMobile ? 20 : 22,
-                              color: isSelected == true
-                                  ? isMobile || isTablet ? AppColors.primary : Colors.white
-                                  : const Color(0xff6A6A6A)),
+                          child: iconWidget,
                         )
                       : Container(
                           decoration: BoxDecoration(
@@ -76,13 +87,7 @@ class ProfileMenuItem extends StatelessWidget {
                               borderRadius: BorderRadius.circular(50)),
                           child: Padding(
                             padding: const EdgeInsets.all(8.0),
-                            child: Center(
-                                child: SvgPicture.asset(icon,
-                                    width: 24,
-                                    height: 24,
-                                    color: isSelected == true
-                                        ? Colors.white
-                                        : const Color(0xff6A6A6A))),
+                            child: Center(child: iconWidget),
                           )),
                   horizontalSpaceSmall,
                   Expanded(

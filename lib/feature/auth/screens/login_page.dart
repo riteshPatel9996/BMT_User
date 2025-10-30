@@ -7,6 +7,7 @@ import 'package:bookmytask/core/validation%20copy/validation.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
+import 'package:bookmytask/feature/entry/screens/dummy_login.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -55,7 +56,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     } catch (e) {
       ref.read(isLoadingProvider.notifier).state = false;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('An error occurred. Please try again.')),
+        const SnackBar(content: Text('An error occurred. Please try again.')),
       );
     }
   }

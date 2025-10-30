@@ -13,6 +13,7 @@ import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/prof
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/profile/shimmer/profile_page_shimmer.dart';
 import 'package:bookmytask/feature/profile/widgets/wallet_card_section_widget.dart';
+import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +23,6 @@ import '../../home/widgets/web_footer_section.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/profile_menu_item.dart';
 import '../widgets/feedback_modelsheet.dart';
-import '../../payment/widgets/payment_processing_sheet.dart';
 
 @RoutePage()
 class ProfilePage extends ConsumerStatefulWidget {
@@ -364,6 +364,125 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                                 'Logout',
                                                 style: appTextTheme.titleSmall
                                                     ?.copyWith(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                            verticalSpaceRegular,
+                            const Divider(
+                              height: 0,
+                              color: Color(0xff6A6A6A),
+                            ),
+                            verticalSpaceRegular,
+                            ProfileMenuItem(
+                              iconData: Icons.delete_outline,
+                              title: "Delete Account",
+                              onTap: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (dialogContext) => AlertDialog(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    contentPadding: const EdgeInsets.all(20),
+                                    actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                                    content: Text(
+                                      'Are you sure you want to delete your account?',
+                                      style: appTextTheme.labelMedium?.copyWith(
+                                        color: AppColors.secondary,
+                                        fontSize: 16,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    actions: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: TextButton(
+                                              onPressed: () => Navigator.of(dialogContext).pop(),
+                                              style: TextButton.styleFrom(
+                                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  side: BorderSide(
+                                                    color: Colors.grey.shade300,
+                                                    width: 1,
+                                                  ),
+                                                ),
+                                              ),
+                                              child: Text(
+                                                'Cancel',
+                                                style: appTextTheme.titleSmall?.copyWith(
+                                                  color: Colors.grey.shade600,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: TextButton(
+                                              onPressed: () async {
+                                                Navigator.of(dialogContext).pop();
+
+                                                final router = context.router;
+
+                                                showDialog(
+                                                  context: context,
+                                                  barrierDismissible: false,
+                                                  builder: (context) => const Center(
+                                                    child: CircularProgressIndicator(),
+                                                  ),
+                                                );
+
+                                                final deleteResult = await ref
+                                                    .read(profileRepositoryProvider)
+                                                    .deleteUser();
+
+                                                if (mounted) {
+                                                  Navigator.of(context).pop();
+                                                }
+
+                                                deleteResult.fold(
+                                                      (failure) {
+                                                    if (mounted) {
+                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                        SnackBar(
+                                                          content: Text(
+                                                              "Error deleting account: ${failure.message}"),
+                                                          backgroundColor: Colors.red,
+                                                          behavior: SnackBarBehavior.floating,
+                                                        ),
+                                                      );
+                                                    }
+                                                  },
+                                                      (success) {
+                                                    // Clear preferences
+                                                    ref.read(prefsProvider).clear();
+                                                    ref.invalidate(prefsProvider);
+                                                    ref.invalidate(fetchCurrentUserProvider);
+                                                    router.replaceAll([const LoginRoute()]);
+                                                  },
+                                                );
+                                              },
+                                              style: TextButton.styleFrom(
+                                                backgroundColor: Colors.red,
+                                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                              ),
+                                              child: Text(
+                                                'Delete Account',
+                                                style: appTextTheme.titleSmall?.copyWith(
                                                   color: Colors.white,
                                                   fontWeight: FontWeight.w500,
                                                 ),

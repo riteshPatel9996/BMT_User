@@ -80,4 +80,6 @@ abstract class ProfileRepository {
   Future<Either<Failure, Map<String, dynamic>>> redeemGiftVoucher({
     required String code,
   });
+
+  Future<Either<Failure, String>> deleteUser();
 }

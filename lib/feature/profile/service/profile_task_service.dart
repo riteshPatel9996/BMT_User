@@ -4,7 +4,6 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +11,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 import '../../cart/addons/addon_screen.dart';
+import '../../cart/cart_screen.dart';
+import '../../cart/repository/cart_repository.dart';
+import '../../cart/providers/fetch_cart_provider.dart';
 
 final profileTaskServiceProvider = Provider.autoDispose<ProfileTaskService>((ref) {
   return ProfileTaskService(ref: ref);
@@ -76,12 +78,14 @@ class ProfileTaskService {
           userPackage: userPackage,
           optionId: optionId,
           context: context,
+          isLoadingNotifier: isLoadingNotifier,
         );
       } else {
         await _handleMultiServicePackageBooking(
           userPackage: userPackage,
           context: context,
           isDesktopView: isDesktopView,
+          isLoadingNotifier: isLoadingNotifier,
         );
       }
     } catch (e) {
@@ -113,35 +117,35 @@ class ProfileTaskService {
       }
     }, (service) async {
       // Check if service has addons
-      final hasAddons = !(await ref.read(taskServiceProvider).shouldSkipAddOnsStep(service));
+      // final hasAddons = !(await ref.read(taskServiceProvider).shouldSkipAddOnsStep(service));
       
-      if (hasAddons) {
-        final addons = await _showAddonsSheet(
-          service: service,
-          userPackage: userPackage,
-          optionId: optionId,
-          context: context,
-          isPackageServiceBooking: false,
-        );
-
-        if (addons != null) {
-          await _proceedWithRenewal(
-            service: service,
-            userPackage: userPackage,
-            optionId: optionId,
-            addons: addons,
-            context: context,
-          );
-        }
-      } else {
-        await _proceedWithRenewal(
-          service: service,
-          userPackage: userPackage,
-          optionId: optionId,
-          addons: [],
-          context: context,
-        );
-      }
+      // if (hasAddons) {
+      //   final addons = await _showAddonsSheet(
+      //     service: service,
+      //     userPackage: userPackage,
+      //     optionId: optionId,
+      //     context: context,
+      //     isPackageServiceBooking: false,
+      //   );
+      //
+      //   if (addons != null) {
+      //     await _proceedWithRenewal(
+      //       service: service,
+      //       userPackage: userPackage,
+      //       optionId: optionId,
+      //       addons: addons,
+      //       context: context,
+      //     );
+      //   }
+      // } else {
+      //   await _proceedWithRenewal(
+      //     service: service,
+      //     userPackage: userPackage,
+      //     optionId: optionId,
+      //     addons: [],
+      //     context: context,
+      //   );
+      // }
     });
   }
 
@@ -211,49 +215,48 @@ class ProfileTaskService {
     required UserPackage userPackage,
     required int? optionId,
     required BuildContext context,
+    required ValueNotifier<bool> isLoadingNotifier,
   }) async {
-    final result = await ref
-        .read(taskRepositoryProvider)
-        .fetchServiceById(userPackage.package!.serviceId!);
+    // For LINKED_TO_SERVICE and DIRECT packages, only send package_id and package_booking_id
+    // No package_service_id or service_id needed
 
-    result.fold((error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${error.message}')),
-        );
-      }
-    }, (service) async {
-      // Check if service has addons
-      final hasAddons = !(await ref.read(taskServiceProvider).shouldSkipAddOnsStep(service));
-      
-      if (hasAddons) {
-        final addons = await _showAddonsSheet(
-          service: service,
-          userPackage: userPackage,
-          optionId: optionId,
-          context: context,
-          isPackageServiceBooking: true,
-        );
+    // Call the cart API to add package service
+    final cartRepository = ref.read(cartRepositoryProvider);
+    final result = await cartRepository.addPackageServiceToCart(
+      packageId: userPackage.package?.id,
+      packageBookingId: userPackage.id ?? 0,
+      packageServiceId: null, // NOT sending this for LINKED_TO_SERVICE and DIRECT
+      selectedServiceOptionId: null, // NOT sending this for LINKED_TO_SERVICE and DIRECT
+      addons: null,
+    );
 
-        if (addons != null) {
-          await _proceedWithBooking(
-            service: service,
-            userPackage: userPackage,
-            optionId: optionId,
-            addons: addons,
-            context: context,
+    result.fold(
+      (failure) {
+        isLoadingNotifier.value = false;
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error: ${failure.message ?? "Failed to add to cart"}'),
+              backgroundColor: Colors.red,
+            ),
           );
         }
-      } else {
-        await _proceedWithBooking(
-          service: service,
-          userPackage: userPackage,
-          optionId: optionId,
-          addons: [],
-          context: context,
-        );
-      }
-    });
+      },
+      (success) {
+        isLoadingNotifier.value = false;
+        // Invalidate cart to refresh
+        ref.invalidate(fetchCartProvider);
+        if (context.mounted) {
+          // Navigate to cart screen
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const CartScreenPage(),
+            ),
+          );
+        }
+      },
+    );
   }
 
   /// Handles booking for multi-service packages
@@ -261,29 +264,36 @@ class ProfileTaskService {
     required UserPackage userPackage,
     required BuildContext context,
     required bool isDesktopView,
+    required ValueNotifier<bool> isLoadingNotifier,
   }) async {
     if (isDesktopView) {
-      showDialog(
+      await showDialog(
         context: context,
         builder: (context) => SelectCategorySheet(
-          categoriesId: userPackage.package!.categoryIds!,
+          servingCategories: userPackage.package!.servingCategories ?? [],
           packageBookingId: userPackage.id ?? 0,
           packageId: userPackage.package?.id ?? 0,
         ),
-      );
+      ).then((_) {
+        // Reset loading state when dialog is dismissed
+        isLoadingNotifier.value = false;
+      });
     } else {
-      showModalBottomSheet(
+      await showModalBottomSheet(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (context) {
           return SelectCategorySheet(
-            categoriesId: userPackage.package!.categoryIds!,
+            servingCategories: userPackage.package!.servingCategories ?? [],
             packageBookingId: userPackage.id ?? 0,
             packageId: userPackage.package?.id ?? 0,
           );
         },
-      );
+      ).then((_) {
+        // Reset loading state when bottom sheet is dismissed
+        isLoadingNotifier.value = false;
+      });
     }
   }
 

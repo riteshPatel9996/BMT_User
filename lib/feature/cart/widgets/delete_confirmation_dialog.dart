@@ -215,21 +215,7 @@ class _PackageDeleteConfirmationDialogContentState
             ),
           ),
           verticalSpaceSmall,
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.red),
-            ),
-            child: Center(
-                child: Text(
-              widget.packageName,
-              style: appTextTheme.titleSmall
-                  ?.copyWith(color: AppColors.primary, fontSize: 14),
-            )),
-          ),
-          verticalSpaceRegular,
+
           ValueListenableBuilder<bool>(
               valueListenable: isLoading,
               builder: (context, isCurrentlyLoading, child) {
