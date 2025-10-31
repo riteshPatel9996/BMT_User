@@ -33,17 +33,12 @@ class SupabaseCartRepository implements CartRepository {
           debugPrint('🛒 Cart Operation API Error: ${failure.message}');
           debugPrint('🛒 Failure details: $failure');
           
-          // Check if this is a "Service already exists" error
-          if (failure.message?.contains("Service already exists") == true || 
+          if (failure.message?.contains("Service already exists") == true ||
               failure.message?.contains("SERVICE_ALREADY_EXISTS") == true) {
             debugPrint('🛒 Detected "Service already exists" error - treating as success with cart data');
             
-            // For "Service already exists", we should still try to get the cart data
-            // The API should return the cart data even with this error
             try {
-              // Try to get cart data from the error response if available
-              // This is a workaround since the API returns cart data even on "already exists" error
-              return Left(failure); // Return as failure but let the service handle it
+              return Left(failure);
             } catch (e) {
               debugPrint('🛒 Error parsing cart data from error response: $e');
               return Left(failure);
@@ -110,17 +105,17 @@ class SupabaseCartRepository implements CartRepository {
   @override
   Future<Either<Failure, CartResponseModel>> addPackageServiceToCart({
     required int packageBookingId,
+    int? packageId,
     int? packageServiceId,
     int? selectedServiceOptionId,
-    int? serviceId,
     List<InputAddon>? addons,
   }) async {
     final request = CartOperationRequest(
       action: CartAction.addPackageService,
+      packageId: packageId,
       packageBookingId: packageBookingId,
       packageServiceId: packageServiceId,
       selectedServiceOptionId: selectedServiceOptionId,
-      serviceId: serviceId,
       addons: addons,
     );
 
@@ -215,6 +210,30 @@ class SupabaseCartRepository implements CartRepository {
   Future<Either<Failure, CartResponseModel>> clearCart() async {
     final request = CartOperationRequest(
       action: CartAction.clear,
+    );
+
+    return cartOperationApi(request: request);
+  }
+
+  @override
+  Future<Either<Failure, CartResponseModel>> duplicatePackageBooking({
+    required int packageBookingId,
+  }) async {
+    final request = CartOperationRequest(
+      action: CartAction.duplicatePackageBooking,
+      packageBookingId: packageBookingId,
+    );
+
+    return cartOperationApi(request: request);
+  }
+
+  @override
+  Future<Either<Failure, CartResponseModel>> duplicateServiceBooking({
+    required int bookingId,
+  }) async {
+    final request = CartOperationRequest(
+      action: CartAction.duplicateServiceBooking,
+      bookingId: bookingId,
     );
 
     return cartOperationApi(request: request);

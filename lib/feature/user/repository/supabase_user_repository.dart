@@ -155,8 +155,9 @@ class SupabaseUserRepository implements UserRepository {
     try {
       final res = await supabaseDatabase
           .from('users')
-          .select('phone_number')
-          .eq('phone_number', phoneNumber);
+          .select('*')
+          .eq('phone_number', phoneNumber)
+          .eq('soft_delete', false);
       if (res.isEmpty) {
         return Right(false);
       }

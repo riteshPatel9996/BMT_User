@@ -9,9 +9,13 @@ class CommonLoader extends StatelessWidget {
     return Container(
       color: Colors.transparent,
       child:      Center(
-        child: Lottie.asset(
-          'assets/animations/processing_loader.json',
-          fit: BoxFit.cover,
+        child: SizedBox(
+          width: 160,
+          height: 160,
+          child: Lottie.asset(
+            'assets/animations/processing_loader.json',
+            fit: BoxFit.contain,
+          ),
         ),
       ),
     );
@@ -27,9 +31,13 @@ class CommonSadGifLoader extends StatelessWidget {
     return Container(
       color: Colors.transparent,
       child:Center(
-        child: Lottie.asset(
-          'assets/animations/Sad.json',
-          fit: BoxFit.cover,
+        child: SizedBox(
+          width: 160,
+          height: 160,
+          child: Lottie.asset(
+            'assets/animations/Sad.json',
+            fit: BoxFit.contain,
+          ),
         ),
       ),
     );
@@ -44,9 +52,13 @@ class CommonSuccessTickGifLoader extends StatelessWidget {
     return Container(
       color: Colors.transparent,
       child:Center(
-        child: Lottie.asset(
-          'assets/animations/SuccessCheck.json',
-          fit: BoxFit.cover,
+        child: SizedBox(
+          width: 160,
+          height: 160,
+          child: Lottie.asset(
+            'assets/animations/SuccessCheck.json',
+            fit: BoxFit.contain,
+          ),
         ),
       ),
     );
@@ -62,14 +74,14 @@ class CommonScreenNavLoader extends StatelessWidget {
       color: Colors.white,
       child: Center(
         child: SizedBox(
-          width: 200,
-          height: 200,
+          width: 160,
+          height: 160,
           child: Image.asset(
             'assets/gif/common_nav_loader.gif',
-            fit: BoxFit.cover,
-          ),
+     fit: BoxFit.contain,
+          ),          ),
         ),
-      ),
+      
     );
   }
 }

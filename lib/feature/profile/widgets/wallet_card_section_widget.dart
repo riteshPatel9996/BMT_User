@@ -33,7 +33,8 @@ class WalletCardSectionWidget extends ConsumerWidget {
                     startColor: const Color(0xff61007D),
                     endColor: const Color(0xffB000E3),
                     subtitle:
-                        "Savings ₹${userDetails?.totalClubMembershipSavings?.toString() ?? '0'}",
+                        "Savings ₹${(userDetails?.totalClubMembershipSavings ?? 0) == 0 ? '0' : (userDetails!.totalClubMembershipSavings!).toStringAsFixed(1)}",
+                    // "Savings ₹${userDetails?.totalClubMembershipSavings?.toString() ?? '0'}",
                     action: "Explore benefits",
                     icon: Icons.chevron_right,
                     isTrue: true,
@@ -75,7 +76,8 @@ class WalletCardSectionWidget extends ConsumerWidget {
                     startColor: const Color(0xffFFBB00),
                     endColor: const Color(0xffFF9800),
                     title: "Your wallet balance",
-                    subtitle: "₹${wallet.balance?.toStringAsFixed(0) ?? '0'}",
+                    subtitle:
+                        "₹${(wallet.balance ?? 0) == 0 ? '0' : wallet.balance?.toStringAsFixed(1)}",
                     action: "Add money",
                     icon: Icons.chevron_right,
                     isTrue: false,
@@ -121,7 +123,7 @@ class WalletCardSectionWidget extends ConsumerWidget {
                     endColor: const Color(0xffF2F2F2),
                     title: "Earned via referrals",
                     subtitle:
-                        "₹${userDetails?.totalReferralEarnings?.toString() ?? '0'}",
+                    "₹${(userDetails?.totalReferralEarnings ?? 0) == 0 ? '0' : userDetails?.totalReferralEarnings?.toStringAsFixed(1)}",
                     action: "Start earning",
                     icon: Icons.chevron_right,
                     isTrue: false,

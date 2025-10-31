@@ -792,6 +792,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                           color: AppColors.primary,
                         ),
                       ),
+                      verticalSpaceMedium,
                       // Show loading indicator when checking availability
                       Container(
                         constraints: BoxConstraints(

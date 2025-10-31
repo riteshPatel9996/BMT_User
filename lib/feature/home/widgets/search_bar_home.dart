@@ -12,6 +12,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../../core/constants/paths.dart';
+import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
 
 class SearchBarHome extends ConsumerStatefulWidget {
@@ -208,8 +209,9 @@ class SearchLoadingWidget extends StatelessWidget {
       child: Center(
         child: Lottie.asset(
           'assets/animations/processingloader.json',
-          width: 1000,
-          height: 1000,
+          width: 160,
+          height: 160,
+          fit: BoxFit.contain,
         ),
       ),
     );
@@ -233,7 +235,7 @@ class SearchErrorWidget extends StatelessWidget {
   }
 }
 
-class _RequestServiceWidget extends StatelessWidget {
+class _RequestServiceWidget extends ConsumerWidget {
   final String searchQuery;
   final VoidCallback onSearchComplete;
 
@@ -243,7 +245,7 @@ class _RequestServiceWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context,WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.only(left: 9, right: 9, top: 20, bottom: 27),
       child: Column(
@@ -272,7 +274,9 @@ class _RequestServiceWidget extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () {
                 onSearchComplete();
-                context.router.push(const RequestServiceRoute());
+                if (AuthGuard.requireAuth(context, ref)) {
+                  context.router.push(const RequestServiceRoute());
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF6B2C91), // Purple background

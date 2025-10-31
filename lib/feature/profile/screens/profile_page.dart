@@ -86,8 +86,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                 Flexible(
                                   child: ProfileHeaderCard(
                                     name: data.name ?? "",
-                                    phoneNumber:
-                                        "+91 ${data.phoneNumber ?? '1234567890'} ",
+                                    phoneNumber: data.phoneNumber?.replaceFirst('+91', '+91 ') ?? '+91 1234567890',
                                     onTap: () {
                                       context.router
                                           .push(const EditProfileRoute());

@@ -32,7 +32,7 @@ class JoinRegisterButtons extends ConsumerWidget {
         // Hide Join Now button if user is club member or enterprise member
         final shouldShowJoinNow = !isClubMember && !isEnterpriseMember;
 
-        return Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+        return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           if (shouldShowJoinNow) ...[
             InkWell(
               onTap: () {
@@ -85,7 +85,7 @@ class JoinRegisterButtons extends ConsumerWidget {
   }
 
   Widget _buildShimmerButtons(bool isWeb) {
-    return Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
       ShimmerBase(
         child: Container(
           padding:

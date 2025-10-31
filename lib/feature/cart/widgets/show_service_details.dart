@@ -1,18 +1,20 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/paths.dart';
+import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../task/models/service_model.dart';
+import '../../task/screens/sub_screen/task_details_screen.dart';
 
-class ShowServiceDetail extends StatelessWidget {
+class ShowServiceDetail extends ConsumerWidget {
   const ShowServiceDetail({required this.service, super.key});
   final ServiceModel service;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     num? effectiveDiscountValue = service.discountValue;
     String? effectiveDiscountType = service.discountType;
 
@@ -85,26 +87,26 @@ class ShowServiceDetail extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: service.imageUrl != null && service.imageUrl!.isNotEmpty
                     ? CachedNetworkImage(
-                  imageUrl: service.imageUrl!,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(
-                    color: Colors.grey[200],
-                    child: const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                        strokeWidth: 2,
-                      ),
-                    ),
-                  ),
-                  errorWidget: (context, url, error) => Image.asset(
-                    AppPaths.carPersonIcon,
-                    fit: BoxFit.cover,
-                  ),
-                )
+                        imageUrl: service.imageUrl!,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => Container(
+                          color: Colors.grey[200],
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primary,
+                              strokeWidth: 2,
+                            ),
+                          ),
+                        ),
+                        errorWidget: (context, url, error) => Image.asset(
+                          AppPaths.carPersonIcon,
+                          fit: BoxFit.cover,
+                        ),
+                      )
                     : Image.asset(
-                  AppPaths.carPersonIcon,
-                  fit: BoxFit.cover,
-                ),
+                        AppPaths.carPersonIcon,
+                        fit: BoxFit.cover,
+                      ),
               ),
             ),
             horizontalSpaceSmall,
@@ -129,12 +131,26 @@ class ShowServiceDetail extends StatelessWidget {
         ),
         verticalSpaceSmall,
         InkWell(
-          onTap: (){
-
+          onTap: () {
+            if (AuthGuard.requireAuth(context, ref)) {
+              Navigator.pop(context);
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) => TaskDetailsScreen(
+                  service: service,
+                ),
+              );
+            }
           },
           child: Align(
               alignment: Alignment.topRight,
-              child: Text("View details",style: appTextTheme.headlineSmall?.copyWith(color: AppColors.primary),)),
+              child: Text(
+                "View details",
+                style: appTextTheme.headlineSmall
+                    ?.copyWith(color: AppColors.primary),
+              )),
         )
       ],
     );
@@ -218,7 +234,7 @@ class ShowServiceDetail extends StatelessWidget {
             if (service.unitType != null && service.unitQuantity != null)
               TextSpan(
                 text:
-                " / ${service.unitQuantity} ${service.unitQuantity == 1 ? service.unitType!.toLowerCase().replaceAll(RegExp(r's$'), '') : service.unitType!.toLowerCase()}",
+                    " / ${service.unitQuantity} ${service.unitQuantity == 1 ? service.unitType!.toLowerCase().replaceAll(RegExp(r's$'), '') : service.unitType!.toLowerCase()}",
               ),
           ],
         ),

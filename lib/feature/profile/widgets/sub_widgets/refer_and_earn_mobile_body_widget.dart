@@ -13,10 +13,12 @@ class ReferAndEarnMobileBody extends ConsumerStatefulWidget {
   const ReferAndEarnMobileBody({super.key});
 
   @override
-  ConsumerState<ReferAndEarnMobileBody> createState() => _ReferAndEarnMobileBodyState();
+  ConsumerState<ReferAndEarnMobileBody> createState() =>
+      _ReferAndEarnMobileBodyState();
 }
 
-class _ReferAndEarnMobileBodyState extends ConsumerState<ReferAndEarnMobileBody> {
+class _ReferAndEarnMobileBodyState
+    extends ConsumerState<ReferAndEarnMobileBody> {
   int? expandedIndex;
 
   @override
@@ -75,11 +77,10 @@ class _ReferAndEarnMobileBodyState extends ConsumerState<ReferAndEarnMobileBody>
               padding: EdgeInsets.only(left: 15.0),
               child: Text(
                 "|",
-                style:
-                TextStyle(fontSize: 20, color: Color(0xffFF9800)),
+                style: TextStyle(fontSize: 20, color: Color(0xffFF9800)),
               ),
             ),
-horizontalSpaceMedium,
+            horizontalSpaceMedium,
             Expanded(
               child: SizedBox(
                 width: MediaQuery.of(context).size.width * .8,
@@ -104,8 +105,7 @@ horizontalSpaceMedium,
               padding: EdgeInsets.only(left: 15.0),
               child: Text(
                 "|",
-                style:
-                TextStyle(fontSize: 20, color: Color(0xffFF9800)),
+                style: TextStyle(fontSize: 20, color: Color(0xffFF9800)),
               ),
             ),
             horizontalSpaceMedium,
@@ -149,11 +149,21 @@ horizontalSpaceMedium,
                         style: appTextTheme.titleSmall
                             ?.copyWith(color: Colors.white),
                       ),
-                      Text(
-                        "₹2,000",
-                        style: appTextTheme.titleLarge?.copyWith(
-                            fontSize: 48, color: Colors.white),
-                      ),
+                      walletBalanceAsync.when(
+                          data: (wallet) {
+                            return Text(
+                              "₹${(wallet.balance ?? 0) == 0 ? '0' : wallet.balance?.toStringAsFixed(1)}",
+                              style: appTextTheme.titleLarge
+                                  ?.copyWith(fontSize: 48, color: Colors.white),
+                            );
+                          },
+                          error: (er, st) => Text(
+                              "Wallet balance not coming ${er.toString()}"),
+                          loading: () => Text(
+                                'Getting balance....',
+                                style: appTextTheme.headlineSmall
+                                    ?.copyWith(color: Colors.white),
+                              )),
                     ],
                   ),
                 ],
@@ -167,8 +177,7 @@ horizontalSpaceMedium,
               verticalSpaceSmall,
               Text(
                 "Cash in every time you bring a buddy to our task master tribe. Use your earnings for any service booking!",
-                style: appTextTheme.bodySmall
-                    ?.copyWith(color: Colors.white),
+                style: appTextTheme.bodySmall?.copyWith(color: Colors.white),
               )
             ],
           ),
@@ -176,8 +185,7 @@ horizontalSpaceMedium,
         verticalSpaceMedium,
         Text(
           "Frequently Asked Questions",
-          style: appTextTheme.bodyMedium
-              ?.copyWith(color: AppColors.primary),
+          style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
         ),
         verticalSpaceMedium,
         _buildFAQItem(
@@ -259,10 +267,7 @@ horizontalSpaceMedium,
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    title,
-                    style: appTextTheme.headlineSmall
-                  ),
+                  child: Text(title, style: appTextTheme.headlineSmall),
                 ),
                 Icon(
                   isExpanded

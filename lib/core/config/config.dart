@@ -1,5 +1,5 @@
 class Config {
-  static String googleMapApiKey = "AIzaSyCvrnHd1ou0gYz1iHjCSbPXRbTzVMbXrv4";
+  static String googleMapApiKey = "AIzaSyCReMdQSiHDZJbY-rurYBt6jXqVJ6XzRKo";
   static String googlePlacesApiKey = "AIzaSyA5of2gk_yX9XHiMo8Pt4H1mWZM4KeWM7o";
   static String databaseUrl = "https://jpjifftizbzffttvvdlo.supabase.co";
   static String anonKey =

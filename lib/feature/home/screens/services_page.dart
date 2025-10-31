@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../core/constants/paths.dart';
+import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
 
 @RoutePage()
@@ -73,10 +74,9 @@ class ServicesPage extends ConsumerWidget {
                 ),
                 child: TextButton(
                   onPressed: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => const RequestServicePage()));
+                    if (AuthGuard.requireAuth(context, ref)) {
+                      context.router.push(const RequestServiceRoute());
+                    }
                   },
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(

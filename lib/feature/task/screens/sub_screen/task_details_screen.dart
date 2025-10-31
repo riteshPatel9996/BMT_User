@@ -19,14 +19,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/constants/paths.dart';
+import '../../../../core/provider/guest_login_provider.dart';
 import '../../../interior/web_widgets/faq.dart';
 import '../../../service/web_widgets/bmt_assurance.dart';
 import '../../widgets/service_policy_widget.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
   const TaskDetailsScreen(
-      {
-      required this.service,
+      {required this.service,
       this.packageId,
       this.packageBookingId,
       this.isPackageServiceBooking = false,
@@ -157,12 +157,18 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                     const JoinRegisterButtons(),
                     verticalSpaceMedium,
                     const BmTaskAssuranceCard(),
-                     verticalSpaceMedium,
-                     TaskNotesCard(serviceId: widget.service.id ?? 0,),
                     verticalSpaceMedium,
-                     ServiceProcedureCard(serviceId:widget.service.id ?? 0,),
+                    TaskNotesCard(
+                      serviceId: widget.service.id ?? 0,
+                    ),
                     verticalSpaceMedium,
-                     TaskFaqWidget(serviceId: widget.service.id ?? 0,),
+                    ServiceProcedureCard(
+                      serviceId: widget.service.id ?? 0,
+                    ),
+                    verticalSpaceMedium,
+                    TaskFaqWidget(
+                      serviceId: widget.service.id ?? 0,
+                    ),
                     verticalSpaceMedium,
                     Text(
                       "Best selling service",
@@ -483,25 +489,30 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
               onPressed: isLoading
                   ? null
                   : () async {
-                      _isLoadingNotifier.value = true;
-                      try {
-                        await ref.read(cartNotifierProvider.notifier).addToCart(
-                              service: widget.service,
-                              context: context,
-                              packageId: widget.packageId,
-                              packageBookingId: widget.packageBookingId,
-                              isPackageServiceBooking:
-                                  widget.isPackageServiceBooking,
-                              isFromTaskDetails: true,
+                      if (AuthGuard.requireAuth(context, ref)) {
+                        _isLoadingNotifier.value = true;
+                        try {
+                          await ref
+                              .read(cartNotifierProvider.notifier)
+                              .addToCart(
+                                service: widget.service,
+                                context: context,
+                                packageId: widget.packageId,
+                                packageBookingId: widget.packageBookingId,
+                                isPackageServiceBooking:
+                                    widget.isPackageServiceBooking,
+                                isFromTaskDetails: true,
+                              );
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  content: Text('Failed to add service: $e')),
                             );
-                      } catch (e) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Failed to add service: $e')),
-                          );
+                          }
+                        } finally {
+                          _isLoadingNotifier.value = false;
                         }
-                      } finally {
-                        _isLoadingNotifier.value = false;
                       }
                     },
               child: isLoading
@@ -620,7 +631,6 @@ class TaskNotesCard extends ConsumerWidget {
     );
   }
 }
-
 
 class ServiceProcedureCard extends ConsumerWidget {
   ServiceProcedureCard({required this.serviceId, super.key});

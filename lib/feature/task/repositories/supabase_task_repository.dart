@@ -411,6 +411,7 @@ class TaskRepositoryImpl implements TaskRepository {
     }
   }
 
+  @override
   Future<Either<Failure, Map<String, dynamic>>> addMultipleServiceBookingApi({
     required MultipleServiceBookingModel booking,
   }) async {

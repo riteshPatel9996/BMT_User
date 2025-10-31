@@ -5,6 +5,7 @@ import 'package:bookmytask/feature/home/models/home_data_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/provider/check_device_provider.dart';
+import '../../../../core/provider/guest_login_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
@@ -94,7 +95,9 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
     
     // Handle club navigation
     if (styleType == 'club') {
-      context.router.push(const BmtClubRoute());
+      if (AuthGuard.requireAuth(context, ref)) {
+        context.router.push(const BmtClubRoute());
+      }
       return;
     }
     

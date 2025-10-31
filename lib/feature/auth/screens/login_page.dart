@@ -8,7 +8,6 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/entry/screens/dummy_login.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,101 +105,29 @@ class _HeaderText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => _showLockScreen(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Enter your',
-            style: appTextTheme.titleLarge,
-          ),
-          Text(
-            'phone number!',
-            style: appTextTheme.titleLarge,
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Enter your',
+              style: appTextTheme.titleLarge,
+            ),
+            InkWell(onTap: (){
+                context.router.replaceAll([BottomNavBarRoute(currentIndex: 0)]);
+            }, child: Text("Skip",  style: appTextTheme.labelMedium?.copyWith(color: Colors.black),)),
+          ],
+        ),
+        Text(
+          'phone number!',
+          style: appTextTheme.titleLarge,
+        ),
+      ],
     );
   }
 
-  void _showLockScreen(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 20),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[600],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const CircleAvatar(
-              radius: 50,
-              backgroundColor: Colors.grey,
-              // Add your profile image here
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'HQ+ Locked',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const Text(
-              'Login with Biometric or PIN',
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 30),
-            _LockScreenButton(
-              icon: Icons.lock,
-              text: 'Login with PIN',
-              onTap: () {
-                // Handle PIN login
-              },
-            ),
-            const SizedBox(height: 16),
-            _LockScreenButton(
-              icon: Icons.fingerprint,
-              text: 'Login with biometric',
-              onTap: () {
-                // Handle biometric login
-              },
-            ),
-            TextButton(
-              onPressed: () {
-                // Handle logout
-              },
-              child: const Text(
-                'Logout',
-                style: TextStyle(
-                  color: Colors.white,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-            const SizedBox(height: 30),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _PhoneNumberInput extends StatelessWidget {

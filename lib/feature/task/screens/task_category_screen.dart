@@ -20,6 +20,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 
+import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../bmt_club/provider/user_details_provider.dart';
 import '../../service/web_widgets/bmt_assurance.dart';
@@ -190,13 +191,13 @@ class _ServicesListWidgetState extends ConsumerState<ServicesListWidget> {
   }
 }
 
-class _BookMyTaskBenfietsCard extends StatelessWidget {
+class _BookMyTaskBenfietsCard extends ConsumerWidget {
   const _BookMyTaskBenfietsCard({required this.onDismiss});
 
   final VoidCallback onDismiss;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Positioned(
       left: 16.w,
       right: 16.w,
@@ -235,7 +236,9 @@ class _BookMyTaskBenfietsCard extends StatelessWidget {
                       ),
                       InkWell(
                         onTap: () {
-                          context.router.push(const BmtClubRoute());
+                          if (AuthGuard.requireAuth(context, ref)) {
+                            context.router.push(const BmtClubRoute());
+                          }
                         },
                         child: Container(
                           padding: EdgeInsets.symmetric(
@@ -372,7 +375,10 @@ class TaskCategoryAppBar extends ConsumerWidget {
                   // if (currentRoute != ProfileRoute.name) {
                   //   context.router.replaceAll([const ProfileRoute()]);
                   // }
-                  context.router.push(BottomNavBarRoute(currentIndex: 2));
+                  if (AuthGuard.requireAuth(context, ref)) {
+                    context.router.push(BottomNavBarRoute(currentIndex: 2));
+                  }
+                  // context.router.push(BottomNavBarRoute(currentIndex: 2));
                 },
                 child: const Icon(
                   Icons.person_outline,
