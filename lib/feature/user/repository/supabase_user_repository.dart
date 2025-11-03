@@ -89,6 +89,7 @@ class SupabaseUserRepository implements UserRepository {
           .from('users')
           .select()
           .eq('phone_number', phoneNumber)
+          .eq('soft_delete', false)
           .single();
       final user = UserModel.fromMap(res);
       return Right(user);
