@@ -13,6 +13,7 @@ import 'package:bookmytask/feature/task/providers/service_procedure_step_provide
 import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -127,30 +128,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                   children: [
                     _buildHeader(widget.service),
                     verticalSpaceMedium,
-                    // Container(
-                    //   width: double.infinity,
-                    //   height: 188,
-                    //   decoration: BoxDecoration(
-                    //     borderRadius: BorderRadius.circular(8),
-                    //   ),
-                    //   clipBehavior: Clip.antiAlias,
-                    //   child: CachedNetworkImage(
-                    //     imageUrl:
-                    //     'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
-                    //     fit: BoxFit.cover,
-                    //     placeholder: (context, url) => Container(
-                    //       color: Colors.grey[300],
-                    //       child: const Center(
-                    //         child: CircularProgressIndicator(),
-                    //       ),
-                    //     ),
-                    //     errorWidget: (context, url, error) => Image.network(
-                    //       'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
-                    //       fit: BoxFit.cover,
-                    //     ),
-                    //   ),
-                    // ),
-                    // verticalSpaceRegular,
+                    BannerImage(serviceId: widget.service.id),
                     _buildPricingTiers(),
                     _buildServicesList(widget.service.id ?? 0),
                     verticalSpaceMedium,
@@ -536,6 +514,51 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
         ),
       ),
     );
+  }
+}
+
+class BannerImage extends ConsumerWidget {
+  const BannerImage({super.key, required this.serviceId});
+  final int? serviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final serviceBannerImg = ref.watch(bannerImageProvider(serviceId ?? 0));
+
+    return serviceBannerImg.when(
+        data: (img) {
+          if (img.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return Column(
+            children: [
+              Container(
+                  width: double.infinity,
+                  height: 188,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: CachedNetworkImage(
+                    imageUrl: img.first.imageUrl ?? '',
+                    fit: BoxFit.cover,
+                    placeholder: (context, url) => Container(
+                      color: Colors.grey[300],
+                      child: const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                    ),
+                    errorWidget: (context, url, error) => Image.network(
+                      'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
+                      fit: BoxFit.cover,
+                    ),
+                  )),
+              verticalSpaceRegular,
+            ],
+          );
+        },
+        error: (er, st) => Text("Banner Image Not Coming ${er.toString()}"),
+        loading: () => Text(""));
   }
 }
 

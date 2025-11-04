@@ -28,6 +28,7 @@ import '../../profile/model/booking_otp.dart';
 import '../../profile/model/cancel_boking_model.dart';
 import '../../profile/model/user_action_booking.dart';
 import '../../profile/model/booking_addon.dart';
+import '../models/service_banner_image_model.dart';
 
 class TaskRepositoryImpl implements TaskRepository {
   final SupabaseClient supabaseDatabase;
@@ -198,6 +199,24 @@ class TaskRepositoryImpl implements TaskRepository {
           .single();
 
       return Right(ServiceModel.fromJson(response));
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<ServiceBannerImageModel>>> fetchServiceBannerImg(
+      int serviceId) async {
+    try {
+      final response = await supabaseDatabase
+          .from('service_metadata_images')
+          .select()
+          .eq('service_id', serviceId)
+          .eq('soft_delete', false);
+
+
+      final notes = response.map((e) => ServiceBannerImageModel.fromMap(e)).toList();
+      return Right(notes);
     } catch (e) {
       return Left(Failure(e.toString(), 0));
     }
