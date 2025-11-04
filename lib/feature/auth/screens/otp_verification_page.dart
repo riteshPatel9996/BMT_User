@@ -1,10 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/prefs_keys.dart';
-import 'package:bookmytask/core/provider/device_info_provider.dart';
 import 'package:bookmytask/core/provider/is_loading_provider.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
-import 'package:bookmytask/feature/auth/model/login_request.dart';
 import 'package:bookmytask/feature/auth/provider/login_provider.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';

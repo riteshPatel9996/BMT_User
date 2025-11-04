@@ -1,7 +1,5 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
-import 'package:bookmytask/feature/profile/model/rating_model.dart';
-import 'package:bookmytask/feature/profile/model/taskman_details.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/post_addon_payment_page.dart';
@@ -30,7 +28,6 @@ import '../../../widgets/contact_details_widget.dart';
 import '../../../model/user_action_booking.dart';
 import '../../../model/booking_detail_model.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-// Add these imports for reschedule functionality
 import '../../../../task/providers/booking_notifier.dart';
 import '../../../../task/widgets/sub_widget/task_schedule_widget.dart';
 import '../../payment_summary/payment_summary_screen.dart';

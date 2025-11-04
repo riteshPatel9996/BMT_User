@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/provider/guest_login_provider.dart';
-import 'package:bookmytask/core/provider/supbase_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';

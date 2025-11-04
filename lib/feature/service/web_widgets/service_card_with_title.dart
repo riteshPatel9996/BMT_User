@@ -6,7 +6,6 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_widget.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/screens/web/web_task_details_page.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

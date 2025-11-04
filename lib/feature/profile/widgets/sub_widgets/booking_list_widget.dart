@@ -15,7 +15,7 @@ class BookingsList extends ConsumerStatefulWidget {
 
 class _BookingsListState extends ConsumerState<BookingsList> {
   Future<void> _onRefresh() async {
-    ref.refresh(userServiceBookingsProvider);
+    ref.invalidate(userServiceBookingsProvider);
   }
 
   @override

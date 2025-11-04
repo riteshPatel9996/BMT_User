@@ -7,8 +7,6 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:simple_gradient_text/simple_gradient_text.dart';
-
 import '../../../core/utility/url_launcher_utility.dart';
 
 class WebFooterSection extends StatelessWidget {

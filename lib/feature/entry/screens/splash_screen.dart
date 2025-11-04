@@ -6,7 +6,6 @@ import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/provider/guest_login_provider.dart';
 
 @RoutePage()
 class SplashScreen extends ConsumerStatefulWidget {

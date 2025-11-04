@@ -14,12 +14,9 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../../task/models/user_package.dart';
-
-import '../../../../task/providers/fetch_booking_confirmed.dart';
 import '../../../provider/get_user_service_bookings_provider.dart';
 import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
-import '../../../model/user_services_booking_detail.dart';
 
 @RoutePage()
 class PlanDetailsPage extends ConsumerStatefulWidget {

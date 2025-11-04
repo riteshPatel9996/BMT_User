@@ -23,7 +23,6 @@ import 'package:bookmytask/core/config/config.dart';
 import '../../cart/repository/cart_repository.dart';
 import '../providers/fetch_booking_confirmed.dart';
 import '../screens/web/web_booking_confirmation_screen.dart';
-import 'package:bookmytask/feature/task/models/user_package.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
   final service = TaskService(ref: ref);

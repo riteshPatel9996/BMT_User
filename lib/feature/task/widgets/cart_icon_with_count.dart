@@ -2,12 +2,10 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-
 import '../../../core/provider/guest_login_provider.dart';
 import '../../cart/cart_screen.dart';
 
