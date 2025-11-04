@@ -14,8 +14,6 @@ import '../../task/widgets/dynamic_questionnaire.dart';
 import '../../task/models/service_model.dart';
 import '../../task/providers/questionnaire_provider.dart';
 import '../../../core/widgets/common_model_sheet.dart';
-import '../../../core/provider/guest_provider.dart';
-import '../../../core/widgets/guest_signup_popup.dart';
 
 /// Cart state for managing loading and error states
 class CartState {
@@ -72,12 +70,6 @@ class CartNotifier extends StateNotifier<CartState> {
   }) async {
     try {
       // Check if user is in guest mode and show signup popup
-      final isGuest = ref.read(isGuestProvider);
-      if (isGuest) {
-        GuestSignupHelper.showSignupPopup(context);
-        return;
-      }
-
       // CASE 1: Service with pre-selected addons (from addon screen after showing addons)
       if (preSelectedAddons != null) {
         final hasConflict = await _checkCartConflict(service, context, isPackageServiceBooking: isPackageServiceBooking, packageId: packageId);
@@ -100,10 +92,10 @@ class CartNotifier extends StateNotifier<CartState> {
       }
 
       // CASE 2: Service needs dynamic questionnaire
+      // For package service bookings, still show questionnaire if QUESTION_BASED
       bool needsDynamicQuestions = (service.pricingType == "QUESTION_BASED" ||
               (service.type == "PACKAGE" && service.packageSubtype == "LINKED_TO_SERVICE")) &&
-          optionId == null &&
-          !isPackageServiceBooking;
+          optionId == null;
 
       if (needsDynamicQuestions) {
         _showDynamicQuestionnaireFlow(
@@ -480,6 +472,7 @@ class CartNotifier extends StateNotifier<CartState> {
       if (isPackageServiceBooking) {
         await _addPackageServiceToCart(
           packageBookingId ?? 0,
+          packageId,
           service.id,
           questionOptionId,
           service.id,
@@ -549,6 +542,7 @@ class CartNotifier extends StateNotifier<CartState> {
   /// Add package service to cart
   Future<void> _addPackageServiceToCart(
     int packageBookingId,
+    int? packageId,
     int? packageServiceId,
     int? selectedServiceOptionId,
     int? serviceId,
@@ -558,10 +552,10 @@ class CartNotifier extends StateNotifier<CartState> {
     bool isFromAddonScreen = false,
   }) async {
     final result = await _cartRepository.addPackageServiceToCart(
+      packageId: packageId,
       packageBookingId: packageBookingId,
       packageServiceId: packageServiceId,
       selectedServiceOptionId: selectedServiceOptionId,
-      serviceId: serviceId,
       addons: addons,
     );
     _handleCartApiResponse(result, context, "add package service", isFromQuestionnaire: isFromQuestionnaire, isFromAddonScreen: isFromAddonScreen);
@@ -668,9 +662,6 @@ class CartNotifier extends StateNotifier<CartState> {
           ),
         );
       }
-
-      // The addon processing is now handled directly in AddTaskDetailsMobile
-      // No need to process here since the screen handles it with loading state
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error opening addon editor: $e')),
@@ -868,6 +859,31 @@ class CartNotifier extends StateNotifier<CartState> {
     _handleCartApiResponse(result, context, "remove addon", shouldNavigateToCart: false);
   }
 
+  /// Public method: Add a package service to cart directly
+  Future<void> addPackageServiceToCart({
+    required BuildContext context,
+    required int packageBookingId,
+    int? packageServiceId,
+    int? packageId,
+    int? selectedServiceOptionId,
+    List<InputAddon>? addons,
+    bool navigateToCart = true,
+  }) async {
+    final result = await _cartRepository.addPackageServiceToCart(
+      packageBookingId: packageBookingId,
+      packageId: packageId,
+      packageServiceId: packageServiceId,
+      selectedServiceOptionId: selectedServiceOptionId,
+      addons: addons,
+    );
+
+    _handleCartApiResponse(
+      result,
+      context,
+      "add package service",
+      shouldNavigateToCart: navigateToCart,
+    );
+  }
 
   // ============================================================================
   // RESPONSE HANDLING

@@ -8,6 +8,8 @@ import 'package:bookmytask/feature/cart/widgets/show_service_details.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/provider/guest_login_provider.dart';
+import '../addons/model/addon_model.dart';
 import '../addons/widgets/common/addon_list_tile.dart';
 import '../providers/fetch_service_provider.dart';
 
@@ -17,10 +19,12 @@ class ServiceDetailSheetBodyMobile extends ConsumerStatefulWidget {
   const ServiceDetailSheetBodyMobile({this.serviceId, super.key});
 
   @override
-  ConsumerState<ServiceDetailSheetBodyMobile> createState() => _ServiceDetailSheetBodyMobileState();
+  ConsumerState<ServiceDetailSheetBodyMobile> createState() =>
+      _ServiceDetailSheetBodyMobileState();
 }
 
-class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailSheetBodyMobile> {
+class _ServiceDetailSheetBodyMobileState
+    extends ConsumerState<ServiceDetailSheetBodyMobile> {
   final Map<int, bool> selectedAddons = {};
   final ValueNotifier<int?> isLoading = ValueNotifier<int?>(null);
 
@@ -52,7 +56,7 @@ class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailShee
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ShowServiceDetail(service: service),
-                    verticalSpaceLarge,
+                    verticalSpaceMedium,
                     buildAddonsSection(context, ref, service.id, service),
                     verticalSpaceLarge,
                   ],
@@ -68,9 +72,13 @@ class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailShee
                   builder: (context, loadingId, child) {
                     final isCurrentlyLoading = loadingId == service.id;
                     return ElevatedButton(
-                      onPressed: isCurrentlyLoading ? null : () {
-                        addServiceToCart(service, context);
-                      },
+                      onPressed: isCurrentlyLoading
+                          ? null
+                          : () {
+                              if (AuthGuard.requireAuth(context, ref)) {
+                                addServiceToCart(service, context);
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -112,8 +120,8 @@ class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailShee
     );
   }
 
-  Widget buildAddonsSection(BuildContext context, WidgetRef ref,
-      int? serviceId, ServiceModel service) {
+  Widget buildAddonsSection(BuildContext context, WidgetRef ref, int? serviceId,
+      ServiceModel service) {
     if (serviceId == null) {
       return const SizedBox.shrink();
     }
@@ -123,7 +131,14 @@ class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailShee
     return addonsAsync.when(
       data: (addons) {
         if (addons.isEmpty) {
-          return const SizedBox.shrink();
+          return  Center(child: Column(
+            children: [
+              verticalSpaceRegular,
+              const Icon(Icons.add_business_sharp,color: AppColors.primary,),
+              verticalSpaceSmall,
+              Text("No Addons for this service",style: appTextTheme.labelMedium?.copyWith(color: AppColors.secondary),),
+            ],
+          ));
         }
 
         return Column(
@@ -150,21 +165,25 @@ class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailShee
                   if (service.discountValue != null &&
                       service.discountValue != 0)
                     verticalSpaceSmall,
-
-                      ...addons.where((addon) => addon.id != null).map((addon) {
-                        final addonId = addon.id!;
-                        return CommonAddonListTile(
-                          addon: addon,
-                          isSelected: selectedAddons[addonId] ?? false,
-                          membershipType: addon.membershipType,
-                          onTap: () {
-                            setState(() {
-                              selectedAddons[addonId] = !(selectedAddons[addonId] ?? false);
-                            });
-                          },
-                          isWeb: false,
-                        );
-                      }),
+                  ...addons.where((addon) => addon.id != null).map((addon) {
+                    final addonId = addon.id!;
+                    final styling = getButtonStylingByMembershipType(addon.membershipType);
+                    return CommonAddonListTile(
+                      buttonGradient: styling['buttonGradient'] as Gradient?,
+                      textColor: styling['textColor'] as Color,
+                      buttonColor: styling['buttonColor'] as Color?,
+                      addon: addon,
+                      isSelected: selectedAddons[addonId] ?? false,
+                      membershipType: addon.membershipType,
+                      onTap: () {
+                        setState(() {
+                          selectedAddons[addonId] =
+                              !(selectedAddons[addonId] ?? false);
+                        });
+                      },
+                      isWeb: false,
+                    );
+                  }),
                 ],
               ),
             ),
@@ -181,13 +200,44 @@ class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailShee
     );
   }
 
+  Map<String, dynamic> getButtonStylingByMembershipType(MembershipType? membershipType) {
+    Color? buttonColor;
+    Gradient? buttonGradient;
+    Color textColor;
+
+    if (membershipType == MembershipType.general) {
+      buttonColor = AppColors.primary;
+      textColor = Colors.white;
+    } else if (membershipType == MembershipType.enterprise) {
+      buttonColor = const Color(0xFF6A6A6A);
+      textColor = Colors.white;
+    } else if (membershipType == MembershipType.clubMembers) {
+      buttonGradient = const LinearGradient(
+        colors: [
+          Color(0xffFFEA75),
+          Color(0xffBD7611),
+        ],
+      );
+      textColor = AppColors.primary;
+    } else {
+      // Default case
+      buttonColor = AppColors.primary;
+      textColor = Colors.white;
+    }
+
+    return {
+      'buttonColor': buttonColor,
+      'buttonGradient': buttonGradient,
+      'textColor': textColor,
+    };
+  }
 
   void addServiceToCart(ServiceModel service, BuildContext context) async {
     if (service.id == null) return;
-    
+
     try {
       isLoading.value = service.id;
-      
+
       // Get selected addons
       final selectedAddonIds = selectedAddons.entries
           .where((entry) => entry.value)
@@ -197,34 +247,39 @@ class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailShee
       // Convert to InputAddon format
       final inputAddons = selectedAddonIds.isEmpty
           ? null
-          : selectedAddonIds.map((addonId) => InputAddon(
-                id: addonId,
-                serviceId: service.id!,
-              )).toList();
-      
+          : selectedAddonIds
+              .map((addonId) => InputAddon(
+                    id: addonId,
+                    serviceId: service.id!,
+                  ))
+              .toList();
+
       // Check if service needs dynamic questionnaire
       bool needsDynamicQuestions = (service.pricingType == "QUESTION_BASED" ||
-              (service.type == "PACKAGE" && service.packageSubtype == "LINKED_TO_SERVICE"));
+          (service.type == "PACKAGE" &&
+              service.packageSubtype == "LINKED_TO_SERVICE"));
       if (needsDynamicQuestions) {
         Navigator.of(context).pop();
-        ref.read(cartNotifierProvider.notifier).showDynamicQuestionnaireFromHome(
-          service: service,
-          context: context,
-          packageId: service.type == "PACKAGE" ? service.id : null,
-          addonsFromHome: inputAddons,
-        );
+        ref
+            .read(cartNotifierProvider.notifier)
+            .showDynamicQuestionnaireFromHome(
+              service: service,
+              context: context,
+              packageId: service.type == "PACKAGE" ? service.id : null,
+              addonsFromHome: inputAddons,
+            );
       } else {
         // No questions, add to cart directly with addons
         await ref.read(cartNotifierProvider.notifier).addToCart(
-          service: service,
-          context: context,
-          packageId: service.type == "PACKAGE" ? service.id : null,
-          packageBookingId: null,
-          isPackageServiceBooking: false,
-          isFromTaskDetails: false,
-          preSelectedAddons: inputAddons,
-          isFromHome: true,
-        );
+              service: service,
+              context: context,
+              packageId: service.type == "PACKAGE" ? service.id : null,
+              packageBookingId: null,
+              isPackageServiceBooking: false,
+              isFromTaskDetails: false,
+              preSelectedAddons: inputAddons,
+              isFromHome: true,
+            );
       }
     } catch (e) {
       debugPrint('Error adding service to cart: $e');
@@ -239,5 +294,4 @@ class _ServiceDetailSheetBodyMobileState extends ConsumerState<ServiceDetailShee
       }
     }
   }
-
 }

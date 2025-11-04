@@ -10,6 +10,7 @@ class CartOperationRequest {
   final int? packageServiceId;
   final int? selectedServiceOptionId;
   final int? serviceId;
+  final int? bookingId;
   final InputAddon? addon;
   final int? addonId;
   final CartInfo? cartInfo;
@@ -23,6 +24,7 @@ class CartOperationRequest {
     this.packageServiceId,
     this.selectedServiceOptionId,
     this.serviceId,
+    this.bookingId,
     this.addon,
     this.addonId,
     this.cartInfo,
@@ -54,6 +56,9 @@ class CartOperationRequest {
     if (serviceId != null) {
       map['service_id'] = serviceId;
     }
+    if (bookingId != null) {
+      map['booking_id'] = bookingId;
+    }
     if (addon != null) {
       // Single addon should also be sent as addons array to match API format
       map['addons'] = [addon!.toMap()];
@@ -83,6 +88,7 @@ class CartOperationRequest {
       packageServiceId: map['package_service_id'] as int?,
       selectedServiceOptionId: map['selected_service_option_id'] as int?,
       serviceId: map['service_id'] as int?,
+      bookingId: map['booking_id'] as int?,
       addon: map['addon'] != null 
           ? InputAddon.fromMap(map['addon']) 
           : (map['addons'] != null && (map['addons'] as List).length == 1)
@@ -98,7 +104,7 @@ class CartOperationRequest {
 
   @override
   String toString() {
-    return 'CartOperationRequest(action: $action, service: $service, addons: $addons, packageId: $packageId, packageBookingId: $packageBookingId, packageServiceId: $packageServiceId, selectedServiceOptionId: $selectedServiceOptionId, serviceId: $serviceId, addon: $addon, addonId: $addonId, cartInfo: $cartInfo)';
+    return 'CartOperationRequest(action: $action, service: $service, addons: $addons, packageId: $packageId, packageBookingId: $packageBookingId, packageServiceId: $packageServiceId, selectedServiceOptionId: $selectedServiceOptionId, serviceId: $serviceId, bookingId: $bookingId, addon: $addon, addonId: $addonId, cartInfo: $cartInfo)';
   }
 }
 

@@ -156,4 +156,13 @@ class UrlLauncherUtility {
 
     await launchPhoneDialer(phoneNumber, context);
   }
+
+  static Future<void> launchStore(BuildContext context,String url) async {
+    await launchUrlInBrowser(
+      url,
+      context,
+      errorMessage: 'Could not open Google Play Store',
+    );
+  }
+
 }

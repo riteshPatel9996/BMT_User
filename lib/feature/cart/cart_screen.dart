@@ -54,10 +54,15 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
   String? _note;
   bool _payNow = true;
   bool _useWallet = false;
+  bool _isInitialLoad = true;
 
   @override
   void initState() {
     super.initState();
+    // Pre-populate booking provider with existing user data
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      updatePersonalInfo();
+    });
   }
 
   @override
@@ -90,18 +95,35 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
       });
     }
 
-    // Show loader when either cart or user details are loading
-    final shouldShowLoader = cart.isLoading || userDetailsMembership.isLoading;
+    final shouldShowLoader = _isInitialLoad && (cart.isLoading || userDetailsMembership.isLoading);
 
     if (shouldShowLoader) {
       return const Scaffold(body: CommonScreenNavLoader());
     }
 
+    if (!cart.isLoading && !userDetailsMembership.isLoading && _isInitialLoad) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _isInitialLoad = false;
+          });
+        }
+      });
+    }
+
     return cart.when(
         data: (cartData) {
+          final hasPackageData = cartData.cart?.packageData != null;
+          final hasServices = (cartData.cart?.serviceItems.isNotEmpty) == true;
+          final hasPackageBookingData = cartData.cart?.packageBookingData != null;
+          
+          final isPurePackage = hasPackageData && !hasServices && !hasPackageBookingData;
+          final isPackageServiceBooking = hasPackageBookingData;
+          
           return (cartData.cart == null ||
                   (cartData.cart!.serviceItems.isEmpty &&
-                      cartData.cart!.packageData == null))
+                      cartData.cart!.packageData == null &&
+                      cartData.cart!.packageBookingData == null))
               ? const EmptyCartScreen()
               : Scaffold(
                   body: SafeArea(
@@ -109,7 +131,9 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                     child: isDesktop
                         ? WebCartPage(
                             cart: cartData,
-                            serviceItems: cartData.cart?.serviceItems ?? [],
+                            serviceItems: isPackageServiceBooking
+                                ? []
+                                : (cartData.cart?.serviceItems ?? []),
                             addonsDetails: cartData.cart?.addonsDetails,
                             packageData: cartData.cart?.packageData,
                           )
@@ -142,14 +166,15 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                                 Column(
                                                   children: [
                                                     TaskCartDetails(
-                                                      serviceItems: cartData
-                                                              .cart
-                                                              ?.serviceItems ??
-                                                          [],
+                                                      serviceItems: isPackageServiceBooking
+                                                          ? []
+                                                          : (cartData.cart?.serviceItems ?? []),
                                                       addonsDetails: cartData
                                                           .cart?.addonsDetails,
                                                       packageData: cartData
                                                           .cart?.packageData,
+                                                      packageBookingData: cartData
+                                                          .cart?.packageBookingData,
                                                     ),
                                                   ],
                                                 ),
@@ -174,9 +199,8 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                             const ClubCardTask(),
                                             verticalSpaceRegular,
                                           ],
-                                          // Only show note widget for services, not packages
-                                          if (cartData.cart?.packageData ==
-                                              null) ...[
+                                          // Show note widget for normal services and package service bookings
+                                          if (cartData.cart?.packageData == null || isPackageServiceBooking) ...[
                                             NoteTakeWidget(
                                               hasNote: _note != null &&
                                                   _note!.isNotEmpty,
@@ -192,23 +216,12 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                             ),
                                           ],
 
-                                          // Text(
-                                          //   "Tasks often booked together",
-                                          //   style: appTextTheme.bodyMedium
-                                          //       ?.copyWith(
-                                          //       fontSize: 20,
-                                          //       color: AppColors.primary),
-                                          // ),
-                                          // verticalSpaceRegular,
-                                          // const otherServicesList(),
                                           verticalSpaceMedium,
-                                          if (cartData.cart?.packageData ==
-                                              null) ...[
+                                          if (cartData.cart?.packageData == null) ...[
                                             CouponWidgetCart(cart: cartData),
                                           ],
-                                          // Only show booking confirmation section for services, not packages
-                                          if (cartData.cart?.packageData ==
-                                              null) ...[
+                                          // Show booking confirmation section for normal services and package service bookings
+                                          if (cartData.cart?.packageData == null || isPackageServiceBooking) ...[
                                             const BookingConfirmationSection(),
                                             verticalSpaceMedium,
                                           ],
@@ -239,8 +252,8 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                 isLoadingNotifier: isLoading,
                                 handleBookTask: () => _handleBookTask(
                                     context, ref, cartData.cart),
-                                isPackageServiceBooking:
-                                    cartData.cart?.packageData != null,
+                                isPackageServiceBooking: isPackageServiceBooking,
+                                isPurePackage: isPurePackage,
                                 payNow: _payNow,
                                 useWallet: _useWallet,
                                 onPayNowChanged: (value) {
@@ -559,6 +572,7 @@ class BookTaskNewPaymentButton extends ConsumerStatefulWidget {
       required this.isLoadingNotifier,
       required this.handleBookTask,
       this.isPackageServiceBooking = false,
+      this.isPurePackage = false,
       required this.payNow,
       required this.useWallet,
       required this.onPayNowChanged,
@@ -567,6 +581,7 @@ class BookTaskNewPaymentButton extends ConsumerStatefulWidget {
   final ValueNotifier<bool> isLoadingNotifier;
   final Function()? handleBookTask;
   final bool isPackageServiceBooking;
+  final bool isPurePackage;
   final bool payNow;
   final bool useWallet;
   final Function(bool) onPayNowChanged;
@@ -609,8 +624,25 @@ class _BookTaskNewPaymentButtonState
     return '0';
   }
 
+  bool _hasPricingItems() {
+    final cartAsync = ref.read(fetchCartProvider);
+    final cart = cartAsync.when(
+      data: (data) => data.cart,
+      loading: () => null,
+      error: (error, stack) => null,
+    );
+
+    // Check if pricing breakdown has items
+    if (cart?.pricingSummary?.items != null && cart!.pricingSummary!.items!.isNotEmpty) {
+      return true;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final hasPricingItems = _hasPricingItems();
+    
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -644,7 +676,8 @@ class _BookTaskNewPaymentButtonState
           ),
           child: Column(
             children: [
-              if (_isPaymentOptionsExpanded) ...[
+              // Only show payment options if pricing breakdown has items
+              if (_isPaymentOptionsExpanded && hasPricingItems) ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Column(
@@ -729,55 +762,100 @@ class _BookTaskNewPaymentButtonState
                   color: Color(0xffCACACA),
                 ),
               ],
-              // Main payment section - only when there are pending payments
+              // Main payment section
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24),
                 child: Row(
                   children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          setState(() {
-                            _isPaymentOptionsExpanded =
-                                !_isPaymentOptionsExpanded;
-                          });
-                        },
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.payment,
-                              color: AppColors.orangeColor,
-                              size: 28,
-                            ),
-                            horizontalSpaceSmall,
-                            Text(
-                              _selectedPaymentMethod ?? "Pay online",
-                              style: appTextTheme.labelMedium?.copyWith(
-                                color: AppColors.secondary,
+                    // Payment method selector - only show if pricing breakdown has items
+                    if (hasPricingItems) ...[
+                      Expanded(
+                        child: InkWell(
+                          onTap: () {
+                            setState(() {
+                              _isPaymentOptionsExpanded =
+                                  !_isPaymentOptionsExpanded;
+                            });
+                          },
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.payment,
+                                color: AppColors.orangeColor,
+                                size: 28,
                               ),
-                            ),
-                            horizontalSpaceTiny,
-                            Icon(
-                              _isPaymentOptionsExpanded
-                                  ? Icons.keyboard_arrow_up
-                                  : Icons.keyboard_arrow_down,
-                              color: const Color(0xffD9D9D9),
-                              size: 16,
-                            ),
-                          ],
+                              horizontalSpaceSmall,
+                              Text(
+                                _selectedPaymentMethod ?? "Pay online",
+                                style: appTextTheme.labelMedium?.copyWith(
+                                  color: AppColors.secondary,
+                                ),
+                              ),
+                              horizontalSpaceTiny,
+                              Icon(
+                                _isPaymentOptionsExpanded
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color: const Color(0xffD9D9D9),
+                                size: 16,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    // Pay button
+                    ] else
+                      const Expanded(child: SizedBox()),
+                    // Pay/Book button
                     ValueListenableBuilder<bool>(
                       valueListenable: widget.isLoadingNotifier,
                       builder: (context, isLoading, _) {
-                        final isSlotSelected =
-                            widget.bookingData.taskSchedule != null;
-                        // For package bookings, don't require slot selection
-                        final isButtonEnabled = !isLoading &&
-                            (widget.isPackageServiceBooking || isSlotSelected);
+                        final cartAsync = ref.watch(fetchCartProvider);
+                        
+                        // Check required fields based on booking type
+                        bool hasRequiredFields = false;
+                        
+                        if (widget.isPurePackage) {
+                          // Pure Package: No requirements - always enable if not loading
+                          hasRequiredFields = true;
+                        } else if (widget.isPackageServiceBooking) {
+                          // Package Service Booking: Require name, phone, address, scheduleSlot
+                          final cart = cartAsync.maybeWhen(
+                            data: (data) => data.cart,
+                            orElse: () => null,
+                          );
+                          final hasScheduleSlot = cart?.scheduleSlot != null;
+                          
+                          hasRequiredFields = widget.bookingData.name != null &&
+                              widget.bookingData.name!.isNotEmpty &&
+                              widget.bookingData.phoneNumber != null &&
+                              widget.bookingData.phoneNumber!.isNotEmpty &&
+                              widget.bookingData.address != null &&
+                              hasScheduleSlot;
+                        } else {
+                          // Pure Service Booking: Require name, phone, address, scheduleSlot (note and coupon optional)
+                          final cart = cartAsync.maybeWhen(
+                            data: (data) => data.cart,
+                            orElse: () => null,
+                          );
+                          final hasScheduleSlot = cart?.scheduleSlot != null;
+                          
+                          hasRequiredFields = widget.bookingData.name != null &&
+                              widget.bookingData.name!.isNotEmpty &&
+                              widget.bookingData.phoneNumber != null &&
+                              widget.bookingData.phoneNumber!.isNotEmpty &&
+                              widget.bookingData.address != null &&
+                              hasScheduleSlot;
+                        }
+
+                        final isButtonEnabled = !isLoading && hasRequiredFields;
+
+                        // Show "Book task" for package service bookings or when no pricing items
+                        final buttonText = (widget.isPackageServiceBooking || !hasPricingItems)
+                            ? "Book task"
+                            : (_selectedPaymentMethod == "Pay on arrival"
+                                ? "Book task"
+                                : "Pay ₹${_getCartPrice()}");
 
                         return ElevatedButton(
                           onPressed:
@@ -805,9 +883,7 @@ class _BookTaskNewPaymentButtonState
                                   ),
                                 )
                               : Text(
-                                  _selectedPaymentMethod == "Pay on arrival"
-                                      ? "Book task"
-                                      : "Pay ₹${_getCartPrice()}",
+                                  buttonText,
                                   style: appTextTheme.bodyMedium?.copyWith(
                                     color: Colors.white,
                                   ),

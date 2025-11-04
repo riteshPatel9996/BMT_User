@@ -42,6 +42,7 @@ class Cart {
   final List<AddonDetail>? addons;
   final List<AddonDetailInfo>? addonsDetails;
   final PackageData? packageData;
+  final PackageBookingData? packageBookingData;
   final BreakDownPrice? pricingSummary;
   final int version;
   final DateTime updatedAt;
@@ -59,6 +60,7 @@ class Cart {
     this.addons,
     this.addonsDetails,
     this.packageData,
+    this.packageBookingData,
     this.pricingSummary,
     required this.version,
     required this.updatedAt,
@@ -78,6 +80,7 @@ class Cart {
       'addons': addons?.map((x) => x.toMap()).toList(),
       'addons_details': addonsDetails?.map((x) => x.toMap()).toList(),
       'package_data': packageData?.toMap(),
+      'package_booking_data': packageBookingData?.toMap(),
       'pricing_summary': pricingSummary?.toJson(),
       'version': version,
       'updated_at': updatedAt.toIso8601String(),
@@ -120,6 +123,9 @@ class Cart {
             : null,
         packageData: map['package_data'] != null
             ? PackageData.fromMap(map['package_data'])
+            : null,
+        packageBookingData: map['package_booking_data'] != null
+            ? PackageBookingData.fromMap(map['package_booking_data'])
             : null,
         pricingSummary: map['pricing_breakdown'] != null
             ? BreakDownPrice.fromJson(map['pricing_breakdown'])
@@ -261,27 +267,27 @@ class ServiceDetail {
 
 /// Pricing detail model (updated to match response structure)
 class ItemPricingDetail {
-  final int id;
-  final int serviceId;
+  final int? id;
+  final int? serviceId;
   final double price;
   final int? unitQuantity;
   final String? unitType;
   final double? discountFactor;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
   final bool? softDelete;
   final DiscountDetail? discount;
   final double finalPrice;
 
   ItemPricingDetail({
-    required this.id,
-    required this.serviceId,
+    this.id,
+    this.serviceId,
     required this.price,
     this.unitQuantity,
     this.unitType,
     this.discountFactor,
-    required this.createdAt,
-    required this.updatedAt,
+    this.createdAt,
+    this.updatedAt,
     this.softDelete,
     this.discount,
     required this.finalPrice,
@@ -295,8 +301,8 @@ class ItemPricingDetail {
       'unit_quantity': unitQuantity,
       'unit_type': unitType,
       'discount_factor': discountFactor,
-      'created_at': createdAt.toIso8601String(),
-      'updated_at': updatedAt.toIso8601String(),
+      'created_at': createdAt?.toIso8601String(),
+      'updated_at': updatedAt?.toIso8601String(),
       'soft_delete': softDelete,
       'discount': discount?.toMap(),
       'final_price': finalPrice,
@@ -308,32 +314,40 @@ class ItemPricingDetail {
   factory ItemPricingDetail.fromMap(Map<String, dynamic> map) {
     try {
       debugPrint("🔍 ItemPricingDetail.fromMap - Processing map: $map");
-      
-      // Safely parse required fields with null checks
-      final id = map['id'] ?? map['service_option_id'];
-      if (id == null) throw Exception('id is null in ItemPricingDetail');
-      
-      final serviceId = map['service_id'];
-      if (serviceId == null) throw Exception('service_id is null in ItemPricingDetail');
-      
-      final price = map['price'];
-      if (price == null) throw Exception('price is null in ItemPricingDetail');
-      
+
+      // API can send minimal pricing object in cart: { price, final_price, discount }
+      final dynamic idValue = map['id'] ?? map['service_option_id'];
+      final dynamic serviceIdValue = map['service_id'];
+
+      final dynamic priceValue = map['price'];
+      if (priceValue == null) {
+        throw Exception('price is null in ItemPricingDetail');
+      }
+
+      DateTime? createdAt;
+      DateTime? updatedAt;
+      if (map['created_at'] != null) {
+        createdAt = DateTime.tryParse(map['created_at'] as String);
+      }
+      if (map['updated_at'] != null) {
+        updatedAt = DateTime.tryParse(map['updated_at'] as String);
+      }
+
       return ItemPricingDetail(
-        id: id as int,
-        serviceId: serviceId as int,
-        price: (price as num).toDouble(),
+        id: (idValue is int) ? idValue : (idValue is String ? int.tryParse(idValue) : null),
+        serviceId: (serviceIdValue is int)
+            ? serviceIdValue
+            : (serviceIdValue is String ? int.tryParse(serviceIdValue) : null),
+        price: (priceValue as num).toDouble(),
         unitQuantity: map['unit_quantity'] as int? ?? 1,
         unitType: map['unit_type'] as String? ?? 'HOURS',
         discountFactor: map['discount_factor'] != null
             ? (map['discount_factor'] as num).toDouble()
             : null,
-        createdAt: DateTime.parse(map['created_at']),
-        updatedAt: DateTime.parse(map['updated_at']),
+        createdAt: createdAt,
+        updatedAt: updatedAt,
         softDelete: map['soft_delete'] as bool? ?? false,
-        discount: map['discount'] != null
-            ? DiscountDetail.fromMap(map['discount'])
-            : null,
+        discount: map['discount'] != null ? DiscountDetail.fromMap(map['discount']) : null,
         finalPrice: map['final_price'] != null
             ? (map['final_price'] as num).toDouble()
             : 0.0,
@@ -600,6 +614,7 @@ class PackageData {
   final int averageServiceDuration;
   final List<String> keywords;
   final String? imageUrl;
+  final int? selectedServiceOptionId; // Add this to store the selected option
 
   PackageData({
     required this.id,
@@ -615,6 +630,7 @@ class PackageData {
     required this.averageServiceDuration,
     required this.keywords,
     this.imageUrl,
+    this.selectedServiceOptionId,
   });
 
   Map<String, dynamic> toMap() {
@@ -632,6 +648,7 @@ class PackageData {
       'average_service_duration': averageServiceDuration,
       'keywords': keywords,
       'image_url': imageUrl,
+      'selected_service_option_id': selectedServiceOptionId,
     };
   }
 
@@ -652,6 +669,7 @@ class PackageData {
       averageServiceDuration: map['average_service_duration']?.toInt() ?? 0,
       keywords: List<String>.from(map['keywords'] ?? []),
       imageUrl: map['image_url'],
+      selectedServiceOptionId: map['selected_service_option_id']?.toInt(),
     );
   }
 
@@ -819,5 +837,47 @@ class AddonDetailInfo {
   @override
   String toString() {
     return 'AddonDetailInfo(id: $id, name: $name, pricingModel: $pricingModel)';
+  }
+}
+
+class PackageBookingData {
+  final String? packageName;
+  final String? packageType;
+  final int? packageBookingId;
+  final int? packageServiceId;
+
+  PackageBookingData({
+    this.packageName,
+    this.packageType,
+    this.packageBookingId,
+    this.packageServiceId,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'package_name': packageName,
+      'package_type': packageType,
+      'package_booking_id': packageBookingId,
+      'package_service_id': packageServiceId,
+    };
+  }
+
+  String toJson() => json.encode(toMap());
+
+  factory PackageBookingData.fromMap(Map<String, dynamic> map) {
+    return PackageBookingData(
+      packageName: map['package_name'] as String?,
+      packageType: map['package_type'] as String?,
+      packageBookingId: map['package_booking_id'] as int?,
+      packageServiceId: map['package_service_id'] as int?,
+    );
+  }
+
+  factory PackageBookingData.fromJson(String source) =>
+      PackageBookingData.fromMap(json.decode(source));
+
+  @override
+  String toString() {
+    return 'PackageBookingData(packageName: $packageName, packageType: $packageType, packageBookingId: $packageBookingId, packageServiceId: $packageServiceId)';
   }
 }

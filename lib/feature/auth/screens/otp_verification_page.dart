@@ -138,6 +138,7 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
           ref.read(isLoadingProvider.notifier).state = false;
           context.router.replaceAll([BottomNavBarRoute(currentIndex: 0)]);
         } else {
+          ref.invalidate(fetchCurrentUserProvider);
           ref.read(isLoadingProvider.notifier).state = false;
           context.router.push(SignUpRoute(
               phoneNumber: widget.phoneNumber,

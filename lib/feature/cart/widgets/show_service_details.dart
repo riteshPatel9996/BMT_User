@@ -15,42 +15,30 @@ class ShowServiceDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    num? effectiveDiscountValue = service.discountValue;
-    String? effectiveDiscountType = service.discountType;
 
-    if (effectiveDiscountValue == null || effectiveDiscountValue == 0) {
-      if (service.price != null &&
-          service.finalPrice != null &&
-          service.price! > service.finalPrice!) {
-        final discountAmount = service.price! - service.finalPrice!;
-        final discountPercent = (discountAmount / service.price!) * 100;
-        effectiveDiscountValue = discountPercent.round();
-        effectiveDiscountType = "PERCENTAGE";
-      }
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Discount banner - full width
-        if (effectiveDiscountValue != null && effectiveDiscountValue != 0)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: _getBoxDecorationByMembership(service),
-            child: Text(
-              effectiveDiscountType == "FLAT"
-                  ? 'Flat ${effectiveDiscountValue} off'
-                  : 'Flat ${effectiveDiscountValue}% off',
-              style: appTextTheme.titleSmall?.copyWith(
-                fontSize: 15,
-                color: service.membershipName == "GENERAL"
-                    ? Colors.white
-                    : AppColors.primary,
-              ),
-            ),
-          ),
-        if (effectiveDiscountValue != null && effectiveDiscountValue != 0)
-          verticalSpaceSmall,
+        // if (effectiveDiscountValue != null && effectiveDiscountValue != 0)
+        //   Container(
+        //     width: double.infinity,
+        //     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        //     decoration: _getBoxDecorationByMembership(service),
+        //     child: Text(
+        //       effectiveDiscountType == "FLAT"
+        //           ? 'Flat ${effectiveDiscountValue} off'
+        //           : 'Flat ${effectiveDiscountValue}% off',
+        //       style: appTextTheme.titleSmall?.copyWith(
+        //         fontSize: 15,
+        //         color: service.membershipName == "GENERAL"
+        //             ? Colors.white
+        //             : AppColors.primary,
+        //       ),
+        //     ),
+        //   ),
+        // if (effectiveDiscountValue != null && effectiveDiscountValue != 0)
+        //   verticalSpaceSmall,
         // Service name
         Text(
           service.name ?? 'Service',
@@ -66,7 +54,6 @@ class ShowServiceDetail extends ConsumerWidget {
             ),
           ),
         ],
-
         verticalSpaceSmall,
         servicePrice(service),
         verticalSpaceMedium,
@@ -115,14 +102,30 @@ class ShowServiceDetail extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: (service.description ?? '')
                     .split('-')
-                    .where((feature) => feature.trim().isNotEmpty)
-                    .take(3)
                     .map((feature) {
-                  return Text(
-                    '•  ${feature.trim()}',
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: AppColors.secondary,
-                    ),
+                  if (feature.trim().isEmpty) return const SizedBox();
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '•  ',
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          color: AppColors.greyColor2,
+                          fontSize: 16,
+                          height: 1.2,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          feature.trim(),
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            color: AppColors.secondary,
+                            fontSize: 15,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 }).toList(),
               ),

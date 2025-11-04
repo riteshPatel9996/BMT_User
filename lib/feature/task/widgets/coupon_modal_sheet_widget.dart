@@ -483,21 +483,23 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                           if (coupons.isEmpty)
                             Container(
                               padding: const EdgeInsets.all(32),
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    Icons.local_offer_outlined,
-                                    size: 48,
-                                    color: Colors.grey[400],
-                                  ),
-                                  verticalSpaceSmall,
-                                  Text(
-                                    "No offers available",
-                                    style: appTextTheme.bodyMedium?.copyWith(
-                                      color: Colors.grey[600],
+                              child: Center(
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      Icons.local_offer_outlined,
+                                      size: 48,
+                                      color: Colors.grey[400],
                                     ),
-                                  ),
-                                ],
+                                    verticalSpaceSmall,
+                                    Text(
+                                      "No offers available",
+                                      style: appTextTheme.bodyMedium?.copyWith(
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           Column(

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../core/provider/guest_login_provider.dart';
 import '../../cart/cart_screen.dart';
 
 class CartIconWithCount extends ConsumerWidget {
@@ -26,13 +27,14 @@ class CartIconWithCount extends ConsumerWidget {
         return InkWell(
           onTap: () {
             if(comeFromCart) return;
-            Navigator.push(
+            if (AuthGuard.requireAuth(context, ref)) {
+              Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => CartScreenPage(),
               ),
             );
-          },
+          }},
           child: Stack(
             clipBehavior: Clip.none,
             children: [

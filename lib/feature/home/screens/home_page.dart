@@ -17,6 +17,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../core/constants/paths.dart';
+import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../task/widgets/cart_icon_with_count.dart';
 import '../providers/home_data_provider.dart';
@@ -426,7 +427,10 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
               horizontalSpaceMedium,
               InkWell(
                 onTap: () {
-                  context.router.push(BottomNavBarRoute(currentIndex: 2));
+                  if (AuthGuard.requireAuth(context, ref)) {
+                    context.router.push(BottomNavBarRoute(currentIndex: 2));
+                  }
+                  // context.router.push(BottomNavBarRoute(currentIndex: 2));
                 },
                 child: const Icon(
                   Icons.person_outline,

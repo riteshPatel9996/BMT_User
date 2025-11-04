@@ -88,7 +88,9 @@ class BookingConfirmationSection extends ConsumerWidget {
                     Text(
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      '${bookingData.name} | +91 ${bookingData.phoneNumber}',
+                      (bookingData.name?.isNotEmpty == true || bookingData.phoneNumber?.isNotEmpty == true)
+                          ? '${bookingData.name ?? 'Your name'} | +91 ${bookingData.phoneNumber ?? 'your number'}'
+                          : 'Your name | +91 your number',
                       style: appTextTheme.titleSmall
                           ?.copyWith(color: Colors.black),
                     ),

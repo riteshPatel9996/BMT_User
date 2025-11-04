@@ -24,33 +24,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       final supabaseAuth = ref.read(supabaseAuthProvider);
       if (supabaseAuth.currentSession != null) {
         context.router
-            .replaceAll(kIsWeb ? [HomeRoute()] : [BottomNavBarRoute()]);
+            .replaceAll(kIsWeb ? [const HomeRoute()] : [BottomNavBarRoute()]);
       } else {
-        // For web, navigate directly to home page for guest access
         if (kIsWeb) {
-          // Enable guest mode for web users
-          if (AuthGuard.requireAuth(context, ref)) {
-            context.router.replaceAll([HomeRoute()]);
-            context.router.push(BottomNavBarRoute(currentIndex: 2));
-          }
-        //  context.router.replaceAll([HomeRoute()]);
+          context.router.replace(const HomeRoute());
         } else {
-          context.router.replace(TaskListRoute());
+          context.router.replace(const TaskListRoute());
         }
       }
     });
   }
-
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   Timer(
-  //       const Duration(seconds: 3),
-  //       () =>
-  //           ref.read(sharedPrefsProvider).getBool(PrefKeys.isLoggedIn) == false
-  //               ? context.router.replace(const TaskListScreen())
-  //               : context.router.replace(const HomeRoute()));
-  // }
 
   @override
   Widget build(BuildContext context) {

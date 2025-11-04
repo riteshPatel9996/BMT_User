@@ -52,6 +52,7 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
 
       _videoController = VideoPlayerController.networkUrl(
         Uri.parse(videoUrl),
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
       );
       await _videoController!.initialize();
 
@@ -142,8 +143,16 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
   }
 
   Widget _buildImageViewer() {
+    final mq = MediaQuery.of(context);
+    final targetW = (mq.size.width * mq.devicePixelRatio).round();
+    final targetH = (mq.size.height * mq.devicePixelRatio).round();
+
     return PhotoView(
-      imageProvider: CachedNetworkImageProvider(widget.imageUrl!),
+      imageProvider: ResizeImage(
+        CachedNetworkImageProvider(widget.imageUrl!),
+        width: targetW,
+        height: targetH,
+      ),
       minScale: PhotoViewComputedScale.contained,
       maxScale: PhotoViewComputedScale.covered * 3,
       backgroundDecoration: const BoxDecoration(color: Colors.black),

@@ -405,13 +405,19 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
         }
         final cart = cartResult.getOrElse(() => CartResponseModel());
         
-        if (cart.cart != null && cart.cart!.serviceItems.isNotEmpty) {
-          // Get service IDs from new cart system
+        // Check for package service booking first
+        if (cart.cart?.packageBookingData != null && 
+            cart.cart!.packageBookingData!.packageServiceId != null) {
+          // Package service booking: use packageServiceId from package_booking_data
+          serviceIds = [cart.cart!.packageBookingData!.packageServiceId!];
+          debugPrint('Package service booking: Found serviceId ${serviceIds.first}');
+        } else if (cart.cart != null && cart.cart!.serviceItems.isNotEmpty) {
+          // Regular service booking: Get service IDs from serviceItems
           serviceIds = cart.cart!.serviceItems
               .map((item) => item.serviceId)
               .toList();
           
-          debugPrint('New cart system: Found ${serviceIds.length} services');
+          debugPrint('Service booking: Found ${serviceIds.length} services');
         } else {
           // Fallback to old cart system
           final cartItems = ref.read(cartProvider);
@@ -1289,13 +1295,19 @@ class _TaskScheduleWebContentState
         }
         final cart = cartResult.getOrElse(() => CartResponseModel());
         
-        if (cart.cart != null && cart.cart!.serviceItems.isNotEmpty) {
-          // Get service IDs from new cart system
+        // Check for package service booking first
+        if (cart.cart?.packageBookingData != null && 
+            cart.cart!.packageBookingData!.packageServiceId != null) {
+          // Package service booking: use packageServiceId from package_booking_data
+          serviceIds = [cart.cart!.packageBookingData!.packageServiceId!];
+          debugPrint('Package service booking: Found serviceId ${serviceIds.first}');
+        } else if (cart.cart != null && cart.cart!.serviceItems.isNotEmpty) {
+          // Regular service booking: Get service IDs from serviceItems
           serviceIds = cart.cart!.serviceItems
               .map((item) => item.serviceId)
               .toList();
           
-          debugPrint('New cart system: Found ${serviceIds.length} services');
+          debugPrint('Service booking: Found ${serviceIds.length} services');
         } else {
           // Fallback to old cart system
           final cartItems = ref.read(cartProvider);

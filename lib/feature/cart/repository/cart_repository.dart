@@ -33,9 +33,9 @@ abstract class CartRepository {
 
   Future<Either<Failure, CartResponseModel>> addPackageServiceToCart({
     required int packageBookingId,
+    int? packageId,
     int? packageServiceId,
     int? selectedServiceOptionId,
-    int? serviceId,
     List<InputAddon>? addons,
   });
 
@@ -60,5 +60,13 @@ abstract class CartRepository {
 
   Future<Either<Failure, CartResponseModel>> updateCartInfo({
     CartInfo? cartInfo,
+  });
+
+  Future<Either<Failure, CartResponseModel>> duplicatePackageBooking({
+    required int packageBookingId,
+  });
+
+  Future<Either<Failure, CartResponseModel>> duplicateServiceBooking({
+    required int bookingId,
   });
 }

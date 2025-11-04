@@ -27,10 +27,6 @@ class BookingNotifier extends Notifier<BookingData> {
     state = state.copyWith(taskSchedule: taskSchedule);
   }
 
-  void updatePriceBreakdown(BreakDownPrice breakdown) {
-    state = state.copyWith(priceBreakdown: breakdown);
-  }
-
   // Reset all booking data to initial empty state
   void reset() {
     state = BookingData();

@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/utility/url_launcher_utility.dart';
 
 class AppPromotion extends StatelessWidget {
   const AppPromotion({super.key});
@@ -156,15 +159,29 @@ class _BuildMobileLayout extends StatelessWidget {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: const [
-                  StoreButtons(
-                      isBlack: true,
-                      iconPath: SvgPaths.appStoreIcon,
-                      text: 'App Store'),
-                  StoreButtons(
-                      isBlack: true,
-                      iconPath: SvgPaths.playStoreIcon,
-                      text: 'Google Play'),
+                children: [
+                  InkWell(
+                    onTap: () async {
+                      const url =
+                          "https://apps.apple.com/in/app/bmt-book-my-task/id6746551804";
+                      UrlLauncherUtility.launchStore(context, url);
+                    },
+                    child: const StoreButtons(
+                        isBlack: true,
+                        iconPath: SvgPaths.appStoreIcon,
+                        text: 'App Store'),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      const url =
+                          "https://play.google.com/store/apps/details?id=com.bookmytask.com&pcampaignid=web_share";
+                      UrlLauncherUtility.launchStore(context, url);
+                    },
+                    child: const StoreButtons(
+                        isBlack: true,
+                        iconPath: SvgPaths.playStoreIcon,
+                        text: 'Google Play'),
+                  ),
                 ],
               ),
             ],
@@ -229,8 +246,8 @@ class _BuildDesktopLayout extends StatelessWidget {
                   SizedBox(
                     height: 40,
                     child: TextField(
-                      style: appTextTheme.headlineSmall?.copyWith(
-                          fontSize: 18, color: AppColors.primary),
+                      style: appTextTheme.headlineSmall
+                          ?.copyWith(fontSize: 18, color: AppColors.primary),
                       keyboardType: TextInputType.number,
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
@@ -295,18 +312,32 @@ class _BuildDesktopLayout extends StatelessWidget {
                     ),
                   ),
                   verticalSpaceLarge,
-                  const Wrap(
+                   Wrap(
                     spacing: 12,
                     runSpacing: 12,
                     children: [
-                      StoreButtons(
-                          isBlack: true,
-                          iconPath: SvgPaths.appStoreIcon,
-                          text: 'App Store'),
-                      StoreButtons(
-                          isBlack: true,
-                          iconPath: SvgPaths.playStoreIcon,
-                          text: 'Google Play'),
+                      InkWell(
+                        onTap: (){
+                          const url =
+                              "https://apps.apple.com/in/app/bmt-book-my-task/id6746551804";
+                          UrlLauncherUtility.launchStore(context, url);
+                        },
+                        child: const StoreButtons(
+                            isBlack: true,
+                            iconPath: SvgPaths.appStoreIcon,
+                            text: 'App Store'),
+                      ),
+                      InkWell(
+                        onTap: (){
+                          const url =
+                              "https://play.google.com/store/apps/details?id=com.bookmytask.com&pcampaignid=web_share";
+                          UrlLauncherUtility.launchStore(context, url);
+                        },
+                        child: const StoreButtons(
+                            isBlack: true,
+                            iconPath: SvgPaths.playStoreIcon,
+                            text: 'Google Play'),
+                      ),
                     ],
                   ),
                 ],

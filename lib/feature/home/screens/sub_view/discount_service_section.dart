@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import '../../../../core/provider/guest_login_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
@@ -54,16 +55,18 @@ class DiscountServicesSection extends ConsumerWidget {
                   ),
                   GestureDetector(
                     onTap: () {
-                      ref
-                          .read(selectedDiscountedCategoryProvider.notifier)
-                          .state = null;
-                      kIsWeb
-                          ? context.router.push(TaskCategoriesWebRoute(
-                              categoryId: 0,
-                              isComeFromDiscountedServices: true))
-                          : context.router.push(TaskCategoriesRoute(
-                              categoryId: 0,
-                              isComeFromDiscountedServices: true));
+                      if (AuthGuard.requireAuth(context, ref)) {
+                        ref
+                            .read(selectedDiscountedCategoryProvider.notifier)
+                            .state = null;
+                        kIsWeb
+                            ? context.router.push(TaskCategoriesWebRoute(
+                                categoryId: 0,
+                                isComeFromDiscountedServices: true))
+                            : context.router.push(TaskCategoriesRoute(
+                                categoryId: 0,
+                                isComeFromDiscountedServices: true));
+                      }
                     },
                     child: Container(
                         padding: const EdgeInsets.all(8),

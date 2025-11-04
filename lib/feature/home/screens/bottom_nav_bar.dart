@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../core/provider/guest_login_provider.dart';
+
 @RoutePage()
 class BottomNavBarPage extends ConsumerStatefulWidget {
   BottomNavBarPage({super.key, this.currentIndex = 0});
@@ -27,6 +29,15 @@ class _BottomNavBarState extends ConsumerState<BottomNavBarPage> {
     ServicesPage(),
     ProfilePage(),
   ];
+
+  void _onNavItemTap(int index) {
+    if (index == 2) {
+      if (!AuthGuard.requireAuth(context, ref)) {
+        return;
+      }
+    }
+    setState(() => widget.currentIndex = index);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,10 +109,11 @@ class _BottomNavBarState extends ConsumerState<BottomNavBarPage> {
       alignment: alignment,
       padding: padding,
       child: IconButton(
-        onPressed: () {
-          print("${ref.read(prefsProvider).getString(PrefKeys.userId)}");
-          setState(() => widget.currentIndex = index);
-        },
+        onPressed: () => _onNavItemTap(index),
+        //     () {
+        //   print("${ref.read(prefsProvider).getString(PrefKeys.userId)}");
+        //   setState(() => widget.currentIndex = index);
+        // },
         icon: SvgPicture.asset(
           icon,
           color: isSelected ? AppColors.primary : AppColors.greyColor2,

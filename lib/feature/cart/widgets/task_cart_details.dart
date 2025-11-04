@@ -15,12 +15,14 @@ class TaskCartDetails extends ConsumerStatefulWidget {
     required this.serviceItems,
     this.addonsDetails,
     this.packageData,
+    this.packageBookingData,
     super.key,
   });
 
   final List<ServiceItemDetail> serviceItems;
   final List<AddonDetailInfo>? addonsDetails;
   final PackageData? packageData;
+  final PackageBookingData? packageBookingData;
 
   @override
   ConsumerState<TaskCartDetails> createState() => _TaskCartDetailsState();
@@ -381,7 +383,8 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Package',
+                            // widget.packageBookingData?.packageName ??
+                                'Package',
                             style: appTextTheme.titleSmall?.copyWith(
                               color: AppColors.primary,
                               fontSize: 18,

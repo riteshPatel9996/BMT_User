@@ -1,12 +1,12 @@
-import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/screens/sub_screen/task_details_screen.dart';
-import 'package:bookmytask/feature/task/service/task_service.dart';
 import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
-import 'package:flutter/foundation.dart';
+import 'package:bookmytask/feature/cart/repository/cart_repository.dart';
+import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
+import 'package:bookmytask/feature/cart/cart_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -32,11 +32,18 @@ class CategoryServiceListScreen extends ConsumerStatefulWidget {
 
 class _CategoryServiceListScreenState
     extends ConsumerState<CategoryServiceListScreen> {
+  final ValueNotifier<int?> _loadingServiceId = ValueNotifier<int?>(null);
+
+  @override
+  void dispose() {
+    _loadingServiceId.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final isMobileDevice = ref.watch(checkDeviceProvider);
     final servicesAsync = ref.watch(fetchAvailableServicesForPackageProvider((
       packageId: widget.packageId,
       categoryId: widget.categoryId,
@@ -72,7 +79,7 @@ class _CategoryServiceListScreenState
                   ),
                   horizontalSpaceTiny,
                   Text(
-                    "Book Package Services",
+                    "Package Services",
                     style: appTextTheme.titleSmall,
                   ),
                 ],
@@ -95,49 +102,50 @@ class _CategoryServiceListScreenState
                     itemCount: services.length,
                     itemBuilder: (context, index) {
                       final service = services[index];
-                      return CategoryServiceCard(
-                        onViewDetailsTap: () {
-                          ref.read(bookingProvider.notifier).reset();
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (context) => TaskDetailsScreen(
-                              service: service,
-                            ),
-                          );
-                        },
-                        onAddTaskTap: () async {
-                          if (service.pricingType == "QUESTION_BASED") {
-                            ref.read(bookingProvider.notifier).reset();
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (context) => CommonBottomSheet(
-                                child: DynamicQuestionnaireWidget(
+                      return ValueListenableBuilder<int?>(
+                        valueListenable: _loadingServiceId,
+                        builder: (context, loadingId, _) {
+                          return CategoryServiceCard(
+                            isLoading: loadingId == service.id,
+                            onViewDetailsTap: () {
+                              ref.read(bookingProvider.notifier).reset();
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (context) => TaskDetailsScreen(
                                   service: service,
-                                  serviceName: service.name ?? '-',
-                                  serviceId: service.id ?? -999,
-                                  packageId: widget.packageId,
-                                  packageBookingId: widget.packageBookingId,
-                                ),
-                              ),
-                            );
-                          } else {
-                            // Use the improved addTask method which handles addons checking internally
-                            ref.read(taskServiceProvider).addTask(
-                                  service,
-                                  widget.categoryId,
-                                  context,
-                                  ref,
                                   packageId: widget.packageId,
                                   packageBookingId: widget.packageBookingId,
                                   isPackageServiceBooking: true,
+                                ),
+                              );
+                            },
+                            onAddTaskTap: () async {
+                              if (service.pricingType == "QUESTION_BASED") {
+                                ref.read(bookingProvider.notifier).reset();
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  builder: (context) => CommonBottomSheet(
+                                    child: DynamicQuestionnaireWidget(
+                                      service: service,
+                                      serviceName: service.name ?? '-',
+                                      serviceId: service.id ?? -999,
+                                      packageId: widget.packageId,
+                                      packageBookingId: widget.packageBookingId,
+                                    ),
+                                  ),
                                 );
-                          }
+                              } else {
+                                // For DIRECT pricing services, add to cart directly
+                                _addServiceToCart(service, context);
+                              }
+                            },
+                            service: service,
+                          );
                         },
-                        service: service,
                       );
                     },
                     separatorBuilder: (BuildContext context, int index) {
@@ -544,6 +552,9 @@ class _CategoryServiceListScreenState
                                         0.7,
                                     child: TaskDetailsScreen(
                                       service: service,
+                                      packageId: widget.packageId,
+                                      packageBookingId: widget.packageBookingId,
+                                      isPackageServiceBooking: true,
                                     ),
                                   ),
                                 ),
@@ -596,32 +607,40 @@ class _CategoryServiceListScreenState
                           ),
                         );
                       } else {
-                        ref.read(taskServiceProvider).addTask(
-                              service,
-                              widget.categoryId,
-                              context,
-                              ref,
-                              packageId: widget.packageId,
-                              packageBookingId: widget.packageBookingId,
-                              isPackageServiceBooking: true,
-                            );
+                        // For DIRECT pricing services, add to cart directly
+                        _addServiceToCart(service, context);
                       }
                     },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        "Book Now",
-                        style: appTextTheme.labelMedium?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
+                    child: ValueListenableBuilder<int?>(
+                      valueListenable: _loadingServiceId,
+                      builder: (context, loadingId, _) {
+                        final isLoading = loadingId == service.id;
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.0,
+                                  ),
+                                )
+                              : Text(
+                                  "Book Now",
+                                  style: appTextTheme.labelMedium?.copyWith(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                        );
+                      },
                     ),
                   )
                 ],
@@ -775,6 +794,71 @@ class _CategoryServiceListScreenState
           color: AppColors.primary,
           borderRadius: BorderRadius.circular(8),
         );
+    }
+  }
+
+  /// Add service to cart for package service booking
+  Future<void> _addServiceToCart(ServiceModel service, BuildContext context) async {
+    try {
+      if (service.id == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Service ID is missing'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      // Set loading state
+      _loadingServiceId.value = service.id;
+
+      // Call addPackageServiceToCart with the required parameters
+      final result = await ref.read(cartRepositoryProvider).addPackageServiceToCart(
+        packageId: widget.packageId,
+        packageBookingId: widget.packageBookingId,
+        packageServiceId: service.id,
+        selectedServiceOptionId: null, // For DIRECT pricing, no option needed
+        addons: null, // Addons can be added later if needed
+      );
+
+      result.fold(
+        (failure) {
+          _loadingServiceId.value = null; // Clear loading state
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Error: ${failure.message ?? "Failed to add to cart"}'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        },
+        (success) {
+          _loadingServiceId.value = null; // Clear loading state
+          // Invalidate cart to refresh
+          ref.invalidate(fetchCartProvider);
+          if (context.mounted) {
+            // Navigate to cart screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const CartScreenPage(),
+              ),
+            );
+          }
+        },
+      );
+    } catch (e) {
+      _loadingServiceId.value = null; // Clear loading state on error
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 }

@@ -1,29 +1,18 @@
-import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
-import 'package:bookmytask/feature/cart/addons/provider/addon_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
-import 'package:bookmytask/feature/task/models/service_model.dart';
-import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/cart_item.dart';
 import 'package:bookmytask/feature/task/models/multiservice_booking.dart';
 import 'package:bookmytask/feature/task/providers/cart_provider.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
 import 'package:bookmytask/feature/cart/model/cart_model.dart';
-import 'package:bookmytask/feature/task/providers/fetch_price_breakdown.dart';
-import 'package:bookmytask/feature/task/providers/multi_service_price_breakdown_provider.dart';
-import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
-import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/repositories/task_repository.dart';
-import 'package:bookmytask/feature/task/widgets/dynamic_questionnaire.dart';
 import 'package:bookmytask/feature/payment/widgets/payment_processing_sheet.dart';
-import 'package:bookmytask/feature/cart/widgets/category_conflict_dialog.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
-import 'package:bookmytask/feature/service/screens/web_service_booking_page.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -31,12 +20,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:bookmytask/core/config/config.dart';
-import '../../cart/addons/addon_screen.dart';
-import '../../cart/cart_screen.dart';
+import '../../cart/repository/cart_repository.dart';
 import '../providers/fetch_booking_confirmed.dart';
 import '../screens/web/web_booking_confirmation_screen.dart';
-import '../../../core/provider/guest_provider.dart';
-import '../../../core/widgets/guest_signup_popup.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
 
 final taskServiceProvider = Provider.autoDispose<TaskService>((ref) {
   final service = TaskService(ref: ref);
@@ -116,264 +103,6 @@ class TaskService {
     }
   }
 
-  // Check for category conflict and package-service conflict
-  Future<bool> _handleCategoryConflict(BuildContext context, int categoryId,
-      {bool isPackage = false}) async {
-    final cartNotifier = ref.read(cartProvider.notifier);
-    final currentCart = ref.read(cartProvider);
-
-    // Check if cart is not empty
-    if (currentCart.isNotEmpty) {
-      // Check for package-service conflict first
-      final hasPackagesInCart =
-          currentCart.any((item) => cartNotifier.isPackageItem(item));
-      final hasServicesInCart =
-          currentCart.any((item) => !cartNotifier.isPackageItem(item));
-
-      String? conflictType;
-      if (isPackage && hasServicesInCart) {
-        conflictType = 'service_package_conflict';
-      } else if (!isPackage && hasPackagesInCart) {
-        conflictType = 'package_service_conflict';
-      }
-
-      // Handle package-service conflict or category conflict
-      if (conflictType != null ||
-          cartNotifier.hasDifferentCategory(categoryId)) {
-        final currentCategoryName = cartNotifier.getCartCategoryName();
-        final newCategoryName = cartNotifier.getCategoryNameById(categoryId);
-
-        final shouldReplace = await CategoryConflictDialog.show(
-              context,
-              currentCategoryName: currentCategoryName ?? 'Unknown Category',
-              newCategoryName: newCategoryName ?? 'Unknown Category',
-              conflictType: conflictType, // Pass the conflict type
-            ) ??
-            false;
-
-        if (shouldReplace) {
-          // User chose to replace, clear cart
-          cartNotifier.clearCart();
-          return true;
-        } else {
-          // User cancelled
-          return false;
-        }
-      }
-    }
-
-    // No conflict
-    return true;
-  }
-
-  Future<void> addTask(
-    ServiceModel service,
-    int categoryId,
-    BuildContext context,
-    WidgetRef widgetRef, {
-    int? packageId,
-    int? packageBookingId,
-    bool isPackageServiceBooking = false,
-    int? optionId,
-    bool isFromTaskDetails = false,
-  }) async {
-    // Check if user is in guest mode and show signup popup
-    final isGuest = ref.read(isGuestProvider);
-    if (isGuest) {
-      GuestSignupHelper.showSignupPopup(context);
-      return;
-    }
-
-    if (isPackageServiceBooking && packageId == null) {
-      _showToast('Package ID is required for package service booking');
-      return;
-    }
-    if (service.type == "PACKAGE" && !isPackageServiceBooking) {
-      packageId = service.id;
-    }
-    if (service.id == null) {
-      return;
-    }
-    ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, true);
-
-    try {
-      if ((service.pricingType == "QUESTION_BASED" ||
-              (service.type == "PACKAGE" &&
-                  service.packageSubtype == "LINKED_TO_SERVICE")) &&
-          optionId == null &&
-          !isPackageServiceBooking) {
-        ref.read(bookingProvider.notifier).reset();
-
-        try {
-          int serviceIdToUse = service.id!;
-          String serviceNameToUse = service.name ?? '-';
-          if (service.type == "PACKAGE" &&service.packageSubtype == "LINKED_TO_SERVICE") {
-            serviceIdToUse = await ref.read(fetchServiceIdForPackageProvider(service.id!).future);
-          }
-          ref
-              .read(serviceLoadingProvider.notifier)
-              .setLoading(service.id!, false);
-          if (kIsWeb) {
-            showDialog(
-              context: context,
-              builder: (context) => CommonWebModalSheet(
-                child: IntrinsicWidth(
-                  child: IntrinsicHeight(
-                    child: DynamicQuestionnaireWidget(
-                      service: service,
-                      serviceName: serviceNameToUse,
-                      serviceId: serviceIdToUse,
-                      packageId: packageId,
-                      packageBookingId: packageBookingId,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          } else {
-            showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (context) => CommonBottomSheet(
-                child: DynamicQuestionnaireWidget(
-                  service: service,
-                  serviceName: serviceNameToUse,
-                  serviceId: serviceIdToUse,
-                  packageId: packageId,
-                  packageBookingId: packageBookingId,
-                ),
-              ),
-            );
-          }
-        } catch (e) {
-          ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error loading package details: $e')),);
-        }
-      } else {
-        // For non-question based services or services with optionId, check addons first
-        final hasAddons = !(await shouldSkipAddOnsStep(service));
-
-        if (hasAddons) {
-          // Show AddTaskModelSheet - it will handle navigation to cart
-          if (kIsWeb) {
-            showDialog(
-              context: context,
-              builder: (context) => CommonWebModalSheet(
-                child: IntrinsicWidth(
-                  child: IntrinsicHeight(
-                    child: AddonScreenModelSheet(
-                      service: service,
-                      isYourTaskList: false,
-                      packageId: packageId,
-                      packageBookingId: packageBookingId,
-                      isPackageServiceBooking: isPackageServiceBooking,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          } else {
-            showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (context) => AddonScreenModelSheet(
-                service: service,
-                isYourTaskList: false,
-                packageId: packageId,
-                packageBookingId: packageBookingId,
-                isPackageServiceBooking: isPackageServiceBooking,
-                optionId: optionId,
-              ),
-            );
-          }
-        } else {
-          // Check for category conflict first
-          final isServicePackage = service.type == "PACKAGE" ||
-              packageId != null ||
-              isPackageServiceBooking;
-          final canProceed = await _handleCategoryConflict(context, categoryId,
-              isPackage: isServicePackage);
-          if (!canProceed) {
-            ref
-                .read(serviceLoadingProvider.notifier)
-                .setLoading(service.id!, false);
-            return; // User cancelled
-          }
-
-          if (isPackageServiceBooking) {
-            // For package service booking, don't add to cart count but navigate to cart
-            // The cart will handle the package service booking flow
-            if (isFromTaskDetails) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CartScreenPage(),
-                ),
-              );
-            } else {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CartScreenPage(),
-                ),
-              );
-            }
-          } else {
-            // For regular services, add to cart
-            final cartItem = CartItem(
-              service: service,
-              questionOptionId: optionId,
-              addons: [], // No addons
-              addonSelections: {}, // No addon selections
-              packageId: packageId,
-              packageBookingId: packageBookingId,
-              isPackageServiceBooking: isPackageServiceBooking,
-              categoryId: categoryId,
-            );
-
-            // Add to cart
-            ref.read(cartProvider.notifier).addToCart(cartItem);
-          }
-
-          if (isFromTaskDetails) {
-            // If from task details, use pushReplacement to replace the task details screen
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => CartScreenPage(),
-              ),
-            );
-          } else {
-            // If from services list, use push to keep the services list in history
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => CartScreenPage(),
-              ),
-            );
-          }
-        }
-      }
-    } catch (e) {
-      print('Error in addTask: $e');
-    } finally {
-      ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
-    }
-  }
-
-  Future<bool> shouldSkipAddOnsStep(ServiceModel? service) async {
-    try {
-      final addOns = await ref.read(addOnsProvider(service?.id ?? 0).future);
-      if (addOns.isEmpty) {
-        return true;
-      }
-      return false;
-    } catch (e) {
-      return true;
-    }
-  }
 
   /// Book task using cart data from fetchCartProvider
   Future<int?> bookTaskFromCart({
@@ -398,14 +127,27 @@ class TaskService {
 
       int? bookingId;
       String? razorpayOrderId;
-      final isFromPackage = cart.packageData != null;
+      
+      // Differentiate booking types:
+      // - Pure Package: packageData exists, serviceItems empty, packageBookingData null
+      // - Package Service Booking: packageBookingData exists
+      // - Pure Service: serviceItems exists, no packageData or packageBookingData
+      final hasPackageData = cart.packageData != null;
+      final hasServices = cart.serviceItems.isNotEmpty;
+      final hasPackageBookingData = cart.packageBookingData != null;
+      
+      final isPurePackage = hasPackageData && !hasServices && !hasPackageBookingData;
+      // isFromPackage should only be true for pure packages
+      // Package service bookings use service booking details, not package booking details
+      final isFromPackage = isPurePackage;
 
-      if (cart.packageData != null) {
-        // Handle package booking
+      if (isPurePackage) {
+        // Pure Package: Call book_package API
         final packageId = cart.packageData!.id;
-        final optionId = cart.serviceItems.isNotEmpty
-            ? cart.serviceItems.first.questionOptionId
-            : null;
+        final optionId = cart.packageData!.selectedServiceOptionId ??
+            (cart.serviceItems.isNotEmpty
+                ? cart.serviceItems.first.questionOptionId
+                : null);
 
         final packageResult =
             await ref.read(taskRepositoryProvider).bookPackageApi(
@@ -433,7 +175,7 @@ class TaskService {
           razorpayOrderId = packageData['razorpay_order_id'];
         }
       } else {
-        // Handle service booking
+        // Handle regular service booking
         final multipleServiceBooking =
             _createMultipleServiceBookingFromCart(cart, payNow, useWallet);
 
@@ -444,7 +186,12 @@ class TaskService {
 
         final result = bookingResult.fold(
           (failure) {
-            _showToast('Service booking failed: ${failure.message}');
+            if (failure.message != null &&
+                failure.message!.contains('No availability at')) {
+              _showSlotAvailabilityError(failure.message!);
+            } else {
+              _showToast('Service booking failed: ${failure.message}');
+            }
             return null;
           },
           (data) => data,
@@ -471,7 +218,6 @@ class TaskService {
         }
 
         if (isZeroPriceBooking) {
-          // Zero price booking - navigate directly to confirmation
           if (!context.mounted) {
             debugPrint('Context no longer mounted, cannot navigate');
             return bookingId;
@@ -521,7 +267,7 @@ class TaskService {
           if (!payNow) {
             // Pay Later: Direct navigation to booking confirmation
             debugPrint('Pay Later booking detected, navigating to confirmation');
-            
+
             try {
               if (kIsWeb) {
                 Navigator.pushReplacement(
@@ -646,14 +392,15 @@ class TaskService {
   }
 
   /// Reset state after successful booking
-  void _resetStateAfterBooking({bool useWallet = false}) {
+  Future<void> _resetStateAfterBooking({bool useWallet = false}) async {
     try {
       ref.read(bookingProvider.notifier).reset();
+      await ref
+          .read(cartRepositoryProvider)
+          .removeAllServiceFromCart();
       ref.invalidate(fetchAllServiceBookingProvider);
       ref.invalidate(userServiceBookingsProvider);
       ref.invalidate(getUserPackageBookingsApiProvider);
-      // Clear the cart after successful booking
-      ref.read(cartProvider.notifier).clearCart();
       ref.invalidate(cartProvider);
       ref.invalidate(fetchCartProvider);
       // Invalidate wallet balance if wallet was used
@@ -693,13 +440,36 @@ class TaskService {
       }
     }
 
-    // Create service items from cart service items
-    final serviceItems = cart.serviceItems
-        .map((item) => ServiceItem(
-              serviceId: item.serviceId,
-              questionOptionId: item.questionOptionId,
-            ))
-        .toList();
+    // Check if this is package service booking
+    final isPackageServiceBooking = cart.packageBookingData != null;
+    
+    // Create service items
+    List<ServiceItem> serviceItems;
+    if (isPackageServiceBooking && cart.packageBookingData!.packageServiceId != null) {
+      // Package Service Booking: Use serviceId from packageBookingData
+      serviceItems = [
+        ServiceItem(
+          serviceId: cart.packageBookingData!.packageServiceId!,
+          questionOptionId: null,
+        )
+      ];
+    } else {
+      // Regular Service Booking: Use serviceItems from cart
+      serviceItems = cart.serviceItems
+          .map((item) => ServiceItem(
+                serviceId: item.serviceId,
+                questionOptionId: item.questionOptionId,
+              ))
+          .toList();
+    }
+
+    // Get package_booking_id and package_id for package service booking
+    final packageBookingId = isPackageServiceBooking 
+        ? cart.packageBookingData!.packageBookingId 
+        : null;
+    final packageId = isPackageServiceBooking 
+        ? cart.packageData?.id 
+        : null;
 
     return MultipleServiceBookingModel(
       serviceItems: serviceItems,
@@ -713,8 +483,8 @@ class TaskService {
       pricingBreakdown: cart.pricingSummary!,
       questionOptionId: null,
       addons: allAddons,
-      packageBookingId: null,
-      packageId: null,
+      packageBookingId: packageBookingId, // Include for package service booking
+      packageId: packageId, // Include for package service booking
       payNow: payNow,
       useWallet: useWallet,
       couponCode: cart.couponCode,
@@ -925,16 +695,9 @@ class TaskService {
                       ),
                     ),
                   ).then((_) {
-                    // Reset state after successful navigation
+                    // Reset state and clear cart after successful navigation
                     try {
-                      ref.read(bookingProvider.notifier).reset();
-                      ref.invalidate(fetchAllServiceBookingProvider);
-                      // Clear the cart after successful booking
-                      ref.read(cartProvider.notifier).clearCart();
-                      // Invalidate wallet balance if wallet was used
-                      if (useWallet) {
-                        ref.invalidate(walletBalanceProvider);
-                      }
+                      _resetStateAfterBooking(useWallet: useWallet);
                     } catch (e) {
                       debugPrint('Error resetting state after navigation: $e');
                     }
@@ -952,19 +715,12 @@ class TaskService {
                     ),
                   )
                       .then((_) {
-                    // Reset state after successful navigation
-                    try {
-                      ref.read(bookingProvider.notifier).reset();
-                      ref.invalidate(fetchAllServiceBookingProvider);
-                      // Clear the cart after successful booking
-                      ref.read(cartProvider.notifier).clearCart();
-                      // Invalidate wallet balance if wallet was used
-                      if (useWallet) {
-                        ref.invalidate(walletBalanceProvider);
-                      }
-                    } catch (e) {
-                      debugPrint('Error resetting state after navigation: $e');
-                    }
+                // Reset state and clear cart after successful navigation
+                try {
+                  _resetStateAfterBooking(useWallet: useWallet);
+                } catch (e) {
+                  debugPrint('Error resetting state after navigation: $e');
+                }
                   }).catchError((error) {
                     debugPrint('Navigation error: $error');
                   });
@@ -1030,12 +786,9 @@ class TaskService {
                   ),
                 ),
               ).then((_) {
-                // Reset state after successful navigation
+                // Reset state and clear cart after successful navigation
                 try {
-                  ref.read(bookingProvider.notifier).reset();
-                  ref.invalidate(fetchAllServiceBookingProvider);
-                  // Clear the cart after successful booking
-                  ref.read(cartProvider.notifier).clearCart();
+                  _resetStateAfterBooking();
                 } catch (e) {
                   debugPrint('Error resetting state after navigation: $e');
                 }
@@ -1053,12 +806,9 @@ class TaskService {
                 ),
               )
                   .then((_) {
-                // Reset state after successful navigation
+                // Reset state and clear cart after successful navigation
                 try {
-                  ref.read(bookingProvider.notifier).reset();
-                  ref.invalidate(fetchAllServiceBookingProvider);
-                  // Clear the cart after successful booking
-                  ref.read(cartProvider.notifier).clearCart();
+                  _resetStateAfterBooking();
                 } catch (e) {
                   debugPrint('Error resetting state after navigation: $e');
                 }
@@ -1093,16 +843,9 @@ class TaskService {
                     ),
                   ),
                 ).then((_) {
-                  // Reset state after successful navigation
+                  // Reset state and clear cart after successful navigation
                   try {
-                    ref.read(bookingProvider.notifier).reset();
-                    ref.invalidate(fetchAllServiceBookingProvider);
-                    ref.invalidate(userServiceBookingsProvider);
-                    ref.invalidate(getUserPackageBookingsApiProvider);
-                    // Clear the cart after successful payment completion
-                    ref.read(cartProvider.notifier).clearCart();
-                    // Invalidate wallet balance
-                    ref.invalidate(walletBalanceProvider);
+                    _resetStateAfterBooking(useWallet: true);
                   } catch (e) {
                     debugPrint('Error resetting state after navigation: $e');
                   }
@@ -1120,16 +863,9 @@ class TaskService {
                   ),
                 )
                     .then((_) {
-                  // Reset state after successful navigation
+                  // Reset state and clear cart after successful navigation
                   try {
-                    ref.read(bookingProvider.notifier).reset();
-                    ref.invalidate(fetchAllServiceBookingProvider);
-                    ref.invalidate(userServiceBookingsProvider);
-                    ref.invalidate(getUserPackageBookingsApiProvider);
-                    // Clear the cart after successful payment completion
-                    ref.read(cartProvider.notifier).clearCart();
-                    // Invalidate wallet balance
-                    ref.invalidate(walletBalanceProvider);
+                    _resetStateAfterBooking(useWallet: true);
                   } catch (e) {
                     debugPrint('Error resetting state after navigation: $e');
                   }
@@ -1154,16 +890,7 @@ class TaskService {
                 isPackage: isFromPackage,
                 paymentType: 'booking',
                 onPaymentCompleted: () {
-                  ref.read(bookingProvider.notifier).reset();
-                  ref.invalidate(fetchAllServiceBookingProvider);
-                  ref.invalidate(userServiceBookingsProvider);
-                  ref.invalidate(getUserPackageBookingsApiProvider);
-                  // Clear the cart after successful payment completion
-                  ref.read(cartProvider.notifier).clearCart();
-                  // Invalidate wallet balance if wallet was used
-                  if (useWallet) {
-                    ref.invalidate(walletBalanceProvider);
-                  }
+                  _resetStateAfterBooking(useWallet: useWallet);
                 },
                 onRetryPayment: () async {
                   await bookTask(
@@ -1197,229 +924,6 @@ class TaskService {
       _showToast('An error occurred: $e');
       return null;
     }
-  }
-
-  // Future<void> updatePriceBreakdown({
-  //   required String? serviceId,
-  //   required int? optionId,
-  //   required bool isFromPackage,
-  //   required bool isPackageServiceBooking,
-  //   required int? packageId,
-  //   List<Map<String, dynamic>>? transformedAddons,
-  // }) async {
-  //   try {
-  //     final bookingData = ref.read(bookingProvider);
-  //
-  //     // Use transformed addons if provided, otherwise fall back to old format
-  //     List<Map<String, dynamic>> addons;
-  //     if (transformedAddons != null) {
-  //       addons = transformedAddons;
-  //     } else {
-  //       // Fallback: convert existing addons to simple format
-  //       addons = bookingData.addons
-  //           .where((a) => a.id != null) // Filter out addons without IDs
-  //           .map((a) => {"id": a.id})
-  //           .toList();
-  //     }
-  //
-  //     print('Using addons for price breakdown: $addons');
-  //
-  //     BreakDownPrice breakdown;
-  //     if (isFromPackage && packageId != null) {
-  //       breakdown = await ref.read(breakdownPriceProvider((
-  //         packageId
-  //             .toString(), // Use packageId as serviceId for normal package booking
-  //         addons.isEmpty ? [] : addons,
-  //         optionId?.toString(),
-  //         "PACKAGE",
-  //         packageId.toString()
-  //       )).future);
-  //     } else if (isPackageServiceBooking == true) {
-  //       print('Using PACKAGE_BOOKING type');
-  //       if (packageId == null) {
-  //         throw Exception('packageId is required for package service booking');
-  //       }
-  //       breakdown = await ref.read(breakdownPriceProvider((
-  //         serviceId ?? '',
-  //         addons.isEmpty ? [] : addons,
-  //         optionId?.toString(),
-  //         "PACKAGE_BOOKING",
-  //         packageId.toString()
-  //       )).future);
-  //     } else {
-  //       breakdown = await ref.read(breakdownPriceProvider((
-  //         serviceId ?? '',
-  //         addons.isEmpty ? [] : addons,
-  //         optionId?.toString(),
-  //         "SERVICE",
-  //         null
-  //       )).future);
-  //     }
-  //
-  //     ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
-  //     return;
-  //   } catch (e) {
-  //     _showToast('Error updating price breakdown: $e');
-  //     print('Error updating price breakdown: $e');
-  //     return;
-  //   }
-  // }
-
-  // New method for updating price breakdown with packages
-  Future<void> updatePackagePriceBreakdown({
-    required int packageId,
-    int? optionId,
-    List<Map<String, dynamic>>? addons,
-  }) async {
-    try {
-      // For packages, we need to send the data in package format
-      final requestPayload = {
-        "service_id": packageId, // Use packageId as service_id for packages
-        "option_id": optionId,
-        "package_id": packageId,
-        "addons": addons ?? [],
-        "type": "PACKAGE"
-      };
-
-      print('Package pricing request payload: $requestPayload');
-
-      // Call the breakdown price provider with PACKAGE type
-      final breakdown = await ref.read(breakdownPriceProvider((
-        packageId.toString(),
-        addons ?? [],
-        optionId?.toString(),
-        "PACKAGE",
-        packageId.toString()
-      )).future);
-
-      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
-      return;
-    } catch (e) {
-      _showToast('Error updating package price breakdown: $e');
-      print('Error updating package price breakdown: $e');
-      return;
-    }
-  }
-
-  // New method for updating price breakdown with multiple services
-  Future<void> updateMultiServicePriceBreakdown({
-    required int categoryId,
-    String? couponCode,
-  }) async {
-    try {
-      final cartItems = ref.read(cartProvider);
-      final cartItemsForCategory =
-          cartItems.where((item) => item.categoryId == categoryId).toList();
-
-      if (cartItemsForCategory.isEmpty) {
-        print('No cart items found for category: $categoryId');
-        return;
-      }
-
-      // Check if this is a package booking
-      final isPackageBooking = cartItemsForCategory.any(
-          (item) => item.isPackageServiceBooking || item.packageId != null);
-
-      if (isPackageBooking) {
-        // Handle package pricing
-        final packageItem = cartItemsForCategory.firstWhere(
-          (item) => item.isPackageServiceBooking || item.packageId != null,
-          orElse: () => cartItemsForCategory.first,
-        );
-
-        final packageId = packageItem.packageId ??
-            packageItem.service.id ??
-            0; // Fix null safety issue
-        final optionId = packageItem.questionOptionId;
-
-        // Transform addons for package
-        final packageAddons = <Map<String, dynamic>>[];
-        for (final item in cartItemsForCategory) {
-          for (final addon in item.addons) {
-            final addonData = <String, dynamic>{
-              'id': addon.id,
-            };
-
-            // Handle different addon types for packages
-            final addonType = addon.addonType;
-            if (addonType != null) {
-              switch (addonType) {
-                case AddonType.typeBased:
-                  if (addon.pricingDetails != null &&
-                      addon.pricingDetails!.isNotEmpty) {
-                    final selectedDetail = addon.pricingDetails!.first;
-                    if (selectedDetail.optionId != null) {
-                      addonData['selected_type_id'] = selectedDetail.optionId;
-                    }
-                  }
-                  break;
-                case AddonType.countBased:
-                  final selection = item.addonSelections[addon.id];
-                  if (selection != null && selection['count'] != null) {
-                    addonData['count'] = selection['count'];
-                  }
-                  break;
-                case AddonType.multipleServices:
-                  if (addon.pricingDetails != null) {
-                    final selectedServices = addon.pricingDetails!
-                        .where((detail) => detail.serviceId != null)
-                        .map((detail) => {'service_id': detail.serviceId})
-                        .toList();
-                    if (selectedServices.isNotEmpty) {
-                      addonData['selected_services_under_addon'] =
-                          selectedServices;
-                    }
-                  }
-                  break;
-                default:
-                  break;
-              }
-            }
-
-            packageAddons.add(addonData);
-          }
-        }
-
-        // Call package pricing breakdown
-        await updatePackagePriceBreakdown(
-          packageId: packageId,
-          optionId: optionId,
-          addons: packageAddons,
-        );
-        return;
-      }
-
-      // Transform cart items to API format for regular services
-      final apiData = ref.read(cartProvider.notifier).toApiFormat();
-
-      // Add coupon code to API data if provided
-      if (couponCode != null && couponCode.isNotEmpty) {
-        apiData['coupon_code'] = couponCode;
-      }
-
-      print('API data for price breakdown: $apiData');
-
-      // Call the new API endpoint for multi-service price breakdown
-      final breakdown =
-          await ref.read(multiServiceBreakdownPriceProvider(apiData).future);
-
-      ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
-      return;
-    } catch (e) {
-      _showToast('Error updating multi-service price breakdown: $e');
-      print('Error updating multi-service price breakdown: $e');
-      return;
-    }
-  }
-
-  // Method to navigate to cart screen
-  void navigateToCart(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => CartScreenPage(),
-      ),
-    );
   }
 
   void _showToast(String message) {
@@ -1573,3 +1077,476 @@ class TaskService {
     );
   }
 }
+
+// // Check for category conflict and package-service conflict
+// Future<bool> _handleCategoryConflict(BuildContext context, int categoryId,
+//     {bool isPackage = false}) async {
+//   final cartNotifier = ref.read(cartProvider.notifier);
+//   final currentCart = ref.read(cartProvider);
+//
+//   // Check if cart is not empty
+//   if (currentCart.isNotEmpty) {
+//     // Check for package-service conflict first
+//     final hasPackagesInCart =
+//         currentCart.any((item) => cartNotifier.isPackageItem(item));
+//     final hasServicesInCart =
+//         currentCart.any((item) => !cartNotifier.isPackageItem(item));
+//
+//     String? conflictType;
+//     if (isPackage && hasServicesInCart) {
+//       conflictType = 'service_package_conflict';
+//     } else if (!isPackage && hasPackagesInCart) {
+//       conflictType = 'package_service_conflict';
+//     }
+//
+//     // Handle package-service conflict or category conflict
+//     if (conflictType != null ||
+//         cartNotifier.hasDifferentCategory(categoryId)) {
+//       final currentCategoryName = cartNotifier.getCartCategoryName();
+//       final newCategoryName = cartNotifier.getCategoryNameById(categoryId);
+//
+//       final shouldReplace = await CategoryConflictDialog.show(
+//             context,
+//             currentCategoryName: currentCategoryName ?? 'Unknown Category',
+//             newCategoryName: newCategoryName ?? 'Unknown Category',
+//             conflictType: conflictType, // Pass the conflict type
+//           ) ??
+//           false;
+//
+//       if (shouldReplace) {
+//         // User chose to replace, clear cart
+//         cartNotifier.clearCart();
+//         return true;
+//       } else {
+//         // User cancelled
+//         return false;
+//       }
+//     }
+//   }
+//
+//   // No conflict
+//   return true;
+// }
+
+// Future<void> addTask(
+//   ServiceModel service,
+//   int categoryId,
+//   BuildContext context,
+//   WidgetRef widgetRef, {
+//   int? packageId,
+//   int? packageBookingId,
+//   bool isPackageServiceBooking = false,
+//   int? optionId,
+//   bool isFromTaskDetails = false,
+// }) async {
+//   // Check if user is in guest mode and show signup popup
+//   final isGuest = ref.read(isGuestProvider);
+//   if (isGuest) {
+//     GuestSignupHelper.showSignupPopup(context);
+//     return;
+//   }
+//
+//   if (isPackageServiceBooking && packageId == null) {
+//     _showToast('Package ID is required for package service booking');
+//     return;
+//   }
+//   if (service.type == "PACKAGE" && !isPackageServiceBooking) {
+//     packageId = service.id;
+//   }
+//   if (service.id == null) {
+//     return;
+//   }
+//   ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, true);
+//
+//   try {
+//     if ((service.pricingType == "QUESTION_BASED" ||
+//             (service.type == "PACKAGE" &&
+//                 service.packageSubtype == "LINKED_TO_SERVICE")) &&
+//         optionId == null &&
+//         !isPackageServiceBooking) {
+//       ref.read(bookingProvider.notifier).reset();
+//
+//       try {
+//         int serviceIdToUse = service.id!;
+//         String serviceNameToUse = service.name ?? '-';
+//         if (service.type == "PACKAGE" &&service.packageSubtype == "LINKED_TO_SERVICE") {
+//           serviceIdToUse = await ref.read(fetchServiceIdForPackageProvider(service.id!).future);
+//         }
+//         ref
+//             .read(serviceLoadingProvider.notifier)
+//             .setLoading(service.id!, false);
+//         if (kIsWeb) {
+//           showDialog(
+//             context: context,
+//             builder: (context) => CommonWebModalSheet(
+//               child: IntrinsicWidth(
+//                 child: IntrinsicHeight(
+//                   child: DynamicQuestionnaireWidget(
+//                     service: service,
+//                     serviceName: serviceNameToUse,
+//                     serviceId: serviceIdToUse,
+//                     packageId: packageId,
+//                     packageBookingId: packageBookingId,
+//                   ),
+//                 ),
+//               ),
+//             ),
+//           );
+//         } else {
+//           showModalBottomSheet(
+//             context: context,
+//             isScrollControlled: true,
+//             backgroundColor: Colors.transparent,
+//             builder: (context) => CommonBottomSheet(
+//               child: DynamicQuestionnaireWidget(
+//                 service: service,
+//                 serviceName: serviceNameToUse,
+//                 serviceId: serviceIdToUse,
+//                 packageId: packageId,
+//                 packageBookingId: packageBookingId,
+//               ),
+//             ),
+//           );
+//         }
+//       } catch (e) {
+//         ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+//         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error loading package details: $e')),);
+//       }
+//     } else {
+//       // For non-question based services or services with optionId, check addons first
+//       final hasAddons = !(await shouldSkipAddOnsStep(service));
+//
+//       if (hasAddons) {
+//         // Show AddTaskModelSheet - it will handle navigation to cart
+//         if (kIsWeb) {
+//           showDialog(
+//             context: context,
+//             builder: (context) => CommonWebModalSheet(
+//               child: IntrinsicWidth(
+//                 child: IntrinsicHeight(
+//                   child: AddonScreenModelSheet(
+//                     service: service,
+//                     isYourTaskList: false,
+//                     packageId: packageId,
+//                     packageBookingId: packageBookingId,
+//                     isPackageServiceBooking: isPackageServiceBooking,
+//                   ),
+//                 ),
+//               ),
+//             ),
+//           );
+//         } else {
+//           showModalBottomSheet(
+//             context: context,
+//             isScrollControlled: true,
+//             backgroundColor: Colors.transparent,
+//             builder: (context) => AddonScreenModelSheet(
+//               service: service,
+//               isYourTaskList: false,
+//               packageId: packageId,
+//               packageBookingId: packageBookingId,
+//               isPackageServiceBooking: isPackageServiceBooking,
+//               optionId: optionId,
+//             ),
+//           );
+//         }
+//       } else {
+//         // Check for category conflict first
+//         final isServicePackage = service.type == "PACKAGE" ||
+//             packageId != null ||
+//             isPackageServiceBooking;
+//         final canProceed = await _handleCategoryConflict(context, categoryId,
+//             isPackage: isServicePackage);
+//         if (!canProceed) {
+//           ref
+//               .read(serviceLoadingProvider.notifier)
+//               .setLoading(service.id!, false);
+//           return; // User cancelled
+//         }
+//
+//         if (isPackageServiceBooking) {
+//           // For package service booking, don't add to cart count but navigate to cart
+//           // The cart will handle the package service booking flow
+//           if (isFromTaskDetails) {
+//             Navigator.pushReplacement(
+//               context,
+//               MaterialPageRoute(
+//                 builder: (context) => CartScreenPage(),
+//               ),
+//             );
+//           } else {
+//             Navigator.push(
+//               context,
+//               MaterialPageRoute(
+//                 builder: (context) => CartScreenPage(),
+//               ),
+//             );
+//           }
+//         } else {
+//           // For regular services, add to cart
+//           final cartItem = CartItem(
+//             service: service,
+//             questionOptionId: optionId,
+//             addons: [], // No addons
+//             addonSelections: {}, // No addon selections
+//             packageId: packageId,
+//             packageBookingId: packageBookingId,
+//             isPackageServiceBooking: isPackageServiceBooking,
+//             categoryId: categoryId,
+//           );
+//
+//           // Add to cart
+//           ref.read(cartProvider.notifier).addToCart(cartItem);
+//         }
+//
+//         if (isFromTaskDetails) {
+//           // If from task details, use pushReplacement to replace the task details screen
+//           Navigator.pushReplacement(
+//             context,
+//             MaterialPageRoute(
+//               builder: (context) => CartScreenPage(),
+//             ),
+//           );
+//         } else {
+//           // If from services list, use push to keep the services list in history
+//           Navigator.push(
+//             context,
+//             MaterialPageRoute(
+//               builder: (context) => CartScreenPage(),
+//             ),
+//           );
+//         }
+//       }
+//     }
+//   } catch (e) {
+//     print('Error in addTask: $e');
+//   } finally {
+//     ref.read(serviceLoadingProvider.notifier).setLoading(service.id!, false);
+//   }
+// }
+
+// Future<bool> shouldSkipAddOnsStep(ServiceModel? service) async {
+//   try {
+//     final addOns = await ref.read(addOnsProvider(service?.id ?? 0).future);
+//     if (addOns.isEmpty) {
+//       return true;
+//     }
+//     return false;
+//   } catch (e) {
+//     return true;
+//   }
+// }
+// Future<void> updatePriceBreakdown({
+//   required String? serviceId,
+//   required int? optionId,
+//   required bool isFromPackage,
+//   required bool isPackageServiceBooking,
+//   required int? packageId,
+//   List<Map<String, dynamic>>? transformedAddons,
+// }) async {
+//   try {
+//     final bookingData = ref.read(bookingProvider);
+//
+//     // Use transformed addons if provided, otherwise fall back to old format
+//     List<Map<String, dynamic>> addons;
+//     if (transformedAddons != null) {
+//       addons = transformedAddons;
+//     } else {
+//       // Fallback: convert existing addons to simple format
+//       addons = bookingData.addons
+//           .where((a) => a.id != null) // Filter out addons without IDs
+//           .map((a) => {"id": a.id})
+//           .toList();
+//     }
+//
+//     print('Using addons for price breakdown: $addons');
+//
+//     BreakDownPrice breakdown;
+//     if (isFromPackage && packageId != null) {
+//       breakdown = await ref.read(breakdownPriceProvider((
+//         packageId
+//             .toString(), // Use packageId as serviceId for normal package booking
+//         addons.isEmpty ? [] : addons,
+//         optionId?.toString(),
+//         "PACKAGE",
+//         packageId.toString()
+//       )).future);
+//     } else if (isPackageServiceBooking == true) {
+//       print('Using PACKAGE_BOOKING type');
+//       if (packageId == null) {
+//         throw Exception('packageId is required for package service booking');
+//       }
+//       breakdown = await ref.read(breakdownPriceProvider((
+//         serviceId ?? '',
+//         addons.isEmpty ? [] : addons,
+//         optionId?.toString(),
+//         "PACKAGE_BOOKING",
+//         packageId.toString()
+//       )).future);
+//     } else {
+//       breakdown = await ref.read(breakdownPriceProvider((
+//         serviceId ?? '',
+//         addons.isEmpty ? [] : addons,
+//         optionId?.toString(),
+//         "SERVICE",
+//         null
+//       )).future);
+//     }
+//
+//     ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+//     return;
+//   } catch (e) {
+//     _showToast('Error updating price breakdown: $e');
+//     print('Error updating price breakdown: $e');
+//     return;
+//   }
+// }
+
+// New method for updating price breakdown with packages
+// Future<void> updatePackagePriceBreakdown({
+//   required int packageId,
+//   int? optionId,
+//   List<Map<String, dynamic>>? addons,
+// }) async {
+//   try {
+//     // For packages, we need to send the data in package format
+//     final requestPayload = {
+//       "service_id": packageId, // Use packageId as service_id for packages
+//       "option_id": optionId,
+//       "package_id": packageId,
+//       "addons": addons ?? [],
+//       "type": "PACKAGE"
+//     };
+//
+//     print('Package pricing request payload: $requestPayload');
+//
+//     // Call the breakdown price provider with PACKAGE type
+//     final breakdown = await ref.read(breakdownPriceProvider((
+//       packageId.toString(),
+//       addons ?? [],
+//       optionId?.toString(),
+//       "PACKAGE",
+//       packageId.toString()
+//     )).future);
+//
+//     ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+//     return;
+//   } catch (e) {
+//     _showToast('Error updating package price breakdown: $e');
+//     print('Error updating package price breakdown: $e');
+//     return;
+//   }
+// }
+
+// New method for updating price breakdown with multiple services
+// Future<void> updateMultiServicePriceBreakdown({
+//   required int categoryId,
+//   String? couponCode,
+// }) async {
+//   try {
+//     final cartItems = ref.read(cartProvider);
+//     final cartItemsForCategory =
+//         cartItems.where((item) => item.categoryId == categoryId).toList();
+//
+//     if (cartItemsForCategory.isEmpty) {
+//       print('No cart items found for category: $categoryId');
+//       return;
+//     }
+//
+//     // Check if this is a package booking
+//     final isPackageBooking = cartItemsForCategory.any(
+//         (item) => item.isPackageServiceBooking || item.packageId != null);
+//
+//     if (isPackageBooking) {
+//       // Handle package pricing
+//       final packageItem = cartItemsForCategory.firstWhere(
+//         (item) => item.isPackageServiceBooking || item.packageId != null,
+//         orElse: () => cartItemsForCategory.first,
+//       );
+//
+//       final packageId = packageItem.packageId ??
+//           packageItem.service.id ??
+//           0; // Fix null safety issue
+//       final optionId = packageItem.questionOptionId;
+//
+//       // Transform addons for package
+//       final packageAddons = <Map<String, dynamic>>[];
+//       for (final item in cartItemsForCategory) {
+//         for (final addon in item.addons) {
+//           final addonData = <String, dynamic>{
+//             'id': addon.id,
+//           };
+//
+//           // Handle different addon types for packages
+//           final addonType = addon.addonType;
+//           if (addonType != null) {
+//             switch (addonType) {
+//               case AddonType.typeBased:
+//                 if (addon.pricingDetails != null &&
+//                     addon.pricingDetails!.isNotEmpty) {
+//                   final selectedDetail = addon.pricingDetails!.first;
+//                   if (selectedDetail.optionId != null) {
+//                     addonData['selected_type_id'] = selectedDetail.optionId;
+//                   }
+//                 }
+//                 break;
+//               case AddonType.countBased:
+//                 final selection = item.addonSelections[addon.id];
+//                 if (selection != null && selection['count'] != null) {
+//                   addonData['count'] = selection['count'];
+//                 }
+//                 break;
+//               case AddonType.multipleServices:
+//                 if (addon.pricingDetails != null) {
+//                   final selectedServices = addon.pricingDetails!
+//                       .where((detail) => detail.serviceId != null)
+//                       .map((detail) => {'service_id': detail.serviceId})
+//                       .toList();
+//                   if (selectedServices.isNotEmpty) {
+//                     addonData['selected_services_under_addon'] =
+//                         selectedServices;
+//                   }
+//                 }
+//                 break;
+//               default:
+//                 break;
+//             }
+//           }
+//
+//           packageAddons.add(addonData);
+//         }
+//       }
+//
+//       // Call package pricing breakdown
+//       await updatePackagePriceBreakdown(
+//         packageId: packageId,
+//         optionId: optionId,
+//         addons: packageAddons,
+//       );
+//       return;
+//     }
+//
+//     // Transform cart items to API format for regular services
+//     final apiData = ref.read(cartProvider.notifier).toApiFormat();
+//
+//     // Add coupon code to API data if provided
+//     if (couponCode != null && couponCode.isNotEmpty) {
+//       apiData['coupon_code'] = couponCode;
+//     }
+//
+//     print('API data for price breakdown: $apiData');
+//
+//     // Call the new API endpoint for multi-service price breakdown
+//     final breakdown =
+//         await ref.read(multiServiceBreakdownPriceProvider(apiData).future);
+//
+//     ref.read(bookingProvider.notifier).updatePriceBreakdown(breakdown);
+//     return;
+//   } catch (e) {
+//     _showToast('Error updating multi-service price breakdown: $e');
+//     print('Error updating multi-service price breakdown: $e');
+//     return;
+//   }
+// }
+
+// Method to navigate to cart screen

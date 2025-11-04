@@ -178,9 +178,9 @@ class ServiceCardWithTitle extends ConsumerWidget {
                               flowId: service.flowId ?? 0,
                             );
                           } else {
-                            ref
-                                .read(taskServiceProvider)
-                                .addTask(service, categoryId, context, ref);
+                            // ref
+                            //     .read(taskServiceProvider)
+                            //     .addTask(service, categoryId, context, ref);
                           }
                         },
                         child: Container(

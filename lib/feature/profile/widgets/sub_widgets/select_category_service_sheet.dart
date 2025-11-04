@@ -2,20 +2,20 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
-import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/book_package_services.dart';
+import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 class SelectCategorySheet extends StatelessWidget {
   const SelectCategorySheet({
-    required this.categoriesId,
+    required this.servingCategories,
     required this.packageBookingId,
     required this.packageId,
     super.key,
   });
-  final List<int> categoriesId;
+  final List<ServingCategory> servingCategories;
   final int packageBookingId;
   final int packageId;
 
@@ -26,7 +26,7 @@ class SelectCategorySheet extends StatelessWidget {
     if (isDesktopView) {
       return CommonWebModalSheet(
         child: SelectCategoryDetails(
-          categoriesId: categoriesId,
+          servingCategories: servingCategories,
           scrollController: ScrollController(),
           packageBookingId: packageBookingId,
           packageId: packageId,
@@ -64,7 +64,7 @@ class SelectCategorySheet extends StatelessWidget {
                 ),
               ),
               SelectCategoryDetails(
-                categoriesId: categoriesId,
+                servingCategories: servingCategories,
                 scrollController: scrollController,
                 packageBookingId: packageBookingId,
                 packageId: packageId,
@@ -78,37 +78,26 @@ class SelectCategorySheet extends StatelessWidget {
   }
 }
 
-class SelectCategoryDetails extends ConsumerStatefulWidget {
+class SelectCategoryDetails extends StatelessWidget {
   const SelectCategoryDetails({
     required this.scrollController,
-    required this.categoriesId,
+    required this.servingCategories,
     required this.packageBookingId,
     required this.packageId,
     required this.isDesktop,
     super.key,
   });
-  final List<int> categoriesId;
+  final List<ServingCategory> servingCategories;
   final ScrollController scrollController;
   final int packageBookingId;
   final int packageId;
   final bool isDesktop;
 
   @override
-  ConsumerState<SelectCategoryDetails> createState() =>
-      _SelectCategoryDetailsState();
-}
-
-class _SelectCategoryDetailsState
-    extends ConsumerState<SelectCategoryDetails> {
-
-  @override
   Widget build(BuildContext context) {
-    final categories =
-    ref.watch(getSelectedCategoriesProvider(widget.categoriesId));
-
     return Container(
-      width: widget.isDesktop ? MediaQuery.of(context).size.width*.5 : null,
-      constraints: widget.isDesktop
+      width: isDesktop ? MediaQuery.of(context).size.width*.5 : null,
+      constraints: isDesktop
         ? BoxConstraints(
             maxWidth: 600,
             maxHeight: MediaQuery.of(context).size.height * 0.6,
@@ -120,7 +109,7 @@ class _SelectCategoryDetailsState
       ),
       child: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(widget.isDesktop ? 0.0 : 16.0),
+          padding: EdgeInsets.all(isDesktop ? 0.0 : 16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -130,14 +119,14 @@ class _SelectCategoryDetailsState
                 style: appTextTheme.titleMedium,
               ),
               verticalSpaceMedium,
-              widget.isDesktop
+              isDesktop
                 ? SizedBox(
                     height: 400,
-                    child: _buildCategoriesList(categories),
+                    child: _buildCategoriesList(),
                   )
                 : SizedBox(
                     height: MediaQuery.of(context).size.height * 0.9,
-                    child: _buildCategoriesList(categories),
+                    child: _buildCategoriesList(),
                   ),
             ],
           ),
@@ -146,110 +135,111 @@ class _SelectCategoryDetailsState
     );
   }
 
-  Widget _buildCategoriesList(AsyncValue categories) {
-    return categories.when(
-      data: (categoryList) {
-        if (categoryList.isEmpty) {
-          return Center(
-            child: Text(
-              'No categories available',
-              style: appTextTheme.labelMedium
-                  ?.copyWith(color: AppColors.primary),
-            ),
-          );
-        }
-        return ListView.builder(
-          controller: widget.scrollController,
-          shrinkWrap: widget.isDesktop,
-          itemCount: categoryList.length,
-          itemBuilder: (context, index) {
-            final category = categoryList[index];
+  Widget _buildCategoriesList() {
+    if (servingCategories.isEmpty) {
+      return Center(
+        child: Text(
+          'No categories available',
+          style: appTextTheme.labelMedium
+              ?.copyWith(color: AppColors.primary),
+        ),
+      );
+    }
+    
+    return ListView.builder(
+      controller: scrollController,
+      shrinkWrap: isDesktop,
+      itemCount: servingCategories.length,
+      itemBuilder: (context, index) {
+        final category = servingCategories[index];
 
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CategoryServiceListScreen(
-                        packageBookingId: widget.packageBookingId,
-                        categoryId: category.id,
-                        packageId: widget.packageId,
-                      ),
-                    ),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.white,
-                    border: Border.all(
-                      width: 1,
-                      color: const Color(0xffCACACA),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16.0,
-                      horizontal: 16,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Icon(
-                          category.icon,
-                          color: AppColors.secondary,
-                          size: widget.isDesktop ? 32 : 24,
-                        ),
-                        horizontalSpaceSmall,
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                category.name,
-                                style: appTextTheme.titleSmall?.copyWith(fontSize:  widget.isDesktop ?18 :16)
-                              ),
-                              if (category.description != null) ...[
-                                verticalSpaceSmall,
-                                Text(
-                                  category.description,
-                                  style: appTextTheme.bodySmall
-                                      ?.copyWith(
-                                    color: AppColors.secondary,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        const Align(
-                          alignment: Alignment.centerRight,
-                          child: Icon(
-                            Icons.chevron_right,
-                            color: AppColors.secondary,
-                          ),
-                        ),
-                      ],
-                    ),
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12.0),
+          child: GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CategoryServiceListScreen(
+                    packageBookingId: packageBookingId,
+                    categoryId: category.id ?? 0,
+                    packageId: packageId,
                   ),
                 ),
+              );
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: Colors.white,
+                border: Border.all(
+                  width: 1,
+                  color: const Color(0xffCACACA),
+                ),
               ),
-            );
-          },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16.0,
+                  horizontal: 16,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    // Render SVG icon from icon_svg
+                    if (category.iconSvg != null && category.iconSvg!.isNotEmpty)
+                      SvgPicture.string(
+                        category.iconSvg!,
+                        height: isDesktop ? 32 : 24,
+                        width: isDesktop ? 32 : 24,
+                        colorFilter: const ColorFilter.mode(
+                          AppColors.secondary,
+                          BlendMode.srcIn,
+                        ),
+                        placeholderBuilder: (context) => Icon(
+                          Icons.category,
+                          color: AppColors.secondary,
+                          size: isDesktop ? 32 : 24,
+                        ),
+                      ),
+                    horizontalSpaceSmall,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            category.name ?? '',
+                            style: appTextTheme.titleSmall?.copyWith(fontSize: isDesktop ? 18 : 16)
+                          ),
+                          if (category.description != null && category.description!.isNotEmpty) ...[
+                            verticalSpaceSmall,
+                            Text(
+                              category.description!,
+                              style: appTextTheme.bodySmall
+                                  ?.copyWith(
+                                color: AppColors.secondary,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: Icon(
+                        Icons.chevron_right,
+                        color: AppColors.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         );
       },
-      error: (error, stackTrace) => Center(
-        child: Text('Error: ${error.toString()}'),
-      ),
-      loading: () => const Center(
-        child: CircularProgressIndicator(),
-      ),
     );
   }
 }

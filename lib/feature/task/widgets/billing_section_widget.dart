@@ -28,6 +28,18 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
     return totalCouponDiscount;
   }
 
+  double _getMembershipFee() {
+    if (widget.breakDownPrice.items == null) return 0.0;
+
+    double membershipFee = 0.0;
+    for (final item in widget.breakDownPrice.items!) {
+      if (item.type == "membership" && item.amount != null) {
+        membershipFee += item.amount!;
+      }
+    }
+    return membershipFee;
+  }
+
   double _getOtherDiscounts() {
     if (widget.breakDownPrice.items == null) return 0.0;
 
@@ -182,6 +194,27 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                                 ),
                                 Text(
                                   '- ₹ ${_getCouponDiscount().toStringAsFixed(0)}',
+                                  style: appTextTheme.bodySmall?.copyWith(
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          // Show membership fee if user is adding membership
+                          if (_getMembershipFee() > 0) ...[
+                            verticalSpaceSmall,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'BMT Club Membership',
+                                  style: appTextTheme.bodySmall?.copyWith(
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                Text(
+                                  '₹ ${_getMembershipFee().toStringAsFixed(0)}',
                                   style: appTextTheme.bodySmall?.copyWith(
                                     color: Colors.black,
                                   ),

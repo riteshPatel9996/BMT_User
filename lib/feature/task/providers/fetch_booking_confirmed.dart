@@ -77,6 +77,7 @@ FutureProvider.family<UserPackage, int>((ref, bookingId) async {
 final fetchAllServiceBookingProfileProvider =
 FutureProvider.family.autoDispose<List<MultipleServiceBookingModel> ,int? >((ref,packageId) async {
   final userId = ref.read(prefsProvider).getString(PrefKeys.userId);
+  print("userId:-$userId");
   final result =
   await ref.watch(profileRepositoryProvider).fetchServicesBookings(packageId,userId!);
   return result.fold(
@@ -92,8 +93,11 @@ FutureProvider.family.autoDispose<List<MultipleServiceBookingModel> ,int? >((ref
           }
         }
       }
-      // Filter out bookings with status 'payment_failed'
-      final filteredBookings = r.where((booking) => booking.status != 'payment_failed').toList();
+      // Filter out bookings with status 'payment_failed' or 'Payment_failed'
+      final filteredBookings = r.where((booking) => 
+        booking.status != 'payment_failed' && 
+        booking.status != 'Payment_failed'
+      ).toList();
       return filteredBookings;
     },
   );

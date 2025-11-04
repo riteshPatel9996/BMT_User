@@ -1,6 +1,5 @@
 import 'package:bookmytask/core/config/config.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
-import 'package:bookmytask/core/provider/guest_provider.dart';
 import 'package:bookmytask/core/router/app_router.dart';
 import 'package:bookmytask/core/theme/app_theme.dart';
 import 'package:bookmytask/core/services/appsflyer_service.dart';
@@ -19,6 +18,14 @@ import 'firebase_options.dart';
 final getIt = GetIt.instance;
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Cap the global image cache to reduce memory pressure on raster thread
+  try {
+    PaintingBinding.instance.imageCache.maximumSize = 100; // number of images
+    PaintingBinding.instance.imageCache.maximumSizeBytes = 50 << 20; // ~50MB
+  } catch (_) {
+    // Ignore if binding not ready on some platforms; safe to continue
+  }
 
   await Supabase.initialize(
     url: Config.databaseUrl,
@@ -51,11 +58,6 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
-    
-    // Initialize auth state provider to listen for auth changes
-    ref.read(authStateProvider);
-    
-    // Initialize FCM notification service
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         ref.read(fcmNotificationServiceProvider).initialize();

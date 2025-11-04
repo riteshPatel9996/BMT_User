@@ -58,71 +58,23 @@ class BookingConfirmationContent extends ConsumerStatefulWidget {
 class _BookingConfirmationContentState
     extends ConsumerState<BookingConfirmationContent> {
   bool _isExpanded = false;
-  bool _isNavigating = false;
 
   void _navigateToHome(BuildContext context) {
-    _safeNavigate(context, () {
-      context.router.replaceAll([BottomNavBarRoute(currentIndex: 0)]);
-    }, () {
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        '/home',
-        (route) => false,
-      );
+    Future.microtask(() {
+      if (!mounted) return;
+      final root = context.router.root;
+      root.popUntilRoot();
+      root.push(BottomNavBarRoute(currentIndex: 0));
     });
   }
 
   void _navigateToProfile(BuildContext context) {
-    _safeNavigate(context, () {
-      context.router.replaceAll([BottomNavBarRoute(currentIndex: 2)]);
-    }, () {
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        '/profile',
-        (route) => false,
-      );
+    Future.microtask(() {
+      if (!mounted) return;
+      final root = context.router.root;
+      root.popUntilRoot();
+      root.push(BottomNavBarRoute(currentIndex: 2));
     });
-  }
-
-  void _safeNavigate(
-    BuildContext context,
-    VoidCallback primaryNavigation,
-    VoidCallback fallbackNavigation,
-  ) {
-    if (!context.mounted || _isNavigating) return;
-    setState(() {
-      _isNavigating = true;
-    });
-    
-    try {
-      primaryNavigation();
-    } catch (e) {
-      debugPrint('Primary navigation failed: $e');
-      
-      try {
-        if (context.mounted) {
-          fallbackNavigation();
-        }
-      } catch (fallbackError) {
-        debugPrint('Fallback navigation also failed: $fallbackError');
-        
-        if (context.mounted) {
-          Navigator.of(context).popUntil((route) => route.isFirst);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Navigation failed. Please try again.'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
-    } finally {
-      Future.delayed(const Duration(milliseconds: 500), () {
-        if (mounted) {
-          setState(() {
-            _isNavigating = false;
-          });
-        }
-      });
-    }
   }
 
   @override
@@ -131,104 +83,107 @@ class _BookingConfirmationContentState
         ref.watch(getServiceBookingDetailsProvider(widget.bookingId ?? 0));
     final packageBookingConfirmDetails =
         ref.watch(getPackageBookingDetailsProvider(widget.bookingId ?? 0));
-    return PopScope(
-      canPop: false,
+    return WillPopScope(
+      onWillPop: () async {
+        _navigateToHome(context);
+        return false;
+      },
       child: Scaffold(
         body: SafeArea(
-          child: SingleChildScrollView(
-              child: widget.isPackage
-                  ? packageBookingConfirmDetails.when(
-                      data: (packageDetails) {
-                        if (packageDetails.packageBooking == null) {
-                          return const Center(
-                            child: Text('No package booking details found.'),
-                          );
-                        }
-
-                        final userPackage = UserPackage(
-                          id: packageDetails.packageBooking?.id,
-                          createdAt: packageDetails.packageBooking?.createdAt,
-                          updatedAt: packageDetails.packageBooking?.updatedAt,
-                          userId: packageDetails.packageBooking?.userId,
-                          packageId: packageDetails.packageBooking?.packageId,
-                          primaryTotal:
-                              packageDetails.packageBooking?.primaryTotal,
-                          primaryUsed:
-                              packageDetails.packageBooking?.primaryUsed,
-                          primaryUnit:
-                              packageDetails.packageBooking?.primaryUnit,
-                          secondaryTotal:
-                              packageDetails.packageBooking?.secondaryTotal,
-                          secondaryUsed:
-                              packageDetails.packageBooking?.secondaryUsed,
-                          secondaryUnit:
-                              packageDetails.packageBooking?.secondaryUnit,
-                          isActive: packageDetails.packageBooking?.isActive,
-                          selectedServiceOptionId: packageDetails
-                              .packageBooking?.selectedServiceOptionId,
-                          razorpayOrderId:
-                              packageDetails.packageBooking?.razorpayOrderId,
-                          razorpayPaymentId:
-                              packageDetails.packageBooking?.razorpayPaymentId,
-                          status: packageDetails.packageBooking?.status,
-                          intendedWalletDeduction: packageDetails
-                              .packageBooking?.intendedWalletDeduction,
-                          categoryId: packageDetails.packageBooking?.categoryId,
-                          planId: packageDetails.packageBooking?.planId,
-                          expiryAt: packageDetails.expiryOn,
-                          pricingBreakdown: packageDetails.pricingBreakdown,
-                          package: packageDetails.package != null
-                              ? Package(
-                                  id: packageDetails.package?.id,
-                                  name: packageDetails.package?.name,
-                                  description:
-                                      packageDetails.package?.description,
-                                  packageType:
-                                      packageDetails.package?.packageType,
-                                  servingCategories:
-                                      packageDetails.package?.servingCategories
-                                          ?.map((cat) => ServingCategory(
-                                                id: cat.id,
-                                                name: cat.name,
-                                                description: cat.description,
-                                              ))
-                                          .toList(),
-                                )
-                              : null,
+        child: SingleChildScrollView(
+            child: widget.isPackage
+                ? packageBookingConfirmDetails.when(
+                    data: (packageDetails) {
+                      if (packageDetails.packageBooking == null) {
+                        return const Center(
+                          child: Text('No package booking details found.'),
                         );
+                      }
 
-                        return bookingBody(
-                            context: context,
-                            isPackage: true,
-                            packageDetails: userPackage);
-                      },
-                      error: (er, st) => Text(er.toString()),
-                      loading: () =>
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height * 1,
-                            child: const Center(
-                              child: CommonScreenNavLoader(),
-                            ),
-                          ),)
-                  : bookingConfirmDetails.when(
-                      data: (details) {
-                        return bookingBody(
-                            context: context,
-                            isPackage: false,
-                            bookingDetails: details);
-                      },
-                      error: (er, st) => Text(er.toString()),
-                      loading: () =>
+                      final userPackage = UserPackage(
+                        id: packageDetails.packageBooking?.id,
+                        createdAt: packageDetails.packageBooking?.createdAt,
+                        updatedAt: packageDetails.packageBooking?.updatedAt,
+                        userId: packageDetails.packageBooking?.userId,
+                        packageId: packageDetails.packageBooking?.packageId,
+                        primaryTotal:
+                            packageDetails.packageBooking?.primaryTotal,
+                        primaryUsed:
+                            packageDetails.packageBooking?.primaryUsed,
+                        primaryUnit:
+                            packageDetails.packageBooking?.primaryUnit,
+                        secondaryTotal:
+                            packageDetails.packageBooking?.secondaryTotal,
+                        secondaryUsed:
+                            packageDetails.packageBooking?.secondaryUsed,
+                        secondaryUnit:
+                            packageDetails.packageBooking?.secondaryUnit,
+                        isActive: packageDetails.packageBooking?.isActive,
+                        selectedServiceOptionId: packageDetails
+                            .packageBooking?.selectedServiceOptionId,
+                        razorpayOrderId:
+                            packageDetails.packageBooking?.razorpayOrderId,
+                        razorpayPaymentId:
+                            packageDetails.packageBooking?.razorpayPaymentId,
+                        status: packageDetails.packageBooking?.status,
+                        intendedWalletDeduction: packageDetails
+                            .packageBooking?.intendedWalletDeduction,
+                        categoryId: packageDetails.packageBooking?.categoryId,
+                        planId: packageDetails.packageBooking?.planId,
+                        expiryAt: packageDetails.expiryOn,
+                        pricingBreakdown: packageDetails.pricingBreakdown,
+                        package: packageDetails.package != null
+                            ? Package(
+                                id: packageDetails.package?.id,
+                                name: packageDetails.package?.name,
+                                description:
+                                    packageDetails.package?.description,
+                                packageType:
+                                    packageDetails.package?.packageType,
+                                servingCategories:
+                                    packageDetails.package?.servingCategories
+                                        ?.map((cat) => ServingCategory(
+                                              id: cat.id,
+                                              name: cat.name,
+                                              description: cat.description,
+                                            ))
+                                        .toList(),
+                              )
+                            : null,
+                      );
 
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height * 1,
-                            child: const Center(
-                              child: CommonScreenNavLoader(),
-                            ),
-                          ),)
-          ),
+                      return bookingBody(
+                          context: context,
+                          isPackage: true,
+                          packageDetails: userPackage);
+                    },
+                    error: (er, st) => Text(er.toString()),
+                    loading: () =>
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 1,
+                          child: const Center(
+                            child: CommonScreenNavLoader(),
+                          ),
+                        ),)
+                : bookingConfirmDetails.when(
+                    data: (details) {
+                      return bookingBody(
+                          context: context,
+                          isPackage: false,
+                          bookingDetails: details);
+                    },
+                    error: (er, st) => Text(er.toString()),
+                    loading: () =>
+
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 1,
+                          child: const Center(
+                            child: CommonScreenNavLoader(),
+                          ),
+                        ),)
         ),
       ),
+    ),
     );
   }
 

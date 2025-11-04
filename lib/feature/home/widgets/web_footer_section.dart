@@ -9,6 +9,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:simple_gradient_text/simple_gradient_text.dart';
 
+import '../../../core/utility/url_launcher_utility.dart';
+
 class WebFooterSection extends StatelessWidget {
   const WebFooterSection({super.key});
 
@@ -116,9 +118,23 @@ class WebFooterSection extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children:  [
-        _buildStoreButton(context, SvgPaths.appStoreIcon, 'App Store', false),
+        InkWell(
+          onTap: (){
+            const url =
+                "https://apps.apple.com/in/app/bmt-book-my-task/id6746551804";
+            UrlLauncherUtility.launchStore(context, url);
+          },
+          child: _buildStoreButton(
+              context, SvgPaths.appStoreIcon, 'App Store', false),
+        ),
         const SizedBox(width: 12),
-        _buildStoreButton(context, SvgPaths.playStoreIcon, 'Google Play', false),
+        InkWell(
+          onTap: (){
+            const url =
+                "https://play.google.com/store/apps/details?id=com.bookmytask.com&pcampaignid=web_share";
+            UrlLauncherUtility.launchStore(context, url);
+          },
+            child: _buildStoreButton(context, SvgPaths.playStoreIcon, 'Google Play', false)),
       ]),
         // Important: Wrap in Flexible to prevent overflow in web
         Flexible(child: _buildSocialButtons(context, false)),
@@ -137,9 +153,21 @@ class WebFooterSection extends StatelessWidget {
             // App Buttons
             Row(
               children: [
-                _buildStoreButton(context, SvgPaths.appStoreIcon, 'App Store', true),
+                InkWell(
+                    onTap: (){
+                      const url =
+                          "https://apps.apple.com/in/app/bmt-book-my-task/id6746551804";
+                      UrlLauncherUtility.launchStore(context, url);
+                    },
+                    child: _buildStoreButton(context, SvgPaths.appStoreIcon, 'App Store', true)),
                 const SizedBox(width: 8),
-                _buildStoreButton(context, SvgPaths.playStoreIcon, 'Google Play', true),
+                InkWell(
+                    onTap: (){
+                      const url =
+                          "https://play.google.com/store/apps/details?id=com.bookmytask.com&pcampaignid=web_share";
+                      UrlLauncherUtility.launchStore(context, url);
+                    },
+                    child: _buildStoreButton(context, SvgPaths.playStoreIcon, 'Google Play', true)),
               ],
             ),
           ],
@@ -163,9 +191,21 @@ class WebFooterSection extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _buildStoreButton(context, SvgPaths.appStoreIcon, 'App Store', true),
+              InkWell(
+                  onTap: (){
+                    const url =
+                        "https://apps.apple.com/in/app/bmt-book-my-task/id6746551804";
+                    UrlLauncherUtility.launchStore(context, url);
+                  },
+                  child: _buildStoreButton(context, SvgPaths.appStoreIcon, 'App Store', true)),
               const SizedBox(width: 8),
-              _buildStoreButton(context, SvgPaths.playStoreIcon, 'Google Play', true),
+              InkWell(
+                  onTap: (){
+                    const url =
+                        "https://play.google.com/store/apps/details?id=com.bookmytask.com&pcampaignid=web_share";
+                    UrlLauncherUtility.launchStore(context, url);
+                  },
+                  child: _buildStoreButton(context, SvgPaths.playStoreIcon, 'Google Play', true)),
             ],
           ),
         ),

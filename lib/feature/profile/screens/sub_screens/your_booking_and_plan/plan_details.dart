@@ -15,7 +15,11 @@ import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../../task/models/user_package.dart';
 
+import '../../../../task/providers/fetch_booking_confirmed.dart';
+import '../../../provider/get_user_service_bookings_provider.dart';
+import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
+import '../../../model/user_services_booking_detail.dart';
 
 @RoutePage()
 class PlanDetailsPage extends ConsumerStatefulWidget {
@@ -35,6 +39,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
 
   Future<void> _refreshBookings() async {
     ref.invalidate(getPackageBookingDetailsProvider(widget.packageBookingId));
+    ref.invalidate(packageServiceBookingsProvider(widget.packageBookingId));
   }
 
   @override
@@ -64,6 +69,7 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
   Widget build(BuildContext context) {
     final packageDetailsAsync =
         ref.watch(getPackageBookingDetailsProvider(widget.packageBookingId));
+    final packageServiceBooking = ref.watch(packageServiceBookingsProvider(widget.packageBookingId));
     
     return Scaffold(
       body: SafeArea(
@@ -256,42 +262,46 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                             const ClubCard(),
                             verticalSpaceMedium,
                             // Fetch and display service bookings for this package
-                            // FutureBuilder<List<UserServiceBooking>>(
-                            //   future: ref.watch(fetchAllServiceBookingProfileProvider(userPackage.id).future),
-                            //   builder: (context, snapshot) {
-                            //     if (snapshot.connectionState == ConnectionState.waiting) {
-                            //       return const PlanDetailShimmer();
-                            //     }
-                            //     if (snapshot.hasError) {
-                            //       return Text('Error loading service bookings: ${snapshot.error}');
-                            //     }
-                            //     if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                            //       return Center(
-                            //         child: Text(
-                            //           'No booked services found.',
-                            //           style: appTextTheme.labelMedium
-                            //               ?.copyWith(color: AppColors.primary),
-                            //         ),
-                            //       );
-                            //     }
-                            //     return ListView.builder(
-                            //       shrinkWrap: true,
-                            //       physics: const NeverScrollableScrollPhysics(),
-                            //       scrollDirection: Axis.vertical,
-                            //       itemCount: snapshot.data!.length,
-                            //       itemBuilder: (context, index) {
-                            //         final booking = snapshot.data![index];
-                            //         return Padding(
-                            //           padding: const EdgeInsets.only(bottom: 16),
-                            //           child: BookingCard(
-                            //             booking: booking,
-                            //             isPlanExpiredOrCompleted: isExpired || isCompleted,
-                            //           ),
-                            //         );
-                            //       },
-                            //     );
-                            //   },
-                            // ),
+                      packageServiceBooking.when(
+                              data: (services) {
+
+                                if (services.isEmpty) {
+                                  return Center(
+                                    child: Text(
+                                      'No booked services found.',
+                                      style: appTextTheme.labelMedium
+                                          ?.copyWith(color: AppColors.primary),
+                                    ),
+                                  );
+                                }
+                                return ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  scrollDirection: Axis.vertical,
+                                  itemCount: services.length,
+                                  itemBuilder: (context, index) {
+                                    final booking = services[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 16),
+                                      child: BookingCard(
+                                        booking: booking,
+                                        isPlanExpiredOrCompleted: isExpired || isCompleted,
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                              loading: () => const PlanDetailShimmer(),
+                              error: (error, stackTrace) {
+                                return Center(
+                                  child: Text(
+                                    'Error loading service bookings: ${error.toString()}',
+                                    style: appTextTheme.labelMedium
+                                        ?.copyWith(color: AppColors.primary),
+                                  ),
+                                );
+                              },
+                            ),
                           ],
                         ),
                       );
@@ -375,7 +385,9 @@ class _PlanDetailsPageState extends ConsumerState<PlanDetailsPage> {
                     builder: (context, isLoading, _) {
                       return AppUtils.ContainerActionButton(
                           context: context,
-                          text: "Book now",
+                          text: (userPackage.primaryUsed ?? 0) == 0
+                              ? "Book now"
+                              : "Book again",
                           isLoading: isLoading,
                           onPressed: () => _handleBookNow(userPackage));
                     }

@@ -8,7 +8,9 @@ enum CartAction {
   removeAddon,
   updateAddon,
   updateCartInfo,
-  clear;
+  clear,
+  duplicatePackageBooking,
+  duplicateServiceBooking;
 
   String get value {
     switch (this) {
@@ -32,6 +34,10 @@ enum CartAction {
         return 'update_cart_info';
       case CartAction.clear:
         return 'clear';
+      case CartAction.duplicatePackageBooking:
+        return 'duplicate_package_booking';
+      case CartAction.duplicateServiceBooking:
+        return 'duplicate_service_booking';
     }
   }
 
@@ -57,6 +63,10 @@ enum CartAction {
         return CartAction.updateCartInfo;
       case 'clear':
         return CartAction.clear;
+      case 'duplicate_package_booking':
+        return CartAction.duplicatePackageBooking;
+      case 'duplicate_service_booking':
+        return CartAction.duplicateServiceBooking;
       default:
         return null;
     }

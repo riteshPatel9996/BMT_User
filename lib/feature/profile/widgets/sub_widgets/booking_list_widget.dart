@@ -14,7 +14,6 @@ class BookingsList extends ConsumerStatefulWidget {
 }
 
 class _BookingsListState extends ConsumerState<BookingsList> {
-
   Future<void> _onRefresh() async {
     ref.refresh(userServiceBookingsProvider);
   }
@@ -27,41 +26,46 @@ class _BookingsListState extends ConsumerState<BookingsList> {
       data: (data) {
         return data.isEmpty
             ? RefreshIndicator(
-          onRefresh: _onRefresh,
-          color: AppColors.primary,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children:  [
-              Padding(
-                padding: const EdgeInsets.only(top: 100),
-                child: Center(child: Text("No bookings found",style: appTextTheme.labelMedium?.copyWith(color: AppColors.secondary),)),
-              ),
-            ],
-          ),
-        ):         RefreshIndicator(
-          onRefresh: _onRefresh,
-          color: AppColors.primary,
-          backgroundColor: Colors.white,
-          strokeWidth: 3.0,
-          displacement: 40.0,
-          child:
-          ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics(),
-            ),
-            scrollDirection: Axis.vertical,
-            itemCount: data.length,
-            itemBuilder: (context, index) {
-              final booking = data[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: BookingCard(
-                  booking: booking,
+                onRefresh: _onRefresh,
+                color: AppColors.primary,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 100),
+                      child: Center(
+                          child: Text(
+                        "No bookings found",
+                        style: appTextTheme.labelMedium
+                            ?.copyWith(color: AppColors.secondary),
+                      )),
+                    ),
+                  ],
+                ),
+              )
+            : RefreshIndicator(
+                onRefresh: _onRefresh,
+                color: AppColors.primary,
+                backgroundColor: Colors.white,
+                strokeWidth: 3.0,
+                displacement: 40.0,
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  scrollDirection: Axis.vertical,
+                  itemCount: data.length,
+                  itemBuilder: (context, index) {
+                    final booking = data[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: BookingCard(
+                        booking: booking,
+                      ),
+                    );
+                  },
                 ),
               );
-            },
-          ),
-        );
       },
       loading: () => const BookingCardShimmer(),
       error: (error, stackTrace) {

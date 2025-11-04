@@ -1,8 +1,11 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/provider/guest_login_provider.dart';
+import 'package:bookmytask/core/provider/supbase_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/auth/widgets/login_web_modal.dart';
 import 'package:bookmytask/feature/task/widgets/cart_icon_with_count.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,16 +121,15 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
       const CartIconWithCount(),
       isMobile ? horizontalSpaceRegular : horizontalSpaceMedium,
       _buildIconButton(
-          Icon(
-            Icons.person_outline,
-            color: AppColors.greyColor2,
-            size: isMobile ? 26 : 30,
-          ), () {
-        final currentRoute = context.router.current.name;
-        if (currentRoute != ProfileRoute.name) {
-          context.router.replaceAll([ProfileRoute()]);
-        }
-      }),
+        Icon(
+          Icons.person_outline,
+          color: AppColors.greyColor2,
+          size: isMobile ? 26 : 30,
+        ),
+        () {
+          _handleProfileIconTap();
+        },
+      ),
     ];
   }
 
@@ -200,5 +202,20 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
         hoverColor: Colors.transparent,
         onTap: onPressed,
         child: widget);
+  }
+
+  void _handleProfileIconTap() {
+    final isLoggedIn = ref.read(isLoggedInProvider);
+    if (isLoggedIn) {
+      final currentRoute = context.router.current.name;
+      if (currentRoute != ProfileRoute.name) {
+        context.router.replaceAll([ProfileRoute()]);
+      }
+    } else {
+      showDialog(
+        context: context,
+        builder: (context) => const LoginWebModal(),
+      );
+    }
   }
 }

@@ -293,28 +293,100 @@ class SupabaseProfileRepository implements ProfileRepository {
   }
 
   // API Function
+  // @override
+  // Future<Either<Failure, List<UserServiceBooking>>> getUserServiceBookings() async {
+  //   try {
+  //     debugPrint("Fetching user service bookings...");
+  //
+  //     final response = await httpService.post(
+  //       url: '/get_user_service_bookings',
+  //       data: {},
+  //     );
+  //
+  //     return response.fold(
+  //           (failure) {
+  //         debugPrint('API Error: ${failure.message}');
+  //         return Left(failure);
+  //       },
+  //             (success) {
+  //           debugPrint('API Response Data: ${success.data}');
+  //
+  //           if (success.data != null) {
+  //             try {
+  //               // The response is directly an array of bookings, not wrapped in an object
+  //               final List<dynamic> bookingsJson = success.data is List
+  //                   ? success.data as List<dynamic>
+  //                   : [];
+  //
+  //               if (bookingsJson.isEmpty) {
+  //                 debugPrint("No bookings found in response");
+  //                 return const Right([]);
+  //               }
+  //
+  //               debugPrint("Processing ${bookingsJson.length} bookings...");
+  //
+  //               final List<UserServiceBooking> bookings = [];
+  //               for (int i = 0; i < bookingsJson.length; i++) {
+  //                 try {
+  //                   debugPrint("Processing booking $i: ${bookingsJson[i]}");
+  //                   final booking = UserServiceBooking.fromJson(bookingsJson[i]);
+  //                   bookings.add(booking);
+  //                   debugPrint("Successfully parsed booking $i");
+  //                 } catch (e) {
+  //                   debugPrint("ERROR parsing booking $i: $e");
+  //                   debugPrint("Booking data: ${bookingsJson[i]}");
+  //                   // Continue with other bookings instead of failing completely
+  //                   continue;
+  //                 }
+  //               }
+  //
+  //               debugPrint("Successfully parsed ${bookings.length} out of ${bookingsJson.length} bookings");
+  //               return Right(bookings);
+  //
+  //             } catch (e) {
+  //               debugPrint("ERROR parsing bookings: $e");
+  //               debugPrint("Full response data: ${success.data}");
+  //               return Left(Failure('Failed to parse bookings data: $e', 500));
+  //             }
+  //           } else {
+  //             debugPrint("ERROR: No data in response");
+  //             return const Left(Failure('No data in response', 500));
+  //           }
+  //         }
+  //
+  //     );
+  //   } catch (e) {
+  //     debugPrint("EXCEPTION in getUserServiceBookings: $e");
+  //     return Left(Failure('Exception occurred: $e', 500));
+  //   }
+  // }
+
   @override
-  Future<Either<Failure, List<UserServiceBooking>>> getUserServiceBookings() async {
+  Future<Either<Failure, List<UserServiceBooking>>> getUserServiceBookings({
+    int? packageBookingId,
+  }) async {
     try {
-      debugPrint("Fetching user service bookings...");
+      debugPrint("Fetching user service bookings with packageBookingId: $packageBookingId");
 
       final response = await httpService.post(
         url: '/get_user_service_bookings',
-        data: {},
+        data: {
+          'package_booking_id': packageBookingId,
+        },
       );
 
       return response.fold(
-            (failure) {
-          debugPrint('API Error: ${failure.message}');
-          return Left(failure);
-        },
+              (failure) {
+            debugPrint('API Error: ${failure.message}');
+            return Left(failure);
+          },
               (success) {
             debugPrint('API Response Data: ${success.data}');
 
             if (success.data != null) {
               try {
                 // The response is directly an array of bookings, not wrapped in an object
-                final List<dynamic> bookingsJson = success.data is List 
+                final List<dynamic> bookingsJson = success.data is List
                     ? success.data as List<dynamic>
                     : [];
 
@@ -322,9 +394,8 @@ class SupabaseProfileRepository implements ProfileRepository {
                   debugPrint("No bookings found in response");
                   return const Right([]);
                 }
-
                 debugPrint("Processing ${bookingsJson.length} bookings...");
-                
+
                 final List<UserServiceBooking> bookings = [];
                 for (int i = 0; i < bookingsJson.length; i++) {
                   try {
@@ -339,10 +410,8 @@ class SupabaseProfileRepository implements ProfileRepository {
                     continue;
                   }
                 }
-
                 debugPrint("Successfully parsed ${bookings.length} out of ${bookingsJson.length} bookings");
                 return Right(bookings);
-
               } catch (e) {
                 debugPrint("ERROR parsing bookings: $e");
                 debugPrint("Full response data: ${success.data}");
@@ -353,7 +422,6 @@ class SupabaseProfileRepository implements ProfileRepository {
               return const Left(Failure('No data in response', 500));
             }
           }
-
       );
     } catch (e) {
       debugPrint("EXCEPTION in getUserServiceBookings: $e");
@@ -618,6 +686,35 @@ class SupabaseProfileRepository implements ProfileRepository {
     } catch (e) {
       debugPrint("EXCEPTION in redeemGiftVoucher: $e");
       return Left(Failure('Exception occurred during gift voucher redemption: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> deleteUser() async {
+    try {
+      final response = await httpService.delete(
+        '/delete_user',
+      );
+
+      return response.fold(
+            (failure) {
+          return Left(failure);
+        },
+            (success) {
+          if (success.data != null) {
+            try {
+              final message = success.data['message'] as String;
+              return Right(message);
+            } catch (parseError) {
+              return Left(Failure('Failed to parse response data: $parseError', 500));
+            }
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred while deleting user: $e', 500));
     }
   }
 

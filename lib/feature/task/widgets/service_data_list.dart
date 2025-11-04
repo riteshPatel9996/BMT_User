@@ -5,6 +5,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/screens/sub_screen/task_details_screen.dart';
 import 'package:bookmytask/feature/task/widgets/service_card.dart';
+import 'package:bookmytask/core/provider/guest_login_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,7 +32,9 @@ class _ServiceDataListState extends ConsumerState<ServiceDataList> {
   }
 
   @override
-  Widget build(BuildContext context,) {
+  Widget build(
+    BuildContext context,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -44,35 +47,43 @@ class _ServiceDataListState extends ConsumerState<ServiceDataList> {
             return ValueListenableBuilder<int?>(
               valueListenable: loadingServiceId,
               builder: (context, currentLoadingServiceId, child) {
-                final isThisServiceLoading = currentLoadingServiceId == service.id;
-                
+                final isThisServiceLoading =
+                    currentLoadingServiceId == service.id;
+
                 return CategoryServiceCard(
                   isLoading: isThisServiceLoading,
                   onViewDetailsTap: () {
-                    ref.read(bookingProvider.notifier).reset();
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) => TaskDetailsScreen(
-                        service: service,
-                      ),
-                    );
-                  },
-                  onAddTaskTap: isThisServiceLoading ? () {} : () {
-                    if (service.packageSubtype == 'ENQUIRY') {
-                      enquireNow(
-                        context,
-                        ref,
-                        serviceId: service.id ?? 0,
-                        serviceName: service.name ?? '',
-                        serviceDescription: service.description ?? '',
-                        flowId: service.flowId ?? 0,
+                    if (AuthGuard.requireAuth(context, ref)) {
+                      ref.read(bookingProvider.notifier).reset();
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => TaskDetailsScreen(
+                          service: service,
+                        ),
                       );
-                    } else {
-                      addServiceToCart(service, context);
                     }
                   },
+                  onAddTaskTap: isThisServiceLoading
+                      ? () {}
+                      : () {
+                          if (!AuthGuard.requireAuth(context, ref)) {
+                            return;
+                          }
+                          if (service.packageSubtype == 'ENQUIRY') {
+                            enquireNow(
+                              context,
+                              ref,
+                              serviceId: service.id ?? 0,
+                              serviceName: service.name ?? '',
+                              serviceDescription: service.description ?? '',
+                              flowId: service.flowId ?? 0,
+                            );
+                          } else {
+                            addServiceToCart(service, context);
+                          }
+                        },
                   service: service,
                 );
               },
@@ -88,32 +99,35 @@ class _ServiceDataListState extends ConsumerState<ServiceDataList> {
 
   void addServiceToCart(ServiceModel service, BuildContext context) async {
     if (service.id == null) return;
-    
+
     try {
       loadingServiceId.value = service.id;
-      
+
       // Check if service needs dynamic questionnaire
       bool needsDynamicQuestions = (service.pricingType == "QUESTION_BASED" ||
-              (service.type == "PACKAGE" && service.packageSubtype == "LINKED_TO_SERVICE"));
-      
+          (service.type == "PACKAGE" &&
+              service.packageSubtype == "LINKED_TO_SERVICE"));
+
       if (needsDynamicQuestions) {
         // Show questionnaire with isFromHome: false
-        ref.read(cartNotifierProvider.notifier).showDynamicQuestionnaireFromCategory(
-          service: service,
-          context: context,
-          packageId: service.type == "PACKAGE" ? service.id : null,
-        );
+        ref
+            .read(cartNotifierProvider.notifier)
+            .showDynamicQuestionnaireFromCategory(
+              service: service,
+              context: context,
+              packageId: service.type == "PACKAGE" ? service.id : null,
+            );
       } else {
         // No questions, add to cart directly
         await ref.read(cartNotifierProvider.notifier).addToCart(
-          service: service,
-          context: context,
-          packageId: service.type == "PACKAGE" ? service.id : null,
-          packageBookingId: null,
-          isPackageServiceBooking: false,
-          isFromTaskDetails: false,
-          isFromHome: false,
-        );
+              service: service,
+              context: context,
+              packageId: service.type == "PACKAGE" ? service.id : null,
+              packageBookingId: null,
+              isPackageServiceBooking: false,
+              isFromTaskDetails: false,
+              isFromHome: false,
+            );
       }
     } catch (e) {
       if (mounted) {
@@ -128,8 +142,3 @@ class _ServiceDataListState extends ConsumerState<ServiceDataList> {
     }
   }
 }
-
-
-
-
-

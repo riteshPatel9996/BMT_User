@@ -130,7 +130,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                           startColor: const Color(0xff61007D),
                           endColor: const Color(0xffB000E3),
                           subtitle:
-                              "Savings ₹${userDetails?.totalClubMembershipSavings?.toString() ?? '0'}",
+                          "Savings ₹${(userDetails?.totalClubMembershipSavings ?? 0) == 0 ? '0' : userDetails?.totalClubMembershipSavings?.toStringAsFixed(1)}",
                           action: "Explore benefits",
                           icon: Icons.chevron_right,
                           isTrue: true,
@@ -170,7 +170,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                         endColor: const Color(0xffF2F2F2),
                         title: "Earned via referrals",
                         subtitle:
-                            "₹${userDetails?.totalReferralEarnings?.toString() ?? '0'}",
+                        "₹${(userDetails?.totalReferralEarnings ?? 0) == 0 ? '0' : userDetails?.totalReferralEarnings?.toStringAsFixed(1)}",
                         action: "Start earning",
                         icon: Icons.chevron_right,
                         isTrue: false,
