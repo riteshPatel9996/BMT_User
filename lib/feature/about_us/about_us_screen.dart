@@ -12,7 +12,9 @@ import 'web_widgets/about_us_body.dart';
 
 @RoutePage()
 class AboutPage extends StatelessWidget {
-  const AboutPage({super.key});
+  const AboutPage({super.key, this.initialTabIndex});
+
+  final int? initialTabIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,8 @@ class AboutPage extends StatelessWidget {
                             verticalSpaceSemiLarge,
                             const HomeAppBar(),
                             verticalSpaceSemiLarge,
-                            const AboutUsBody(
+                            AboutUsBody(
+                              initialTabIndex: initialTabIndex,
                             ),
                           ],
                         ),

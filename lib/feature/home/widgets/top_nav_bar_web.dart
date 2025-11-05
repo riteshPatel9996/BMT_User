@@ -1,6 +1,7 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/auth/widgets/username_web_model.dart';
 import 'package:bookmytask/feature/request_a_service/request_a_service_form.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -66,7 +67,6 @@ class TopNavBarWeb extends StatelessWidget {
             InkWell(
               onTap: aboutUs == true
                   ? () {
-
                       requestAService(context);
                     }
                   : null,
@@ -97,8 +97,8 @@ class TopNavBarWeb extends StatelessWidget {
 
   Widget _buildNavigationSection(bool isTablet, BuildContext context) {
     final navigationItems = [
-      'Enterprise',
-      'Bulk Deals',
+      // 'Enterprise',
+      // 'Bulk Deals',
       'Request a Service',
       'BMT Goals',
     ];
@@ -191,6 +191,8 @@ class TopNavBarWeb extends StatelessWidget {
         onPressed: () {
           if (text == 'Request a Service') {
             requestAService(context);
+          } else if (text == 'BMT Goals') {
+            context.router.push(AboutRoute(initialTabIndex: 2));
           }
         },
         child: Text(
@@ -206,8 +208,8 @@ class TopNavBarWeb extends StatelessWidget {
 
   void _showMobileMenu(BuildContext context) {
     final menuItems = [
-      'Enterprise',
-      'Bulk Deals',
+      // 'Enterprise',
+      // 'Bulk Deals',
       'Request a Service',
       'BMT Goals',
     ];
@@ -223,7 +225,11 @@ class TopNavBarWeb extends StatelessWidget {
                     title: Text(item),
                     onTap: () {
                       Navigator.pop(context);
-                      // Handle navigation
+                      if (item == 'Request a Service') {
+                        requestAService(context);
+                      } else if (item == 'BMT Goals') {
+                        context.router.push(AboutRoute(initialTabIndex: 2));
+                      }
                     },
                   ))
               .toList(),

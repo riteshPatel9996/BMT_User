@@ -409,7 +409,7 @@ class WebFooterSection extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (text == 'About us') {
-            context.router.push(const AboutRoute());
+            context.router.push( AboutRoute());
           }
         },
         child: Text(

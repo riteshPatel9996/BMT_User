@@ -8,14 +8,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 class AboutUsBody extends ConsumerStatefulWidget {
-  const AboutUsBody({super.key});
+  const AboutUsBody({super.key, this.initialTabIndex});
+
+  final int? initialTabIndex;
 
   @override
   ConsumerState<AboutUsBody> createState() => _AboutUsBodyState();
 }
 
 class _AboutUsBodyState extends ConsumerState<AboutUsBody> {
-  int selectedIndex = 0;
+  late int selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedIndex = widget.initialTabIndex ?? 0;
+  }
 
   final List<String> tabTitles = [
     'Hello BMT!',
