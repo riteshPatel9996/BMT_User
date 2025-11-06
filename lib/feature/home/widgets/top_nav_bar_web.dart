@@ -1,20 +1,24 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/provider/guest_login_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/utility/url_launcher_utility.dart';
 import 'package:bookmytask/feature/request_a_service/request_a_service_form.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
-class TopNavBarWeb extends StatelessWidget {
+import '../../auth/widgets/login_web_modal.dart';
+
+class TopNavBarWeb extends ConsumerWidget {
   const TopNavBarWeb({super.key, this.aboutUs = false});
   final bool? aboutUs;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final screenWidth = MediaQuery.of(context).size.width;
 
     return Container(
       decoration: const BoxDecoration(
@@ -37,25 +41,25 @@ class TopNavBarWeb extends StatelessWidget {
         vertical: 8,
       ),
       child: isMobile
-          ? _buildMobileLayout(context)
-          : _buildWebLayout(context, isTablet),
+          ? _buildMobileLayout(context, ref)
+          : _buildWebLayout(context, isTablet, ref),
     );
   }
 
-  Widget _buildMobileLayout(BuildContext context) {
+  Widget _buildMobileLayout(BuildContext context, WidgetRef ref) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
           icon: const Icon(Icons.menu, color: Colors.white),
-          onPressed: () => _showMobileMenu(context),
+          onPressed: () => _showMobileMenu(context, ref),
         ),
-        _buildContactIcons(),
+        _buildContactIcons(context),
       ],
     );
   }
 
-  Widget _buildWebLayout(BuildContext context, bool isTablet) {
+  Widget _buildWebLayout(BuildContext context, bool isTablet, WidgetRef ref) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final showCompactContact = constraints.maxWidth < 800;
@@ -67,7 +71,7 @@ class TopNavBarWeb extends StatelessWidget {
             InkWell(
               onTap: aboutUs == true
                   ? () {
-                      requestAService(context);
+                      _handleRequestAService(context, ref);
                     }
                   : null,
               child: SizedBox(
@@ -80,22 +84,22 @@ class TopNavBarWeb extends StatelessWidget {
                           fontSize: isTablet ? 14 : 18,
                         ),
                       )
-                    : _buildNavigationSection(isTablet, context),
+                    : _buildNavigationSection(isTablet, context, ref),
               ),
             ),
             if (isTablet) const Spacer(),
             if (!isTablet) const Spacer(),
             if (!isTablet)
-              showCompactContact ? _buildContactIcons() : _buildContactInfo()
+              showCompactContact ? _buildContactIcons(context) : _buildContactInfo(context)
             else
-              _buildContactIcons(),
+              _buildContactIcons(context),
           ],
         );
       },
     );
   }
 
-  Widget _buildNavigationSection(bool isTablet, BuildContext context) {
+  Widget _buildNavigationSection(bool isTablet, BuildContext context, WidgetRef ref) {
     final navigationItems = [
       // 'Enterprise',
       // 'Bulk Deals',
@@ -106,7 +110,7 @@ class TopNavBarWeb extends StatelessWidget {
     final navigationRow = Row(
       mainAxisSize: MainAxisSize.min,
       children: navigationItems
-          .map((text) => _buildTopNavLink(text, isTablet, context))
+          .map((text) => _buildTopNavLink(text, isTablet, context, ref))
           .toList(),
     );
 
@@ -116,30 +120,58 @@ class TopNavBarWeb extends StatelessWidget {
     );
   }
 
-  Widget _buildContactInfo() {
+  Widget _buildContactInfo(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildContactItem(
-          icon: Icons.phone_outlined,
-          text: '1800 3000 5149',
+        InkWell(
+          onTap: (){
+            const phoneNumber = '+91180030005149';
+            UrlLauncherUtility.launchBookMyTaskPhoneCall(context,phoneNumber);
+          },
+          child: _buildContactItem(
+            icon: Icons.phone_outlined,
+            text: '1800 3000 5149',
+          ),
         ),
         horizontalSpaceMedium,
-        _buildContactItem(
-          icon: Icons.chat_bubble_outline,
-          text: 'Chat with us',
+        InkWell(
+          onTap: (){
+            UrlLauncherUtility.launchBookMyTaskWhatsApp(context);
+          },
+          child: _buildContactItem(
+            icon: Icons.chat_bubble_outline,
+            text: 'Chat with us',
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildContactIcons() {
+  Widget _buildContactIcons(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildContactIconButton(Icons.phone_outlined),
+        InkWell(
+          onTap: (){
+            const phoneNumber = '+91180030005149';
+            UrlLauncherUtility.launchBookMyTaskPhoneCall(context,phoneNumber);
+          } ,
+          child: const Icon(
+            Icons.phone_outlined,
+            color: Colors.white,
+          ),
+        ),
         horizontalSpaceRegular,
-        _buildContactIconButton(Icons.chat_bubble_outline),
+        InkWell(
+          onTap: (){
+            UrlLauncherUtility.launchBookMyTaskWhatsApp(context);
+          },
+          child: const Icon(
+            Icons.chat_bubble_outline,
+            color: Colors.white,
+          ),
+        ),
       ],
     );
   }
@@ -167,19 +199,13 @@ class TopNavBarWeb extends StatelessWidget {
   }
 
   Widget _buildContactIconButton(IconData icon) {
-    return InkWell(
-      child: Icon(
-        icon,
-        color: Colors.white,
-      ),
-      onTap: () {
-
-        // Show contact options dialog/bottom sheet
-      },
+    return Icon(
+      icon,
+      color: Colors.white,
     );
   }
 
-  Widget _buildTopNavLink(String text, bool isTablet, BuildContext context) {
+  Widget _buildTopNavLink(String text, bool isTablet, BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.only(right: 20),
       child: TextButton(
@@ -190,9 +216,9 @@ class TopNavBarWeb extends StatelessWidget {
         ),
         onPressed: () {
           if (text == 'Request a Service') {
-            requestAService(context);
+            _handleRequestAService(context, ref);
           } else if (text == 'BMT Goals') {
-            context.router.push(AboutRoute(initialTabIndex: 2));
+            _handleBMTGoals(context, ref);
           }
         },
         child: Text(
@@ -206,7 +232,7 @@ class TopNavBarWeb extends StatelessWidget {
     );
   }
 
-  void _showMobileMenu(BuildContext context) {
+  void _showMobileMenu(BuildContext context, WidgetRef ref) {
     final menuItems = [
       // 'Enterprise',
       // 'Bulk Deals',
@@ -226,9 +252,9 @@ class TopNavBarWeb extends StatelessWidget {
                     onTap: () {
                       Navigator.pop(context);
                       if (item == 'Request a Service') {
-                        requestAService(context);
+                        _handleRequestAService(context, ref);
                       } else if (item == 'BMT Goals') {
-                        context.router.push(AboutRoute(initialTabIndex: 2));
+                        _handleBMTGoals(context, ref);
                       }
                     },
                   ))
@@ -236,5 +262,29 @@ class TopNavBarWeb extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _handleRequestAService(BuildContext context, WidgetRef ref) {
+    final isLoggedIn = ref.read(isLoggedInProvider);
+    if (isLoggedIn) {
+      requestAService(context);
+    } else {
+      showDialog(
+        context: context,
+        builder: (context) => const LoginWebModal(),
+      );
+    }
+  }
+
+  void _handleBMTGoals(BuildContext context, WidgetRef ref) {
+    final isLoggedIn = ref.read(isLoggedInProvider);
+    if (isLoggedIn) {
+      context.router.push(AboutRoute(initialTabIndex: 2));
+    } else {
+      showDialog(
+        context: context,
+        builder: (context) => const LoginWebModal(),
+      );
+    }
   }
 }
