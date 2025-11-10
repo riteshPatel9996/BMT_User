@@ -175,7 +175,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                 : verticalSpaceLessThanRegular,
                             Row(
                               children: [
-                                widget.service.pricingType == "DIRECT"
+                                widget.service.pricingType == "DIRECT" ||  widget.service.pricingType == "MULTI_CATEGORY"
                                     ? buildDirectPrice(widget.service)
                                     : buildStartingPrice(widget.service),
                               ],

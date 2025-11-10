@@ -15,7 +15,7 @@ import '../../../core/theme/app_colors.dart';
 
 @RoutePage()
 class SignUpPage extends ConsumerStatefulWidget {
-const SignUpPage({super.key, required this.phoneNumber, required this.uid});
+  const SignUpPage({super.key, required this.phoneNumber, required this.uid});
   final String phoneNumber;
   final String uid;
   @override
@@ -45,7 +45,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               verticalSpaceMedium,
-              Text('Hello! Looks like you\'re\nnew here',
+              Text("Hello! Looks like you're\nnew here",
                   style: appTextTheme.titleLarge),
               verticalSpaceMedium,
               _buildTextField(
@@ -67,9 +67,13 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
                     ref.read(isLoadingProvider.notifier).state = true;
-                    final checkEmail = await ref.read(userRepositoryProvider).checkEmailIsRegisteredOrNot(_emailController.text.trim());
+                    final checkEmail = await ref
+                        .read(userRepositoryProvider)
+                        .checkEmailIsRegisteredOrNot(
+                            _emailController.text.trim());
                     checkEmail.fold((l) {
-                      Fluttertoast.showToast(msg: l.message ?? 'Something went wrong');
+                      Fluttertoast.showToast(
+                          msg: l.message ?? 'Something went wrong');
                       ref.read(isLoadingProvider.notifier).state = false;
                     }, (isEmailRegistered) {
                       if (isEmailRegistered) {
@@ -77,17 +81,17 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                         Fluttertoast.showToast(msg: 'Email already registered');
                       } else {
                         UserModel user = UserModel(
-                            id: widget.uid,
-                            name: _nameController.text.trim(),
-                            email: _emailController.text.trim(),
-                            phoneNumber: widget.phoneNumber.trim(),
-                            createdAt: DateTime.now(),
-                            updatedAt: DateTime.now(),
-                            isDeleted: false,
-                            // isActive: true,
-                            profileImage: '',
-                            userName: '',
-                            // firebaseTokens: []
+                          id: widget.uid,
+                          name: _nameController.text.trim(),
+                          email: _emailController.text.trim(),
+                          phoneNumber: widget.phoneNumber.trim(),
+                          createdAt: DateTime.now(),
+                          updatedAt: DateTime.now(),
+                          isDeleted: false,
+                          // isActive: true,
+                          profileImage: '',
+                          userName: '',
+                          // firebaseTokens: []
                         );
                         ref.read(isLoadingProvider.notifier).state = false;
                         context.router.push(UsernameSelectionRoute(user: user));
@@ -149,7 +153,7 @@ class _InputPrefix extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(prefixIcon, color: AppColors.thirdColor),
+          Icon(prefixIcon,size: 22, color: AppColors.thirdColor),
         ],
       ),
     );

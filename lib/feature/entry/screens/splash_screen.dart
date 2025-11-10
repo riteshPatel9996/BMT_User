@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:auto_route/auto_route.dart';
-import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/provider/supbase_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/widgets/loader.dart';
 
 @RoutePage()
 class SplashScreen extends ConsumerStatefulWidget {
@@ -26,6 +28,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             .replaceAll(kIsWeb ? [const HomeRoute()] : [BottomNavBarRoute()]);
       } else {
         if (kIsWeb) {
+          // context.router.replace(const EmailLoginRoute());
           context.router.replace(const HomeRoute());
         } else {
           context.router.replace(const TaskListRoute());
@@ -36,8 +39,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Image(image: AssetImage(AppPaths.logo))),
+    return   Scaffold(
+      backgroundColor: AppColors.primary,
+      body: Center(child: CommonNavLoader()),
     );
   }
 }

@@ -256,7 +256,7 @@ class _TermsAndConditions extends StatelessWidget {
       text: TextSpan(
         style: appTextTheme.bodySmall?.copyWith(
           fontSize: 10,
-          color: Colors.grey.shade700,
+          color: AppColors.secondary,
         ),
         children: [
           const TextSpan(text: 'By signing up, you agree to our '),
@@ -264,23 +264,22 @@ class _TermsAndConditions extends StatelessWidget {
             text: 'Terms of Service',
             style: appTextTheme.bodySmall?.copyWith(
               fontSize: 10,
-              color: Colors.grey.shade900,
+              color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()..onTap = () {},
           ),
           const TextSpan(text: ', and '),
           TextSpan(
-            text: 'Privacy Policy',
+            text: 'Privacy Policy.',
             style: appTextTheme.bodySmall?.copyWith(
               fontSize: 10,
-              color: Colors.grey.shade900,
+              color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()
               ..onTap = () {
                 // Handle Privacy Policy tap
               },
           ),
-          const TextSpan(text: '.'),
         ],
       ),
     );

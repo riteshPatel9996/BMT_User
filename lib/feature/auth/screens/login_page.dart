@@ -140,14 +140,14 @@ class _PhoneNumberInput extends StatelessWidget {
       validator: Validators.validatePhoneNumber,
       controller: phoneNumberController,
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(
+      decoration: const InputDecoration(
         hintText: 'Enter mobile number',
         hintStyle: TextStyle(
-          color: Colors.grey[400],
+          color: Color(0xffCACACA),
           fontSize: 16,
         ),
-        prefixIcon: const _PhoneInputPrefix(),
-        prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+        prefixIcon: _PhoneInputPrefix(),
+        prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
       ),
     );
   }
@@ -163,12 +163,12 @@ class _PhoneInputPrefix extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.phone_outlined, color: AppColors.thirdColor),
+          const Icon(Icons.phone_outlined, color: AppColors.thirdColor,size: 20,),
           horizontalSpaceRegular,
           Text(
             '+91',
             style: appTextTheme.bodySmall?.copyWith(
-              color: Colors.grey[800],
+              color: AppColors.secondary,
             ),
           ),
           horizontalSpaceRegular,
@@ -192,7 +192,7 @@ class _WhatsAppConsent extends StatelessWidget {
       'By sharing the number, you consent to WhatsApp updates.',
       style: appTextTheme.bodySmall?.copyWith(
         fontSize: 12,
-        color: Colors.grey.shade700,
+        color: AppColors.secondary,
       ),
     );
   }
@@ -214,7 +214,7 @@ class _TermsAndConditions extends StatelessWidget {
       text: TextSpan(
         style: appTextTheme.bodySmall?.copyWith(
           fontSize: 10,
-          color: Colors.grey.shade700,
+          color: AppColors.secondary,
         ),
         children: [
           const TextSpan(text: 'By signing up, you agree to our '),
@@ -222,20 +222,19 @@ class _TermsAndConditions extends StatelessWidget {
             text: 'Terms of Service',
             style: appTextTheme.bodySmall?.copyWith(
               fontSize: 10,
-              color: Colors.grey.shade900,
+              color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()..onTap = onTermsTap,
           ),
           const TextSpan(text: ', and '),
           TextSpan(
-            text: 'Privacy Policy',
+            text: 'Privacy Policy.',
             style: appTextTheme.bodySmall?.copyWith(
               fontSize: 10,
-              color: Colors.grey.shade900,
+              color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()..onTap = onPrivacyTap,
           ),
-          const TextSpan(text: '.'),
         ],
       ),
     );

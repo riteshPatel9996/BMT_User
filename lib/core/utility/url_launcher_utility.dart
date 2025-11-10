@@ -151,9 +151,7 @@ class UrlLauncherUtility {
   }
 
   /// Launches phone dialer for BookMyTask support
-  static Future<void> launchBookMyTaskPhoneCall(BuildContext context) async {
-    const phoneNumber = '+91180030005149'; // BookMyTask support number
-
+  static Future<void> launchBookMyTaskPhoneCall(BuildContext context,String phoneNumber) async {
     await launchPhoneDialer(phoneNumber, context);
   }
 

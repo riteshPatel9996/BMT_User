@@ -95,17 +95,6 @@ class _PaymentSummaryMobileBodyState
         final pendingAmount =
             pricingData.paymentSummary?.totalPendingAmount ?? 0.0;
 
-        // Calculate paid and pending amounts
-        double paidAmount = 0.0;
-        double pendingAmountFromItems = 0.0;
-        for (var item in items) {
-          if (item.paymentStatus == 'paid') {
-            paidAmount += (item.amount ?? 0.0) + (item.taxes ?? 0.0);
-          } else {
-            pendingAmountFromItems +=
-                (item.amount ?? 0.0) + (item.taxes ?? 0.0);
-          }
-        }
 
         return Column(
           children: [
@@ -159,8 +148,8 @@ class _PaymentSummaryMobileBodyState
                           totalHappyHourDiscount: totalHappyHourDiscount,
                           finalAmount: finalAmount,
                           pendingAmount: pendingAmount,
-                          paidAmount: paidAmount,
-                          pendingAmountFromItems: pendingAmountFromItems,
+                          paidAmount: finalAmount,
+                          pendingAmountFromItems: pendingAmount,
                           totalWalletDeducted: totalWalletDeducted,
                         ),
                         verticalSpaceMedium,

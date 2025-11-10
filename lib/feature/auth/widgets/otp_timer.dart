@@ -85,7 +85,7 @@ class OtpTimerState extends State<OtpTimer> {
           child: Text(
             _canResend ? widget.resendText! : widget.editNumberText!,
             style: appTextTheme.bodySmall?.copyWith(
-              color: _canResend ? AppColors.primary : Colors.grey.shade600,
+              color: _canResend ? AppColors.primary : AppColors.secondary,
               fontSize: 14.sp,
               fontWeight: FontWeight.w500,
             ),

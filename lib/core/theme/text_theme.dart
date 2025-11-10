@@ -19,7 +19,7 @@ final appTextTheme = const TextTheme().copyWith(
     color: Colors.white,
   ),
   labelMedium: const TextStyle(
-    fontFamily: "NotoSans",
+    fontFamily: "Ubuntu",
     fontWeight: FontWeight.w400,
     height: 1.2,
     letterSpacing: 0,

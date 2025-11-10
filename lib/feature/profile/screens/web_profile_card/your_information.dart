@@ -287,19 +287,20 @@ class _YourInformationState extends ConsumerState<YourInformation> {
                     ],
                   ),
                   verticalSpaceMedium,
-                  BusinessDetailsSection(
-                    key: _businessDetailsKey,
-                    businessNameController: _businessNameController,
-                    businessPhoneController: _businessPhoneController,
-                    gstNumberController: _gstNumberController,
-                    msmeNumberController: _msmeNumberController,
-                    onAddressChanged: (billingAddress, shippingAddress) {
-                      print("Billing Address: ${billingAddress.toMap()}");
-                      if (shippingAddress != null) {
-                        print("Shipping Address: ${shippingAddress.toMap()}");
-                      }
-                    },
-                  ),
+                  //Comment the enterprise work for now
+                  // BusinessDetailsSection(
+                  //   key: _businessDetailsKey,
+                  //   businessNameController: _businessNameController,
+                  //   businessPhoneController: _businessPhoneController,
+                  //   gstNumberController: _gstNumberController,
+                  //   msmeNumberController: _msmeNumberController,
+                  //   onAddressChanged: (billingAddress, shippingAddress) {
+                  //     print("Billing Address: ${billingAddress.toMap()}");
+                  //     if (shippingAddress != null) {
+                  //       print("Shipping Address: ${shippingAddress.toMap()}");
+                  //     }
+                  //   },
+                  // ),
                 ],
               ),
             ),

@@ -77,7 +77,7 @@ class ServiceItemCard extends ConsumerWidget {
   }
 
   Widget _buildCategoryIcon(bool isMobileDevice) {
-    final size = isMobileDevice ? 30.0 : 40.0;
+    final size = isMobileDevice ? 30.0 : 32.0;
 
     if (category.iconSvg != null && category.iconSvg!.isNotEmpty) {
       return SvgPicture.string(

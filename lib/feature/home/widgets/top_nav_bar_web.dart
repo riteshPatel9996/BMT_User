@@ -4,7 +4,7 @@ import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/utility/url_launcher_utility.dart';
-import 'package:bookmytask/feature/request_a_service/request_a_service_form.dart';
+import 'package:bookmytask/feature/request_a_service/widgets/request_service_web_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -90,7 +90,9 @@ class TopNavBarWeb extends ConsumerWidget {
             if (isTablet) const Spacer(),
             if (!isTablet) const Spacer(),
             if (!isTablet)
-              showCompactContact ? _buildContactIcons(context) : _buildContactInfo(context)
+              showCompactContact
+                  ? _buildContactIcons(context)
+                  : _buildContactInfo(context)
             else
               _buildContactIcons(context),
           ],
@@ -99,10 +101,11 @@ class TopNavBarWeb extends ConsumerWidget {
     );
   }
 
-  Widget _buildNavigationSection(bool isTablet, BuildContext context, WidgetRef ref) {
+  Widget _buildNavigationSection(
+      bool isTablet, BuildContext context, WidgetRef ref) {
     final navigationItems = [
       // 'Enterprise',
-      // 'Bulk Deals',
+      'Bulk Deals',
       'Request a Service',
       'BMT Goals',
     ];
@@ -125,9 +128,9 @@ class TopNavBarWeb extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         InkWell(
-          onTap: (){
+          onTap: () {
             const phoneNumber = '+91180030005149';
-            UrlLauncherUtility.launchBookMyTaskPhoneCall(context,phoneNumber);
+            UrlLauncherUtility.launchBookMyTaskPhoneCall(context, phoneNumber);
           },
           child: _buildContactItem(
             icon: Icons.phone_outlined,
@@ -136,7 +139,7 @@ class TopNavBarWeb extends ConsumerWidget {
         ),
         horizontalSpaceMedium,
         InkWell(
-          onTap: (){
+          onTap: () {
             UrlLauncherUtility.launchBookMyTaskWhatsApp(context);
           },
           child: _buildContactItem(
@@ -153,10 +156,10 @@ class TopNavBarWeb extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         InkWell(
-          onTap: (){
+          onTap: () {
             const phoneNumber = '+91180030005149';
-            UrlLauncherUtility.launchBookMyTaskPhoneCall(context,phoneNumber);
-          } ,
+            UrlLauncherUtility.launchBookMyTaskPhoneCall(context, phoneNumber);
+          },
           child: const Icon(
             Icons.phone_outlined,
             color: Colors.white,
@@ -164,7 +167,7 @@ class TopNavBarWeb extends ConsumerWidget {
         ),
         horizontalSpaceRegular,
         InkWell(
-          onTap: (){
+          onTap: () {
             UrlLauncherUtility.launchBookMyTaskWhatsApp(context);
           },
           child: const Icon(
@@ -205,7 +208,8 @@ class TopNavBarWeb extends ConsumerWidget {
     );
   }
 
-  Widget _buildTopNavLink(String text, bool isTablet, BuildContext context, WidgetRef ref) {
+  Widget _buildTopNavLink(
+      String text, bool isTablet, BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.only(right: 20),
       child: TextButton(
@@ -235,7 +239,7 @@ class TopNavBarWeb extends ConsumerWidget {
   void _showMobileMenu(BuildContext context, WidgetRef ref) {
     final menuItems = [
       // 'Enterprise',
-      // 'Bulk Deals',
+      'Bulk Deals',
       'Request a Service',
       'BMT Goals',
     ];
@@ -267,7 +271,10 @@ class TopNavBarWeb extends ConsumerWidget {
   void _handleRequestAService(BuildContext context, WidgetRef ref) {
     final isLoggedIn = ref.read(isLoggedInProvider);
     if (isLoggedIn) {
-      requestAService(context);
+      showDialog(
+        context: context,
+        builder: (context) => const RequestServiceWebModal(),
+      );
     } else {
       showDialog(
         context: context,
