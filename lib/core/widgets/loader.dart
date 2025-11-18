@@ -65,6 +65,7 @@ class CommonSuccessTickGifLoader extends StatelessWidget {
   }
 }
 
+
 class CommonScreenNavLoader extends StatelessWidget {
   const CommonScreenNavLoader({super.key});
 
@@ -78,7 +79,7 @@ class CommonScreenNavLoader extends StatelessWidget {
           height: 160,
           child: Image.asset(
             'assets/gif/common_nav_loader.gif',
-     fit: BoxFit.contain,
+             fit: BoxFit.contain,
           ),          ),
         ),
       

@@ -222,7 +222,15 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                           ],
                                           // Show booking confirmation section for normal services and package service bookings
                                           if (cartData.cart?.packageData == null || isPackageServiceBooking) ...[
-                                            const BookingConfirmationSection(),
+                                            BookingConfirmationSection(
+                                              serviceIds: isPackageServiceBooking &&
+                                                      cartData.cart?.packageBookingData != null &&
+                                                      cartData.cart!.packageBookingData!.packageServiceId != null
+                                                  ? [cartData.cart!.packageBookingData!.packageServiceId!]
+                                                  : cartData.cart!.serviceItems
+                                                      .map((item) => item.serviceId)
+                                                      .toList(),
+                                            ),
                                             verticalSpaceMedium,
                                           ],
                                           const ServiceAgreementList(),
@@ -955,17 +963,20 @@ class CouponWidgetCart extends ConsumerWidget {
     final couponsAsync = ref.watch(couponsProvider);
 
     // Get the applied coupon from the new cart system
-    final appliedCoupon = cart.cart?.couponCode;
-    final hasCoupon = appliedCoupon != null && appliedCoupon.isNotEmpty;
+    final appliedCoupon = cart.cart?.couponCode?.trim();
+    final couponDiscount = cart.cart?.pricingSummary?.totalCouponDiscountAvailed ?? 0.0;
+    final hasCoupon = (appliedCoupon != null && 
+                       appliedCoupon.isNotEmpty && 
+                       couponDiscount > 0);
 
     // Handle coupon loading errors gracefully
     return couponsAsync.when(
       data: (couponResponse) => _buildCouponWidget(
-          context, ref, appliedCoupon, hasCoupon, couponsAsync),
+          context, ref, hasCoupon ? appliedCoupon : null, hasCoupon, couponsAsync),
       loading: () => _buildCouponWidget(
-          context, ref, appliedCoupon, hasCoupon, couponsAsync),
+          context, ref, hasCoupon ? appliedCoupon : null, hasCoupon, couponsAsync),
       error: (error, __) => _buildCouponWidget(
-          context, ref, appliedCoupon, hasCoupon, couponsAsync),
+          context, ref, hasCoupon ? appliedCoupon : null, hasCoupon, couponsAsync),
     );
   }
 

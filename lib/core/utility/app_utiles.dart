@@ -9,6 +9,19 @@ import 'package:url_launcher/url_launcher.dart';
 import 'design_utility.dart';
 
 class AppUtils {
+
+  static String formatPrice(double? value) {
+    if (value == null) return '0';
+    if (value == 0) return '0';
+    final formatted = value.toStringAsFixed(2);
+    if (formatted.endsWith('.00')) {
+      return formatted.substring(0, formatted.length - 3);
+    } else if (formatted.endsWith('0')) {
+      return formatted.substring(0, formatted.length - 1);
+    }
+    return formatted;
+  }
+
   static String formatStatus(String status) {
     if (status == "pending_payment" ||
         status == "payment_completed" ||

@@ -7,48 +7,66 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../core/provider/guest_login_provider.dart';
+import '../../auth/widgets/login_web_modal.dart';
 import '../../cart/cart_screen.dart';
 
 class CartIconWithCount extends ConsumerWidget {
   const CartIconWithCount({super.key, this.comeFromCart = false});
   final bool comeFromCart;
 
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cartAsync = ref.watch(fetchCartProvider);
-    
+
     return cartAsync.when(
       data: (cartData) {
         final cartCount = _calculateCartCount(cartData.cart);
-        
+
         return InkWell(
           onTap: () {
-            if(comeFromCart) return;
-            if (AuthGuard.requireAuth(context, ref)) {
-              Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => CartScreenPage(),
-              ),
-            );
-          }},
+            if (comeFromCart) return;
+            if (kIsWeb) {
+              final isLoggedIn = ref.read(isLoggedInProvider);
+              if (isLoggedIn) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CartScreenPage(),
+                  ),
+                );
+              } else {
+                showDialog(
+                  context: context,
+                  builder: (context) => const LoginWebModal(),
+                );
+              }
+            } else {
+              if (AuthGuard.requireAuth(context, ref)) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CartScreenPage(),
+                  ),
+                );
+              }
+            }
+          },
           child: Stack(
             clipBehavior: Clip.none,
             children: [
               SvgPicture.asset(
-                height: kIsWeb ?32 : 24,
-                width:  kIsWeb ?32 : 24,
+                height: kIsWeb ? 32 : 24,
+                width: kIsWeb ? 32 : 24,
                 SvgPaths.checklistPurple,
                 color: cartCount > 0 ? AppColors.primary : AppColors.secondary,
               ),
               Positioned(
-                top:kIsWeb ? -11: -5,
-                right:kIsWeb?-14 : -8,
+                top: kIsWeb ? -11 : -5,
+                right: kIsWeb ? -14 : -8,
                 child: cartCount > 0
                     ? Container(
-                        padding: const EdgeInsets.all(kIsWeb ? 8 :4),
-                        decoration:  BoxDecoration(
+                        padding: const EdgeInsets.all(kIsWeb ? 8 : 4),
+                        decoration: BoxDecoration(
                           border: Border.all(color: Colors.white),
                           color: AppColors.orangeColor,
                           shape: BoxShape.circle,
@@ -56,7 +74,7 @@ class CartIconWithCount extends ConsumerWidget {
                         child: Text(
                           '$cartCount',
                           style: appTextTheme.headlineSmall?.copyWith(
-                            fontSize: kIsWeb ?14 :12,
+                            fontSize: kIsWeb ? 14 : 12,
                             color: AppColors.primary,
                           ),
                         ),
@@ -69,7 +87,7 @@ class CartIconWithCount extends ConsumerWidget {
       },
       loading: () => InkWell(
         onTap: () {
-          if(comeFromCart) return;
+          if (comeFromCart) return;
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -78,15 +96,15 @@ class CartIconWithCount extends ConsumerWidget {
           );
         },
         child: SvgPicture.asset(
-          height: kIsWeb ?32 : 24,
-          width:  kIsWeb ?32 : 24,
+          height: kIsWeb ? 32 : 24,
+          width: kIsWeb ? 32 : 24,
           SvgPaths.checklistPurple,
           color: AppColors.secondary,
         ),
       ),
       error: (error, stack) => InkWell(
         onTap: () {
-          if(comeFromCart) return;
+          if (comeFromCart) return;
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -95,8 +113,8 @@ class CartIconWithCount extends ConsumerWidget {
           );
         },
         child: SvgPicture.asset(
-          height: kIsWeb ?32 : 24,
-          width:  kIsWeb ?32 : 24,
+          height: kIsWeb ? 32 : 24,
+          width: kIsWeb ? 32 : 24,
           SvgPaths.checklistPurple,
           color: AppColors.secondary,
         ),

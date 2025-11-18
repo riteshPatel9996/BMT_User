@@ -87,7 +87,7 @@ class AddonScreenModelSheet extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 40),
+                  padding: const EdgeInsets.only(top: 36),
                   child: AddTaskDetailsMobile(
                     isYourTaskList: isYourTaskList,
                     service: service,

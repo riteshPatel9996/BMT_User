@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/common_bar_model_sheet.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/cupons_refer_and_earn_modelsheet_widget.dart';
@@ -29,7 +30,11 @@ class _ReferAndEarnMobileBodyState
       children: [
         InkWell(
           onTap: () {
-            RatingModalSheet.referAndEarn(context);
+            CommonBarModelSheet.show(
+              context: context,
+              child: const ReferAndEarnSheet(),
+            );
+            // RatingModalSheet.referAndEarn(context);
           },
           child: Container(
             decoration: BoxDecoration(

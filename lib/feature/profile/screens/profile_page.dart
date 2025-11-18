@@ -18,6 +18,7 @@ import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/utility/common_bar_model_sheet.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
 import '../widgets/profile_header_card.dart';
@@ -164,7 +165,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               color: Color(0xff6A6A6A),
                             ),
                             // verticalSpaceRegular,
-                            // ProfileMenuItem(
+                            // ProfileMenuItem( 6
                             //   icon: SvgPaths.idCard,
                             //   title: "Your business details",
                             //   onTap: () {
@@ -198,30 +199,36 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               },
                             ),
                             verticalSpaceRegular,
-                            const Divider(
-                              height: 0,
-                              color: Color(0xff6A6A6A),
-                            ),
-                            verticalSpaceRegular,
-                            // ProfileMenuItem(
-                            //   icon: SvgPaths.heartCheck,
-                            //   title: "Trust, safety, & reliability",
-                            //   onTap: () {
-                            //     showModalBottomSheet(
-                            //       context: context,
-                            //       isScrollControlled: true,
-                            //       backgroundColor: Colors.transparent,
-                            //       builder: (context) =>
-                            //           const PaymentProcessingSheet(),
-                            //     );
-                            //   },
-                            // ),
-                            // verticalSpaceRegular,
                             // const Divider(
                             //   height: 0,
                             //   color: Color(0xff6A6A6A),
                             // ),
                             // verticalSpaceRegular,
+                            // ProfileMenuItem(
+                            //   icon: SvgPaths.heartCheck,
+                            //   title: "Trust, safety, & reliability",
+                            //   onTap: () {
+                            //     CommonBarModelSheet.show(
+                            //       context: context,
+                            //       child: Container(
+                            //         padding: const EdgeInsets.all(20),
+                            //         child:  Column(
+                            //           mainAxisSize: MainAxisSize.min,
+                            //           children: [
+                            //             Text('Drag me down to close! 👆'),
+                            //             // Sheet is already draggable by default
+                            //           ],
+                            //         ),
+                            //       ),
+                            //     );
+                            //   },
+                            // ),
+                            // verticalSpaceRegular,
+                            const Divider(
+                              height: 0,
+                              color: Color(0xff6A6A6A),
+                            ),
+                            verticalSpaceRegular,
                             ProfileMenuItem(
                               icon: SvgPaths.rateReview,
                               title: "Send feedback",

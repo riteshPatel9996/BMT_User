@@ -156,7 +156,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                   ),
                                   if (widget.service.categories != null &&
                                       widget
-                                          .service.categories!.isNotEmpty) ...[
+                                          .service.categories!.isNotEmpty && widget.service.type == "PACKAGE" ) ...[
                                     verticalSpaceTiny,
                                     Text(
                                       widget.service.categories!.join(' / '),

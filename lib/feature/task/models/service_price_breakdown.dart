@@ -13,6 +13,11 @@ class BreakDownPrice {
   final double? totalNonMembershipDiscountAvailed;
   final double? totalHappyHourDiscountAvailed;
   final double? totalCouponDiscountAvailed;
+  final String? taxType;
+  final double? cgst;
+  final double? sgst;
+  final double? igst;
+  final double? gstPercentage;
 
   BreakDownPrice({
     this.items,
@@ -27,6 +32,11 @@ class BreakDownPrice {
     this.totalNonMembershipDiscountAvailed,
     this.totalHappyHourDiscountAvailed,
     this.totalCouponDiscountAvailed,
+    this.taxType,
+    this.cgst,
+    this.sgst,
+    this.igst,
+    this.gstPercentage,
   });
 
   BreakDownPrice copyWith({
@@ -42,6 +52,11 @@ class BreakDownPrice {
     double? totalNonMembershipDiscountAvailed,
     double? totalHappyHourDiscountAvailed,
     double? totalCouponDiscountAvailed,
+    String? taxType,
+    double? cgst,
+    double? sgst,
+    double? igst,
+    double? gstPercentage,
   }) =>
       BreakDownPrice(
         items: items ?? this.items,
@@ -56,6 +71,11 @@ class BreakDownPrice {
         totalNonMembershipDiscountAvailed: totalNonMembershipDiscountAvailed ?? this.totalNonMembershipDiscountAvailed,
         totalHappyHourDiscountAvailed: totalHappyHourDiscountAvailed ?? this.totalHappyHourDiscountAvailed,
         totalCouponDiscountAvailed: totalCouponDiscountAvailed ?? this.totalCouponDiscountAvailed,
+        taxType: taxType ?? this.taxType,
+        cgst: cgst ?? this.cgst,
+        sgst: sgst ?? this.sgst,
+        igst: igst ?? this.igst,
+        gstPercentage: gstPercentage ?? this.gstPercentage,
       );
 
   factory BreakDownPrice.fromRawJson(String str) => BreakDownPrice.fromJson(json.decode(str));
@@ -79,6 +99,11 @@ class BreakDownPrice {
       totalNonMembershipDiscountAvailed: (breakdown["total_non_membership_discount_availed"] as num?)?.toDouble(),
       totalHappyHourDiscountAvailed: (breakdown["total_happy_hour_discount_availed"] as num?)?.toDouble(),
       totalCouponDiscountAvailed: (breakdown["total_coupon_discount_availed"] as num?)?.toDouble(),
+      taxType: breakdown["tax_type"] as String?,
+      cgst: (breakdown["cgst"] as num?)?.toDouble(),
+      sgst: (breakdown["sgst"] as num?)?.toDouble(),
+      igst: (breakdown["igst"] as num?)?.toDouble(),
+      gstPercentage: (breakdown["gst_percentage"] as num?)?.toDouble(),
     );
   }
 
@@ -95,6 +120,11 @@ class BreakDownPrice {
     "total_non_membership_discount_availed": totalNonMembershipDiscountAvailed,
     "total_happy_hour_discount_availed": totalHappyHourDiscountAvailed,
     "total_coupon_discount_availed": totalCouponDiscountAvailed,
+    "tax_type": taxType,
+    "cgst": cgst,
+    "sgst": sgst,
+    "igst": igst,
+    "gst_percentage": gstPercentage,
   };
 }
 

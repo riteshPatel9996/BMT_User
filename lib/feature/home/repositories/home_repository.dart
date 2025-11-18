@@ -7,6 +7,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../task/models/service_model.dart';
 import '../models/home_data_model.dart';
+import '../models/service_detail_home.dart';
 
 final homeRepositoryProvider = Provider<HomeRepository>((ref) {
   return HomeRepositoryImpl(
@@ -35,5 +36,8 @@ abstract class HomeRepository {
     int? categoryId,
     int? limit,
     int? offset,
+  });
+  Future<Either<Failure, ServiceModel>> getServiceDetails({
+    required int serviceId,
   });
 }

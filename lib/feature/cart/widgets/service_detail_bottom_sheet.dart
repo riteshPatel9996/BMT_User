@@ -26,50 +26,7 @@ class ServiceDetailBottomSheet extends StatelessWidget {
         ),
       );
     }
-
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DraggableScrollableSheet(
-        initialChildSize: 0.6,
-        minChildSize: 0.6,
-        maxChildSize: 0.95,
-        snap: true,
-        snapSizes: const [0.6, 0.95],
-        builder: (context, scrollController) {
-          return Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-              ),
-            ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  top: -28,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(vertical: 12),
-                      width: 48,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                    ),
-                  ),
-                ),
-                ServiceDetailSheetBodyMobile(serviceId: serviceId),
-              ],
-            ),
-          );
-        },
-      ),
-    );
+    return ServiceDetailSheetBodyMobile(serviceId: serviceId);
   }
 
   Widget _buildDummyWebContent() {

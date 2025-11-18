@@ -371,6 +371,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                             child: TextField(
                               controller: _phoneController
                                 ..text = user.phoneNumber ?? '',
+                              readOnly: true,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(
                                   borderRadius:

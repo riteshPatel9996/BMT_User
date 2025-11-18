@@ -19,9 +19,43 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
 import '../../../core/router/app_router.gr.dart';
+import '../../../core/widgets/gradient_text_widget.dart';
 
 class ClubCard extends StatelessWidget {
   const ClubCard({super.key});
+  
+  // List of benefit texts
+  static const List<String> benefitTexts = [
+    "Flat 25% off on First Booking",
+    "Flat 10% Cashback",
+    "Happy Hours Access",
+    "Free Spare Part Runs",
+    "Exclusive Coupons",
+    "Earn 2X onReferrals",
+    "Access to Special Offers",
+    "Personal Relationship Manager",
+    "Superstar Club",
+    "Priority Service",
+    "Exclusive Services",
+    "Task Insurance",
+  ];
+
+  // List of corresponding SVG icons
+  static const List<String> benefitIcons = [
+    SvgPaths.gradientPercent,
+    SvgPaths.gradientRupee,
+    SvgPaths.gradientTimer,
+    SvgPaths.gradientMultipleStop,
+    SvgPaths.gradientShopping,
+    SvgPaths.gradientGroupRupee,
+    SvgPaths.gradientBookmark,
+    SvgPaths.gradientConcierge,
+    SvgPaths.gradientStars,
+    SvgPaths.gradientStar,
+    SvgPaths.gradientHome,
+    SvgPaths.gradientLocalPolice,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
@@ -57,6 +91,9 @@ class ClubCard extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: List.generate(8, (index) {
+                final benefitText = benefitTexts[index];
+                final benefitIcon = benefitIcons[index];
+                
                 return Padding(
                   padding: const EdgeInsets.only(right: 10.0),
                   child: Container(
@@ -65,10 +102,42 @@ class ClubCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       border: Border.all(color: Colors.white),
                       borderRadius: BorderRadius.circular(8),
-                      image: const DecorationImage(
-                        image: AssetImage(
-                            AppPaths.livingHome), // dynamic image list
-                        fit: BoxFit.cover,
+                      // image: const DecorationImage(
+                      //   image: AssetImage(
+                      //       AppPaths.clubCardImg), // dynamic image list
+                      //   fit: BoxFit.cover,
+                      // ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 2.0, vertical: 2),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: SvgPicture.asset(
+                              benefitIcon,
+                              height: 24,
+                              width: 24,
+                            ),
+                          ),
+                          GradientText(
+                            text: benefitText,
+                            style: appTextTheme.displaySmall?.copyWith(
+                              fontSize: 12,
+                            ) ?? const TextStyle(fontSize: 12, height: 1.2),
+                            gradientColors: const [
+                              Color(0xffFFEA75),
+                              Color(0xffFEE66C),
+                              Color(0xffFDD84E),
+                              Color(0xffF8AF3C),
+                              Color(0xffBD7611),
+                            ],
+                            stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -482,7 +551,10 @@ class SupportButtonsWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16.0),
             ),
             onPressed: () {
-              UrlLauncherUtility.launchBookMyTaskPhoneCall(context);
+              const phoneNumber =
+                  '+91180030005149'; // BookMyTask support number
+              UrlLauncherUtility.launchBookMyTaskPhoneCall(
+                  context, phoneNumber);
             },
             child: Text(
               'Call us at 1800 3000 5149',
@@ -556,6 +628,6 @@ class PlanDetailsSection extends StatelessWidget {
   }
 }
 
-
 // Usage example:
 // To show the dialog:
+

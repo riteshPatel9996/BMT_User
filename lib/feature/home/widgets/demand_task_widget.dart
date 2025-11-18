@@ -86,14 +86,7 @@ class DemandTaskWidget extends StatelessWidget {
                         child: TaskCard(
                           isMobile: true,
                           isDiscounted: true,
-                          service: ServiceModel(
-                            id: services[index].id,
-                            name: services[index].name ?? '',
-                            description: services[index].description ?? '',
-                            price: services[index].price ?? 0,
-                            imageUrl: services[index].imageUrl,
-                            categoryIds: services[index].categoryIds,
-                          ),
+                          service: services[index],
                         ),
                       ));
                 })))

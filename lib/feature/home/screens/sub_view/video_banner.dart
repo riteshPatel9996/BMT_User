@@ -1,9 +1,9 @@
+import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
-import 'package:bookmytask/core/theme/text_theme.dart';
-import 'package:bookmytask/core/widgets/cached_video_player.dart';
 import 'package:flutter/material.dart';
-import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/utility/design_utility.dart';
+import '../../../../core/widgets/banner_video_player.dart';
+import '../../../../core/widgets/shimmer_base.dart';
 import '../../models/home_data_model.dart';
 
 class HomeVideoBanner extends StatefulWidget {
@@ -37,7 +37,7 @@ class _HomeVideoBannerState extends State<HomeVideoBanner> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(8),
-        child: _buildVideoContent(),
+        child: _videoContent(),
       ),
     )
         : Padding(
@@ -51,77 +51,36 @@ class _HomeVideoBannerState extends State<HomeVideoBanner> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: _buildVideoContent(),
+          child: _videoContent(),
         ),
       ),
     );
   }
 
-  Widget _buildVideoContent() {
+  Widget _videoContent() {
     final videoUrl = _getVideoUrl();
 
     if (videoUrl == null || videoUrl.isEmpty) {
       return _buildErrorWidget();
     }
-
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: CachedVideoPlayer(
-            videoUrl: videoUrl,
-            autoPlay: true,
-            looping: true,
-            muted: true,
-            fit: BoxFit.cover,
-            placeholder: _buildLoadingWidget(),
-            errorWidget: _buildErrorWidget(),
-          ),
-        ),
-        _buildTextOverlay(),
-      ],
+    return  BannerVideoPlayer(
+      videoUrl: videoUrl,
+      autoPlay: true,
+      looping: true,
+      muted: true,
+      fit: BoxFit.cover,
+      placeholder: _buildLoadingWidget(),
+      errorWidget: _buildErrorWidget(),
     );
-  }
 
-  Widget _buildTextOverlay() {
-    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
-
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        child: RichText(
-          text: TextSpan(
-            style: appTextTheme.titleMedium?.copyWith(
-              color: AppColors.orangeColor,
-              fontSize: isDesktop? 32:24,
-              height: 1.2,
-            ),
-            children: [
-              const TextSpan(text: 'Our experts complete '),
-              TextSpan(
-                text: '200+ hours of training ',
-                style: appTextTheme.titleMedium?.copyWith(
-                  fontSize: isDesktop? 32:24,
-                  color: Colors.white,
-                ),
-              ),
-              const TextSpan(text: 'to master every task for you'),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _buildLoadingWidget() {
-    return Container(
-      color: AppColors.thirdColor,
-      child: const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.primary,
-        ),
+    return ShimmerBase(
+      child: Container(
+        color: AppColors.thirdColor,
+        width: double.infinity,
+        height: double.infinity,
       ),
     );
   }
@@ -129,12 +88,59 @@ class _HomeVideoBannerState extends State<HomeVideoBanner> {
   Widget _buildErrorWidget() {
     return Container(
       color: AppColors.thirdColor,
-      child: Center(
-        child: Text(
-          'Failed to load video',
-          style: appTextTheme.labelMedium?.copyWith(color: AppColors.secondary),
-        ),
+      child: Image.asset(
+        AppPaths.maskGroup,
+        fit: BoxFit.cover,
       ),
     );
   }
 }
+
+// Stack(
+// children: [
+// Positioned.fill(
+// child: BannerVideoPlayer(
+// videoUrl: videoUrl,
+// autoPlay: true,
+// looping: true,
+// muted: true,
+// fit: BoxFit.cover,
+// placeholder: _buildLoadingWidget(),
+// errorWidget: _buildErrorWidget(),
+// ),
+// ),
+// // _buildTextOverlay(),
+// ],
+// );
+// Widget _buildTextOverlay() {
+//   final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+//
+//   return Positioned(
+//     top: 0,
+//     left: 0,
+//     right: 0,
+//     child: Padding(
+//       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+//       child: RichText(
+//         text: TextSpan(
+//           style: appTextTheme.titleMedium?.copyWith(
+//             color: AppColors.orangeColor,
+//             fontSize: isDesktop? 32:24,
+//             height: 1.2,
+//           ),
+//           children: [
+//             const TextSpan(text: 'Our experts complete '),
+//             TextSpan(
+//               text: '200+ hours of training ',
+//               style: appTextTheme.titleMedium?.copyWith(
+//                 fontSize: isDesktop? 32:24,
+//                 color: Colors.white,
+//               ),
+//             ),
+//             const TextSpan(text: 'to master every task for you'),
+//           ],
+//         ),
+//       ),
+//     ),
+//   );
+// }

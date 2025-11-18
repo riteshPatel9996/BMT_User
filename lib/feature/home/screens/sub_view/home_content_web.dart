@@ -63,7 +63,7 @@ class HomeContentWeb extends StatelessWidget {
                 isTablet: isTablet,
               ),
             ),
-            verticalSpaceLarge120,
+            verticalSpace48,
             DiscountServicesSection(),
             // verticalSpaceLarge120,
             // const MembershipCard(),

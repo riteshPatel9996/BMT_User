@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/foundation.dart';
@@ -132,7 +133,17 @@ class DeviceInfoService {
 
   /// Get locale
   String getLocale() {
-    return Platform.localeName;
+    if (kIsWeb) {
+      // Use PlatformDispatcher for web compatibility
+      final locale = PlatformDispatcher.instance.locale;
+      if (locale.countryCode != null && locale.countryCode!.isNotEmpty) {
+        return '${locale.languageCode}_${locale.countryCode}';
+      }
+      return locale.languageCode;
+    } else {
+      // Use Platform.localeName for mobile platforms
+      return Platform.localeName;
+    }
   }
 
   /// Get all device info for login request

@@ -314,25 +314,41 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                 Padding(
                   padding: const EdgeInsets.only(
                       left: kIsWeb ? 32 : 16, right: kIsWeb ? 32 : 16, top: 32),
-                  child: Row(
+                  child: kIsWeb ? Row(
+                    children: [
+                      SvgPicture.asset(
+                        SvgPaths.percenetageIcon,
+                      ),
+                     const SizedBox(width: 8),
+                      Text(
+                        "Apply coupons & offers",
+                        style: appTextTheme.displayMedium?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight:
+                          kIsWeb ? FontWeight.w400 : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ) :  Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          if (kIsWeb)
-                            SvgPicture.asset(
-                              SvgPaths.percenetageIcon,
-                            ),
-                          if (kIsWeb) const SizedBox(width: 8),
-                          Text(
-                            "Apply coupons & offers",
-                            style: appTextTheme.displayMedium?.copyWith(
-                              color: AppColors.primary,
-                              fontWeight:
-                                  kIsWeb ? FontWeight.w400 : FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        "Apply coupons & offers",
+                        style: appTextTheme.displayMedium?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight:
+                              kIsWeb ? FontWeight.w400 : FontWeight.w500,
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Icon(
+                          Icons.cancel,
+                          color: AppColors.secondary,
+                          size: 30,
+                        ),
                       ),
                     ],
                   ),
@@ -479,7 +495,6 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                           ),
                           verticalSpaceMedium,
                           // Coupons list
-
                           if (coupons.isEmpty)
                             Container(
                               padding: const EdgeInsets.all(32),

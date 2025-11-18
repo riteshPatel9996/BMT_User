@@ -748,11 +748,25 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
                   ? AppUtils.formatScheduleDateTime(bookingData.taskSchedule!)
                   : 'Choose a date to schedule',
               onTap: () {
+                // Use service ID directly from widget
+                final serviceId = widget.service?.id;
+                if (serviceId == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Service ID not available'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
+
                 showDialog(
                     context: context,
                     builder: (dialogContext) =>
                         Builder(builder: (builderContext) {
-                          return const TaskScheduleModelSheet();
+                          return TaskScheduleModelSheet(
+                            serviceIds: [serviceId],
+                          );
                         }));
               }),
         ],

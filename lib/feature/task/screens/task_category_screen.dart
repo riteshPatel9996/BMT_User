@@ -22,6 +22,7 @@ import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 
 import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
+import '../../../core/widgets/shimmer_base.dart';
 import '../../bmt_club/provider/user_details_provider.dart';
 import '../../service/web_widgets/bmt_assurance.dart';
 import '../widgets/cart_icon_with_count.dart';
@@ -304,10 +305,11 @@ class TaskCategoryBanner extends StatelessWidget {
         imageUrl: categoryImage ??
             'https://cdn.pixabay.com/photo/2015/11/06/15/14/service-1028805_640.jpg',
         fit: BoxFit.cover,
-        placeholder: (context, url) => Container(
-          color: Colors.grey[300],
-          child: const Center(
-            child: CircularProgressIndicator(),
+        placeholder: (context, url) => ShimmerBase(
+          child: Container(
+            color: AppColors.thirdColor,
+            width: double.infinity,
+            height: double.infinity,
           ),
         ),
         errorWidget: (context, url, error) => Image.network(

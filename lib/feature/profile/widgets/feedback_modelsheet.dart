@@ -99,11 +99,26 @@ class _FeedbackModelSheetState extends State<FeedbackModelSheet> with TickerProv
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "We'd love to hear from you!",
-            style: appTextTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "We'd love to hear from you!",
+                style: appTextTheme.titleMedium?.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                },
+                child: const Icon(
+                  Icons.cancel,
+                  color: AppColors.secondary,
+                  size: 30,
+                ),
+              ),
+            ],
           ),
           verticalSpaceRegular,
           Text(

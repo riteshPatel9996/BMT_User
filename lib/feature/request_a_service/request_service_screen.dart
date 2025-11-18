@@ -83,7 +83,6 @@ class _RequestServicePageState extends ConsumerState<RequestServicePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        bottom: false,
         child: SymmetricPadding(
           horizontal: 16,
           child: Column(
@@ -142,7 +141,7 @@ class _RequestServicePageState extends ConsumerState<RequestServicePage> {
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: Image.asset(
-                            AppPaths.reqServiceImg,
+                            AppPaths.reqServiceBanner,
                             fit: BoxFit.cover,
                           )),
                       verticalSpaceRegular,

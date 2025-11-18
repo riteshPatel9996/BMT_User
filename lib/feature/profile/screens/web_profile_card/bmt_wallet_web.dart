@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:bookmytask/core/utility/common_bar_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
@@ -172,11 +173,9 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
                   // ),
                   TextButton(
                     onPressed: () {
-                      showModalBottomSheet(
+                      CommonBarModelSheet.show(
                         context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) => const RedeemCouponModalSheet(),
+                        child: const RedeemCouponModalSheet(),
                       );
                     },
                     child: Text(

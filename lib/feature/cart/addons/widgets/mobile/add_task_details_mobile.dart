@@ -167,15 +167,29 @@ class _AddTaskDetailsMobileState extends ConsumerState<AddTaskDetailsMobile> {
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              widget.service?.name ?? "Electrical Service",
-              style: appTextTheme.titleMedium,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.service?.name ?? "Electrical Service",
+                  style: appTextTheme.titleMedium,
+                ),
+              ),
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                },
+                child: const Icon(
+                  Icons.cancel,
+                  color: AppColors.secondary,
+                  size: 30,
+                ),
+              ),
+            ],
           ),
           verticalSpaceMedium,
-          
           // Scrollable content section
           Expanded(
             child: addOnsAsync.when(

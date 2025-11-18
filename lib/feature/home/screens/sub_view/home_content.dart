@@ -2,7 +2,6 @@ import 'package:bookmytask/feature/home/screens/sub_view/testimonial_section_dat
 import 'package:bookmytask/feature/home/screens/sub_view/video_banner.dart';
 import 'package:bookmytask/feature/home/widgets/animated_text_carousel.dart';
 import 'package:bookmytask/feature/home/widgets/demand_task_widget.dart';
-import 'package:bookmytask/feature/home/widgets/service_category_bar.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -74,10 +73,13 @@ class HomeContent extends StatelessWidget {
         );
 
       case HomeSectionEnum.dynamicDiscountedServices:
+        if (section.items == null || section.items!.isEmpty) {
+          return const SizedBox.shrink();
+        }
         return Column(
           children: [
             DiscountServicesSection(),
-            verticalSpaceLarge80,
+            verticalSpace48,
           ],
         );
       case HomeSectionEnum.infoChips:
@@ -87,7 +89,7 @@ class HomeContent extends StatelessWidget {
               isMobileDevice: isMobile,
               isTablet: isTablet,
             ),
-            verticalSpaceLarge80,
+            verticalSpaceMedium,
             InfoChipsSection(section: section),
             verticalSpace48,
             // const ServiceCategoryBar(),
@@ -119,9 +121,8 @@ class HomeContent extends StatelessWidget {
                         ?.map((item) {
                           final data = item.data;
                           if (data == null) return ServiceModel();
-                          
                           final service = data.service ?? ServiceModel();
-                          
+
                           return ServiceModel(
                             id: data.serviceId ?? service.id,
                             name: service.name,

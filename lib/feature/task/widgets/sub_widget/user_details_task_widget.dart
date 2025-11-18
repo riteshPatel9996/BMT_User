@@ -306,10 +306,25 @@ class UserData extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Your details',
-            style: appTextTheme.titleMedium?.copyWith(
-                color: AppColors.primary,
-                fontWeight: kIsWeb ? FontWeight.w400 : FontWeight.w500)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Your details',
+                style: appTextTheme.titleMedium?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: kIsWeb ? FontWeight.w400 : FontWeight.w500)),
+            InkWell(
+              onTap: () {
+                Navigator.pop(context);
+              },
+              child: const Icon(
+                Icons.cancel,
+                color: AppColors.secondary,
+                size: 30,
+              ),
+            ),
+          ],
+        ),
         verticalSpaceRegular,
         Text(
             'Booking details will be shared via WhatsApp at the number you provide. The taskman may also contact you for directions if needed.',

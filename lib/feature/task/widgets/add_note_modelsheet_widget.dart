@@ -160,12 +160,27 @@ class _AddNoteState extends ConsumerState<AddNote> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                        widget.isUpdate
-                            ? "Update a note for the taskman"
-                            : "Add a note for the taskman",
-                        style: appTextTheme.titleMedium
-                            ?.copyWith(color: AppColors.primary)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                            widget.isUpdate
+                                ? "Update a note for the taskman"
+                                : "Add a note for the taskman",
+                            style: appTextTheme.titleMedium
+                                ?.copyWith(color: AppColors.primary)),
+                        InkWell(
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                          child: const Icon(
+                            Icons.cancel,
+                            color: AppColors.secondary,
+                            size: 30,
+                          ),
+                        ),
+                      ],
+                    ),
                     verticalSpaceMedium,
                     TextField(
                       controller: _noteController,

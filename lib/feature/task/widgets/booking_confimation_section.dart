@@ -3,11 +3,13 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/saved_address_task_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/user_details_task_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -15,10 +17,12 @@ import 'package:responsive_framework/responsive_framework.dart';
 
 class BookingConfirmationSection extends ConsumerWidget {
   final bool? showSchedule;
-  
+  final List<int>? serviceIds;
+
   const BookingConfirmationSection({
     super.key,
     this.showSchedule = true,
+    this.serviceIds,
   });
 
   Widget _taskInfoCard(BuildContext context, Widget icon, Widget details,
@@ -94,12 +98,32 @@ class BookingConfirmationSection extends ConsumerWidget {
                   ],
                 ),
                 () {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) => const UserDetailsModelSheet(),
-                  );
+                  final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+                  final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+                  final showAsBottomSheet = isMobile || isTablet;
+
+                  if (kIsWeb && !showAsBottomSheet) {
+                    showDialog(
+                      context: context,
+                      builder: (dialogContext) => Builder(
+                        builder: (builderContext) {
+                          return CommonWebModalSheet(
+                            child: SizedBox(
+                              width: MediaQuery.of(builderContext).size.width * 0.35,
+                              child: const UserDetailsModelSheet(),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  } else {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => const UserDetailsModelSheet(),
+                    );
+                  }
                 },
               ),
               verticalSpaceSmall,
@@ -116,12 +140,33 @@ class BookingConfirmationSection extends ConsumerWidget {
                 ),
                 _buildAddressSection(ref),
                 () {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) => const SavedAddressModelSheet(),
-                  );
+                  final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+                  final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+                  final showAsBottomSheet = isMobile || isTablet;
+
+                  if (kIsWeb && !showAsBottomSheet) {
+                    showDialog(
+                      context: context,
+                      builder: (dialogContext) => Builder(
+                        builder: (builderContext) {
+                          return CommonWebModalSheet(
+                            child: SizedBox(
+                              width: MediaQuery.of(builderContext).size.width * 0.35,
+                              height: MediaQuery.of(builderContext).size.height * 0.5,
+                              child: const SavedAddressModelSheet(),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  } else {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => const SavedAddressModelSheet(),
+                    );
+                  }
                 },
               ),
               if (showSchedule == true) ...[
@@ -160,14 +205,18 @@ class BookingConfirmationSection extends ConsumerWidget {
                   if (isDesktopView || isTablet) {
                     showDialog(
                       context: context,
-                      builder: (context) => const TaskScheduleModelSheet()
+                      builder: (context) => TaskScheduleModelSheet(
+                        serviceIds: serviceIds!,
+                      ),
                     );
                   } else {
                     showModalBottomSheet(
                         context: context,
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
-                        builder: (context) => const TaskScheduleModelSheet());
+                        builder: (context) => TaskScheduleModelSheet(
+                          serviceIds: serviceIds!,
+                        ));
                   }
                 }),
               ],

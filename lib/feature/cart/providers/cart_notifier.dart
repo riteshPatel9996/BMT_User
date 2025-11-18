@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import '../../../core/utility/common_bar_model_sheet.dart';
 import '../repository/cart_repository.dart';
 import '../model/add_cart_item_model.dart';
 import '../model/cart_model.dart';
@@ -346,7 +347,8 @@ class CartNotifier extends StateNotifier<CartState> {
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (context) => CommonBottomSheet(
+        builder: (context) =>
+            CommonBottomSheet(
           child: DynamicQuestionnaireWidget(
             service: service,
             serviceName: serviceNameToUse,

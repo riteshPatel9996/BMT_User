@@ -61,7 +61,10 @@ class ServicesPage extends ConsumerWidget {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   border: Border.all(color: const Color(0XFFF2F2F2), width: 1),
-                  color: Colors.white,
+                  gradient: const LinearGradient(colors: [
+                    Color(0xffFFBB00),
+                    Color(0xffFF9800),
+                  ],),
                   borderRadius: BorderRadius.circular(6),
                   boxShadow: const [
                     BoxShadow(
@@ -89,16 +92,14 @@ class ServicesPage extends ConsumerWidget {
                   ),
                   child: Text(
                     'Request a service',
-                    style: appTextTheme.titleMedium?.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.greyColor2,
+                    style: appTextTheme.titleSmall?.copyWith(
+                      color:Colors.white,
                     ),
                   ),
                 ),
               ),
             ),
-            verticalSpaceSmall,
+            verticalSpaceRegular,
           ],
         ),
       ),

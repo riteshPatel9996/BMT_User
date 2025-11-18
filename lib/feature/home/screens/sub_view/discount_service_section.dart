@@ -9,6 +9,7 @@ import '../../../../core/provider/guest_login_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
+import '../../../auth/widgets/login_web_modal.dart';
 import '../../providers/discounted_services_provider.dart';
 import '../../widgets/task_card.dart';
 
@@ -55,17 +56,30 @@ class DiscountServicesSection extends ConsumerWidget {
                   ),
                   GestureDetector(
                     onTap: () {
-                      if (AuthGuard.requireAuth(context, ref)) {
-                        ref
-                            .read(selectedDiscountedCategoryProvider.notifier)
-                            .state = null;
-                        kIsWeb
-                            ? context.router.push(TaskCategoriesWebRoute(
-                                categoryId: 0,
-                                isComeFromDiscountedServices: true))
-                            : context.router.push(TaskCategoriesRoute(
-                                categoryId: 0,
-                                isComeFromDiscountedServices: true));
+                      if (kIsWeb) {
+                        final isLoggedIn = ref.read(isLoggedInProvider);
+                        if (isLoggedIn) {
+                          ref
+                              .read(selectedDiscountedCategoryProvider.notifier)
+                              .state = null;
+                          context.router.push(TaskCategoriesWebRoute(
+                              categoryId: 0,
+                              isComeFromDiscountedServices: true));
+                        } else {
+                          showDialog(
+                            context: context,
+                            builder: (context) => const LoginWebModal(),
+                          );
+                        }
+                      } else {
+                        if (AuthGuard.requireAuth(context, ref)) {
+                          ref
+                              .read(selectedDiscountedCategoryProvider.notifier)
+                              .state = null;
+                          context.router.push(TaskCategoriesRoute(
+                              categoryId: 0,
+                              isComeFromDiscountedServices: true));
+                        }
                       }
                     },
                     child: Container(

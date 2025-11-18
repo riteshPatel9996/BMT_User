@@ -6,7 +6,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import '../../../../core/widgets/cached_video_player.dart';
 import '../../models/home_data_model.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 

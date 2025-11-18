@@ -160,8 +160,23 @@ class _SavedAddressContentState extends ConsumerState<SavedAddressContent> {
               child: ListView(
                 controller: widget.scrollController,
                 children: [
-                  Text(widget.title ?? 'Saved addresses',
-                      style: appTextTheme.titleMedium),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(widget.title ?? 'Saved addresses',
+                          style: appTextTheme.titleMedium),
+                      InkWell(
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Icon(
+                          Icons.cancel,
+                          color: AppColors.secondary,
+                          size: 30,
+                        ),
+                      ),
+                    ],
+                  ),
                   verticalSpaceRegular,
                   InkWell(
                     onTap: () => AddNewAddressSheet.show(context),

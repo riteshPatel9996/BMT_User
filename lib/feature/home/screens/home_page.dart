@@ -16,10 +16,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../task/widgets/cart_icon_with_count.dart';
+import '../../task/widgets/sub_widget/saved_address_task_widget.dart';
+import '../../task/providers/booking_notifier.dart';
+import '../../profile/provider/fetch_address_provider.dart';
 import '../providers/home_data_provider.dart';
 
 @RoutePage()
@@ -35,6 +40,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   final ScrollController _webScrollController = ScrollController();
   final ScrollController _mobileScrollController = ScrollController();
   bool _hasRequestedNotificationPermission = false;
+  String? _currentLocationAddressName;
 
   @override
   void initState() {
@@ -396,29 +402,93 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   }
 
   Widget _homeAppBar() {
+    final bookingData = ref.watch(bookingProvider);
+    final addressesAsync = ref.watch(addressProvider);
+    
+    // Trigger current location fetch if needed when addresses are loaded
+    addressesAsync.whenData((addresses) {
+      if (addresses.isEmpty && _currentLocationAddressName == null) {
+        _getCurrentLocationAddress();
+      }
+    });
+    
+    // Determine which address name to display
+    // First priority: Check if there's a selected address in bookingProvider (when user selects from modal)
+    // Second priority: Check saved addresses (first address)
+    // Third priority: Use current location address
+    // Fallback: Show "Home"
+    String displayName = 'Home';
+    
+    // First priority: Check bookingProvider for selected address
+    if (bookingData.address?.addressName != null && 
+        bookingData.address!.addressName!.isNotEmpty) {
+      displayName = bookingData.address!.addressName!;
+    } else {
+      // Second priority: Check saved addresses
+      displayName = addressesAsync.when(
+        data: (addresses) {
+          if (addresses.isNotEmpty && 
+              addresses.first.addressName != null && 
+              addresses.first.addressName!.isNotEmpty) {
+            return addresses.first.addressName!;
+          } else {
+            // Third priority: If no saved addresses, use current location address
+            if (_currentLocationAddressName == null) {
+              _getCurrentLocationAddress();
+            }
+            return _currentLocationAddressName ?? 'Home';
+          }
+        },
+        loading: () {
+          // While loading, try to get current location if not already fetched
+          if (_currentLocationAddressName == null) {
+            _getCurrentLocationAddress();
+          }
+          return _currentLocationAddressName ?? 'Home';
+        },
+        error: (_, __) {
+          // On error, try to get current location
+          if (_currentLocationAddressName == null) {
+            _getCurrentLocationAddress();
+          }
+          return _currentLocationAddressName ?? 'Home';
+        },
+      );
+    }
+    
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 16,
       ),
       child: Row(
         children: [
-          Row(
-            children: [
-              Text(
-                'Home',
-                style: appTextTheme.titleSmall?.copyWith(
-                  fontSize: 16,
+          InkWell(
+            onTap: () {
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) => const SavedAddressModelSheet(),
+              );
+            },
+            child: Row(
+              children: [
+                Text(
+                  displayName,
+                  style: appTextTheme.titleSmall?.copyWith(
+                    fontSize: 16,
+                    color: AppColors.secondary,
+                  ),
+                ),
+                horizontalSpaceSmall,
+                SvgPicture.asset(
+                  SvgPaths.arrowDownIcon,
+                  height: 8,
+                  width: 8,
                   color: AppColors.secondary,
                 ),
-              ),
-              horizontalSpaceSmall,
-              SvgPicture.asset(
-                SvgPaths.arrowDownIcon,
-                height: 8,
-                width: 8,
-                color: AppColors.secondary,
-              ),
-            ],
+              ],
+            ),
           ),
           const Spacer(),
           Row(
@@ -442,5 +512,84 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
         ],
       ),
     );
+  }
+
+  Future<void> _getCurrentLocationAddress() async {
+    if (_currentLocationAddressName != null) return; // Already fetched
+    
+    try {
+      // Check if location service is enabled
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        return;
+      }
+
+      // Check location permission
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied || 
+            permission == LocationPermission.deniedForever) {
+          return;
+        }
+      }
+
+      // Get current position
+      Position? position;
+      try {
+        if (!kIsWeb) {
+          position = await Geolocator.getLastKnownPosition();
+        }
+        if (position == null) {
+          position = await Geolocator.getCurrentPosition(
+            desiredAccuracy: LocationAccuracy.medium,
+            timeLimit: const Duration(seconds: 5),
+          );
+        }
+      } catch (e) {
+        debugPrint('Error getting position: $e');
+        return;
+      }
+
+      // Get address from coordinates
+      try {
+        List<Placemark> placemarks = await placemarkFromCoordinates(
+          position.latitude,
+          position.longitude,
+        );
+        
+        if (placemarks.isNotEmpty) {
+          Placemark place = placemarks[0];
+          // Combine location name and city name
+          List<String> addressParts = [];
+          
+          // Get location name (subLocality or name)
+          if (place.subLocality != null && place.subLocality!.isNotEmpty) {
+            addressParts.add(place.subLocality!);
+          } else if (place.name != null && place.name!.isNotEmpty) {
+            addressParts.add(place.name!);
+          }
+          
+          // Get city name (locality)
+          if (place.locality != null && place.locality!.isNotEmpty) {
+            addressParts.add(place.locality!);
+          }
+          
+          // Combine location name and city name
+          if (addressParts.isNotEmpty) {
+            final combinedName = addressParts.join(', ');
+            if (mounted) {
+              setState(() {
+                _currentLocationAddressName = combinedName;
+              });
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint('Error getting address from coordinates: $e');
+      }
+    } catch (e) {
+      debugPrint('Error getting current location address: $e');
+    }
   }
 }

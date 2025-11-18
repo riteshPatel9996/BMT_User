@@ -483,6 +483,10 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
         isRescheduling: true,
         bookingId: widget.bookingId,
         currentScheduleTime: currentScheduleTime,
+        serviceIds: data.services
+            ?.map((service) => service.id)
+            .whereType<int>()
+            .toList() ?? [],
       ),
     );
 

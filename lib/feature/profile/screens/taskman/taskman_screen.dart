@@ -144,7 +144,23 @@ class TaskmanDetails extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildProfileHeader(),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _buildProfileHeader(),
+                        InkWell(
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                          child: const Icon(
+                            Icons.cancel,
+                            color: AppColors.secondary,
+                            size: 30,
+                          ),
+                        ),
+                      ],
+                    ),
                     verticalSpaceMedium,
                     _buildAboutSection(),
                     verticalSpaceMedium,
@@ -277,55 +293,53 @@ class TaskmanDetails extends ConsumerWidget {
           ),
         ),
         horizontalSpaceMedium,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                taskman.name ?? 'Ashish Yadav',
-                style: appTextTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              taskman.name ?? 'Ashish Yadav',
+              style: appTextTheme.titleMedium?.copyWith(
+                color: AppColors.primary,
+              ),
+            ),
+            verticalSpaceSmall,
+            Text(
+              'Taskman ID #${taskman.id ?? 320233}',
+              style: appTextTheme.displaySmall?.copyWith(
+                color: AppColors.secondary,
+              ),
+            ),
+            verticalSpaceSmall,
+            Row(
+              children: [
+                const Icon(
+                  Icons.star,
+                  color: Color(0xFFFF9800),
+                  size: 24,
                 ),
-              ),
-              verticalSpaceSmall,
-              Text(
-                'Taskman ID #${taskman.id ?? 320233}',
-                style: appTextTheme.displaySmall?.copyWith(
-                  color: AppColors.secondary,
+                horizontalSpaceTiny,
+                Text(
+                  (taskman.ratingAvg ?? 4.8).toStringAsFixed(1),
+                  style: appTextTheme.headlineSmall?.copyWith(
+                    color: AppColors.secondary,
+                  ),
                 ),
-              ),
-              verticalSpaceSmall,
-              Row(
-                children: [
-                  const Icon(
-                    Icons.star,
-                    color: Color(0xFFFF9800),
-                    size: 24,
+                horizontalSpaceSmall,
+                SvgPicture.asset(
+                  SvgPaths.verifiedBySecurity,
+                  height: 24,
+                  width: 24,
+                ),
+                horizontalSpaceTiny,
+                Text(
+                  'Verified by Securitas',
+                  style: appTextTheme.headlineSmall?.copyWith(
+                    color: AppColors.secondary,
                   ),
-                  horizontalSpaceTiny,
-                  Text(
-                    (taskman.ratingAvg ?? 4.8).toStringAsFixed(1),
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: AppColors.secondary,
-                    ),
-                  ),
-                  horizontalSpaceSmall,
-                  SvgPicture.asset(
-                    SvgPaths.verifiedBySecurity,
-                    height: 24,
-                    width: 24,
-                  ),
-                  horizontalSpaceTiny,
-                  Text(
-                    'Verified by Securitas',
-                    style: appTextTheme.headlineSmall?.copyWith(
-                      color: AppColors.secondary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ],
     );

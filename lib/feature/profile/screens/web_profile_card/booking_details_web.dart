@@ -689,6 +689,23 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
 
     ref.read(bookingProvider.notifier).updateTaskSchedule(currentScheduleTime);
 
+    // Get service IDs from booking details
+    final serviceIds = widget.bookingDetails.services
+        ?.map((service) => service.id)
+        .whereType<int>()
+        .toList() ?? [];
+
+    if (serviceIds.isEmpty) {
+      Fluttertoast.showToast(
+        msg: 'No services found for rescheduling',
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+      );
+      return;
+    }
+
     await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
@@ -697,6 +714,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
         isRescheduling: true,
         bookingId: widget.bookingDetails.id,
         currentScheduleTime: currentScheduleTime,
+        serviceIds: serviceIds,
       ),
     );
     ref.read(bookingProvider.notifier).reset();

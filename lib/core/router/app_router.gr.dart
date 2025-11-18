@@ -71,8 +71,8 @@ import 'package:bookmytask/feature/task/screens/task_categories_web_page.dart'
 import 'package:bookmytask/feature/task/screens/task_category_screen.dart'
     as _i31;
 import 'package:bookmytask/feature/user/model/user_model.dart' as _i41;
-import 'package:flutter/foundation.dart' as _i39;
-import 'package:flutter/material.dart' as _i38;
+import 'package:flutter/foundation.dart' as _i38;
+import 'package:flutter/material.dart' as _i39;
 
 abstract class $AppRouter extends _i37.RootStackRouter {
   $AppRouter({super.navigatorKey});
@@ -80,9 +80,14 @@ abstract class $AppRouter extends _i37.RootStackRouter {
   @override
   final Map<String, _i37.PageFactory> pagesMap = {
     AboutRoute.name: (routeData) {
+      final args = routeData.argsAs<AboutRouteArgs>(
+          orElse: () => const AboutRouteArgs());
       return _i37.AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const _i1.AboutPage(),
+        child: _i1.AboutPage(
+          key: args.key,
+          initialTabIndex: args.initialTabIndex,
+        ),
       );
     },
     AddressRoute.name: (routeData) {
@@ -384,16 +389,40 @@ abstract class $AppRouter extends _i37.RootStackRouter {
 
 /// generated route for
 /// [_i1.AboutPage]
-class AboutRoute extends _i37.PageRouteInfo<void> {
-  const AboutRoute({List<_i37.PageRouteInfo>? children})
-      : super(
+class AboutRoute extends _i37.PageRouteInfo<AboutRouteArgs> {
+  AboutRoute({
+    _i38.Key? key,
+    int? initialTabIndex,
+    List<_i37.PageRouteInfo>? children,
+  }) : super(
           AboutRoute.name,
+          args: AboutRouteArgs(
+            key: key,
+            initialTabIndex: initialTabIndex,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'AboutRoute';
 
-  static const _i37.PageInfo<void> page = _i37.PageInfo<void>(name);
+  static const _i37.PageInfo<AboutRouteArgs> page =
+      _i37.PageInfo<AboutRouteArgs>(name);
+}
+
+class AboutRouteArgs {
+  const AboutRouteArgs({
+    this.key,
+    this.initialTabIndex,
+  });
+
+  final _i38.Key? key;
+
+  final int? initialTabIndex;
+
+  @override
+  String toString() {
+    return 'AboutRouteArgs{key: $key, initialTabIndex: $initialTabIndex}';
+  }
 }
 
 /// generated route for
@@ -459,7 +488,7 @@ class BookingConfirmationScreenWeb
   BookingConfirmationScreenWeb({
     int? bookingId,
     bool isPackage = false,
-    _i38.Key? key,
+    _i39.Key? key,
     List<_i37.PageRouteInfo>? children,
   }) : super(
           BookingConfirmationScreenWeb.name,
@@ -488,7 +517,7 @@ class BookingConfirmationScreenWebArgs {
 
   final bool isPackage;
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   @override
   String toString() {
@@ -501,7 +530,7 @@ class BookingConfirmationScreenWebArgs {
 class BookingDetailsRoute extends _i37.PageRouteInfo<BookingDetailsRouteArgs> {
   BookingDetailsRoute({
     required int bookingId,
-    _i39.Key? key,
+    _i38.Key? key,
     List<_i37.PageRouteInfo>? children,
   }) : super(
           BookingDetailsRoute.name,
@@ -526,7 +555,7 @@ class BookingDetailsRouteArgs {
 
   final int bookingId;
 
-  final _i39.Key? key;
+  final _i38.Key? key;
 
   @override
   String toString() {
@@ -538,7 +567,7 @@ class BookingDetailsRouteArgs {
 /// [_i8.BottomNavBarPage]
 class BottomNavBarRoute extends _i37.PageRouteInfo<BottomNavBarRouteArgs> {
   BottomNavBarRoute({
-    _i38.Key? key,
+    _i39.Key? key,
     int currentIndex = 0,
     List<_i37.PageRouteInfo>? children,
   }) : super(
@@ -562,7 +591,7 @@ class BottomNavBarRouteArgs {
     this.currentIndex = 0,
   });
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   final int currentIndex;
 
@@ -730,7 +759,7 @@ class LoginRoute extends _i37.PageRouteInfo<void> {
 /// [_i20.MediaViewerPage]
 class MediaViewerRoute extends _i37.PageRouteInfo<MediaViewerRouteArgs> {
   MediaViewerRoute({
-    _i38.Key? key,
+    _i39.Key? key,
     required String? videoUrl,
     required String? imageUrl,
     List<_i37.PageRouteInfo>? children,
@@ -757,7 +786,7 @@ class MediaViewerRouteArgs {
     required this.imageUrl,
   });
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   final String? videoUrl;
 
@@ -774,7 +803,7 @@ class MediaViewerRouteArgs {
 class OtpVerificationRoute
     extends _i37.PageRouteInfo<OtpVerificationRouteArgs> {
   OtpVerificationRoute({
-    _i39.Key? key,
+    _i38.Key? key,
     required String phoneNumber,
     List<_i37.PageRouteInfo>? children,
   }) : super(
@@ -798,7 +827,7 @@ class OtpVerificationRouteArgs {
     required this.phoneNumber,
   });
 
-  final _i39.Key? key;
+  final _i38.Key? key;
 
   final String phoneNumber;
 
@@ -813,7 +842,7 @@ class OtpVerificationRouteArgs {
 class PaymentSummaryRoute extends _i37.PageRouteInfo<PaymentSummaryRouteArgs> {
   PaymentSummaryRoute({
     required int bookingId,
-    _i39.Key? key,
+    _i38.Key? key,
     List<_i37.PageRouteInfo>? children,
   }) : super(
           PaymentSummaryRoute.name,
@@ -838,7 +867,7 @@ class PaymentSummaryRouteArgs {
 
   final int bookingId;
 
-  final _i39.Key? key;
+  final _i38.Key? key;
 
   @override
   String toString() {
@@ -851,7 +880,7 @@ class PaymentSummaryRouteArgs {
 class PlanDetailsBodyRoute
     extends _i37.PageRouteInfo<PlanDetailsBodyRouteArgs> {
   PlanDetailsBodyRoute({
-    _i38.Key? key,
+    _i39.Key? key,
     required _i40.UserPackage userPackage,
     List<_i37.PageRouteInfo>? children,
   }) : super(
@@ -875,7 +904,7 @@ class PlanDetailsBodyRouteArgs {
     required this.userPackage,
   });
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   final _i40.UserPackage userPackage;
 
@@ -889,7 +918,7 @@ class PlanDetailsBodyRouteArgs {
 /// [_i24.PlanDetailsPage]
 class PlanDetailsRoute extends _i37.PageRouteInfo<PlanDetailsRouteArgs> {
   PlanDetailsRoute({
-    _i38.Key? key,
+    _i39.Key? key,
     required int packageBookingId,
     List<_i37.PageRouteInfo>? children,
   }) : super(
@@ -913,7 +942,7 @@ class PlanDetailsRouteArgs {
     required this.packageBookingId,
   });
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   final int packageBookingId;
 
@@ -927,7 +956,7 @@ class PlanDetailsRouteArgs {
 /// [_i23.PlanDetailsWebPage]
 class PlanDetailsWebRoute extends _i37.PageRouteInfo<PlanDetailsWebRouteArgs> {
   PlanDetailsWebRoute({
-    _i38.Key? key,
+    _i39.Key? key,
     required _i40.UserPackage userPackage,
     List<_i37.PageRouteInfo>? children,
   }) : super(
@@ -951,7 +980,7 @@ class PlanDetailsWebRouteArgs {
     required this.userPackage,
   });
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   final _i40.UserPackage userPackage;
 
@@ -965,7 +994,7 @@ class PlanDetailsWebRouteArgs {
 /// [_i25.ProfilePage]
 class ProfileRoute extends _i37.PageRouteInfo<ProfileRouteArgs> {
   ProfileRoute({
-    _i39.Key? key,
+    _i38.Key? key,
     int initialTabIndex = 0,
     List<_i37.PageRouteInfo>? children,
   }) : super(
@@ -989,7 +1018,7 @@ class ProfileRouteArgs {
     this.initialTabIndex = 0,
   });
 
-  final _i39.Key? key;
+  final _i38.Key? key;
 
   final int initialTabIndex;
 
@@ -1045,7 +1074,7 @@ class ServicesRoute extends _i37.PageRouteInfo<void> {
 /// [_i29.SignUpPage]
 class SignUpRoute extends _i37.PageRouteInfo<SignUpRouteArgs> {
   SignUpRoute({
-    _i38.Key? key,
+    _i39.Key? key,
     required String phoneNumber,
     required String uid,
     List<_i37.PageRouteInfo>? children,
@@ -1072,7 +1101,7 @@ class SignUpRouteArgs {
     required this.uid,
   });
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   final String phoneNumber;
 
@@ -1106,7 +1135,7 @@ class TaskCategoriesRoute extends _i37.PageRouteInfo<TaskCategoriesRouteArgs> {
     bool isComeFromDiscountedServices = false,
     bool isComeFromHappyHourServices = false,
     int? serviceId,
-    _i38.Key? key,
+    _i39.Key? key,
     List<_i37.PageRouteInfo>? children,
   }) : super(
           TaskCategoriesRoute.name,
@@ -1143,7 +1172,7 @@ class TaskCategoriesRouteArgs {
 
   final int? serviceId;
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   @override
   String toString() {
@@ -1160,7 +1189,7 @@ class TaskCategoriesWebRoute
     bool isComeFromDiscountedServices = false,
     bool isComeFromHappyHourServices = false,
     int? serviceId,
-    _i38.Key? key,
+    _i39.Key? key,
     List<_i37.PageRouteInfo>? children,
   }) : super(
           TaskCategoriesWebRoute.name,
@@ -1198,7 +1227,7 @@ class TaskCategoriesWebRouteArgs {
 
   final int? serviceId;
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   @override
   String toString() {
@@ -1225,7 +1254,7 @@ class TaskListRoute extends _i37.PageRouteInfo<void> {
 class UsernameSelectionRoute
     extends _i37.PageRouteInfo<UsernameSelectionRouteArgs> {
   UsernameSelectionRoute({
-    _i38.Key? key,
+    _i39.Key? key,
     required _i41.UserModel user,
     List<_i37.PageRouteInfo>? children,
   }) : super(
@@ -1249,7 +1278,7 @@ class UsernameSelectionRouteArgs {
     required this.user,
   });
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   final _i41.UserModel user;
 
@@ -1267,7 +1296,7 @@ class WebCartRoute extends _i37.PageRouteInfo<WebCartRouteArgs> {
     required List<_i42.AddonDetailInfo>? addonsDetails,
     required _i42.PackageData? packageData,
     required _i42.CartResponseModel? cart,
-    _i38.Key? key,
+    _i39.Key? key,
     List<_i37.PageRouteInfo>? children,
   }) : super(
           WebCartRoute.name,
@@ -1304,7 +1333,7 @@ class WebCartRouteArgs {
 
   final _i42.CartResponseModel? cart;
 
-  final _i38.Key? key;
+  final _i39.Key? key;
 
   @override
   String toString() {

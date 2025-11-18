@@ -16,7 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../provider/payment_enum.dart';
 
-enum PaymentState { pending, processing, completed, failed }
+enum PaymentState { pending, processing, completed, failed, retrying }
 
 class PaymentProcessingSheet extends ConsumerStatefulWidget {
   final int? bookingId;
@@ -24,9 +24,10 @@ class PaymentProcessingSheet extends ConsumerStatefulWidget {
   final double? amount;
   final int? planId;
   final Map<String, dynamic>? plan;
-  final String? paymentType; // 'booking', 'wallet', 'membership'
+  final String? paymentType;
   final Function()? onPaymentCompleted;
   final Function()? onRetryPayment;
+  final PaymentState? initialState;
 
   const PaymentProcessingSheet({
     super.key,
@@ -38,6 +39,7 @@ class PaymentProcessingSheet extends ConsumerStatefulWidget {
     this.paymentType = 'booking',
     this.onPaymentCompleted,
     this.onRetryPayment,
+    this.initialState,
   });
 
   @override
@@ -61,6 +63,10 @@ class _PaymentProcessingSheetState extends ConsumerState<PaymentProcessingSheet>
   @override
   void initState() {
     super.initState();
+    // Set initial state if provided
+    if (widget.initialState != null) {
+      _paymentState = widget.initialState!;
+    }
     _initializeAnimations();
     _initializePaymentFlow();
   }
@@ -74,6 +80,13 @@ class _PaymentProcessingSheetState extends ConsumerState<PaymentProcessingSheet>
 
   void _initializePaymentFlow() {
     debugPrint('PaymentProcessingSheet initialized for ${widget.paymentType}, bookingId: ${widget.bookingId}, isPackage: ${widget.isPackage}');
+    
+    // If starting in failed state, skip status listening
+    if (_paymentState == PaymentState.failed) {
+      debugPrint('PaymentProcessingSheet starting in failed state, skipping status listening');
+      _pulseController.stop();
+      return;
+    }
     
     // Start listening immediately
     _startListeningToStatus();
@@ -397,10 +410,20 @@ class _PaymentProcessingSheetState extends ConsumerState<PaymentProcessingSheet>
           paymentData: _paymentData,
         );
         break;
+      case PaymentState.retrying:
+        content = RetryingPaymentContent(
+          paymentType: widget.paymentType!,
+        );
+        break;
       case PaymentState.failed:
         content = PaymentFailedContent(
           paymentType: widget.paymentType!,
-          onRetry: widget.onRetryPayment,
+          onRetry: () {
+            _updatePaymentState(PaymentState.retrying);
+            if (widget.onRetryPayment != null) {
+              widget.onRetryPayment!();
+            }
+          },
         );
         break;
     }
@@ -503,6 +526,22 @@ class PaymentFailedContent extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // Cancel Icon at top
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                },
+                child: const Icon(
+                  Icons.cancel,
+                  color: AppColors.secondary,
+                  size: 30,
+                ),
+              ),
+            ],
+          ),
           // Loading Animation
           const SizedBox(
               height: 120,
@@ -613,6 +652,53 @@ class PaymentCompletedContent extends StatelessWidget {
               color: AppColors.secondary,
             ),
             textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class RetryingPaymentContent extends StatelessWidget {
+  final String paymentType;
+
+  const RetryingPaymentContent({
+    super.key,
+    required this.paymentType,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    String title = 'Initiating payment...';
+    String message = 'Please wait while we create a new payment order.';
+
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Loading Animation
+          const SizedBox(
+              height: 120,
+              width: 120,
+              child: CommonLoader()),
+          // Main Message
+          Text(
+            title,
+            style: appTextTheme.titleMedium?.copyWith(
+              color: AppColors.primary,
+            ),
+          ),
+          verticalSpaceRegular,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 36),
+            child: Text(
+              message,
+              style: appTextTheme.headlineSmall?.copyWith(
+                color: AppColors.secondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
           ),
         ],
       ),

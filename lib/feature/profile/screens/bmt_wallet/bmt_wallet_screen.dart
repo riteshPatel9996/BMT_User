@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
+import 'package:bookmytask/core/utility/common_bar_model_sheet.dart';
 import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
@@ -130,7 +131,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                           startColor: const Color(0xff61007D),
                           endColor: const Color(0xffB000E3),
                           subtitle:
-                          "Savings ₹${(userDetails?.totalClubMembershipSavings ?? 0) == 0 ? '0' : userDetails?.totalClubMembershipSavings?.toStringAsFixed(1)}",
+                              "Savings ₹${(userDetails?.totalClubMembershipSavings ?? 0) == 0 ? '0' : userDetails?.totalClubMembershipSavings?.toStringAsFixed(1)}",
                           action: "Explore benefits",
                           icon: Icons.chevron_right,
                           isTrue: true,
@@ -170,7 +171,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                         endColor: const Color(0xffF2F2F2),
                         title: "Earned via referrals",
                         subtitle:
-                        "₹${(userDetails?.totalReferralEarnings ?? 0) == 0 ? '0' : userDetails?.totalReferralEarnings?.toStringAsFixed(1)}",
+                            "₹${(userDetails?.totalReferralEarnings ?? 0) == 0 ? '0' : userDetails?.totalReferralEarnings?.toStringAsFixed(1)}",
                         action: "Start earning",
                         icon: Icons.chevron_right,
                         isTrue: false,
@@ -247,14 +248,17 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                 ),
               ),
               verticalSpaceRegular,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildAmountChip("₹500", 500),
-                  _buildAmountChip("₹1000", 1000),
-                  _buildAmountChip("₹2000", 2000),
-                  _buildAmountChip("₹5000", 5000),
-                ],
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildAmountChip("₹200", 200),
+                    _buildAmountChip("₹500", 500),
+                    _buildAmountChip("₹1000", 1000),
+                    _buildAmountChip("₹2000", 2000),
+                  ],
+                ),
               ),
               verticalSpaceRegular,
               Row(
@@ -266,13 +270,9 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                   // ),
                   InkWell(
                     onTap: () {
-                      showModalBottomSheet(
+                      CommonBarModelSheet.show(
                         context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) => RedeemCouponContent(
-                          scrollController: ScrollController(),
-                        ),
+                        child: const RedeemCouponModalSheet(),
                       );
                     },
                     child: Text(
@@ -385,6 +385,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
     return GestureDetector(
       onTap: () => _selectAmount(amountValue),
       child: Container(
+        margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 15),
         decoration: BoxDecoration(
           border: Border.all(

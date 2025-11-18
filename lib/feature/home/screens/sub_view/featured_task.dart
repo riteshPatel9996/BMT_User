@@ -5,9 +5,14 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/cart/widgets/service_detail_bottom_sheet.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import '../../../../core/provider/guest_login_provider.dart';
+import '../../../../core/utility/common_bar_model_sheet.dart';
+import '../../../auth/widgets/login_web_modal.dart';
+import '../../../cart/widgets/service_detail_sheet_body_mobile.dart';
 import '../../models/home_data_model.dart';
 
 class FeaturedTask extends ConsumerWidget {
@@ -38,7 +43,7 @@ class FeaturedTask extends ConsumerWidget {
 
     return isDesktop
         ? GestureDetector(
-            onTap: () => _navigateToTaskCategory(context),
+            onTap: () => _navigateToTaskCategory(context, ref),
             child: Container(
               width: screenWidth(context) * .27,
               height: 460,
@@ -61,7 +66,7 @@ class FeaturedTask extends ConsumerWidget {
                           ),
                           color: AppColors.orangeColor,
                           child: Text('Featured Task',
-                              style: appTextTheme.bodyMedium),
+                              style: appTextTheme.bodyMedium?.copyWith(color: Colors.white)),
                         ),
                       ),
                       Expanded(
@@ -72,7 +77,7 @@ class FeaturedTask extends ConsumerWidget {
                           ),
                           color: AppColors.primary,
                           child: Text(discountText,
-                              style: appTextTheme.bodyMedium),
+                              style: appTextTheme.bodyMedium?.copyWith(color: Colors.white)),
                         ),
                       ),
                     ],
@@ -165,7 +170,7 @@ class FeaturedTask extends ConsumerWidget {
             ),
           )
         : GestureDetector(
-            onTap: () => _navigateToTaskCategory(context),
+            onTap: () => _navigateToTaskCategory(context, ref),
             child: SymmetricPadding.horizontal(
               child: Container(
                 clipBehavior: Clip.antiAlias,
@@ -282,7 +287,7 @@ class FeaturedTask extends ConsumerWidget {
           );
   }
 
-  void _navigateToTaskCategory(BuildContext context) {
+  void _navigateToTaskCategory(BuildContext context, WidgetRef ref) {
     final items = section.items;
     if (items == null || items.isEmpty) return;
 
@@ -304,13 +309,35 @@ class FeaturedTask extends ConsumerWidget {
       );
       return;
     }
-    
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.5),
-      builder: (context) => ServiceDetailBottomSheet(serviceId: serviceId),
-    );
+
+    if (kIsWeb) {
+      final isLoggedIn = ref.read(isLoggedInProvider);
+      if (isLoggedIn) {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          barrierColor: Colors.black.withOpacity(0.5),
+          builder: (context) => ServiceDetailBottomSheet(serviceId: serviceId),
+        );
+      } else {
+        showDialog(
+          context: context,
+          builder: (context) => const LoginWebModal(),
+        );
+      }
+    } else {
+      CommonBarModelSheet.show(context: context, child:ServiceDetailBottomSheet(
+        serviceId: serviceId,
+      ));
+
+      // showModalBottomSheet(
+      //   context: context,
+      //   isScrollControlled: true,
+      //   backgroundColor: Colors.transparent,
+      //   barrierColor: Colors.black.withOpacity(0.5),
+      //   builder: (context) => ServiceDetailBottomSheet(serviceId: serviceId),
+      // );
+    }
   }
 }

@@ -12,11 +12,13 @@ class ServiceModel {
   num? discountValue;
   num? finalPrice;
   String? membershipName;
+  String? membershipTypeForDiscount;
   String? pricingType;
   DateTime? createdAt;
   DateTime? updatedAt;
   List<dynamic>? categories;
   List<int>? categoryIds;
+  List<String>? categoryNames;
   String? unitType;
   num? unitQuantity;
   num? avgDurationBookingDetails;
@@ -38,11 +40,13 @@ class ServiceModel {
     this.discountValue,
     this.finalPrice,
     this.membershipName,
+    this.membershipTypeForDiscount,
     this.pricingType,
     this.createdAt,
     this.updatedAt,
     this.categories,
     this.categoryIds,
+    this.categoryNames,
     this.unitType,
     this.unitQuantity,
     this.avgDurationBookingDetails,
@@ -66,6 +70,7 @@ class ServiceModel {
       discountValue: json['discount_value'],
       finalPrice: json['final_price'],
       membershipName: json['membership_name'],
+      membershipTypeForDiscount: json['membership_type_for_discount'],
       pricingType: json['pricing_type'],
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'])?.toLocal()
@@ -76,6 +81,9 @@ class ServiceModel {
       categories: json['categories'] ?? [],
       categoryIds: json['category_ids'] != null
           ? List<int>.from(json['category_ids'])
+          : null,
+      categoryNames: json['category_names'] != null
+          ? List<String>.from(json['category_names'])
           : null,
       unitType: json['unit_type'],
       unitQuantity: json['unit_quantity'],
@@ -101,11 +109,13 @@ class ServiceModel {
       'discount_value': discountValue,
       'final_price': finalPrice,
       'membership_name': membershipName,
+      'membership_type_for_discount': membershipTypeForDiscount,
       'pricing_type': pricingType,
       'created_at': createdAt?.toUtc().toIso8601String(),
       'updated_at': updatedAt?.toUtc().toIso8601String(),
       'categories': categories,
       'category_ids': categoryIds,
+      'category_names': categoryNames,
       'unit_type': unitType,
       'unit_quantity': unitQuantity,
       'avg_duration': avgDurationBookingDetails,

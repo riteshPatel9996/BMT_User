@@ -11,46 +11,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
-class RedeemCouponModalSheet extends StatefulWidget {
+class RedeemCouponModalSheet extends StatelessWidget {
   const RedeemCouponModalSheet({super.key});
 
   @override
-  State<RedeemCouponModalSheet> createState() => _RedeemCouponModalSheetState();
-}
-
-class _RedeemCouponModalSheetState extends State<RedeemCouponModalSheet> {
-  bool _isKeyboardVisible = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Future.delayed(const Duration(milliseconds: 200), () {
-        if (mounted) {
-          final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-          setState(() {
-            _isKeyboardVisible = keyboardHeight > 0;
-          });
-        }
-      });
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-    if ((keyboardHeight > 0) != _isKeyboardVisible) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          setState(() {
-            _isKeyboardVisible = keyboardHeight > 0;
-          });
-        }
-      });
-    }
-
-    final initialSize = _isKeyboardVisible ? 0.60 : 0.3;
-
     if (kIsWeb) {
       final isDesktopView =
           ResponsiveBreakpoints.of(context).largerThan(TABLET);
@@ -62,7 +27,7 @@ class _RedeemCouponModalSheetState extends State<RedeemCouponModalSheet> {
             child: IntrinsicHeight(
               child: RedeemCouponContent(
                 scrollController: ScrollController(),
-                isKeyboardVisible: _isKeyboardVisible,
+                isKeyboardVisible: false,
               ),
             ),
           ),
@@ -71,51 +36,15 @@ class _RedeemCouponModalSheetState extends State<RedeemCouponModalSheet> {
       return RedeemCouponContent(scrollController: ScrollController());
     }
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      resizeToAvoidBottomInset: true,
-      body: DraggableScrollableSheet(
-        initialChildSize: initialSize,
-        minChildSize: 0.60,
-        maxChildSize: 0.61,
-        snapSizes: const [0.61],
-        snap: true,
-        builder: (context, scrollController) {
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                top: -28,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 12),
-                    width: 48,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: AppColors.thirdColor,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
-                ),
-              ),
-              Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                  ),
-                ),
-                child: RedeemCouponContent(
-                  scrollController: scrollController,
-                  isKeyboardVisible: _isKeyboardVisible,
-                ),
-              ),
-            ],
-          );
-        },
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SingleChildScrollView(
+        child: RedeemCouponContent(
+          scrollController: ScrollController(),
+          isKeyboardVisible: false,
+        ),
       ),
     );
   }
@@ -235,23 +164,38 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
       child: SingleChildScrollView(
         controller: widget.scrollController,
         child: Padding(
-          padding: EdgeInsets.only(
+          padding: const EdgeInsets.only(
             left: 24,
             right: 24,
             top: 24,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+            bottom: 24,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SvgPicture.asset(SvgPaths.discountPercentageIcon),
-                  horizontalSpaceSmall,
-                  Text(
-                    'Apply coupon code',
-                    style: appTextTheme.titleMedium,
+                  Row(
+                    children: [
+                      SvgPicture.asset(SvgPaths.discountPercentageIcon),
+                      horizontalSpaceSmall,
+                      Text(
+                        'Apply coupon code',
+                        style: appTextTheme.titleMedium,
+                      ),
+                    ],
+                  ),
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Icon(
+                      Icons.cancel,
+                      color: AppColors.secondary,
+                      size: 30,
+                    ),
                   ),
                 ],
               ),

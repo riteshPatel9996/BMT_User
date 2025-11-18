@@ -9,53 +9,94 @@ import '../../../core/utility/design_utility.dart';
 import '../../task/models/service_model.dart';
 import '../../task/screens/sub_screen/task_details_screen.dart';
 
-class ShowServiceDetail extends ConsumerWidget {
+class ShowServiceDetail extends ConsumerStatefulWidget {
   const ShowServiceDetail({required this.service, super.key});
   final ServiceModel service;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShowServiceDetail> createState() => _ShowServiceDetailState();
+}
+
+class _ShowServiceDetailState extends ConsumerState<ShowServiceDetail> {
+  late final ValueNotifier<bool> isLoadingNav;
+
+  @override
+  void initState() {
+    super.initState();
+    isLoadingNav = ValueNotifier<bool>(false);
+  }
+
+  @override
+  void dispose() {
+    isLoadingNav.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shouldShowDiscount = widget.service.discountValue != null &&
+        widget.service.discountValue != 0 &&
+        widget.service.discountType != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Discount banner - full width
-        // if (effectiveDiscountValue != null && effectiveDiscountValue != 0)
-        //   Container(
-        //     width: double.infinity,
-        //     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        //     decoration: _getBoxDecorationByMembership(service),
-        //     child: Text(
-        //       effectiveDiscountType == "FLAT"
-        //           ? 'Flat ${effectiveDiscountValue} off'
-        //           : 'Flat ${effectiveDiscountValue}% off',
-        //       style: appTextTheme.titleSmall?.copyWith(
-        //         fontSize: 15,
-        //         color: service.membershipName == "GENERAL"
-        //             ? Colors.white
-        //             : AppColors.primary,
-        //       ),
-        //     ),
-        //   ),
-        // if (effectiveDiscountValue != null && effectiveDiscountValue != 0)
-        //   verticalSpaceSmall,
-        // Service name
-        Text(
-          service.name ?? 'Service',
-          style: appTextTheme.bodyMedium
-              ?.copyWith(fontSize: 18, color: AppColors.primary),
-        ),
-        if (service.categories != null && service.categories!.isNotEmpty) ...[
-          Text(
-            service.categories!.join(' / '),
-            style: appTextTheme.headlineSmall?.copyWith(
-              fontSize: 12,
-              color: AppColors.secondary,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (shouldShowDiscount)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: _getBoxDecorationByMembership(widget.service),
+                    child: Text(
+                      widget.service.discountType == "FLAT"
+                          ? 'Flat ${widget.service.discountValue} off'
+                          : '${widget.service.discountValue}% off',
+                      style: appTextTheme.titleSmall?.copyWith(
+                        fontSize: 15,
+                        color: widget.service.membershipTypeForDiscount == "GENERAL"
+                            ? Colors.white
+                            : AppColors.primary,
+                      ),
+                    ),
+                  ),
+                if (shouldShowDiscount) verticalSpaceSmall,
+                Text(
+                  widget.service.name ?? 'Service',
+                  style: appTextTheme.bodyMedium
+                      ?.copyWith(fontSize: 18, color: AppColors.primary),
+                ),
+                if (widget.service.categoryNames != null &&
+                    widget.service.categoryNames!.isNotEmpty) ...[
+                  Text(
+                    widget.service.categoryNames!.join(' / '),
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      fontSize: 14,
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                ],
+                verticalSpaceSmall,
+                servicePrice(widget.service),
+              ],
             ),
-          ),
-        ],
-        verticalSpaceSmall,
-        servicePrice(service),
+            InkWell(
+              onTap: () {
+                Navigator.pop(context);
+              },
+              child: const Icon(
+                Icons.cancel,
+                color: AppColors.secondary,
+                size: 30,
+              ),
+            ),
+          ],
+        ),
         verticalSpaceMedium,
         const Divider(height: 1, color: AppColors.secondary),
         verticalSpaceMedium,
@@ -72,9 +113,9 @@ class ShowServiceDetail extends ConsumerWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: service.imageUrl != null && service.imageUrl!.isNotEmpty
+                child: widget.service.imageUrl != null && widget.service.imageUrl!.isNotEmpty
                     ? CachedNetworkImage(
-                        imageUrl: service.imageUrl!,
+                        imageUrl: widget.service.imageUrl!,
                         fit: BoxFit.cover,
                         placeholder: (context, url) => Container(
                           color: Colors.grey[200],
@@ -100,9 +141,7 @@ class ShowServiceDetail extends ConsumerWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: (service.description ?? '')
-                    .split('-')
-                    .map((feature) {
+                children: (widget.service.description ?? '').split('-').map((feature) {
                   if (feature.trim().isEmpty) return const SizedBox();
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,32 +174,42 @@ class ShowServiceDetail extends ConsumerWidget {
         verticalSpaceSmall,
         InkWell(
           onTap: () {
+            isLoadingNav.value = true;
             if (AuthGuard.requireAuth(context, ref)) {
-              Navigator.pop(context);
               showModalBottomSheet(
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
                 builder: (context) => TaskDetailsScreen(
-                  service: service,
+                  service: widget.service,
                 ),
               );
             }
+            isLoadingNav.value = false;
           },
           child: Align(
               alignment: Alignment.topRight,
-              child: Text(
-                "View details",
-                style: appTextTheme.headlineSmall
-                    ?.copyWith(color: AppColors.primary),
-              )),
+              child: ValueListenableBuilder<bool>(
+                  valueListenable: isLoadingNav,
+                  builder: (context, isLoading, _) {
+                    return isLoading
+                        ? const CircularProgressIndicator()
+                        : Text(
+                            "View details",
+                            style: appTextTheme.headlineSmall
+                                ?.copyWith(color: AppColors.primary),
+                          );
+                  })),
         )
       ],
     );
   }
 
   BoxDecoration _getBoxDecorationByMembership(ServiceModel service) {
-    switch (service.membershipName) {
+    final membershipType =
+        service.membershipTypeForDiscount ?? service.membershipName;
+
+    switch (membershipType) {
       case "GENERAL":
         return const BoxDecoration(
           gradient: LinearGradient(
@@ -218,13 +267,14 @@ class ShowServiceDetail extends ConsumerWidget {
     if (service.pricingType == "DIRECT") {
       return RichText(
         text: TextSpan(
-          style: appTextTheme.headlineSmall,
+          style: appTextTheme.headlineSmall?.copyWith(fontSize: 16),
           children: [
             if (service.discountValue != null &&
                 service.discountValue != 0) ...[
               TextSpan(
                 text: '₹${service.price ?? 0}',
                 style: appTextTheme.headlineSmall?.copyWith(
+                  fontSize: 16,
                   color: const Color(0xffCACACA),
                   decoration: TextDecoration.lineThrough,
                 ),
@@ -245,7 +295,7 @@ class ShowServiceDetail extends ConsumerWidget {
     } else {
       return Text(
         'Starting from ₹${service.startingPrice ?? 0}',
-        style: appTextTheme.headlineSmall,
+        style: appTextTheme.headlineSmall?.copyWith(fontSize: 16),
       );
     }
   }

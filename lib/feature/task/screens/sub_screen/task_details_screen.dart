@@ -247,9 +247,24 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          service.name ?? 'Electrical Service',
-          style: appTextTheme.titleMedium,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              service.name ?? 'Electrical Service',
+              style: appTextTheme.titleMedium,
+            ),
+            InkWell(
+              onTap: () {
+                Navigator.pop(context);
+              },
+              child: const Icon(
+                Icons.cancel,
+                color: AppColors.secondary,
+                size: 30,
+              ),
+            ),
+          ],
         ),
         verticalSpaceMedium,
         Text(

@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
+import '../../../core/utility/app_utiles.dart';
 import '../../../core/utility/design_utility.dart';
 import '../addons/provider/addon_provider.dart';
 import '../model/cart_model.dart';
@@ -164,9 +165,10 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                   ),
                   Row(
                     children: [
+
                       Text(
                         item.pricing != null
-                            ? '₹${item.pricing!.finalPrice.toInt()}'
+                            ? '₹${AppUtils.formatPrice(item.pricing!.finalPrice)}'
                             : 'Price not available',
                         style: appTextTheme.headlineSmall?.copyWith(
                           color: AppColors.secondary,

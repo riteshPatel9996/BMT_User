@@ -83,10 +83,16 @@ class _LocationSelectionWidgetState
       // Initialize with the address coordinates if available
       if (address.coordinates != null && address.coordinates.isNotEmpty) {
         try {
-          final coords = address.coordinates.split(',');
+          // Handle PostgreSQL point format: "(lat,lng)" or "lat,lng"
+          String coordString = address.coordinates.trim();
+          if (coordString.startsWith('(') && coordString.endsWith(')')) {
+            coordString = coordString.substring(1, coordString.length - 1);
+          }
+          
+          final coords = coordString.split(',');
           if (coords.length == 2) {
-            final lat = double.tryParse(coords[0]);
-            final lng = double.tryParse(coords[1]);
+            final lat = double.tryParse(coords[0].trim());
+            final lng = double.tryParse(coords[1].trim());
             if (lat != null &&
                 lng != null &&
                 lat >= -90 &&
@@ -97,17 +103,25 @@ class _LocationSelectionWidgetState
               debugPrint(
                   'Setting initial coordinates in edit mode: $lat, $lng');
             } else {
-              debugPrint('Invalid coordinate values in edit mode: $lat, $lng');
+              debugPrint('Invalid coordinate values in edit mode: lat=$lat, lng=$lng. Attempting to geocode address.');
+              // Try to geocode the address to get coordinates
+              _geocodeAddressFromFields(address);
             }
           } else {
             debugPrint(
-                'Invalid coordinate format in edit mode: ${address.coordinates}');
+                'Invalid coordinate format in edit mode: ${address.coordinates}. Attempting to geocode address.');
+            // Try to geocode the address to get coordinates
+            _geocodeAddressFromFields(address);
           }
         } catch (e) {
-          debugPrint('Error parsing coordinates in edit mode: $e');
+          debugPrint('Error parsing coordinates in edit mode: $e. Attempting to geocode address.');
+          // Try to geocode the address to get coordinates
+          _geocodeAddressFromFields(address);
         }
       } else {
-        debugPrint('No coordinates provided in edit mode');
+        debugPrint('No coordinates provided in edit mode. Attempting to geocode address.');
+        // Try to geocode the address to get coordinates
+        _geocodeAddressFromFields(address);
       }
 
       searchController.text = [
@@ -369,6 +383,55 @@ class _LocationSelectionWidgetState
     }
   }
 
+  /// Geocode address from available fields when coordinates are invalid or missing
+  Future<void> _geocodeAddressFromFields(dynamic address) async {
+    try {
+      // Build address string from available fields
+      final addressParts = [
+        address.buildingName,
+        address.houseFlatFloorNo,
+        address.area,
+        address.pincode,
+      ].where((item) => item != null && item.toString().trim().isNotEmpty)
+          .map((item) => item.toString().trim())
+          .toList();
+
+      if (addressParts.isEmpty) {
+        debugPrint('No address fields available for geocoding');
+        return;
+      }
+
+      final addressString = addressParts.join(', ');
+      debugPrint('Geocoding address: $addressString');
+
+      final location = await ref
+          .read(selectLocationRepositoryProvider)
+          .getLocationFromAddress(address: addressString);
+
+      if (location != null && mounted) {
+        setState(() {
+          selectedLocation = LatLng(location.latitude, location.longitude);
+        });
+        debugPrint(
+            'Successfully geocoded address to: ${location.latitude}, ${location.longitude}');
+        
+        // Add marker and animate to location after a short delay to ensure map is ready
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) {
+            _addMarker(selectedLocation);
+            _animateToPosition(selectedLocation);
+          }
+        });
+      } else {
+        debugPrint('Failed to geocode address: $addressString');
+        // Don't set a default location - let user manually select
+      }
+    } catch (e) {
+      debugPrint('Error geocoding address: $e');
+      // Don't set a default location - let user manually select
+    }
+  }
+
   Future<void> _getAddressFromLatLng(LatLng position) async {
     try {
       List<Placemark> placemarks = await ref.read(selectLocationRepositoryProvider).getPlacemarkFromCoordinates(
@@ -510,10 +573,16 @@ class _LocationSelectionWidgetState
     if (!isEditMode || widget.initialAddressData?.coordinates == null) return;
 
     try {
-      final coords = widget.initialAddressData!.coordinates!.split(',');
+      // Handle PostgreSQL point format: "(lat,lng)" or "lat,lng"
+      String coordString = widget.initialAddressData!.coordinates!.trim();
+      if (coordString.startsWith('(') && coordString.endsWith(')')) {
+        coordString = coordString.substring(1, coordString.length - 1);
+      }
+      
+      final coords = coordString.split(',');
       if (coords.length == 2) {
-        final lat = double.tryParse(coords[0]);
-        final lng = double.tryParse(coords[1]);
+        final lat = double.tryParse(coords[0].trim());
+        final lng = double.tryParse(coords[1].trim());
         if (lat != null &&
             lng != null &&
             lat >= -90 &&
@@ -534,10 +603,17 @@ class _LocationSelectionWidgetState
 
           debugPrint(
               'Initialized map with exact coordinates from model: $lat, $lng');
+        } else {
+          debugPrint('Invalid coordinates in _initializeMapForEditMode, attempting geocoding');
+          _geocodeAddressFromFields(widget.initialAddressData!);
         }
+      } else {
+        debugPrint('Invalid coordinate format in _initializeMapForEditMode, attempting geocoding');
+        _geocodeAddressFromFields(widget.initialAddressData!);
       }
     } catch (e) {
-      debugPrint('Error initializing map with coordinates: $e');
+      debugPrint('Error initializing map with coordinates: $e, attempting geocoding');
+      _geocodeAddressFromFields(widget.initialAddressData!);
     }
   }
 

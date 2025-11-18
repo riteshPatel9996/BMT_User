@@ -225,7 +225,7 @@ class CommonAddonListTile extends StatelessWidget {
     if (addon.preBookingFinalPrice?.toInt() == 0) {
       return "Free for you!";
     } else if (isSelected) {
-      return "Selected";
+      return "Added";
     } else {
       return "Add to list";
     }

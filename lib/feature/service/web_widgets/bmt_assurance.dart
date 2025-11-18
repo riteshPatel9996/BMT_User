@@ -16,7 +16,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('BMT assurance', style: appTextTheme.titleMedium),
+        Text('BMT Assurance', style: appTextTheme.titleMedium),
         verticalSpaceRegular,
         Container(
           padding: const EdgeInsets.all(16),
@@ -98,13 +98,13 @@ class BmTaskAssuranceCard extends StatelessWidget {
               isRichText
                   ? RichText(
                 text: TextSpan(
-                  style: appTextTheme.displaySmall
+                  style: appTextTheme.titleSmall
                       ?.copyWith(color: AppColors.secondary, fontSize: 12),
                   children: [
                     const TextSpan(text: 'Verified by '),
                     TextSpan(
                       text: 'Securitas',
-                      style: appTextTheme.displaySmall
+                      style: appTextTheme.titleSmall
                           ?.copyWith(
                         color: AppColors.secondary,
                         fontSize: 12,
@@ -116,7 +116,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
               )
                   : Text(
                 text1,
-                style: appTextTheme.displaySmall
+                style: appTextTheme.titleSmall
                     ?.copyWith(color: AppColors.secondary, fontSize: 12),
               ),
             ],

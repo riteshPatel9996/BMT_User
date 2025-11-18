@@ -55,7 +55,7 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Text('BMT assurance', style: titleStyle),
+                Text('BMT Assurance', style: titleStyle),
                 horizontalSpaceRegular,
                 ..._buildAssuranceItemsWithDividers(),
               ],
@@ -64,7 +64,7 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
         } else {
           return Column(
             children: [
-              Text('BMT assurance', style: titleStyle),
+              Text('BMT Assurance', style: titleStyle),
               verticalSpaceRegular,
               Wrap(
                 spacing: spacing,

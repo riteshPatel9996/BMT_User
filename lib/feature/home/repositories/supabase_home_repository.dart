@@ -8,6 +8,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../task/models/service_model.dart';
+import '../models/service_detail_home.dart';
 
 class HomeRepositoryImpl implements HomeRepository {
   final SupabaseClient supabaseDatabase;
@@ -273,6 +274,43 @@ class HomeRepositoryImpl implements HomeRepository {
       debugPrint('Get Happy Hour Services Exception: $e');
       return Left(Failure(
           'Exception occurred during happy hour services fetch: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ServiceModel>> getServiceDetails({
+    required int serviceId,
+  }) async {
+    try {
+      final requestBody = {
+        'service_id': serviceId,
+      };
+
+      debugPrint("Get service details request: $requestBody");
+
+      final response = await httpService.post(
+        url: '/get_service_details',
+        data: requestBody,
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            final serviceDetails = ServiceModel.fromJson(success.data);
+            debugPrint('Parsed service details for: ${serviceDetails.name}');
+            return Right(serviceDetails);
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred while fetching service details: $e', 500));
     }
   }
 }

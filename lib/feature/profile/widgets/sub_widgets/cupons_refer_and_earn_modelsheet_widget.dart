@@ -7,26 +7,25 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../screens/bmt_wallet/bmt_wallet_screen.dart';
 
-class RatingModalSheet extends StatelessWidget {
-
-  const RatingModalSheet({
-    super.key,
-  });
-
-  static Future<void> show(BuildContext context,) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-      ),
-      builder: (BuildContext context) => const RatingModalSheet(),
-    );
-  }
+// class RatingModalSheet extends StatelessWidget {
+//
+//   const RatingModalSheet({
+//     super.key,
+//   });
+//
+//   static Future<void> show(BuildContext context,) {
+//     return showModalBottomSheet<void>(
+//       context: context,
+//       isScrollControlled: true,
+//       shape: const RoundedRectangleBorder(
+//         borderRadius: BorderRadius.vertical(
+//           top: Radius.circular(20),
+//         ),
+//       ),
+//       builder: (BuildContext context) => const RatingModalSheet(),
+//     );
+//   }
 
   // static Future<void> couponCode(BuildContext context,) {
   //   return showModalBottomSheet<void>(
@@ -67,32 +66,31 @@ class RatingModalSheet extends StatelessWidget {
   //   );
   // }
 
-  static Future<void> referAndEarn(BuildContext context,) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-      ),
-      builder: (BuildContext context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child:  ReferAndEarnSheet(),
-      ),
-    );
-  }
-
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [],
-    );
-  }
-}
+  // static Future<void> referAndEarn(BuildContext context,) {
+  //   return showModalBottomSheet<void>(
+  //     context: context,
+  //     isScrollControlled: true,
+  //     shape: const RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.vertical(
+  //         top: Radius.circular(20),
+  //       ),
+  //     ),
+  //     builder: (BuildContext context) => Padding(
+  //       padding: EdgeInsets.only(
+  //         bottom: MediaQuery.of(context).viewInsets.bottom,
+  //       ),
+  //       child:  ReferAndEarnSheet(),
+  //     ),
+  //   );
+  // }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       children: [],
+//     );
+//   }
+// }
 
 
 class ReferAndEarnSheet extends StatefulWidget {
@@ -150,16 +148,35 @@ class _ReferAndEarnSheetState extends State<ReferAndEarnSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Refer & earn',
-              style: appTextTheme.titleMedium,
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SingleChildScrollView(
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Refer & earn',
+                  style: appTextTheme.titleMedium,
+                ),
+                InkWell(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.cancel,
+                    color: AppColors.secondary,
+                    size: 30,
+                  ),
+                ),
+              ],
             ),
             verticalSpaceMedium,
             TextField(
@@ -226,6 +243,7 @@ class _ReferAndEarnSheetState extends State<ReferAndEarnSheet> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

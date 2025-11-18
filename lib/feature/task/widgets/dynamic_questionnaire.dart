@@ -217,10 +217,25 @@ class _DynamicQuestionnaireWidgetState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               verticalSpaceSmall,
-              Text(
-                widget.serviceName.toTitleCase(),
-                style: appTextTheme.titleMedium
-                    ?.copyWith(color: AppColors.secondary, fontSize: 22),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    widget.serviceName.toTitleCase(),
+                    style: appTextTheme.titleMedium
+                        ?.copyWith(color: AppColors.secondary, fontSize: 22),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Icon(
+                      Icons.cancel,
+                      color: AppColors.secondary,
+                      size: 30,
+                    ),
+                  ),
+                ],
               ),
               verticalSpaceMoreThanRegular,
               if (history.isNotEmpty) ...[
