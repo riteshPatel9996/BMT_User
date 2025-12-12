@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomTextFieldWidget extends StatelessWidget {
   final TextEditingController controller;
@@ -32,9 +33,9 @@ class CustomTextFieldWidget extends StatelessWidget {
       focusNode: focusNode,
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           color: AppColors.thirdColor,
-          fontSize: 16,
+          fontSize: 16.sp,
         ),
         prefixIcon: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -48,10 +49,10 @@ class CustomTextFieldWidget extends StatelessWidget {
               ),
               if (isPhone ?? false) ...[
                 const SizedBox(width: 8),
-                const Text(
+                Text(
                   "+91",
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 16.sp,
                     color: AppColors.greyColor2,
                     fontWeight: FontWeight.w400,
                   ),

@@ -6,8 +6,6 @@ import 'package:intl/intl.dart';
 import '../theme/text_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'design_utility.dart';
-
 class AppUtils {
 
   static String formatPrice(double? value) {
@@ -20,6 +18,36 @@ class AppUtils {
       return formatted.substring(0, formatted.length - 1);
     }
     return formatted;
+  }
+
+  static String formatDuration(num? duration) {
+    if (duration == null || duration <= 0) {
+      return '1 hour'; // Default fallback
+    }
+    
+    final durationDouble = duration.toDouble();
+    
+    if (durationDouble < 1.0) {
+      // Convert to minutes
+      final minutes = (durationDouble * 60).round();
+      return '$minutes min';
+    } else {
+      // Display as hours with proper pluralization
+      final hours = durationDouble.truncate();
+      final minutes = ((durationDouble - hours) * 60).round();
+      
+      if (hours == 0) {
+        // Edge case: if hours is 0 but duration >= 1, show minutes
+        return '$minutes min';
+      } else if (minutes == 0) {
+        // Whole hours only
+        return hours == 1 ? '1 hour' : '$hours hours';
+      } else {
+        // Hours and minutes
+        final hourText = hours == 1 ? '1 hour' : '$hours hours';
+        return '$hourText $minutes min';
+      }
+    }
   }
 
   static String formatStatus(String status) {
@@ -44,6 +72,31 @@ class AppUtils {
     }
 
     return null;
+  }
+
+  static String? phoneValidation(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter a phone number';
+    }
+
+    final phoneNumber = value.trim();
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(phoneNumber)) {
+      return 'Please enter a valid 10-digit phone number';
+    }
+
+    return null;
+  }
+
+ 
+  static String formatPhoneNumber(String? phoneNumber) {
+    if (phoneNumber == null || phoneNumber.isEmpty) {
+      return 'your number';
+    }
+        String cleanedNumber = phoneNumber.startsWith('+91')
+        ? phoneNumber.substring(3)
+        : phoneNumber;
+    
+    return '+91 $cleanedNumber';
   }
 
   static String simpleFormatDate(DateTime? date) {

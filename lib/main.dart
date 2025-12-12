@@ -32,9 +32,7 @@ void main() async {
     anonKey: Config.anonKey,
   );
 
-  // Initialize AppsFlyer
   await AppsFlyerService.initialize();
-  // Initialize Device Info Service
   await DeviceInfoService.instance.initialize();
 
   getIt.registerSingleton<AppRouter>(AppRouter());
@@ -64,9 +62,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       }
     });
     
-    // Set up referral callback to test deep linking
     AppsFlyerService.setReferralCallback((String referralCode) {
-      // Show a dialog when referral code is received
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           showDialog(
@@ -94,21 +90,23 @@ class _MyAppState extends ConsumerState<MyApp> {
       minTextAdapt: true,
       splitScreenMode: true,
       designSize: const Size(390, 844),
-      child: MaterialApp.router(
-        builder: (context, child) => ResponsiveBreakpoints.builder(
-          child: child!,
-          breakpoints: [
-            const Breakpoint(start: 0, end: 600, name: MOBILE),
-            const Breakpoint(start: 601, end: 1100, name: TABLET),
-            const Breakpoint(start: 1100, end: 1920, name: DESKTOP),
-            const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
-          ],
-        ),
-        routerConfig: appRouter.config(),
-        title: 'Book My Task',
-        theme: AppTheme.lightTheme,
-        debugShowCheckedModeBanner: false,
-      ),
+      builder: (context, child) {
+        return MaterialApp.router(
+          builder: (context, child) => ResponsiveBreakpoints.builder(
+            child: child!,
+            breakpoints: [
+              const Breakpoint(start: 0, end: 600, name: MOBILE),
+              const Breakpoint(start: 601, end: 1100, name: TABLET),
+              const Breakpoint(start: 1100, end: 1920, name: DESKTOP),
+              const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
+            ],
+          ),
+          routerConfig: appRouter.config(),
+          title: 'Book My Task',
+          theme: AppTheme.lightTheme,
+          debugShowCheckedModeBanner: false,
+        );
+      },
     );
   }
 }

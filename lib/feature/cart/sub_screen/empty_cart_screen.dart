@@ -19,9 +19,11 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../task/providers/selected_discount_category_provider.dart';
 import '../../task/providers/selected_happy_hour_category_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class EmptyCartScreen extends ConsumerWidget {
-  const EmptyCartScreen({super.key});
+@RoutePage()
+class EmptyCartPage extends ConsumerWidget {
+  const EmptyCartPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,7 +59,7 @@ class EmptyCartScreen extends ConsumerWidget {
                                               child: Text('Good job!',
                                                   style: appTextTheme.titleLarge
                                                       ?.copyWith(
-                                                          fontSize: 48))),
+                                                          fontSize: 48.sp))),
                                           verticalSpaceMedium,
                                           Text(
                                               'Looks like all you’ve \n completed all your tasks!',
@@ -78,7 +80,33 @@ class EmptyCartScreen extends ConsumerWidget {
                                                     vertical: 16,
                                                   ),
                                                 ),
-                                                onPressed: () {},
+                                                onPressed: () {
+                                                  final isDesktop =
+                                                      ResponsiveBreakpoints.of(
+                                                              context)
+                                                          .largerThan(TABLET);
+                                                  ref
+                                                      .read(
+                                                          selectedHappyHourCategoryProvider
+                                                              .notifier)
+                                                      .state = null;
+                                                  ref
+                                                      .read(
+                                                          selectedDiscountedCategoryProvider
+                                                              .notifier)
+                                                      .state = null;
+                                                  isDesktop
+                                                      ? context.router.push(
+                                                          TaskCategoriesWebRoute(
+                                                              categoryId: 0,
+                                                              isComeFromHappyHourServices:
+                                                                  true))
+                                                      : context.router.push(
+                                                          TaskCategoriesRoute(
+                                                              categoryId: 0,
+                                                              isComeFromHappyHourServices:
+                                                                  true));
+                                                },
                                                 child: Text(
                                                   'Explore happy hour deals',
                                                   style:
@@ -105,12 +133,12 @@ class EmptyCartScreen extends ConsumerWidget {
                                               "Tasks often booked together",
                                               style: appTextTheme.bodyMedium
                                                   ?.copyWith(
-                                                      fontSize: 24,
+                                                      fontSize: 24.sp,
                                                       color: AppColors.primary),
                                             ),
                                             verticalSpaceMedium,
                                             SizedBox(
-                                              height: 217,
+                                              height: 230,
                                               child: ListView.builder(
                                                 physics:
                                                     const BouncingScrollPhysics(),
@@ -169,7 +197,7 @@ class EmptyCartScreen extends ConsumerWidget {
                           Center(
                               child: Text('Good job!',
                                   style: appTextTheme.titleLarge
-                                      ?.copyWith(fontSize: 48))),
+                                      ?.copyWith(fontSize: 48.sp))),
                           verticalSpaceRegular,
                           Text(
                               'Looks like all you’ve \n completed all your tasks!',
@@ -189,7 +217,6 @@ class EmptyCartScreen extends ConsumerWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                           onPressed: () {
-                            final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
                             ref
                                 .read(
                                     selectedHappyHourCategoryProvider.notifier)
@@ -198,12 +225,7 @@ class EmptyCartScreen extends ConsumerWidget {
                                 .read(
                                     selectedDiscountedCategoryProvider.notifier)
                                 .state = null;
-                            isDesktop
-                                ? context.router.push(TaskCategoriesRoute(
-                                    categoryId: 0,
-                                    isComeFromHappyHourServices: true))
-
-                                : context.router.push(TaskCategoriesWebRoute(
+                            context.router.push(TaskCategoriesRoute(
                                     categoryId: 0,
                                     isComeFromHappyHourServices: true));
                           },

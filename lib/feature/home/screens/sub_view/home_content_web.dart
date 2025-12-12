@@ -52,6 +52,8 @@ class HomeContentWeb extends StatelessWidget {
         return const SizedBox.shrink();
 
       case HomeSectionEnum.dynamicDiscountedServices:
+        final hasData = section.items != null && section.items!.isNotEmpty;
+
         return Column(
           children: [
             verticalSpaceLarge120,
@@ -63,13 +65,16 @@ class HomeContentWeb extends StatelessWidget {
                 isTablet: isTablet,
               ),
             ),
-            verticalSpace48,
-            DiscountServicesSection(),
-            // verticalSpaceLarge120,
-            // const MembershipCard(),
             verticalSpaceLarge120,
+            if(hasData) ...[
+              DiscountServicesSection(),
+              // verticalSpaceLarge120,
+              // const MembershipCard(),
+              verticalSpaceLarge120,
+            ]
           ],
         );
+
       case HomeSectionEnum.infoChips:
         return Column(
           children: [

@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../../../core/widgets/symmetric_padding.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CancellationPolicySheet extends StatefulWidget {
   const CancellationPolicySheet({
@@ -106,7 +107,7 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
                   // Title
                   Text(
                     'Our cancellation policy',
-                    style: appTextTheme.titleLarge?.copyWith(fontSize: 24),
+                    style: appTextTheme.titleLarge?.copyWith(fontSize: 24.sp),
                   ),
                   verticalSpaceMedium,
                   Text(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/constants/paths.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BenefitsSection extends StatelessWidget {
   final double maxWidth;
@@ -119,11 +120,11 @@ class BenefitsSection extends StatelessWidget {
                 isMobile? Text(
               title,
               style:appTextTheme.titleMedium?.copyWith(
-                  fontSize: 16
+                  fontSize: 16.sp
               )) : isTablet ?Text(
                     title,
                     style:appTextTheme.titleMedium?.copyWith(
-                        fontSize: 20
+                        fontSize: 20.sp
                     )):
                 FittedBox(
                   child: Text(
@@ -134,7 +135,7 @@ class BenefitsSection extends StatelessWidget {
                 verticalSpaceSmall,
                 Text(
                   description,
-                  style: isMobile? appTextTheme.bodySmall?.copyWith(fontSize: 14, color: AppColors.secondary) : appTextTheme.bodySmall?.copyWith(color:  AppColors.secondary),
+                  style: isMobile? appTextTheme.bodySmall?.copyWith(fontSize: 14.sp, color: AppColors.secondary) : appTextTheme.bodySmall?.copyWith(color:  AppColors.secondary),
                 ),
               ],
             ),

@@ -5,6 +5,7 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PostAddonPaymentPage extends ConsumerStatefulWidget {
   const PostAddonPaymentPage({
@@ -75,14 +76,14 @@ class _PostAddonPaymentPageState extends ConsumerState<PostAddonPaymentPage> {
                                           "Add-on id: ${addon.addonId}",
                                           style:
                                               appTextTheme.titleSmall?.copyWith(
-                                            fontSize: 18,
+                                            fontSize: 18.sp,
                                           ),
                                         ),
                                         Text(
                                           "Add-on name: ${addon.addon?.name}",
                                           style:
                                               appTextTheme.titleSmall?.copyWith(
-                                            fontSize: 18,
+                                            fontSize: 18.sp,
                                           ),
                                         ),
                                         const SizedBox(height: 4),

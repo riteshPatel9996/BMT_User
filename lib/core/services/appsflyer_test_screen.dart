@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bookmytask/core/services/appsflyer_service.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 
@@ -239,9 +240,9 @@ class _AppsFlyerTestScreenState extends State<AppsFlyerTestScreen> {
                       const Text('4. Install or open the app'),
                       const Text('5. Check if referral code is received'),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Note: For development, direct deep links (bookmytask://) will work. For production, configure OneLink in AppsFlyer dashboard.',
-                        style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                        style: TextStyle(fontSize: 12.sp, fontStyle: FontStyle.italic),
                       ),
                     ],
                   ),

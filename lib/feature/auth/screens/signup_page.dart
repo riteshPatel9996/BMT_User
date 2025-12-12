@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/theme/app_colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
 class SignUpPage extends ConsumerStatefulWidget {
@@ -129,9 +130,9 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
       validator: validator,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           color: AppColors.thirdColor,
-          fontSize: 16,
+          fontSize: 16.sp,
         ),
         prefixIcon: _InputPrefix(prefixIcon: prefixIcon),
         prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),

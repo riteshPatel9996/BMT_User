@@ -16,6 +16,7 @@ import '../../../../core/theme/text_theme.dart';
 import '../../../../core/widgets/LabeledWidget.dart';
 import '../../widgets/business_details_section.dart';
 import '../../widgets/wallet_card_section_widget.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
 class EditProfilePage extends ConsumerStatefulWidget {
@@ -77,8 +78,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       child: Center(
         child: Text(
           initial,
-          style: const TextStyle(
-            fontSize: 40,
+          style: TextStyle(
+            fontSize: 40.sp,
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
@@ -192,8 +193,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                                           user.name != null && user.name!.isNotEmpty
                                               ? user.name![0].toUpperCase()
                                               : 'U',
-                                          style: const TextStyle(
-                                            fontSize: 40,
+                                          style: TextStyle(
+                                            fontSize: 40.sp,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.white,
                                           ),
@@ -220,8 +221,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                                         user.name != null && user.name!.isNotEmpty
                                             ? user.name![0].toUpperCase()
                                             : 'U',
-                                        style: const TextStyle(
-                                          fontSize: 40,
+                                        style: TextStyle(
+                                          fontSize: 40.sp,
                                           fontWeight: FontWeight.bold,
                                           color: Colors.white,
                                         ),

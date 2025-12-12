@@ -43,7 +43,11 @@ class _HappyHourServicesListWebState extends ConsumerState<HappyHourServicesList
             ),
           ),
           verticalSpaceMedium,
-          Expanded(
+          // Use ConstrainedBox instead of Expanded to avoid unbounded constraints
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.8,
+            ),
             child: happyHourServices.when(
               data: (services) {
                 if (services == null || services.isEmpty) {

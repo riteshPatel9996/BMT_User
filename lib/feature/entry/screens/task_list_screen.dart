@@ -6,6 +6,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
 class TaskListPage extends StatefulWidget {
@@ -149,7 +150,7 @@ class _TaskListPageState extends State<TaskListPage>
                             ),
                           ),
                           Text('Any task, just ask!',
-                              style: appTextTheme.titleLarge?.copyWith(fontSize: 32)),
+                              style: appTextTheme.titleLarge?.copyWith(fontSize: 32.sp)),
                           SizedBox(height: screenSize.height * 0.02),
                           ElevatedButton(
                               onPressed: () {
@@ -236,7 +237,7 @@ class AnimatedTaskListItem extends StatelessWidget {
                     child: Text(
                       task.title,
                       style: appTextTheme.bodySmall
-                          ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                          ?.copyWith(fontSize: 18.sp, color: AppColors.secondary),
                     ),
                   ),
                 ],
@@ -312,7 +313,7 @@ class AnimatedMoreText extends StatelessWidget {
                       child: Text(
                         '...a lot more!',
                         style: appTextTheme.titleSmall?.copyWith(
-                          fontSize: 18,
+                          fontSize: 18.sp,
                           color: onTap != null 
                               ? AppColors.primary
                               : null,

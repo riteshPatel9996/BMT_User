@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class OptionSelectionTile<T> extends StatelessWidget {
   const OptionSelectionTile({
@@ -86,7 +87,7 @@ class OptionSelectionTile<T> extends StatelessWidget {
                         style: appTextTheme.titleSmall?.copyWith(
                             color:
                                 isSelected ? Colors.white : AppColors.primary,
-                            fontSize: 14),
+                            fontSize: 14.sp),
                       ),
                       if (subtitle != null)
                         Text(
@@ -95,7 +96,7 @@ class OptionSelectionTile<T> extends StatelessWidget {
                             color: isSelected
                                 ? Colors.white
                                 : AppColors.greyColor2,
-                            fontSize: 12,
+                            fontSize: 12.sp,
                           ),
                         ),
                     ],
@@ -218,14 +219,14 @@ class OthersOptionSelectionTile<T> extends StatelessWidget {
                       Text(
                         title,
                         style: appTextTheme.titleSmall
-                            ?.copyWith(color: AppColors.primary, fontSize: 14),
+                            ?.copyWith(color: AppColors.primary, fontSize: 14.sp),
                       ),
                       if (subtitle != null)
                         Text(
                           subtitle!,
                           style: appTextTheme.labelSmall?.copyWith(
                             color: AppColors.greyColor2,
-                            fontSize: 12,
+                            fontSize: 12.sp,
                           ),
                         ),
                       if (isSelected) ...[
@@ -244,7 +245,7 @@ class OthersOptionSelectionTile<T> extends StatelessWidget {
                             hintText: hintText,
                             hintStyle: appTextTheme.labelSmall?.copyWith(
                               color: AppColors.greyColor2,
-                              fontSize: 12,
+                              fontSize: 12.sp,
                             ),
                             border: const UnderlineInputBorder(),
                             enabledBorder: const UnderlineInputBorder(

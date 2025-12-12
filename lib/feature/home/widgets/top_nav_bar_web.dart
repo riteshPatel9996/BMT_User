@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 import '../../auth/widgets/login_web_modal.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TopNavBarWeb extends ConsumerWidget {
   const TopNavBarWeb({super.key, this.aboutUs = false});
@@ -192,7 +193,7 @@ class TopNavBarWeb extends ConsumerWidget {
           text,
           style: appTextTheme.bodySmall?.copyWith(
             color: Colors.white,
-            fontSize: 18,
+            fontSize: 18.sp,
             height: 1.2, // Line height = 120%
             letterSpacing: 0.0,
           ),

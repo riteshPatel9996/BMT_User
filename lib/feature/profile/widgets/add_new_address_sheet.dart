@@ -12,6 +12,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 
 import '../../../core/widgets/select_location/select_location.dart';
 import '../provider/fetch_address_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AddNewAddressSheet extends ConsumerStatefulWidget {
   final AddressModel? addressToEdit;
@@ -247,7 +248,7 @@ class _AddNewAddressSheetState extends ConsumerState<AddNewAddressSheet> {
                     : 'Add new address',
                 style: appTextTheme.titleMedium?.copyWith(
                   color: AppColors.primary,
-                  fontSize: 24,
+                  fontSize: 24.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),

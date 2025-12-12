@@ -15,6 +15,7 @@ import '../../provider/get_user_service_bookings_provider.dart';
 import 'cancellation_success_modal.dart';
 import '../contact_details_widget.dart';
 import 'cancellation_web_dialog.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CancellationBottomSheet {
   final BuildContext context;
@@ -141,7 +142,7 @@ class CancellationBottomSheet {
                       child: Text(
                         'Cancel booking',
                         style: appTextTheme.displaySmall?.copyWith(
-                            color: const Color(0xffD70015), fontSize: 16),
+                            color: Color(0xffD70015), fontSize: 16.sp),
                       ),
                     ),
                   ),
@@ -164,7 +165,7 @@ class CancellationBottomSheet {
                       child: Text(
                         'Reschedule',
                         style: appTextTheme.displaySmall
-                            ?.copyWith(color: Colors.white, fontSize: 16),
+                            ?.copyWith(color: Colors.white, fontSize: 16.sp),
                       ),
                     ),
                   ),
@@ -425,7 +426,7 @@ class _CancelBottomSheetState extends ConsumerState<CancelConfirmBottomSheet> {
                       'Cancel booking',
                       style: appTextTheme.headlineSmall?.copyWith(
                         color: Colors.red,
-                        fontSize: 16,
+                        fontSize: 16.sp,
                       ),
                     ),
                   );

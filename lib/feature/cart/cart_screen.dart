@@ -12,6 +12,7 @@ import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart'
 import 'package:bookmytask/feature/task/widgets/booking_confimation_section.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
@@ -37,7 +38,9 @@ import '../task/widgets/cart_widget/service_agrement.dart';
 import '../task/widgets/club_card_task.dart';
 import '../task/widgets/coupon_modal_sheet_widget.dart';
 import '../user/repository/user_repository.dart';
+import '../user/model/user_model_api.dart';
 import '../task/service/task_service.dart';
+import 'widgets/delete_confirmation_dialog.dart';
 
 @RoutePage()
 class CartScreenPage extends ConsumerStatefulWidget {
@@ -124,18 +127,15 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                   (cartData.cart!.serviceItems.isEmpty &&
                       cartData.cart!.packageData == null &&
                       cartData.cart!.packageBookingData == null))
-              ? const EmptyCartScreen()
+              ? const EmptyCartPage()
               : Scaffold(
                   body: SafeArea(
                     bottom: false,
                     child: isDesktop
                         ? WebCartPage(
                             cart: cartData,
-                            serviceItems: isPackageServiceBooking
-                                ? []
-                                : (cartData.cart?.serviceItems ?? []),
-                            addonsDetails: cartData.cart?.addonsDetails,
-                            packageData: cartData.cart?.packageData,
+                            isPackageServiceBooking: isPackageServiceBooking,
+                            userData: userData ?? UserDetailsModel(),
                           )
                         : Column(
                             children: [
@@ -178,12 +178,22 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                                     ),
                                                   ],
                                                 ),
-                                                // Add the note at the end of all services
+                                                isPurePackage?
                                                 Text(
-                                                  "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+                                                  """Your package includes all selected services and hours. To get started, head to your Packages and schedule your first task.""",
                                                   style: appTextTheme
                                                       .headlineSmall
                                                       ?.copyWith(
+                                                      fontSize: 12.sp,
+                                                      color: AppColors
+                                                          .secondary),
+                                                ) :
+                                                Text(
+                                                  """Please note:\nYour booking includes the minimum service duration mentioned for this task. If additional time or resources are required, our Taskman will update you in advance, and extra charges will be applied only upon your approval.""",
+                                                  style: appTextTheme
+                                                      .headlineSmall
+                                                      ?.copyWith(
+                                                    fontSize: 12.sp,
                                                           color: AppColors
                                                               .secondary),
                                                 ),
@@ -950,7 +960,7 @@ class _BookTaskNewPaymentButtonState
   }
 }
 
-class CouponWidgetCart extends ConsumerWidget {
+class CouponWidgetCart extends ConsumerStatefulWidget {
   final CartResponseModel cart;
 
   const CouponWidgetCart({
@@ -959,12 +969,24 @@ class CouponWidgetCart extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CouponWidgetCart> createState() => _CouponWidgetCartState();
+}
+
+class _CouponWidgetCartState extends ConsumerState<CouponWidgetCart> {
+  Future<void> _showRemoveCouponDialog(String couponCode) async {
+    await DeleteConfirmationDialog.showCouponRemove(
+      context,
+      couponCode: couponCode,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final couponsAsync = ref.watch(couponsProvider);
 
     // Get the applied coupon from the new cart system
-    final appliedCoupon = cart.cart?.couponCode?.trim();
-    final couponDiscount = cart.cart?.pricingSummary?.totalCouponDiscountAvailed ?? 0.0;
+    final appliedCoupon = widget.cart.cart?.couponCode?.trim();
+    final couponDiscount = widget.cart.cart?.pricingSummary?.totalCouponDiscountAvailed ?? 0.0;
     final hasCoupon = (appliedCoupon != null && 
                        appliedCoupon.isNotEmpty && 
                        couponDiscount > 0);
@@ -1021,7 +1043,7 @@ class CouponWidgetCart extends ConsumerWidget {
                     Text(
                       "Applied: $appliedCoupon",
                       style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 16,
+                        fontSize: 16.sp,
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1036,7 +1058,7 @@ class CouponWidgetCart extends ConsumerWidget {
                     Text(
                       "Apply coupons & offers",
                       style: appTextTheme.titleSmall
-                          ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                          ?.copyWith(fontSize: 18.sp, color: AppColors.secondary),
                     ),
                   ],
                 ],
@@ -1067,12 +1089,22 @@ class CouponWidgetCart extends ConsumerWidget {
                   "Error loading coupons",
                   style: appTextTheme.bodySmall?.copyWith(
                     color: Colors.red,
-                    fontSize: 12,
+                    fontSize: 12.sp,
                   ),
                 ),
               )
             else
-              const SizedBox.shrink(), // Placeholder when coupon is applied
+              // Show remove button when coupon is applied
+              InkWell(
+                onTap: () {
+                  _showRemoveCouponDialog(appliedCoupon ?? '');
+                },
+                child: const Icon(
+                  Icons.delete_outline,
+                  color: AppColors.secondary,
+                  size: 20,
+                ),
+              ),
             const Icon(
               Icons.keyboard_arrow_right,
               color: AppColors.primary,

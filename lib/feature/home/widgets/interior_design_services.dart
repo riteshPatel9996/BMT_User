@@ -82,13 +82,13 @@ class InteriorDesignServices extends ConsumerWidget {
              verticalSpaceMedium,
               Text('Interior Design Services',
                   style: appTextTheme.titleLarge
-                      ?.copyWith(fontSize: 24 )),
+                      ?.copyWith(fontSize: 24.sp )),
               verticalSpaceRegular,
               Text(
                 'Starting at just ₹1000 / sq. ft',
                 style: appTextTheme.bodySmall
                     ?.copyWith(
-                    color :const Color(0xff6A6A6A) , fontSize: 16),
+                    color: Color(0xff6A6A6A), fontSize: 16.sp),
               ),
               verticalSpaceMedium,
               Text(
@@ -96,7 +96,7 @@ class InteriorDesignServices extends ConsumerWidget {
                   style: appTextTheme.headlineSmall
                       ?.copyWith(
                       color:AppColors.secondary,
-                      fontSize: 14)),
+                      fontSize: 14.sp)),
               verticalSpaceMedium,
               ListView.separated(
                 physics: const NeverScrollableScrollPhysics(),
@@ -132,7 +132,7 @@ class InteriorDesignServices extends ConsumerWidget {
                   'Explore our offerings',
                   style: appTextTheme.bodyMedium
                       ?.copyWith(
-                      fontSize: 18,
+                      fontSize: 18.sp,
                       fontWeight: FontWeight.w400),
                 ),
               ),

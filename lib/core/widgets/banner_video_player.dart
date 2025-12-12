@@ -45,6 +45,35 @@ class _BannerVideoPlayerState extends State<BannerVideoPlayer>
     _initializeVideo();
   }
 
+  void _addVideoListener() {
+    _controller?.addListener(_onVideoStateChanged);
+  }
+
+  void _removeVideoListener() {
+    _controller?.removeListener(_onVideoStateChanged);
+  }
+
+  void _onVideoStateChanged() {
+    if (_controller == null || !_controller!.value.isInitialized) return;
+    
+    final isPlaying = _controller!.value.isPlaying;
+    if (mounted && _isPaused != !isPlaying) {
+      setState(() {
+        _isPaused = !isPlaying;
+      });
+    }
+  }
+
+  void _handleVideoTap() {
+    if (_controller == null || !_controller!.value.isInitialized) return;
+    
+    if (_isPaused || !_controller!.value.isPlaying) {
+      _resumeVideo();
+    } else {
+      _pauseVideo();
+    }
+  }
+
   @override
   void didUpdateWidget(covariant BannerVideoPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -96,6 +125,7 @@ class _BannerVideoPlayerState extends State<BannerVideoPlayer>
   }
 
   Future<void> _disposeController() async {
+    _removeVideoListener();
     final controller = _controller;
     _controller = null;
     try {
@@ -136,9 +166,13 @@ class _BannerVideoPlayerState extends State<BannerVideoPlayer>
         ..setLooping(widget.looping)
         ..setVolume(widget.muted ? 0.0 : 1.0);
 
+      _addVideoListener();
+
       if (widget.autoPlay && mounted && !_isDisposed) {
         await controller.play();
         _isPaused = false;
+      } else {
+        _isPaused = true;
       }
 
       if (mounted && !_isDisposed) {
@@ -183,7 +217,33 @@ class _BannerVideoPlayerState extends State<BannerVideoPlayer>
       borderRadius: BorderRadius.circular(8),
       child: AspectRatio(
         aspectRatio: aspectRatio,
-        child: VideoPlayer(_controller!),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            VideoPlayer(_controller!),
+            if (_isPaused || !_controller!.value.isPlaying)
+              GestureDetector(
+                onTap: _handleVideoTap,
+                child: Container(
+                  color: Colors.black.withOpacity(0.3),
+                  child: Center(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      padding: const EdgeInsets.all(16),
+                      child: const Icon(
+                        Icons.play_arrow,
+                        color: Colors.white,
+                        size: 48,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

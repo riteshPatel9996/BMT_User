@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/theme/app_colors.dart';
@@ -77,7 +78,7 @@ class OtpTimerState extends State<OtpTimer> {
           timeString,
           style: appTextTheme.bodySmall?.copyWith(
             color: AppColors.thirdColor,
-            fontSize: 14.sp,
+            fontSize: kIsWeb ? 16 :14,
           ),
         ),
         TextButton(
@@ -86,7 +87,7 @@ class OtpTimerState extends State<OtpTimer> {
             _canResend ? widget.resendText! : widget.editNumberText!,
             style: appTextTheme.bodySmall?.copyWith(
               color: _canResend ? AppColors.primary : AppColors.secondary,
-              fontSize: 14.sp,
+              fontSize: kIsWeb ? 16 :14,
               fontWeight: FontWeight.w500,
             ),
           ),

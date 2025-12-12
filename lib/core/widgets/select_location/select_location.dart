@@ -14,6 +14,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_places_flutter/google_places_flutter.dart';
 import 'package:google_places_flutter/model/prediction.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/config/config.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -681,8 +682,8 @@ class _LocationSelectionWidgetState
                                   Text(
                                     prediction
                                         .structuredFormatting!.secondaryText!,
-                                    style: const TextStyle(
-                                      fontSize: 12,
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
                                     ),
                                   ),
                               ],

@@ -110,7 +110,7 @@ class MembershipCard extends StatelessWidget {
                     'Qorem ipsum dolor sit amet, consectetur adipiscing elit. Et iam eu turpis molestie, dictum est a, mattis tellus. ',
                     style: appTextTheme.displayMedium?.copyWith(
                       color: Colors.white70,
-                      fontSize: 18,
+                      fontSize: 18.sp,
                     ),
                   ),
                   verticalSpaceMedium,
@@ -243,7 +243,7 @@ class MembershipCard extends StatelessWidget {
           verticalSpaceSmall,
           Expanded(
             child: Text(text,
-                style: appTextTheme.bodyMedium?.copyWith(fontSize: 17)),
+                style: appTextTheme.bodyMedium?.copyWith(fontSize: 17.sp)),
           ),
         ],
       ),

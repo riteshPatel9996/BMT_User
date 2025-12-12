@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class RedeemCouponModalSheet extends StatelessWidget {
   const RedeemCouponModalSheet({super.key});
@@ -206,7 +207,7 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
                   hintText: 'Enter coupon code',
                   hintStyle: kIsWeb
                       ? appTextTheme.displayMedium?.copyWith(
-                          fontSize: 18,
+                          fontSize: 18.sp,
                         )
                       : appTextTheme.titleSmall
                           ?.copyWith(color: AppColors.thirdColor),

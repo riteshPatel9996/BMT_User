@@ -16,6 +16,7 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../widgets/wallet_card.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
 class BmtWalletPage extends ConsumerStatefulWidget {
@@ -28,6 +29,7 @@ class BmtWalletPage extends ConsumerStatefulWidget {
 class _BmtWalletState extends ConsumerState<BmtWalletPage> {
   int? expandedIndex;
   final TextEditingController _amountController = TextEditingController();
+  final FocusNode _amountFocusNode = FocusNode();
   double selectedAmount = 1000; // Default amount
   bool isLoading = false;
 
@@ -35,20 +37,25 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
   void initState() {
     super.initState();
     _amountController.text =
-        selectedAmount.toInt().toString(); // Convert to int to remove .0
+        selectedAmount.toInt().toString();
   }
 
   @override
   void dispose() {
     _amountController.dispose();
+    _amountFocusNode.dispose();
     super.dispose();
+  }
+
+  void _dismissKeyboard() {
+    FocusScope.of(context).unfocus();
   }
 
   void _selectAmount(double amount) {
     setState(() {
       selectedAmount = amount;
       _amountController.text =
-          amount.toInt().toString(); // Convert to int to remove .0
+          amount.toInt().toString();
     });
   }
 
@@ -99,14 +106,18 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
       searchQuery: '',
     )));
 
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: SymmetricPadding(
-            vertical: 24,
-            horizontal: 16,
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return GestureDetector(
+      onTap: _dismissKeyboard,
+      behavior: HitTestBehavior.opaque,
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: SymmetricPadding(
+              vertical: 24,
+              horizontal: 16,
+              child:
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(
                 children: [
                   InkWell(
@@ -167,6 +178,9 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                   Expanded(
                     child: userDetailsAsync.when(
                       data: (userDetails) => WalletCard(
+                        onPressed: (){
+                          context.router.push(const ReferAndEarnRoute());
+                        },
                         startColor: const Color(0xffF2F2F2),
                         endColor: const Color(0xffF2F2F2),
                         title: "Earned via referrals",
@@ -179,6 +193,9 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                         isPrice: false,
                       ),
                       loading: () => WalletCard(
+                        onPressed: (){
+                          context.router.push(const ReferAndEarnRoute());
+                        },
                         startColor: const Color(0xffF2F2F2),
                         endColor: const Color(0xffF2F2F2),
                         title: "Earned via referrals",
@@ -190,6 +207,9 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                         isPrice: false,
                       ),
                       error: (error, stackTrace) => WalletCard(
+                        onPressed: (){
+                          context.router.push(const ReferAndEarnRoute());
+                        },
                         startColor: const Color(0xffF2F2F2),
                         endColor: const Color(0xffF2F2F2),
                         title: "Earned via referrals",
@@ -208,7 +228,10 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
               // Amount Input Section
               TextField(
                 controller: _amountController,
+                focusNode: _amountFocusNode,
                 keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _dismissKeyboard(),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(
                     Icons.currency_rupee,
@@ -312,7 +335,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                               Text(
                                 "₹${(wallet.balance ?? 0).toStringAsFixed(0)}",
                                 style: appTextTheme.titleLarge?.copyWith(
-                                    fontSize: 48, color: Colors.white),
+                                    fontSize: 48.sp, color: Colors.white),
                               ),
                             ],
                           ),
@@ -374,12 +397,12 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                   loading: () => const CircularProgressIndicator()),
               verticalSpaceMedium
             ]),
+            ),
           ),
         ),
       ),
     );
   }
-
   Widget _buildAmountChip(String amount, double amountValue) {
     final isSelected = selectedAmount == amountValue;
     return GestureDetector(
@@ -396,7 +419,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
         child: Text(
           amount,
           style: appTextTheme.titleSmall
-              ?.copyWith(fontSize: 14, color: Color(0xff6A6A6A)),
+              ?.copyWith(fontSize: 14.sp, color: Color(0xff6A6A6A)),
         ),
       ),
     );

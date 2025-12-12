@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 enum UsingWaterPurifier {
   yes,
@@ -44,7 +45,7 @@ class UsingWaterPurifierForm extends StatelessWidget {
               Text(
                 'Are you currently using a water purifier?',
                 style: appTextTheme.bodyMedium?.copyWith(
-                  fontSize: 24,
+                  fontSize: 24.sp,
                   fontWeight: FontWeight.w500,
                   color: AppColors.primary,
                 ),
@@ -70,7 +71,7 @@ class UsingWaterPurifierForm extends StatelessWidget {
                     child: Text(
                       e.title,
                       style: appTextTheme.bodyMedium?.copyWith(
-                        fontSize: 16,
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w500,
                         color: usingWaterPurifier.value == e
                             ? Colors.white

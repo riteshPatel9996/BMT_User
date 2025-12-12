@@ -20,6 +20,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../../core/widgets/gradient_text_widget.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ClubCard extends StatelessWidget {
   const ClubCard({super.key});
@@ -100,7 +101,7 @@ class ClubCard extends StatelessWidget {
                     height: 80,
                     width: 80,
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(8),
                       // image: const DecorationImage(
                       //   image: AssetImage(
@@ -109,8 +110,8 @@ class ClubCard extends StatelessWidget {
                       // ),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 2.0, vertical: 2),
+                      padding: const EdgeInsets.only(
+                          left: 4, right: 2,bottom: 8,top: 2),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -126,8 +127,8 @@ class ClubCard extends StatelessWidget {
                           GradientText(
                             text: benefitText,
                             style: appTextTheme.displaySmall?.copyWith(
-                              fontSize: 12,
-                            ) ?? const TextStyle(fontSize: 12, height: 1.2),
+                              fontSize: 12.sp,
+                            ) ?? TextStyle(fontSize: 12.sp, height: 1.2),
                             gradientColors: const [
                               Color(0xffFFEA75),
                               Color(0xffFEE66C),
@@ -252,7 +253,7 @@ class PaymentSectionWidget extends StatelessWidget {
                     ? "You saved ₹${discountAmount.toStringAsFixed(0)} with BMT club! "
                     : "You saved ₹${discountAmount.toStringAsFixed(0)}! ",
                 style: appTextTheme.titleSmall?.copyWith(
-                    fontSize: 15,
+                    fontSize: 15.sp,
                     decorationColor: const Color(0xFFF8AF3C),
                     color: isMembershipDiscount ? null : Colors.black87,
                     foreground: isMembershipDiscount
@@ -283,7 +284,7 @@ class PaymentSectionWidget extends StatelessWidget {
                   Text(
                     "Payment mode",
                     style: appTextTheme.titleSmall
-                        ?.copyWith(color: Colors.black, fontSize: 14),
+                        ?.copyWith(color: Colors.black, fontSize: 14.sp),
                   ),
                   verticalSpaceTiny,
                   Row(
@@ -405,7 +406,7 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
               Text(
                 "₹${widget.totalAmount}",
                 style: appTextTheme.bodySmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 16),
+                    ?.copyWith(color: AppColors.secondary, fontSize: 16.sp),
               ),
               horizontalSpaceTiny,
               Icon(
@@ -422,10 +423,10 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
           Column(
             children: [
               verticalSpaceRegular,
-              BillingDetails(
-                  priceBreakdown: widget.isPackage
-                      ? widget.packageData?.pricingBreakdown
-                      : widget.bookingDetailsData?.pricingBreakdown),
+              // BillingDetails(
+              //     priceBreakdown: widget.isPackage
+              //         ? widget.packageData?.pricingBreakdown
+              //         : widget.bookingDetailsData?.pricingBreakdown),
               verticalSpaceSmall,
               const Divider(
                 color: AppColors.secondary,

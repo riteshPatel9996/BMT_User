@@ -1,7 +1,7 @@
 import 'package:bookmytask/core/extensions/string.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
-import 'package:bookmytask/core/theme/app_theme.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -36,11 +36,17 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
         style: appTextTheme.headlineSmall,
         children: [
           if (service.discountValue != null && service.discountValue != 0) ...[
-            TextSpan(text: '₹${service.price ?? 0}',style: appTextTheme.headlineSmall?.copyWith(color: const Color(0xffCACACA),decoration: TextDecoration.lineThrough,),),
+            TextSpan(
+              text: '₹${service.price ?? 0}',
+              style: appTextTheme.headlineSmall?.copyWith(
+                color: const Color(0xffCACACA),
+                decoration: TextDecoration.lineThrough,
+              ),
+            ),
             const TextSpan(text: ' '),
           ],
           TextSpan(
-            text: '₹${service.finalPrice?.toStringAsFixed(2)}',
+            text: '₹${AppUtils.formatPrice(service.finalPrice?.toDouble())}',
           ),
           // Duration part
           TextSpan(
@@ -66,19 +72,67 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
     );
   }
 
+  Widget buildPackagePrice(ServiceModel service) {
+    // For packages, determine which price to show based on sub_type
+    num? displayPrice;
+    bool showStartingFrom = false;
+
+    if (service.packageSubtype == "LINKED_TO_SERVICE") {
+      // LINKED_TO_SERVICE: Always show starting_price
+      displayPrice = service.startingPrice;
+      showStartingFrom = true;
+    } else if (service.packageSubtype == "DIRECT" ||
+        service.packageSubtype == "MULTI_CATEGORY") {
+      // DIRECT or MULTI_CATEGORY: Show final_price if available and not 0
+      if (service.finalPrice != null && service.finalPrice! > 0) {
+        displayPrice = service.finalPrice;
+        showStartingFrom = false;
+      } else {
+        // Fallback to starting_price if final_price is null or 0
+        displayPrice = service.startingPrice;
+        showStartingFrom = true;
+      }
+    } else {
+      // Default case: Show starting_price
+      displayPrice = service.startingPrice;
+      showStartingFrom = true;
+    }
+
+    return RichText(
+      text: TextSpan(
+        style: appTextTheme.headlineSmall,
+        children: [
+          TextSpan(
+            text: showStartingFrom
+                ? 'Starting from ₹${AppUtils.formatPrice(displayPrice?.toDouble())}'
+                : '₹${AppUtils.formatPrice(displayPrice?.toDouble())}',
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SymmetricPadding.horizontal(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.service.discountValue != null && widget.service.discountValue != 0)
+          if (widget.service.discountValue != null &&
+              widget.service.discountValue != 0)
             Container(
-                padding:const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: getBoxDecorationByMembership(),
                 child: Text(
-                  widget.service.discountType == "FLAT" ? 'Flat ${widget.service.discountValue ?? 0} off': '${widget.service.discountValue ?? 0}% Savings',
-                  style: appTextTheme.titleSmall?.copyWith(fontSize: 15.sp,color: widget.service.membershipName == "GENERAL" ? Colors.white: AppColors.primary),
+                  widget.service.discountType == "FLAT"
+                      ? 'Flat ${widget.service.discountValue ?? 0} off'
+                      : '${widget.service.discountValue ?? 0}% Savings',
+                  style: appTextTheme.titleSmall?.copyWith(
+                      fontSize: 15.sp,
+                      color: widget.service.membershipName == "GENERAL"
+                          ? Colors.white
+                          : AppColors.primary),
                 )),
           verticalSpaceSmall,
           Container(
@@ -152,17 +206,17 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                         : widget.service.name?.toTitleCase() ??
                                             '-',
                                     style: appTextTheme.titleSmall
-                                        ?.copyWith(fontSize: 14),
+                                        ?.copyWith(fontSize: 14.sp),
                                   ),
                                   if (widget.service.categories != null &&
-                                      widget
-                                          .service.categories!.isNotEmpty && widget.service.type == "PACKAGE" ) ...[
+                                      widget.service.categories!.isNotEmpty &&
+                                      widget.service.type == "PACKAGE") ...[
                                     verticalSpaceTiny,
                                     Text(
                                       widget.service.categories!.join(' / '),
                                       style:
                                           appTextTheme.displaySmall?.copyWith(
-                                        fontSize: 10,
+                                        fontSize: 10.sp,
                                         color: AppColors.secondary,
                                       ),
                                     ),
@@ -175,9 +229,13 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                 : verticalSpaceLessThanRegular,
                             Row(
                               children: [
-                                widget.service.pricingType == "DIRECT" ||  widget.service.pricingType == "MULTI_CATEGORY"
-                                    ? buildDirectPrice(widget.service)
-                                    : buildStartingPrice(widget.service),
+                                widget.service.type == "PACKAGE"
+                                    ? buildPackagePrice(widget.service)
+                                    : widget.service.pricingType == "DIRECT" ||
+                                            widget.service.pricingType ==
+                                                "MULTI_CATEGORY"
+                                        ? buildDirectPrice(widget.service)
+                                        : buildStartingPrice(widget.service),
                               ],
                             ),
                             widget.service.type == "PACKAGE"
@@ -193,20 +251,24 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                         onTap: widget.onViewDetailsTap,
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(
-                                              vertical: 5),
+                                              vertical: 5,horizontal: 8),
                                           decoration: BoxDecoration(
                                               border: Border.all(
                                                   color: AppColors.secondary),
                                               borderRadius:
                                                   BorderRadius.circular(4)),
-                                          child: Center(
-                                            child: Text(
-                                              'View details',
-                                              style: appTextTheme.headlineSmall
-                                                  ?.copyWith(
-                                                      color:
-                                                          AppColors.greyColor2,
-                                                      fontSize: 16.sp),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Center(
+                                              child: Text(
+                                                'View details',
+                                                textAlign: TextAlign.center,
+                                                style: appTextTheme.headlineSmall
+                                                    ?.copyWith(
+                                                        color:
+                                                            AppColors.greyColor2,
+                                                        fontSize: 16.sp),
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -219,41 +281,49 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                       ? null
                                       : widget.onAddTaskTap,
                                   child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 5),
-                                          decoration: BoxDecoration(
-                                              color: widget.isLoading
-                                                  ? AppColors.primary
-                                                      .withOpacity(0.6)
-                                                  : AppColors.primary,
-                                              borderRadius:
-                                                  BorderRadius.circular(4)),
-                                          child:widget.isLoading
-                                              ? const Center(
-                                            child: SizedBox(
-                                              height: 18,
-                                              width: 18,
-                                              child: CircularProgressIndicator(
-                                                color:Colors.white,
-                                                strokeWidth: 2,
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 5,horizontal: 8),
+                                    decoration: BoxDecoration(
+                                        border: Border.all(
+                                            color: AppColors.primary),
+                                        color: widget.isLoading
+                                            ? AppColors.primary.withOpacity(0.6)
+                                            : AppColors.primary,
+                                        borderRadius: BorderRadius.circular(4)),
+                                    child: widget.isLoading
+                                        ? const FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Center(
+                                              child: SizedBox(
+                                                height: 18,
+                                                width: 18,
+                                                child: CircularProgressIndicator(
+                                                  color: Colors.white,
+                                                  strokeWidth: 2,
+                                                ),
                                               ),
                                             ),
-                                          ): Center(
-                                            child: Text(
-                                              widget.service.type == "PACKAGE"
-                                                  ? "Book Package"
-                                                  : widget.service
-                                                              .packageSubtype ==
-                                                          "ENQUIRY"
-                                                      ? "Enquire Now"
-                                                      : "Add Task",
-                                              style: appTextTheme.headlineSmall
-                                                  ?.copyWith(
-                                                      color: Colors.white,
-                                                      fontSize: 16.sp),
+                                        )
+                                        : FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Center(
+                                              child: Text(
+                                                widget.service.type == "PACKAGE"
+                                                    ? "Book Package"
+                                                    : widget.service
+                                                                .packageSubtype ==
+                                                            "ENQUIRY"
+                                                        ? "Enquire Now"
+                                                        : "Add Task",
+                                                textAlign: TextAlign.center,
+                                                style: appTextTheme.headlineSmall
+                                                    ?.copyWith(
+                                                        color: Colors.white,
+                                                        fontSize: 16.sp),
+                                              ),
                                             ),
-                                          ),
                                         ),
+                                  ),
                                 )),
                               ],
                             ),

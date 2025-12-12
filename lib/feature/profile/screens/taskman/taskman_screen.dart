@@ -12,6 +12,7 @@ import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../../../core/widgets/common_model_sheet.dart';
 import '../../model/taskman_details.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TaskmanScreen extends StatefulWidget {
   final Taskman taskman;
@@ -377,7 +378,7 @@ class TaskmanDetails extends ConsumerWidget {
                   Text(
                     'Professional Skillset',
                     style: appTextTheme.titleSmall?.copyWith(
-                      fontSize: 12,
+                      fontSize: 12.sp,
                       color: Colors.black,
                     ),
                   ),
@@ -420,7 +421,7 @@ class TaskmanDetails extends ConsumerWidget {
                   Text(
                     'Number of hours completed',
                     style: appTextTheme.titleSmall?.copyWith(
-                      fontSize: 12,
+                      fontSize: 12.sp,
                       color: Colors.black,
                     ),
                   ),
@@ -495,7 +496,7 @@ class TaskmanDetails extends ConsumerWidget {
                     Text(
                       '${taskman.name ?? 'Ashish'} is often appreciated for his',
                       style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 12,
+                        fontSize: 12.sp,
                         color: Colors.black,
                       ),
                     ),

@@ -15,12 +15,15 @@ import '../../../../../core/utility/app_utiles.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
 import '../../../../../core/widgets/loader.dart';
+import '../../../../service/web_widgets/billing_section_web_widget.dart';
 import '../../../../service/web_widgets/bmt_assurance.dart';
+import '../../../../task/models/service_price_breakdown.dart';
+import '../../../../task/widgets/cancellation_policy_widget.dart';
 import '../../../provider/booking_otp_provider.dart';
 import '../../../provider/get_user_service_bookings_provider.dart';
 import '../../../provider/post_booking_addons_pricing.dart';
+import '../../../provider/fetch_wallet_balance_provider.dart';
 import '../../../widgets/booking_details_widgets/booking_information_card.dart';
-import '../../../widgets/booking_details_widgets/payment_details_card.dart';
 import '../../../widgets/booking_details_widgets/service_listing_card.dart';
 import '../../../widgets/booking_details_widgets/taskman_details_card.dart';
 import '../../../widgets/cancelation_widgets_sheet/cancelation_sheet.dart';
@@ -85,7 +88,6 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
     final pendingAddonActions =
         ref.watch(pendingAddonActionsProvider(widget.bookingId));
-    // final paymentDetails = ref.watch(fetchPostBookingPriceProvider(widget.bookingId));
 
     // Check if any of the main providers are loading
     final isAnyLoading = bookingConfirmDetails.isLoading ||
@@ -108,7 +110,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                 data: (data) {
                   return RefreshIndicator(
                     onRefresh: () async {
-                      // Invalidate the provider to refresh data
+                      // Invalidate providers to refresh data
+                      ref.invalidate(walletBalanceProvider);
                       ref.invalidate(
                           getServiceBookingDetailsProvider(widget.bookingId));
                     },
@@ -200,16 +203,10 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                 const BmTaskAssuranceCard(),
                                 verticalSpaceMedium,
                                 // Payment Details Card
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0XFFF2F2F2),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: PaymentDetailsCard(data: data),
+                                BillingDetails(
+                                  priceBreakdown: (data.pricingBreakdown ?? BreakDownPrice()),
+                                  title: "Payment details",
                                 ),
-                                verticalSpaceRegular,
                                 InkWell(
                                   onTap: () {
                                     Navigator.push(
@@ -252,34 +249,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'Cancellation & reschedule policy',
-                                      style: appTextTheme.titleSmall?.copyWith(
-                                          color: const Color(0xff6A6A6A)),
-                                    ),
-                                    verticalSpaceRegular,
-                                    Text(
-                                      "You can cancel or reschedule for free if you do it more than 3 hours before the service or if a task man hasn't been assigned yet. If not, a fee will apply.",
-                                      style:
-                                          appTextTheme.headlineSmall?.copyWith(
-                                        color: const Color(0xFF6A6A6A),
-                                      ),
-                                    ),
-                                    verticalSpaceRegular,
-                                    TextButton(
-                                      onPressed: () {},
-                                      style: TextButton.styleFrom(
-                                        padding: EdgeInsets.zero,
-                                      ),
-                                      child: Text(
-                                        'Learn more',
-                                        style: appTextTheme.headlineSmall
-                                            ?.copyWith(
-                                                color: const Color(0xFF6A6A6A),
-                                                decoration:
-                                                    TextDecoration.underline),
-                                      ),
-                                    ),
+                                    CancellationPolicyWidget(),
                                     verticalSpaceMedium,
                                     if (_isBookingCompleted(data.status) ==
                                             false &&
@@ -314,7 +284,7 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                       ),
                                   ],
                                 ),
-                                verticalSpaceMedium,
+                                verticalSpaceRegular,
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [

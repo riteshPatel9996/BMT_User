@@ -9,6 +9,7 @@ import '../../../core/constants/paths.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ClubCardCategory extends ConsumerWidget {
   const ClubCardCategory({super.key});
@@ -49,7 +50,7 @@ class ClubCardCategory extends ConsumerWidget {
           child: Text(
             "Join now ",
             style: appTextTheme.headlineSmall?.copyWith(
-                fontSize: 14,
+                fontSize: 14.sp,
                 decoration: TextDecoration.underline, color: Colors.white),
           ),
         ),
@@ -112,7 +113,7 @@ class ClubCardCategory extends ConsumerWidget {
               },              child: Text(
                 "Join now ",
                 style: appTextTheme.headlineSmall?.copyWith(
-                    fontSize: 14,
+                    fontSize: 14.sp,
                     decoration: TextDecoration.underline, color: Colors.white),
               ),
             ),

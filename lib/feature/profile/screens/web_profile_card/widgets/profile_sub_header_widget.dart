@@ -4,20 +4,23 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/search_profile_bar.dart';
 import 'package:bookmytask/feature/task/widgets/cart_icon_with_count.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../../core/constants/paths.dart';
+import '../../../../../core/provider/guest_login_provider.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
+import '../../../../auth/widgets/login_web_modal.dart';
 
-class ProfileSubHeaderCommon extends StatefulWidget {
+class ProfileSubHeaderCommon extends ConsumerStatefulWidget {
   const ProfileSubHeaderCommon({super.key});
 
   @override
-  State<ProfileSubHeaderCommon> createState() => _ProfileBodyState();
+  ConsumerState<ProfileSubHeaderCommon> createState() => _ProfileBodyState();
 }
 
-class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
+class _ProfileBodyState extends ConsumerState<ProfileSubHeaderCommon> {
   String selectedCity = 'Mumbai';
   final List<String> cities = ['Mumbai', 'Thane', 'Pune'];
 
@@ -30,7 +33,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
       onTap: (){
         final currentRoute = context.router.current.name;
         if (currentRoute != HomeRoute.name) {
-          context.router.replaceAll([const HomeRoute()]);
+          context.router.replace(const HomeRoute());
         }
       },
       child: SvgPicture.asset(
@@ -114,15 +117,23 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
   //   );
   // }
 
-  Widget _buildProfileIcon(bool isMobile,bool isTablet) {
+  Widget _buildProfileIcon(bool isMobile,bool isTablet, WidgetRef ref) {
     return InkWell(
       splashColor: Colors.transparent,
       focusColor: Colors.transparent,
       hoverColor: Colors.transparent,
       onTap: (){
-        final currentRoute = context.router.current.name;
-        if (currentRoute != ProfileRoute.name) {
-          context.router.replaceAll([ProfileRoute()]);
+        final isLoggedIn = ref.read(isLoggedInProvider);
+        if (isLoggedIn) {
+          final currentRoute = context.router.current.name;
+          if (currentRoute != ProfileRoute.name) {
+            context.router.replaceAll([ProfileRoute()]);
+          }
+        } else {
+          showDialog(
+            context: context,
+            builder: (context) => const LoginWebModal(),
+          );
         }
       },
       child: Icon(
@@ -149,7 +160,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
       ),
       child: isMobile || isTablet 
           ? _buildMobileLayout(isMobile,isTablet)
-          : _buildDesktopLayout(isMobile, isTablet),
+          : _buildDesktopLayout(isMobile, isTablet,ref),
     );
   }
 
@@ -180,7 +191,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
                             const CartIconWithCount(),
                             horizontalSpaceRegular,
                             // _buildSpacing(isMobile),
-                            _buildProfileIcon(isMobile, isTablet),
+                            _buildProfileIcon(isMobile, isTablet,ref),
                           ],
                         ),
                       ),
@@ -198,7 +209,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
                   const CartIconWithCount(),
                   horizontalSpaceRegular,
                   // _buildSpacing(isMobile),
-                  _buildProfileIcon(isMobile, isTablet),
+                  _buildProfileIcon(isMobile, isTablet,ref),
                 ],
               )
           ],
@@ -213,7 +224,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
     );
   }
 
-  Widget _buildDesktopLayout(bool isMobile, bool isTablet) {
+  Widget _buildDesktopLayout(bool isMobile, bool isTablet,WidgetRef ref) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,7 +241,7 @@ class _ProfileBodyState extends State<ProfileSubHeaderCommon> {
             horizontalSpaceMedium,
             const CartIconWithCount(),
             horizontalSpaceMedium,
-            _buildProfileIcon(isMobile,isTablet),
+            _buildProfileIcon(isMobile,isTablet,ref),
           ],
         )
       ],

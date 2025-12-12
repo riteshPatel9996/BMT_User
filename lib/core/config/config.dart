@@ -14,8 +14,7 @@ class Config {
   static const String appsFlyerAppId =
       "com.bookmytask.com"; // Correct Android package name from build.gradle
 
-  // OneLink Configuration (Update these after setting up OneLink in dashboard)
-  static const String oneLinkeBaseUrl =
-      "https://bookmytask-referral.onelink.me"; // Use your actual subdomain from dashboard
-  static const String oneLinkTemplateId = "FV1D";
+  // OneLink Configuration
+  static const String oneLinkBaseUrl = "https://bookmytask.onelink.me";
+  static const String oneLinkTemplateId = "ay0F/0558u769"; // User invite template
 }

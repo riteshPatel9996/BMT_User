@@ -10,6 +10,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/providers/questionnaire_provider.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../models/service_model.dart';
 
 class DynamicQuestionnaireWidget extends ConsumerStatefulWidget {
@@ -223,7 +224,7 @@ class _DynamicQuestionnaireWidgetState
                   Text(
                     widget.serviceName.toTitleCase(),
                     style: appTextTheme.titleMedium
-                        ?.copyWith(color: AppColors.secondary, fontSize: 22),
+                        ?.copyWith(color: AppColors.secondary, fontSize: 22.sp),
                   ),
                   InkWell(
                     onTap: () {
@@ -274,14 +275,16 @@ class _DynamicQuestionnaireWidgetState
                                    widget.service.packageSubtype == "LINKED_TO_SERVICE";
     final serviceTypeForQuestionnaire = isLinkedServicePackage ? "SERVICE" : widget.service.type;
     
+    final isPackage = widget.service.type == "PACKAGE";
+    
     final optionsAsync = ref.watch(questionOptionsProvider(
-        (question.id ?? -999, serviceTypeForQuestionnaire == "PACKAGE")));
+        (question.id ?? -999, isPackage)));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(question.title ?? '-',
-            style: appTextTheme.titleMedium?.copyWith(fontSize: 22)),
+            style: appTextTheme.titleMedium?.copyWith(fontSize: 22.sp)),
         if ((question.description ?? '').isNotEmpty) ...[
           verticalSpaceSmall,
           Text(
@@ -357,7 +360,7 @@ class _DynamicQuestionnaireWidgetState
                         style: appTextTheme.titleSmall?.copyWith(
                             color:
                                 isSelected ? Colors.white : AppColors.primary,
-                            fontSize: 14),
+                            fontSize: 14.sp),
                       ),
                       if ((option.description ?? '').isNotEmpty) ...[
                         verticalSpaceSmall,
@@ -387,7 +390,7 @@ class _DynamicQuestionnaireWidgetState
                                 color: isSelected
                                     ? Colors.white.withOpacity(0.6)
                                     : AppColors.greyColor2,
-                                fontSize: 12),
+                                fontSize: 12.sp),
                           ),
                           const TextSpan(text: '  '),
                           TextSpan(
@@ -396,7 +399,7 @@ class _DynamicQuestionnaireWidgetState
                                   color: isSelected
                                       ? Colors.white
                                       : AppColors.primary,
-                                  fontSize: 12)),
+                                  fontSize: 12.sp)),
                         ] else
                           TextSpan(
                               text: '₹${option.price}',
@@ -404,7 +407,7 @@ class _DynamicQuestionnaireWidgetState
                                   color: isSelected
                                       ? Colors.white
                                       : AppColors.primary,
-                                  fontSize: 12)),
+                                  fontSize: 12.sp)),
                       ],
                     ),
                   ),
@@ -461,7 +464,7 @@ class _DynamicQuestionnaireWidgetState
                 Text(
                   option.title ?? '-',
                   style: appTextTheme.titleSmall?.copyWith(
-                    fontSize: 14,
+                    fontSize: 14.sp,
                     color: AppColors.primary,
                   ),
                 ),
@@ -469,7 +472,7 @@ class _DynamicQuestionnaireWidgetState
                   Text(
                     '₹${option.perUnitPrice! * currentCount}',
                     style: appTextTheme.titleSmall
-                        ?.copyWith(color: AppColors.primary, fontSize: 12),
+                        ?.copyWith(color: AppColors.primary, fontSize: 12.sp),
                   ),
               ],
             ),
@@ -499,7 +502,7 @@ class _DynamicQuestionnaireWidgetState
                 horizontalSpaceSmall,
                 Text(
                   currentCount.toString(),
-                  style: appTextTheme.titleSmall?.copyWith(fontSize: 14),
+                  style: appTextTheme.titleSmall?.copyWith(fontSize: 14.sp),
                 ),
                 horizontalSpaceSmall,
                 InkWell(
@@ -591,7 +594,7 @@ class _DynamicQuestionnaireWidgetState
               Text(
                 option.title ?? '-',
                 style: appTextTheme.titleSmall?.copyWith(
-                  fontSize: 14,
+                  fontSize: 14.sp,
                   color: isSelected ? Colors.white : AppColors.primary,
                 ),
               ),
@@ -600,7 +603,7 @@ class _DynamicQuestionnaireWidgetState
                 Text(
                   option.note ?? '-',
                   style: appTextTheme.headlineSmall?.copyWith(
-                    fontSize: 12,
+                    fontSize: 12.sp,
                     color: AppColors.greyColor3,
                   ),
                 ),
@@ -855,7 +858,7 @@ class _DynamicQuestionnaireWidgetState
                     'Add Task',
                     style: appTextTheme.bodyMedium?.copyWith(
                         color: Colors.white,
-                        fontSize: kIsWeb ? 24 : 18,
+                        fontSize: kIsWeb ? 24.sp : 18.sp,
                         fontWeight: kIsWeb
                             ? FontWeight.w400
                             : FontWeight.w500),

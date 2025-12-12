@@ -1,4 +1,3 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,6 @@ import '../../../../../core/utility/design_utility.dart';
 import '../../../../task/models/service_model.dart';
 import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/cart/model/add_cart_item_model.dart';
-import 'package:bookmytask/core/router/app_router.gr.dart';
 import '../../model/addon_model.dart';
 import '../../provider/addon_provider.dart';
 import '../../service/service_addon_handler.dart';
@@ -88,7 +86,7 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: MainAxisSize.max,
         children: [
           Align(
             alignment: Alignment.centerLeft,
@@ -99,8 +97,7 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
           ),
           verticalSpaceMedium,
           
-          Flexible(
-            fit: FlexFit.loose,
+          Expanded(
             child: SingleChildScrollView(
               child: addOnsAsync.when(
                 data: (addOns) {
@@ -125,8 +122,12 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
                           ),
                         verticalSpaceSmall,
                         
-                        // Web layout - 2-column grid
-                        _buildWebAddonGrid(addOns),
+                        // Web layout - vertical list (same as mobile)
+                        ...addOns.map((addon) => AddonWidgetBuilder.buildAddonWidget(
+                          addon,
+                          _addonHandler,
+                          isWeb: true,
+                        )),
                       ],
                     ),
                   );
@@ -185,42 +186,6 @@ class _AddTaskDetailsWebState extends ConsumerState<AddTaskDetailsWeb> {
     );
   }
 
-  Widget _buildWebAddonGrid(List<AddOnModel> addOns) {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          for (int i = 0; i < addOns.length; i += 2)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: AddonWidgetBuilder.buildAddonWidget(
-                      addOns[i],
-                      _addonHandler,
-                      isWeb: true,
-                    ),
-                  ),
-                  if (i + 1 < addOns.length) ...[
-                    Expanded(
-                      child: AddonWidgetBuilder.buildAddonWidget(
-                        addOns[i + 1],
-                        _addonHandler,
-                        isWeb: true,
-                      ),
-                    ),
-                  ] else ...[
-                    horizontalSpaceRegular,
-                    const Expanded(child: SizedBox()),
-                  ],
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _handleButtonAction() async {
     _isLoadingNotifier.value = true;

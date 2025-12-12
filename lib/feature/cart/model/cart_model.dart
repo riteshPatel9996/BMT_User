@@ -615,6 +615,7 @@ class PackageData {
   final List<String> keywords;
   final String? imageUrl;
   final int? selectedServiceOptionId; // Add this to store the selected option
+  final ItemPricingDetail? pricing; // Add pricing field
 
   PackageData({
     required this.id,
@@ -631,6 +632,7 @@ class PackageData {
     required this.keywords,
     this.imageUrl,
     this.selectedServiceOptionId,
+    this.pricing,
   });
 
   Map<String, dynamic> toMap() {
@@ -649,6 +651,7 @@ class PackageData {
       'keywords': keywords,
       'image_url': imageUrl,
       'selected_service_option_id': selectedServiceOptionId,
+      'pricing': pricing?.toMap(),
     };
   }
 
@@ -670,6 +673,7 @@ class PackageData {
       keywords: List<String>.from(map['keywords'] ?? []),
       imageUrl: map['image_url'],
       selectedServiceOptionId: map['selected_service_option_id']?.toInt(),
+      pricing: map['pricing'] != null ? ItemPricingDetail.fromMap(map['pricing']) : null,
     );
   }
 

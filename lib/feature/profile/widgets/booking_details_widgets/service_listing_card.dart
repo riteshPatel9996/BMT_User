@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
+import '../../../../../core/utility/app_utiles.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../model/booking_detail_model.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServiceListingCard extends StatelessWidget {
   final BookingDetailsModel data;
@@ -89,7 +91,7 @@ class ServiceListingCard extends StatelessWidget {
                   Text(
                     service.name ?? 'Service Name',
                     style: appTextTheme.titleSmall
-                        ?.copyWith(color: AppColors.primary, fontSize: 16),
+                        ?.copyWith(color: AppColors.primary, fontSize: 16.sp),
                   ),
                   Text(
                     '₹250',
@@ -117,7 +119,7 @@ class ServiceListingCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${service.avgDuration ?? 1} hour',
+                    AppUtils.formatDuration(service.avgDuration),
                     style: appTextTheme.headlineSmall?.copyWith(
                       color: const Color(0xFF6A6A6A),
                     ),
@@ -148,7 +150,7 @@ class ServiceListingCard extends StatelessWidget {
               Text(
                 item.name ?? 'Service Name',
                 style: appTextTheme.titleSmall
-                    ?.copyWith(color: AppColors.primary, fontSize: 18),
+                    ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
               ),
               verticalSpaceTiny,
               Row(
@@ -197,7 +199,7 @@ class ServiceListingCard extends StatelessWidget {
               Text(
                 'Service information not available',
                 style: appTextTheme.titleSmall
-                    ?.copyWith(color: AppColors.primary, fontSize: 18),
+                    ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
               ),
               verticalSpaceTiny,
               Text(

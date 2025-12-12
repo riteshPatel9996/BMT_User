@@ -171,10 +171,17 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
               const _HeaderText(),
               _PhoneNumberDisplay(phoneNumber: widget.phoneNumber.substring(3)),
               verticalSpaceRegular,
-              OtpInputField(
-                length: 6,
-                controller: _otpController,
-                onCompleted: (otp) => _verifyAndLogin(),
+              SizedBox(
+                width: double.infinity,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.center,
+                  child: OtpInputField(
+                    length: 6,
+                    controller: _otpController,
+                    onCompleted: (otp) => _verifyAndLogin(),
+                  ),
+                ),
               ),
               verticalSpaceMedium,
               Divider(
@@ -255,7 +262,7 @@ class _TermsAndConditions extends StatelessWidget {
       textAlign: TextAlign.center,
       text: TextSpan(
         style: appTextTheme.bodySmall?.copyWith(
-          fontSize: 10,
+          fontSize: 10.sp,
           color: AppColors.secondary,
         ),
         children: [
@@ -263,7 +270,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Terms of Service',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10,
+              fontSize: 10.sp,
               color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()..onTap = () {},
@@ -272,7 +279,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Privacy Policy.',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10,
+              fontSize: 10.sp,
               color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()

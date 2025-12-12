@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/common_bar_model_sheet.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/widgets/cart_widget/pledge_to_dignity_modal_sheet.dart';
 import 'package:flutter/foundation.dart';
@@ -24,12 +25,9 @@ class ServiceAgreementList extends StatelessWidget {
         ),
       );
     } else {
-      showModalBottomSheet(
+      CommonBarModelSheet.show(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) => const PledgeToDignityModalSheet(
-        ),
+        child: const PledgeToDignityModalSheet(),
       );
     }
   }

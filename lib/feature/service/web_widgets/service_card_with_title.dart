@@ -1,42 +1,98 @@
 import 'package:bookmytask/core/constants/paths.dart';
-import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/core/provider/guest_login_provider.dart';
+import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_widget.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/screens/web/web_task_details_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:responsive_framework/responsive_framework.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class ServiceCardWithTitle extends ConsumerWidget {
+class ServiceCardWithTitle extends ConsumerStatefulWidget {
   const ServiceCardWithTitle(
       {super.key, required this.service, required this.categoryId});
   final ServiceModel service;
   final int categoryId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
-    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
-    final isMobileDevice = ref.watch(checkDeviceProvider);
+  ConsumerState<ServiceCardWithTitle> createState() => _ServiceCardWithTitleState();
+}
+
+class _ServiceCardWithTitleState extends ConsumerState<ServiceCardWithTitle> {
+  final ValueNotifier<bool> _isLoading = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _isLoading.dispose();
+    super.dispose();
+  }
+
+  void addServiceToCart(ServiceModel service, BuildContext context) async {
+    if (service.id == null) return;
+
+    try {
+      _isLoading.value = true;
+
+      // Check if service needs dynamic questionnaire
+      bool needsDynamicQuestions = (service.pricingType == "QUESTION_BASED" ||
+          (service.type == "PACKAGE" &&
+              service.packageSubtype == "LINKED_TO_SERVICE"));
+
+      if (needsDynamicQuestions) {
+        // Show questionnaire with isFromHome: false
+        ref
+            .read(cartNotifierProvider.notifier)
+            .showDynamicQuestionnaireFromCategory(
+              service: service,
+              context: context,
+              packageId: service.type == "PACKAGE" ? service.id : null,
+            );
+      } else {
+        // No questions, add to cart directly
+        await ref.read(cartNotifierProvider.notifier).addToCart(
+              service: service,
+              context: context,
+              packageId: service.type == "PACKAGE" ? service.id : null,
+              packageBookingId: null,
+              isPackageServiceBooking: false,
+              isFromTaskDetails: false,
+              isFromHome: false,
+            );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to add service: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        _isLoading.value = false;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (service.discountValue != null && service.discountValue != 0) ...[
+        if (widget.service.discountValue != null && widget.service.discountValue != 0) ...[
           Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration:
-                  getBoxDecorationByMembership(service.membershipName ?? ""),
+                  getBoxDecorationByMembership(widget.service.membershipName ?? ""),
               child: Text(
-                service.discountType == "FLAT"
-                    ? 'Flat ${service.discountValue ?? 0}% off'
-                    : '${service.discountValue ?? 0}% Savings',
+                widget.service.discountType == "FLAT"
+                    ? 'Flat ${widget.service.discountValue ?? 0}% off'
+                    : '${widget.service.discountValue ?? 0}% Savings',
                 style: appTextTheme.titleSmall?.copyWith(
-                    fontSize: 15,
-                    color: service.membershipName == "GENERAL"
+                    fontSize: 15.sp,
+                    color: widget.service.membershipName == "GENERAL"
                         ? Colors.white
                         : AppColors.primary),
               )),
@@ -51,7 +107,7 @@ class ServiceCardWithTitle extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (service.discountValue != null && service.discountValue != 0)
+              if (widget.service.discountValue != null && widget.service.discountValue != 0)
                 verticalSpaceRegular,
               Container(
                 padding:
@@ -65,17 +121,17 @@ class ServiceCardWithTitle extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      service.name ?? "",
+                      widget.service.name ?? "",
                       style: appTextTheme.bodyMedium
-                          ?.copyWith(color: AppColors.primary, fontSize: 18),
+                          ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
                     ),
-                    if (service.categories != null &&
-                        service.categories!.isNotEmpty) ...[
+                    if (widget.service.categories != null &&
+                        widget.service.categories!.isNotEmpty) ...[
                       verticalSpaceTiny,
                       Text(
-                        service.categories!.join(' / '),
+                        widget.service.categories!.join(' / '),
                         style: appTextTheme.displaySmall?.copyWith(
-                          fontSize: 10,
+                          fontSize: 10.sp,
                           color: AppColors.secondary,
                         ),
                       ),
@@ -94,10 +150,10 @@ class ServiceCardWithTitle extends ConsumerWidget {
                         BoxDecoration(borderRadius: BorderRadius.circular(5)),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(5),
-                      child: service.imageUrl != null &&
-                              service.imageUrl!.isNotEmpty
+                      child: widget.service.imageUrl != null &&
+                              widget.service.imageUrl!.isNotEmpty
                           ? CachedNetworkImage(
-                              imageUrl: service.imageUrl!,
+                              imageUrl: widget.service.imageUrl!,
                               fit: BoxFit.cover,
                               placeholder: (context, url) => Container(
                                 color: Colors.grey[200],
@@ -123,9 +179,9 @@ class ServiceCardWithTitle extends ConsumerWidget {
                   Expanded(
                       child: Column(
                     children: [
-                      _buildServicePoint(service.description),
+                      _buildServicePoint(widget.service.description),
                       verticalSpaceSmall,
-                      service.type == "PACKAGE"
+                      widget.service.type == "PACKAGE"
                           ? const SizedBox.shrink()
                           : Align(
                               alignment: Alignment.bottomRight,
@@ -135,14 +191,14 @@ class ServiceCardWithTitle extends ConsumerWidget {
                                       context: context,
                                       builder: (context) {
                                         return WebTaskDetailsPage(
-                                            service: service,
-                                            categoryId: categoryId);
+                                            service: widget.service,
+                                            categoryId: widget.categoryId);
                                       });
                                 },
                                 child: Text(
                                   "View details",
                                   style: appTextTheme.titleSmall?.copyWith(
-                                      fontSize: 14,
+                                      fontSize: 14.sp,
                                       decoration: TextDecoration.underline),
                                 ),
                               ),
@@ -160,45 +216,62 @@ class ServiceCardWithTitle extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  service.pricingType == "DIRECT"
-                      ? buildDirectPrice(service)
-                      : buildStartingPrice(service),
+                  widget.service.pricingType == "DIRECT"
+                      ? buildDirectPrice(widget.service)
+                      : buildStartingPrice(widget.service),
                   Row(
                     children: [
-                      InkWell(
-                        onTap: () async {
-                          if (service.packageSubtype == 'ENQUIRY') {
-                            await enquireNow(
-                              context,
-                              ref,
-                              serviceId: service.id ?? 0,
-                              serviceName: service.name ?? '',
-                              serviceDescription: service.description ?? '',
-                              flowId: service.flowId ?? 0,
-                            );
-                          } else {
-                            // ref
-                            //     .read(taskServiceProvider)
-                            //     .addTask(service, categoryId, context, ref);
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 10),
-                          decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Text(
-                            service.type == "PACKAGE"
-                                ? "Book Package"
-                                : service.packageSubtype == "ENQUIRY"
-                                    ? "Enquire Now"
-                                    : "Add task",
-                            style: appTextTheme.labelMedium?.copyWith(
-                              color: Colors.white,
+                      ValueListenableBuilder<bool>(
+                        valueListenable: _isLoading,
+                        builder: (context, isLoading, _) {
+                          return InkWell(
+                            onTap: isLoading
+                                ? null
+                                : () async {
+                                    if (!AuthGuard.requireAuth(context, ref)) {
+                                      return;
+                                    }
+                                    if (widget.service.packageSubtype == 'ENQUIRY') {
+                                      await enquireNow(
+                                        context,
+                                        ref,
+                                        serviceId: widget.service.id ?? 0,
+                                        serviceName: widget.service.name ?? '',
+                                        serviceDescription: widget.service.description ?? '',
+                                        flowId: widget.service.flowId ?? 0,
+                                      );
+                                    } else {
+                                      addServiceToCart(widget.service, context);
+                                    }
+                                  },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 10),
+                              decoration: BoxDecoration(
+                                  color: isLoading ? Colors.grey : AppColors.primary,
+                                  borderRadius: BorderRadius.circular(8)),
+                              child: isLoading
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Text(
+                                      widget.service.type == "PACKAGE"
+                                          ? "Book Package"
+                                          : widget.service.packageSubtype == "ENQUIRY"
+                                              ? "Enquire Now"
+                                              : "Add task",
+                                      style: appTextTheme.labelMedium?.copyWith(
+                                        color: Colors.white,
+                                      ),
+                                    ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       )
                     ],
                   )
@@ -308,7 +381,7 @@ Widget _buildServicePoint(String? serviceDescription) {
             child: SelectableText(
               point.trim(),
               style: appTextTheme.headlineSmall?.copyWith(
-                fontSize: 14,
+                fontSize: 14.sp,
                 color: AppColors.secondary,
               ),
             ),

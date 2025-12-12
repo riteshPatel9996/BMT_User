@@ -333,7 +333,7 @@ class BookingAddress {
 class ServiceDetails {
   final int? id;
   final String? name;
-  final int? avgDuration;
+  final num? avgDuration;
   final int? amountPaid;
   ServiceDetails({
     this.id,
@@ -345,7 +345,7 @@ class ServiceDetails {
   ServiceDetails copyWith({
     int? id,
     String? name,
-    int? avgDuration,
+    num? avgDuration,
     int? amountPaid,
   }) =>
       ServiceDetails(
@@ -363,7 +363,7 @@ class ServiceDetails {
   factory ServiceDetails.fromJson(Map<String, dynamic> json) => ServiceDetails(
         id: (json["id"] as num?)?.toInt(),
         name: json["name"],
-        avgDuration: (json["avg_duration"] as num?)?.toInt(),
+        avgDuration: json["avg_duration"] as num?,
         amountPaid: (json["amount_paid"] as num?)?.toInt(),
       );
 
@@ -380,22 +380,26 @@ class CategoryDetails {
   final int? id;
   final String? name;
   final int? serviceId;
+  final String? iconSvg;
 
   CategoryDetails({
     this.id,
     this.name,
     this.serviceId,
+    this.iconSvg,
   });
 
   CategoryDetails copyWith({
     int? id,
     String? name,
     int? serviceId,
+    String? iconSvg,
   }) =>
       CategoryDetails(
         id: id ?? this.id,
         name: name ?? this.name,
         serviceId: serviceId ?? this.serviceId,
+        iconSvg: iconSvg ?? this.iconSvg,
       );
 
   factory CategoryDetails.fromRawJson(String str) =>
@@ -408,12 +412,14 @@ class CategoryDetails {
         id: (json["id"] as num?)?.toInt(),
         name: json["name"],
         serviceId: (json["service_id"] as num?)?.toInt(),
+        iconSvg: json["icon_svg"],
       );
 
   Map<String, dynamic> toJson() => {
         "id": id,
         "name": name,
         "service_id": serviceId,
+        "icon_svg": iconSvg,
       };
 }
 

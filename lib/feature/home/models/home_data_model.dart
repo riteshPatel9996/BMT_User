@@ -111,8 +111,18 @@ class HomeItemModel {
   });
 
   factory HomeItemModel.fromJson(Map<String, dynamic> json) {
+    // Handle both string UUIDs and integer IDs
+    String? idValue;
+    if (json['id'] != null) {
+      if (json['id'] is String) {
+        idValue = json['id'] as String;
+      } else if (json['id'] is int) {
+        idValue = (json['id'] as int).toString();
+      }
+    }
+
     return HomeItemModel(
-      id: json['id'] as String?,
+      id: idValue,
       sectionId: json['section_id'] as String?,
       displayOrder: json['display_order'] as int?,
       data: json['data'] != null

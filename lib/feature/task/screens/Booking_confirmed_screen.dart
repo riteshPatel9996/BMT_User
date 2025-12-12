@@ -10,6 +10,7 @@ import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/billing_section_web_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
 import 'package:flutter/foundation.dart';
@@ -21,6 +22,7 @@ import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_pr
 import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
 
 import '../../../core/widgets/loader.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BookingConfirmedScreen extends ConsumerStatefulWidget {
   const BookingConfirmedScreen(
@@ -354,160 +356,168 @@ class _BookingConfirmationContentState
           verticalSpaceMedium,
           const BmTaskAssuranceCard(),
           verticalSpaceMedium,
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0XFFF2F2F2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Payment details",
-                  style: appTextTheme.bodyMedium
-                      ?.copyWith(color: AppColors.primary),
-                ),
-                verticalSpaceRegular,
-                (isPackage
-                        ? (packageDetails?.pricingBreakdown?.discountTotal !=
-                                null &&
-                            (packageDetails?.pricingBreakdown?.discountTotal ?? 0) >
-                                0)
-                        : (bookingDetails?.pricingBreakdown?.discountTotal !=
-                                null &&
-                            (bookingDetails?.pricingBreakdown?.discountTotal ?? 0) >
-                                0))
-                    ? Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          gradient: isMembershipDiscountPackage ||
-                                  isMembershipDiscountService
-                              ? const LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                      Color(0xff61007D),
-                                      Color(0xffB000E3),
-                                    ])
-                              : null,
-                          color: isMembershipDiscountPackage ||
-                                  isMembershipDiscountService
-                              ? null
-                              : Colors.grey[300],
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: Text(
-                          isPackage
-                              ? isMembershipDiscountPackage
-                                  ? "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
-                                  : "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal}! "
-                              : isMembershipDiscountService
-                                  ? "You saved ₹${bookingDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
-                                  : "You saved ₹${bookingDetails?.pricingBreakdown?.discountTotal}! ",
-                          style: appTextTheme.titleSmall?.copyWith(
-                              fontSize: 15,
-                              decorationColor: const Color(0xFFF8AF3C),
-                              color: isMembershipDiscountPackage ||
-                                      isMembershipDiscountService
-                                  ? null
-                                  : Colors.black87,
-                              foreground: isMembershipDiscountPackage ||
-                                      isMembershipDiscountService
-                                  ? (Paint()
-                                    ..shader = const LinearGradient(
-                                      colors: [
-                                        Color(0xFFFFEA75),
-                                        Color(0xFFFEE66C),
-                                        Color(0xFFFDD84E),
-                                        Color(0xFFF8AF3C),
-                                        Color(0xFFBD7611),
-                                      ],
-                                      stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                                    ).createShader(
-                                      const Rect.fromLTWH(
-                                          0.0, 0.0, 230.0, 50.0),
-                                    ))
-                                  : null),
-                        ))
-                    : const SizedBox.shrink(),
-                verticalSpaceSmall,
-                Row(
-                  children: [
-                    SvgPicture.asset(SvgPaths.pay),
-                    horizontalSpaceSmall,
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Payment mode",
-                          style: appTextTheme.titleSmall
-                              ?.copyWith(color: Colors.black, fontSize: 14),
-                        ),
-                        verticalSpaceSmall,
-                        Text(
-                          isPackage
-                              ? "Amazon pay wallet | ₹${packageDetails?.pricingBreakdown?.toPay}"
-                              : "Amazon pay wallet | ₹${bookingDetails?.pricingBreakdown?.toPay}",
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            color: const Color(0xff6A6A6A),
-                          ),
-                        ),
-                      ],
-                    )
-                  ],
-                ),
-                const Divider(),
-                if (_isExpanded)
-                  Column(
-                    children: [
-                      BillingDetails(
-                          priceBreakdown: isPackage
-                              ? packageDetails?.pricingBreakdown
-                              : bookingDetails?.pricingBreakdown),
-                      verticalSpaceSmall,
-                      const Divider(
-                        color: AppColors.secondary,
-                      ),
-                    ],
-                  ),
-                InkWell(
-                  onTap: () {
-                    setState(() {
-                      _isExpanded = !_isExpanded;
-                    });
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        "To pay",
-                        style: appTextTheme.titleSmall
-                            ?.copyWith(color: Colors.black),
-                      ),
-                      const Spacer(),
-                      Text(
-                        isPackage
-                            ? "₹ ${packageDetails?.pricingBreakdown?.toPay}"
-                            : "₹ ${bookingDetails?.pricingBreakdown?.toPay}",
-                        style: appTextTheme.titleSmall
-                            ?.copyWith(color: Colors.black),
-                      ),
-                      horizontalSpaceTiny,
-                      Icon(
-                        _isExpanded
-                            ? Icons.keyboard_arrow_up_sharp
-                            : Icons.keyboard_arrow_down_sharp,
-                        color: AppColors.secondary,
-                      )
-                    ],
-                  ),
-                )
-              ],
-            ),
+          BillingDetails(
+            priceBreakdown: isPackage
+                ? (packageDetails?.pricingBreakdown ?? BreakDownPrice())
+                : (bookingDetails?.pricingBreakdown ?? BreakDownPrice()),
+            title: "Payment details",
           ),
+          // Container(
+          //   width: double.infinity,
+          //   padding: const EdgeInsets.all(16),
+          //   decoration: BoxDecoration(
+          //     color: const Color(0XFFF2F2F2),
+          //     borderRadius: BorderRadius.circular(12),
+          //   ),
+          //   child: Column(
+          //     crossAxisAlignment: CrossAxisAlignment.start,
+          //     children: [
+          //       // Text(
+          //       //   "Payment details",
+          //       //   style: appTextTheme.bodyMedium
+          //       //       ?.copyWith(color: AppColors.primary),
+          //       // ),
+          //       // verticalSpaceRegular,
+          //       // (isPackage
+          //       //         ? (packageDetails?.pricingBreakdown?.discountTotal !=
+          //       //                 null &&
+          //       //             (packageDetails?.pricingBreakdown?.discountTotal ?? 0) >
+          //       //                 0)
+          //       //         : (bookingDetails?.pricingBreakdown?.discountTotal !=
+          //       //                 null &&
+          //       //             (bookingDetails?.pricingBreakdown?.discountTotal ?? 0) >
+          //       //                 0))
+          //       //     ? Container(
+          //       //         padding: const EdgeInsets.symmetric(
+          //       //             horizontal: 12, vertical: 6),
+          //       //         decoration: BoxDecoration(
+          //       //           gradient: isMembershipDiscountPackage ||
+          //       //                   isMembershipDiscountService
+          //       //               ? const LinearGradient(
+          //       //                   begin: Alignment.topCenter,
+          //       //                   end: Alignment.bottomCenter,
+          //       //                   colors: [
+          //       //                       Color(0xff61007D),
+          //       //                       Color(0xffB000E3),
+          //       //                     ])
+          //       //               : null,
+          //       //           color: isMembershipDiscountPackage ||
+          //       //                   isMembershipDiscountService
+          //       //               ? null
+          //       //               : Colors.grey[300],
+          //       //           borderRadius: BorderRadius.circular(5),
+          //       //         ),
+          //       //         child: Text(
+          //       //           isPackage
+          //       //               ? isMembershipDiscountPackage
+          //       //                   ? "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
+          //       //                   : "You saved ₹${packageDetails?.pricingBreakdown?.discountTotal}! "
+          //       //               : isMembershipDiscountService
+          //       //                   ? "You saved ₹${bookingDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
+          //       //                   : "You saved ₹${bookingDetails?.pricingBreakdown?.discountTotal}! ",
+          //       //           style: appTextTheme.titleSmall?.copyWith(
+          //       //               fontSize: 15.sp,
+          //       //               decorationColor: const Color(0xFFF8AF3C),
+          //       //               color: isMembershipDiscountPackage ||
+          //       //                       isMembershipDiscountService
+          //       //                   ? null
+          //       //                   : Colors.black87,
+          //       //               foreground: isMembershipDiscountPackage ||
+          //       //                       isMembershipDiscountService
+          //       //                   ? (Paint()
+          //       //                     ..shader = const LinearGradient(
+          //       //                       colors: [
+          //       //                         Color(0xFFFFEA75),
+          //       //                         Color(0xFFFEE66C),
+          //       //                         Color(0xFFFDD84E),
+          //       //                         Color(0xFFF8AF3C),
+          //       //                         Color(0xFFBD7611),
+          //       //                       ],
+          //       //                       stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+          //       //                     ).createShader(
+          //       //                       const Rect.fromLTWH(
+          //       //                           0.0, 0.0, 230.0, 50.0),
+          //       //                     ))
+          //       //                   : null),
+          //       //         ))
+          //       //     : const SizedBox.shrink(),
+          //       // verticalSpaceSmall,
+          //       // Row(
+          //       //   children: [
+          //       //     SvgPicture.asset(SvgPaths.pay),
+          //       //     horizontalSpaceSmall,
+          //       //     Column(
+          //       //       crossAxisAlignment: CrossAxisAlignment.start,
+          //       //       children: [
+          //       //         Text(
+          //       //           "Payment mode",
+          //       //           style: appTextTheme.titleSmall
+          //       //               ?.copyWith(color: Colors.black, fontSize: 14.sp),
+          //       //         ),
+          //       //         verticalSpaceSmall,
+          //       //         Text(
+          //       //           isPackage
+          //       //               ? "Amazon pay wallet | ₹${packageDetails?.pricingBreakdown?.toPay}"
+          //       //               : "Amazon pay wallet | ₹${bookingDetails?.pricingBreakdown?.toPay}",
+          //       //           style: appTextTheme.headlineSmall?.copyWith(
+          //       //             color: const Color(0xff6A6A6A),
+          //       //           ),
+          //       //         ),
+          //       //       ],
+          //       //     )
+          //       //   ],
+          //       // ),
+          //       // const Divider(),
+          //       if (_isExpanded)
+          //         Column(
+          //           children: [
+          //             BillingDetails(
+          //                 priceBreakdown: isPackage
+          //                     ? (packageDetails?.pricingBreakdown ?? BreakDownPrice())
+          //                     : (bookingDetails?.pricingBreakdown ?? BreakDownPrice()),
+          //               title: "Payment details",
+          //             ),
+          //             verticalSpaceSmall,
+          //             const Divider(
+          //               color: AppColors.secondary,
+          //             ),
+          //           ],
+          //         ),
+          //       InkWell(
+          //         onTap: () {
+          //           setState(() {
+          //             _isExpanded = !_isExpanded;
+          //           });
+          //         },
+          //         child: Row(
+          //           mainAxisAlignment: MainAxisAlignment.start,
+          //           children: [
+          //             Text(
+          //               "To pay",
+          //               style: appTextTheme.titleSmall
+          //                   ?.copyWith(color: Colors.black),
+          //             ),
+          //             const Spacer(),
+          //             Text(
+          //               isPackage
+          //                   ? "₹ ${packageDetails?.pricingBreakdown?.toPay}"
+          //                   : "₹ ${bookingDetails?.pricingBreakdown?.toPay}",
+          //               style: appTextTheme.titleSmall
+          //                   ?.copyWith(color: Colors.black),
+          //             ),
+          //             horizontalSpaceTiny,
+          //             Icon(
+          //               _isExpanded
+          //                   ? Icons.keyboard_arrow_up_sharp
+          //                   : Icons.keyboard_arrow_down_sharp,
+          //               color: AppColors.secondary,
+          //             )
+          //           ],
+          //         ),
+          //       )
+          //     ],
+          //   ),
+          // ),
           verticalSpaceMedium,
           const CancellationPolicyWidget(),
           Text(
@@ -536,14 +546,14 @@ class _BookingConfirmationContentState
               Text(
                 title,
                 style: appTextTheme.bodyMedium
-                    ?.copyWith(color: Colors.black, fontSize: 14),
+                    ?.copyWith(color: Colors.black, fontSize: 14.sp),
               ),
               verticalSpaceSmall,
               Text(
                 body,
                 maxLines: 3,
                 style: appTextTheme.headlineSmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 16),
+                    ?.copyWith(color: AppColors.secondary, fontSize: 16.sp),
               )
             ],
           ),
@@ -620,7 +630,7 @@ class ServiceTimelineCard extends StatelessWidget {
                         style: appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w500,
-                            fontSize: 14)),
+                            fontSize: 14.sp)),
                     const SizedBox(height: 4),
                     Text(step['description'],
                         style: appTextTheme.headlineSmall?.copyWith(
@@ -638,7 +648,7 @@ class ServiceTimelineCard extends StatelessWidget {
                         style: appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w500,
-                            fontSize: 14)),
+                            fontSize: 14.sp)),
                     const SizedBox(
                       width: 2,
                     ),
@@ -670,6 +680,45 @@ class TaskDetailsCard extends StatelessWidget {
   final bool isPackage;
   final UserPackage? packageDetails;
   final BookingDetailsModel? bookingDetails;
+
+  // Helper method to find category icon for a service
+  Widget _getCategoryIcon(int? serviceId) {
+    if (bookingDetails?.categories == null || serviceId == null) {
+      return const Icon(
+        Icons.electrical_services_rounded,
+        color: Color(0xffD9D9D9),
+      );
+    }
+
+    // Find category that matches the service ID
+    final category = bookingDetails!.categories!.firstWhere(
+      (cat) => cat.serviceId == serviceId,
+      orElse: () => CategoryDetails(),
+    );
+
+    // If category has iconSvg, render it as SVG
+    if (category.iconSvg != null && category.iconSvg!.isNotEmpty) {
+      return SvgPicture.string(
+        category.iconSvg!,
+        width: 18,
+        height: 18,
+        colorFilter: const ColorFilter.mode(
+          Color(0xffD9D9D9),
+          BlendMode.srcIn,
+        ),
+        placeholderBuilder: (context) => const Icon(
+          Icons.electrical_services_rounded,
+          color: Color(0xffD9D9D9),
+        ),
+      );
+    }
+
+    // Fallback to static icon
+    return const Icon(
+      Icons.electrical_services_rounded,
+      color: Color(0xffD9D9D9),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -716,7 +765,7 @@ class TaskDetailsCard extends StatelessWidget {
                         overflow: TextOverflow.visible,
                         packageDetails?.package?.name ?? "",
                         style: appTextTheme.titleSmall
-                            ?.copyWith(color: AppColors.primary, fontSize: 18),
+                            ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
                       ),
                       verticalSpaceTiny,
                       // Row(
@@ -752,7 +801,7 @@ class TaskDetailsCard extends StatelessWidget {
                 Text(
                   "₹${packageDetails?.pricingBreakdown?.toPay}",
                   style: appTextTheme.headlineSmall
-                      ?.copyWith(color: AppColors.secondary, fontSize: 18),
+                      ?.copyWith(color: AppColors.secondary, fontSize: 18.sp),
                 ),
               ],
             ),
@@ -769,10 +818,7 @@ class TaskDetailsCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.electrical_services_rounded,
-                        color: Color(0xffD9D9D9),
-                      ),
+                      _getCategoryIcon(service.id),
                       horizontalSpaceSmall,
                       Expanded(
                         child: Column(
@@ -783,7 +829,7 @@ class TaskDetailsCard extends StatelessWidget {
                               overflow: TextOverflow.visible,
                               service.name ?? 'Electrical Service',
                               style: appTextTheme.titleSmall?.copyWith(
-                                  color: AppColors.primary, fontSize: 18),
+                                  color: AppColors.primary, fontSize: 18.sp),
                             ),
                             verticalSpaceTiny,
                             Row(
@@ -801,7 +847,7 @@ class TaskDetailsCard extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '${service.avgDuration ?? 1} hour',
+                                  AppUtils.formatDuration(service.avgDuration),
                                   style: appTextTheme.headlineSmall?.copyWith(
                                     color: const Color(0xFF6A6A6A),
                                   ),
@@ -814,7 +860,7 @@ class TaskDetailsCard extends StatelessWidget {
                       Text(
                         '₹${bookingDetails?.pricingBreakdown?.total?.toInt() ?? 250}',
                         style: appTextTheme.headlineSmall?.copyWith(
-                            color: AppColors.secondary, fontSize: 18),
+                            color: AppColors.secondary, fontSize: 18.sp),
                       ),
                     ],
                   ),
@@ -836,7 +882,7 @@ class TaskDetailsCard extends StatelessWidget {
               "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
               style: appTextTheme.headlineSmall?.copyWith(
                 color: AppColors.secondary,
-                fontSize: 14,
+                fontSize: 14.sp,
               ),
             ),
           ],

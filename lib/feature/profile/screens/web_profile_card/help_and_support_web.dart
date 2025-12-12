@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utility/design_utility.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class HelpAndSupportWeb extends ConsumerStatefulWidget {
   final VoidCallback? onWalletTap;
@@ -91,9 +92,9 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
               },
               decoration: InputDecoration(
                 hintText: 'Search all FAQs...',
-                hintStyle: const TextStyle(
+                hintStyle:  TextStyle(
                   color: Color(0xFF9E9E9E),
-                  fontSize: 14,
+                  fontSize: 14.sp,
                 ),
                 prefixIcon: const Icon(
                   Icons.search,
@@ -324,17 +325,17 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
               const SizedBox(height: 16),
               Text(
                 'No results found for "${_searchQuery}"',
-                style: const TextStyle(
+                style:  TextStyle(
                   color: Color(0xff6A6A6A),
-                  fontSize: 16,
+                  fontSize: 16.sp,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+               Text(
                 'Try searching with different keywords',
                 style: TextStyle(
                   color: Color(0xFF9E9E9E),
-                  fontSize: 14,
+                  fontSize: 14.sp,
                 ),
               ),
             ],

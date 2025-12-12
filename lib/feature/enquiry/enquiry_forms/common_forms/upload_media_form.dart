@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/provider/supbase_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -48,7 +49,7 @@ class UploadMediaForm extends HookWidget {
                 title,
                 style: appTextTheme.titleMedium?.copyWith(
                   color: AppColors.primary,
-                  fontSize: 22,
+                  fontSize: 22.sp,
                 ),
                 maxLines: 5,
               ),
@@ -94,7 +95,7 @@ class UploadMediaForm extends HookWidget {
                               child: Text(
                                 'Upload JPG / PDF / AutoCad file',
                                 style: appTextTheme.bodyMedium?.copyWith(
-                                    color: AppColors.primary, fontSize: 16),
+                                    color: AppColors.primary, fontSize: 16.sp),
                                 maxLines: 2,
                               ),
                             ),
@@ -115,7 +116,7 @@ class UploadMediaForm extends HookWidget {
                                   selectedFile.value?.path ??
                                   'Uploaded file',
                               style: appTextTheme.bodyMedium?.copyWith(
-                                  color: AppColors.primary, fontSize: 16),
+                                  color: AppColors.primary, fontSize: 16.sp),
                               maxLines: 2,
                             ),
                           ),

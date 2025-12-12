@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../cart/model/add_cart_item_model.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CouponModalSheet extends StatefulWidget {
   const CouponModalSheet({super.key});
@@ -379,7 +380,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                                   decoration: InputDecoration(
                                     hintText: "Enter coupon code",
                                     hintStyle: appTextTheme.bodySmall
-                                        ?.copyWith(fontSize: 18),
+                                        ?.copyWith(fontSize: 18.sp),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       borderSide: const BorderSide(
@@ -444,7 +445,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                                             : Text(
                                                 "Apply",
                                                 style: appTextTheme.bodySmall
-                                                    ?.copyWith(fontSize: 18),
+                                                    ?.copyWith(fontSize: 18.sp),
                                               ),
                                       ),
                                     );
@@ -473,7 +474,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                                             errorMessage,
                                             style: appTextTheme.bodySmall?.copyWith(
                                               color: Colors.red[600],
-                                              fontSize: 14,
+                                              fontSize: 14.sp,
                                             ),
                                           ),
                                         ),
@@ -654,7 +655,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                       child: Text(
                         "View details",
                         style: appTextTheme.bodyMedium?.copyWith(
-                            color: AppColors.secondary, fontSize: 12),
+                            color: AppColors.secondary, fontSize: 12.sp),
                       ),
                     ),
                 ],
@@ -743,7 +744,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
               child: Text(
                 "Hide details",
                 style: appTextTheme.bodyMedium
-                    ?.copyWith(color: AppColors.secondary, fontSize: 12),
+                    ?.copyWith(color: AppColors.secondary, fontSize: 12.sp),
               ),
             ),
           ),

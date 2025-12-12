@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../providers/booking_notifier.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TaskScheduleModelSheet extends StatefulWidget {
   const TaskScheduleModelSheet({
@@ -564,7 +565,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                                                   : isSelected
                                                       ? AppColors.primary
                                                       : Colors.black54,
-                                              fontSize: 14,
+                                              fontSize: 14.sp,
                                             ),
                                           ),
                                         ),
@@ -865,7 +866,7 @@ class _TaskScheduleWebContentState
         Text(
           'Select your preferred date',
           style: appTextTheme.displayMedium
-              ?.copyWith(color: AppColors.primary, fontSize: 24),
+              ?.copyWith(color: AppColors.primary, fontSize: 24.sp),
         ),
         verticalSpaceMedium,
         // Date selector
@@ -923,7 +924,7 @@ class _TaskScheduleWebContentState
                               Text(
                                 '${date.day}',
                                 style: appTextTheme.titleMedium?.copyWith(
-                                  fontSize: 24,
+                                  fontSize: 24.sp,
                                   color: isSelected
                                       ? Colors.white
                                       : AppColors.secondary,
@@ -933,7 +934,7 @@ class _TaskScheduleWebContentState
                               Text(
                                 _service.getDayName(date.weekday),
                                 style: appTextTheme.headlineSmall?.copyWith(
-                                  fontSize: 14,
+                                  fontSize: 14.sp,
                                   fontWeight: FontWeight.w500,
                                   color: isSelected
                                       ? Colors.white
@@ -992,7 +993,7 @@ class _TaskScheduleWebContentState
         Text(
           'Select task start time',
           style: appTextTheme.displayMedium
-              ?.copyWith(color: AppColors.primary, fontSize: 24),
+              ?.copyWith(color: AppColors.primary, fontSize: 24.sp),
         ),
         // Show loading indicator when checking availability
         ValueListenableBuilder<bool>(
@@ -1016,7 +1017,7 @@ class _TaskScheduleWebContentState
                       'Checking slot availability...',
                       style: appTextTheme.bodySmall?.copyWith(
                         color: AppColors.secondary,
-                        fontSize: 12,
+                        fontSize: 12.sp,
                       ),
                     ),
                   ],
@@ -1128,7 +1129,7 @@ class _TaskScheduleWebContentState
                                 child: Text(timeSlots[index],
                                     style: appTextTheme.headlineSmall?.copyWith(
                                       fontWeight: FontWeight.w500,
-                                      fontSize: 14,
+                                      fontSize: 14.sp,
                                       color: !canSelect
                                           ? Colors.grey.withOpacity(0.7)
                                           : isSelected
@@ -1178,7 +1179,7 @@ class _TaskScheduleWebContentState
                     : Text(
                         widget.isRescheduling ? 'Reschedule Task' : 'Proceed',
                         style: appTextTheme.displayMedium
-                            ?.copyWith(color: Colors.white, fontSize: 24),
+                            ?.copyWith(color: Colors.white, fontSize: 24.sp),
                       ),
               );
             },

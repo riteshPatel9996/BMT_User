@@ -4,6 +4,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/task/models/coupon_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CouponDetailsModalSheet extends StatefulWidget {
   final CouponModel coupon;
@@ -223,7 +224,7 @@ class CouponDetailsContent extends StatelessWidget {
                   style: appTextTheme.titleMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
-                    fontSize: 18,
+                    fontSize: 18.sp,
                   ),
                 ),
               ),

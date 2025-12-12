@@ -160,4 +160,5 @@ class AppPaths {
   static const String livingHome = 'assets/images/living_home.png';
   static const String profileImg = 'assets/images/profile.jpg';
   static const String waveIcon = 'assets/images/wave.png';
+  static const String splashLogoIcon = 'assets/images/splash_logo.png';
 }

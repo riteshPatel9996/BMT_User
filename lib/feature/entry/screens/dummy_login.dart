@@ -15,6 +15,7 @@ import '../../../core/constants/prefs_keys.dart';
 import '../../../core/provider/shared_prefs_provider.dart';
 import '../../../core/provider/device_info_provider.dart';
 import '../../../core/utility/design_utility.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 //this is a dummy screen we need to change this to otp less
 @RoutePage()
@@ -169,7 +170,7 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
                   hintText: 'Enter Email',
                   hintStyle: TextStyle(
                     color: Colors.grey[400],
-                    fontSize: 16,
+                    fontSize: 16.sp,
                   ),
                   prefixIcon: const Icon(Icons.email),
                   border: OutlineInputBorder(
@@ -188,7 +189,7 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
                   hintText: 'Enter Password',
                   hintStyle: TextStyle(
                     color: Colors.grey[400],
-                    fontSize: 16,
+                    fontSize: 16.sp,
                   ),
                   prefixIcon: const Icon(Icons.lock),
                   suffixIcon: IconButton(
@@ -233,10 +234,10 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
                                       strokeWidth: 2.0,
                                     ),
                                   )
-                                : const Text(
+                                :  Text(
                                     'Continue',
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 16.sp,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   )));

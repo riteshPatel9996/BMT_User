@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/feature/about_us/sub_screens/hello_bmt_page.dart';
 import 'package:flutter/foundation.dart';
@@ -54,7 +55,7 @@ class BMTGoalsPage extends StatelessWidget {
       children: [
         Text(
           "BMT - GOALS",
-          style: appTextTheme.titleLarge?.copyWith(fontSize: 48),
+          style: appTextTheme.titleLarge?.copyWith(fontSize: 48.sp),
         ),
         verticalSpaceMedium,
         Text(

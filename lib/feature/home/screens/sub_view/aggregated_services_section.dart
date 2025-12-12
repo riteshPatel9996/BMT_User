@@ -10,6 +10,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AggregatedServicesSection extends ConsumerStatefulWidget {
   const AggregatedServicesSection({
@@ -154,7 +155,7 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
           _buildMobileCategoryChips(),
           verticalSpaceMedium,
           SizedBox(
-            height: MediaQuery.of(context).size.height * 0.24,
+            height: MediaQuery.of(context).size.height * 0.3,
             child: TabBarView(
               controller: _tabController,
               physics: const BouncingScrollPhysics(),
@@ -190,8 +191,8 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
                   ),
                   indicatorSize: TabBarIndicatorSize.tab,
                   dividerColor: Colors.transparent,
-                  labelStyle: appTextTheme.displayMedium?.copyWith(fontSize: 22),
-                  unselectedLabelStyle: appTextTheme.displayMedium?.copyWith(fontSize: 22),
+                  labelStyle: appTextTheme.displayMedium?.copyWith(fontSize: 22.sp),
+                  unselectedLabelStyle: appTextTheme.displayMedium?.copyWith(fontSize: 22.sp),
                   isScrollable: MediaQuery.of(context).size.width < 800,
                   tabs: filterTitles.map((title) => Tab(text: title)).toList(),
                 ),
@@ -237,7 +238,7 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
                 filterTitles[index],
                 style: TextStyle(
                   color: isSelected ? Colors.white : AppColors.primary,
-                  fontSize: 18,
+                  fontSize: 18.sp,
                   fontWeight: FontWeight.w400,
                 ),
               ),

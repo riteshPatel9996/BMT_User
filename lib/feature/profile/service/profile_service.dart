@@ -11,9 +11,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 
-final profileServiceProvider = Provider.autoDispose<ProfileService>((ref) {
+final profileServiceProvider = Provider<ProfileService>((ref) {
   final service = ProfileService(ref: ref);
 
   ref.onDispose(() {
@@ -26,6 +27,10 @@ final profileServiceProvider = Provider.autoDispose<ProfileService>((ref) {
 class ProfileService {
   final Ref ref;
   late Razorpay _razorpay;
+  BuildContext? _paymentProcessingSheetContext;
+  BuildContext? _originalContext;
+  Function()? _retryPaymentCallback;
+  double? _currentWalletAmount;
 
   ProfileService({required this.ref}) {
     _razorpay = Razorpay();
@@ -47,9 +52,69 @@ class ProfileService {
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {
-    debugPrint('Wallet Payment Error: ${response.error}');
+    debugPrint('Wallet Payment Error:cancel :::: ${response.error}');
     debugPrint('Payment Error: ${response.code} - ${response.message}');
-    _showToast('Wallet Payment Failed: ${response.message}');
+    
+    // Close the current payment processing sheet and show retry dialog
+    if (_paymentProcessingSheetContext != null) {
+      Navigator.of(_paymentProcessingSheetContext!).pop();
+      _paymentProcessingSheetContext = null;
+      
+      // Show retry payment dialog using original context
+      if (_originalContext != null && 
+          _retryPaymentCallback != null && 
+          _currentWalletAmount != null) {
+        _showRetryPaymentDialog();
+      }
+    } else {
+      _showToast('Wallet Payment Failed: ${response.message}');
+    }
+  }
+  
+  void _showRetryPaymentDialog() {
+    if (_originalContext == null || 
+        _retryPaymentCallback == null || 
+        _currentWalletAmount == null) {
+      return;
+    }
+    
+    final context = _originalContext!;
+    if (!context.mounted) return;
+    
+    // Show payment processing sheet with failed state immediately
+    showModalBottomSheet(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (dialogContext) {
+        _paymentProcessingSheetContext = dialogContext;
+        return PaymentProcessingSheet(
+          amount: _currentWalletAmount,
+          paymentType: 'wallet',
+          initialState: PaymentState.failed, // Start with failed state
+          onPaymentCompleted: () {
+            // This won't be called for failed payments
+          },
+          onRetryPayment: () async {
+            // Dialog will show retrying state automatically
+            // Call the retry callback which will create a new order
+            // The callback will handle closing this dialog and showing the new one
+            if (_retryPaymentCallback != null) {
+              await _retryPaymentCallback!();
+            }
+          },
+        );
+      },
+    );
+  }
+  
+  void _clearPaymentContext() {
+    _paymentProcessingSheetContext = null;
+    _originalContext = null;
+    _retryPaymentCallback = null;
+    _currentWalletAmount = null;
   }
 
   void _handleExternalWallet(ExternalWalletResponse response) {
@@ -107,6 +172,22 @@ class ProfileService {
           final razorpayOrderId = data['razorpay_order_id'];
           
           if (razorpayOrderId != null) {
+            // Close any existing payment dialog first (e.g., retrying dialog)
+            if (_paymentProcessingSheetContext != null && _paymentProcessingSheetContext!.mounted) {
+              Navigator.of(_paymentProcessingSheetContext!).pop();
+              _paymentProcessingSheetContext = null;
+            }
+            
+            // Store context and callback for payment error handling
+            _originalContext = context;
+            _currentWalletAmount = amount;
+            _retryPaymentCallback = () async {
+              await addMoneyToWallet(
+                amount: amount,
+                context: context,
+              );
+            };
+            
             // Show payment processing sheet
             if (context.mounted) {
               showModalBottomSheet(
@@ -115,21 +196,26 @@ class ProfileService {
                 enableDrag: false,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (dialogContext) => PaymentProcessingSheet(
-                  amount: amount,
-                  paymentType: 'wallet',
-                  onPaymentCompleted: () {
-                    debugPrint('Wallet top-up payment completed successfully');
-                    ref.invalidate(walletBalanceProvider);
-                  },
-                  onRetryPayment: () async {
-                    // Retry the payment
-                    await addMoneyToWallet(
-                      amount: amount,
-                      context: context,
-                    );
-                  },
-                ),
+                builder: (dialogContext) {
+                  _paymentProcessingSheetContext = dialogContext;
+                  return PaymentProcessingSheet(
+                    amount: amount,
+                    paymentType: 'wallet',
+                    onPaymentCompleted: () {
+                      _clearPaymentContext();
+                      debugPrint('Wallet top-up payment completed successfully');
+                      ref.invalidate(walletBalanceProvider);
+                    },
+                    onRetryPayment: () async {
+                      // Dialog will show retrying state automatically
+                      // Create new order which will close this dialog and show new pending dialog
+                      await addMoneyToWallet(
+                        amount: amount,
+                        context: context,
+                      );
+                    },
+                  );
+                },
               );
             }
 
@@ -244,7 +330,7 @@ class ProfileService {
       timeInSecForIosWeb: 1,
       backgroundColor: Colors.red,
       textColor: Colors.white,
-      fontSize: 16.0,
+      fontSize: 16.sp,
     );
   }
 

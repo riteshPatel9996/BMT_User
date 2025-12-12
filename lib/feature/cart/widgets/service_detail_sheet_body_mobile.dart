@@ -13,6 +13,7 @@ import '../../../core/widgets/loader.dart';
 import '../../home/providers/service_detail_home_provider.dart';
 import '../addons/model/addon_model.dart';
 import '../addons/widgets/common/addon_list_tile.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServiceDetailSheetBodyMobile extends ConsumerStatefulWidget {
   final int? serviceId;
@@ -108,7 +109,7 @@ class _ServiceDetailSheetBodyMobileState
                                         "Prebook and save ${service.discountValue}%",
                                         style:
                                         appTextTheme.titleMedium?.copyWith(
-                                          fontSize: 18,
+                                          fontSize: 18.sp,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -194,7 +195,7 @@ class _ServiceDetailSheetBodyMobileState
                         'Add task',
                         style: appTextTheme.bodyMedium?.copyWith(
                           color: Colors.white,
-                          fontSize: 18,
+                          fontSize: 18.sp,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

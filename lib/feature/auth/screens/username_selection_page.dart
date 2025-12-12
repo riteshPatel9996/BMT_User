@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/constants/prefs_keys.dart';
 import 'package:bookmytask/core/provider/is_loading_provider.dart';
@@ -195,7 +196,7 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
         ),
         child: Text(
           username,
-          style: appTextTheme.headlineSmall?.copyWith(fontSize: 12),
+          style: appTextTheme.headlineSmall?.copyWith(fontSize: 12.sp),
         ),
       ),
     );

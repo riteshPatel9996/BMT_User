@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../../core/utility/app_utiles.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BillingSection extends ConsumerStatefulWidget {
   const BillingSection({required this.breakDownPrice, super.key});
@@ -165,7 +166,7 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                 ? "You saved ₹${AppUtils.formatPrice(amount)} with BMT club!"
                 : "You saved ₹${AppUtils.formatPrice(amount)}!",
             style: appTextTheme.titleSmall?.copyWith(
-              fontSize: 15,
+              fontSize: 15.sp,
               color: hasMembership ? null : Colors.black87,
               foreground: hasMembership
                   ? (Paint()

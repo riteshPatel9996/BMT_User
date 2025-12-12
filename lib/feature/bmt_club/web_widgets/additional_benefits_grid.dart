@@ -5,6 +5,7 @@ import '../../../core/constants/paths.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/gradient_text_widget.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdditionalBenefitsGrid extends StatelessWidget {
   const AdditionalBenefitsGrid({
@@ -127,10 +128,10 @@ class AdditionalBenefitsGrid extends StatelessWidget {
           GradientText(
             text: benefit['title']!,
             style: appTextTheme.titleMedium?.copyWith(
-                  fontSize:isMobile ? 16: 24,
+                  fontSize:isMobile ? 16.sp: 24.sp,
                   height: 1.2,
                 ) ??
-                const TextStyle(fontSize: 20, height: 1.2),
+                 TextStyle(fontSize: 20.sp, height: 1.2),
             gradientColors: const [
               Color(0xffFFEA75),
               Color(0xffFEE66C),

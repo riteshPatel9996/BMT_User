@@ -4,6 +4,7 @@ import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_prov
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServiceInclusionGroupWidget extends ConsumerStatefulWidget {
   const ServiceInclusionGroupWidget({
@@ -141,7 +142,7 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
                                           style:
                                           appTextTheme.titleSmall?.copyWith(
                                             fontWeight: FontWeight.w500,
-                                            fontSize: 16,
+                                            fontSize: 16.sp,
                                             color: Colors.black87,
                                           ),
                                         ),
@@ -177,7 +178,7 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
                                         standardNote,
                                         style:
                                         appTextTheme.displaySmall?.copyWith(
-                                          fontSize: 10,
+                                          fontSize: 10.sp,
                                           color: AppColors.secondary,
                                         ),
                                         textAlign: TextAlign.center,
@@ -213,7 +214,7 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
                                         clubNote,
                                         style:
                                         appTextTheme.displaySmall?.copyWith(
-                                          fontSize: 10,
+                                          fontSize: 10.sp,
                                           color: Colors.white70,
                                         ),
                                         textAlign: TextAlign.center,
@@ -251,7 +252,7 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
                                         enterpriseNote,
                                         style:
                                         appTextTheme.displaySmall?.copyWith(
-                                          fontSize: 10,
+                                          fontSize: 10.sp,
                                           color: AppColors.secondary,
                                         ),
                                         textAlign: TextAlign.center,
@@ -290,7 +291,7 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
                                     style: appTextTheme.displaySmall?.copyWith(
                                       color: AppColors.secondary,
                                       height: 1.4,
-                                      fontSize: 14,
+                                      fontSize: 14.sp,
                                     ),
                                   ),
                                 ),
@@ -352,7 +353,7 @@ class _ServiceInclusionGroupWidgetState extends ConsumerState<ServiceInclusionGr
                 'Pay only for the time spent on your project—\ntotal control over your expenses!',
                 style: appTextTheme.titleSmall?.copyWith(
                   color: Colors.black,
-                  fontSize: 14,
+                  fontSize: 14.sp,
                 ),
               ),
             ],

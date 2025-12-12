@@ -13,6 +13,7 @@ import 'package:bookmytask/feature/bmt_club/provider/plan_metadata_provider.dart
 import 'package:bookmytask/feature/bmt_club/provider/user_details_provider.dart';
 import 'package:bookmytask/feature/bmt_club/provider/loading_provider.dart';
 import 'package:bookmytask/feature/bmt_club/service/bmt_club_service.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BenefitsGrid extends StatelessWidget {
   BenefitsGrid({
@@ -154,7 +155,7 @@ class BenefitsGrid extends StatelessWidget {
                                 ? 20
                                 : 24,
                       ) ??
-                      const TextStyle(fontSize: 20, height: 1.2),
+                      TextStyle(fontSize: 20.sp, height: 1.2),
                   gradientColors: const [
                     Color(0xffFFEA75),
                     Color(0xffFEE66C),

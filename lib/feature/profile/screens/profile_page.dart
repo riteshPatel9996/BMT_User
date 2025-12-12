@@ -19,11 +19,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utility/common_bar_model_sheet.dart';
+import '../../../core/widgets/loader.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/profile_menu_item.dart';
 import '../widgets/feedback_modelsheet.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
 class ProfilePage extends ConsumerStatefulWidget {
@@ -276,7 +278,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                       'Are you sure you want to logout?',
                                       style: appTextTheme.labelMedium?.copyWith(
                                         color: AppColors.secondary,
-                                        fontSize: 16,
+                                        fontSize: 16.sp,
                                       ),
                                       textAlign: TextAlign.center,
                                     ),
@@ -405,7 +407,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                       'Are you sure you want to delete your account?',
                                       style: appTextTheme.labelMedium?.copyWith(
                                         color: AppColors.secondary,
-                                        fontSize: 16,
+                                        fontSize: 16.sp,
                                       ),
                                       textAlign: TextAlign.center,
                                     ),
@@ -506,7 +508,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         ),
                       );
                     },
-                    error: (er, st) => Center(child: Text(er.toString())),
+                    error: (er, st) =>  CommonErrorWidget(
+                      onRetry: () => ref.refresh(fetchCurrentUserProvider),
+                    ),
                     loading: () => const ProfilePageShimmer(),
                   ),
                 ),

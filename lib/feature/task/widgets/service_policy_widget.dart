@@ -3,22 +3,44 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 class ServicePolicyWidget extends StatelessWidget {
-  const ServicePolicyWidget({super.key});
+  const ServicePolicyWidget({super.key, this.isCart = false});
+  final bool isCart;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: isCart ==true ? EdgeInsets.zero :  const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xffF2F2F2),
+        color: isCart ==true? Colors.transparent: const Color(0xffF2F2F2),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          isCart ==true ?Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+            Text(
+              'Service Policies',
+              style: appTextTheme.titleMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: kIsWeb ? FontWeight.w400 : FontWeight.w500),
+            ),
+            InkWell(
+              onTap: () {
+                Navigator.pop(context);
+              },
+              child: const Icon(
+                Icons.cancel,
+                color: AppColors.secondary,
+                size: 30,
+              ),
+            ),
+          ],) :
           Text(
             'Service Policies',
             style: appTextTheme.titleMedium?.copyWith(
@@ -27,7 +49,7 @@ class ServicePolicyWidget extends StatelessWidget {
           ),
           verticalSpaceSmall,
           Text(
-            'We understand in some cases you may need to cancle or reschedule a Scheduled Task, please refer our Terms of Service for details of the Cancellation and Rescheduling Policy.',
+            'We understand in some cases you may need to cancel or reschedule a Scheduled Task, please refer our Terms of Service for details of the Cancellation and Rescheduling Policy.',
             style: appTextTheme.displaySmall?.copyWith(
                 fontSize: kIsWeb ? 16 : 14, color: AppColors.secondary),
           ),
@@ -158,12 +180,12 @@ class ServicePolicyWidget extends StatelessWidget {
       children: [
         Text('Refunds',
             style: appTextTheme.titleSmall
-                ?.copyWith(fontSize: 16, color: AppColors.secondary)),
+                ?.copyWith(fontSize: 16.sp, color: AppColors.secondary)),
         verticalSpaceTiny,
         Text(
             'A refund request shall be processed within 10 working days, after completion of verification and confirmation of approval of the refund as per our Refund Policy.',
             style: appTextTheme.displaySmall
-                ?.copyWith(fontSize: 14, color: AppColors.secondary)),
+                ?.copyWith(fontSize: 14.sp, color: AppColors.secondary)),
       ],
     );
   }
@@ -174,12 +196,12 @@ class ServicePolicyWidget extends StatelessWidget {
       children: [
         Text('Warranty',
             style: appTextTheme.titleSmall
-                ?.copyWith(fontSize: 16, color: AppColors.secondary)),
+                ?.copyWith(fontSize: 16.sp, color: AppColors.secondary)),
         verticalSpaceTiny,
         Text(
             'All services undertaken by BookMyTask which are covered in the Warranty Policy will carry a warranty period as may be specified by BookMyTask for the Services offered. Warranty is restricted to the labour service only and any materials or consumables used in the warranty will be chargeable.',
             style: appTextTheme.displaySmall
-                ?.copyWith(fontSize: 14, color: AppColors.secondary)),
+                ?.copyWith(fontSize: 14.sp, color: AppColors.secondary)),
       ],
     );
   }
@@ -356,12 +378,12 @@ class ServicePolicyWidgetWeb extends StatelessWidget {
         children: [
           Text('Refunds',
               style: appTextTheme.titleSmall
-                  ?.copyWith(fontSize: 16, color: AppColors.secondary)),
+                  ?.copyWith(fontSize: 16.sp, color: AppColors.secondary)),
           verticalSpaceTiny,
           Text(
             'A refund request shall be processed within 10 working days, after completion of verification and confirmation of approval of the refund as per our Refund Policy.',
             style: appTextTheme.displaySmall
-                ?.copyWith(fontSize: 14, color: AppColors.secondary),
+                ?.copyWith(fontSize: 14.sp, color: AppColors.secondary),
             softWrap: true,
             overflow: TextOverflow.visible,
           ),
@@ -380,12 +402,12 @@ class ServicePolicyWidgetWeb extends StatelessWidget {
         children: [
           Text('Warranty',
               style: appTextTheme.titleSmall
-                  ?.copyWith(fontSize: 16, color: AppColors.secondary)),
+                  ?.copyWith(fontSize: 16.sp, color: AppColors.secondary)),
           verticalSpaceTiny,
           Text(
             'All services undertaken by BookMyTask which are covered in the Warranty Policy will carry a warranty period as may be specified by BookMyTask for the Services offered. Warranty is restricted to the labour service only and any materials or consumables used in the warranty will be chargeable.',
             style: appTextTheme.displaySmall
-                ?.copyWith(fontSize: 14, color: AppColors.secondary),
+                ?.copyWith(fontSize: 14.sp, color: AppColors.secondary),
             softWrap: true,
             overflow: TextOverflow.visible,
           ),

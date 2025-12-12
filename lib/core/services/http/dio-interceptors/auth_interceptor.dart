@@ -1,8 +1,7 @@
-import 'package:bookmytask/core/config/config.dart';
-import 'package:bookmytask/core/constants/prefs_keys.dart';
 import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../router/app_router.dart';
@@ -17,7 +16,16 @@ class AuthInterceptor implements Interceptor {
   final Ref ref;
 
   @override
-  void onError(DioError err, ErrorInterceptorHandler handler) async {
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
+    // Handle connection errors - don't try to refresh session for network issues
+    if (err.type == DioExceptionType.connectionError ||
+        err.type == DioExceptionType.connectionTimeout) {
+      // For connection errors, just pass through - let the error handler deal with it
+      handler.next(err);
+      return;
+    }
+
+    // Handle authentication errors
     if (err.response?.statusCode == 401) {
       // Try to refresh token using Supabase's built-in method
       try {
@@ -54,9 +62,14 @@ class AuthInterceptor implements Interceptor {
 
     if (session != null) {
       options.headers['Authorization'] = 'Bearer ${session.accessToken}';
-      print('Authorization Header: Bearer ${session.accessToken}');
+      if (kDebugMode) {
+        print('Authorization Header: Bearer ${session.accessToken.substring(0, 20)}...');
+      }
     } else {
-      print('No session found - Authorization header not set');
+      // This is fine for public endpoints - only log in debug mode
+      if (kDebugMode) {
+        print('No session found - Authorization header not set (this is OK for public endpoints)');
+      }
     }
     handler.next(options);
   }

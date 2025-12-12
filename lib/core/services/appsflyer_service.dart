@@ -78,8 +78,10 @@ class AppsFlyerService {
       if (installData is Map<String, dynamic>) {
         // Handle first install referral
         if (installData['is_first_launch'] == true) {
-          final String? referralCode = installData['referral_code'];
-          if (referralCode != null) {
+          // Check for af_sub1 first (current format), then referral_code (backward compatibility)
+          final String? referralCode = installData['af_sub1']?.toString() ?? 
+                                       installData['referral_code']?.toString();
+          if (referralCode != null && referralCode.isNotEmpty) {
             _handleReferralCode(referralCode, isFirstInstall: true);
           }
         }
@@ -97,28 +99,35 @@ class AppsFlyerService {
     String? referralCode;
     
     if (clickEvent != null) {
-      // Try OneLink format first
-      if (clickEvent.containsKey('referral_code')) {
-        referralCode = clickEvent['referral_code'];
+      // Check for af_sub1 parameter (used in referral URL: ?af_sub1=ABC123)
+      if (clickEvent.containsKey('af_sub1')) {
+        referralCode = clickEvent['af_sub1']?.toString();
+      }
+      // Try referral_code parameter (backward compatibility)
+      else if (clickEvent.containsKey('referral_code')) {
+        referralCode = clickEvent['referral_code']?.toString();
       }
       // Also check for direct URI parameters
       else if (clickEvent.containsKey('af_dp')) {
         final String? directLink = clickEvent['af_dp'];
-        if (directLink != null && directLink.contains('referral_code=')) {
+        if (directLink != null) {
           final uri = Uri.parse(directLink);
-          referralCode = uri.queryParameters['referral_code'];
+          // Check for af_sub1 in query params
+          referralCode = uri.queryParameters['af_sub1'] ?? 
+                        uri.queryParameters['referral_code'];
         }
       }
       // Check deep link value for direct scheme
       else if (clickEvent.containsKey('deep_link_value')) {
         final String? deepLinkValue = clickEvent['deep_link_value'];
         if (deepLinkValue == 'referral') {
-          referralCode = clickEvent['referral_code'];
+          referralCode = clickEvent['af_sub1']?.toString() ?? 
+                        clickEvent['referral_code']?.toString();
         }
       }
     }
     
-    if (referralCode != null) {
+    if (referralCode != null && referralCode.isNotEmpty) {
       _handleReferralCode(referralCode);
     } else {
       debugPrint('No referral code found in deep link');
@@ -127,7 +136,6 @@ class AppsFlyerService {
 
   static void _handleReferralCode(String referralCode, {bool isFirstInstall = false}) {
     _referralCode = referralCode;
-    debugPrint('Referral code ${isFirstInstall ? '(first install)' : ''}: $_referralCode');
     
     // Call the callback if registered
     if (_onReferralReceived != null) {
@@ -147,30 +155,16 @@ class AppsFlyerService {
     _onReferralReceived = callback;
   }
 
-  // Create OneLink for sharing
+  // Create referral link for general sharing (backward compatibility)
   static String createReferralLink(String referralCode) {
-    // For production use - update these values from your AppsFlyer OneLink dashboard
-    if (Config.oneLinkTemplateId != "YOUR_TEMPLATE_ID") {
-      // Production OneLink
-      final String onelink = '${Config.oneLinkeBaseUrl}/${Config.oneLinkTemplateId}';
-      return '$onelink?pid=user_referral&c=referral_campaign&referral_code=$referralCode&af_dp=bookmytask://referral&deep_link_value=referral';
-    } else {
-      // Development/Testing fallback - direct deep link
-      if (kDebugMode) {
-        debugPrint('⚠️ Using development deep link. Please configure OneLink in production!');
-        return 'bookmytask://referral?referral_code=$referralCode&source=user_share';
-      } else {
-        // Production fallback - basic OneLink format
-        final String onelink = '${Config.oneLinkeBaseUrl}/r3f3r4l';
-        return '$onelink?pid=user_referral&c=referral_campaign&referral_code=$referralCode&af_dp=bookmytask://referral&deep_link_value=referral';
-      }
-    }
+    final String onelink = '${Config.oneLinkBaseUrl}/${Config.oneLinkTemplateId}';
+    return '$onelink?pid=user_referral&c=referral_campaign&referral_code=$referralCode&af_dp=bookmytask://referral&deep_link_value=referral';
   }
 
-  // Send referral link via SMS (replaces your existing SMS method)
-  static String prepareSmsMessage(String referralCode) {
-    final String referralLink = createReferralLink(referralCode);
-    return "Hey! Download BookMyTask app using this link: $referralLink";
+  // Format: https://bookmytask.onelink.me/ay0F/0558u769?af_sub1=ABC123
+  static String getShortReferralUrlForSms(String referralCode) {
+    final String baseUrl = '${Config.oneLinkBaseUrl}/${Config.oneLinkTemplateId}';
+    return '$baseUrl?af_sub1=$referralCode';
   }
 
   // Get current referral code (if user came from referral link)
@@ -192,35 +186,18 @@ class AppsFlyerService {
 
     try {
       await _appsflyerSdk!.logEvent(eventName, parameters);
-      debugPrint('AppsFlyer event logged: $eventName with params: $parameters');
     } catch (e) {
       debugPrint('Error logging AppsFlyer event: $e');
     }
   }
 
-  // Track app opens and user actions
-  static Future<void> trackAppOpen() async {
-    await logEvent('app_open', {
-      'timestamp': DateTime.now().toIso8601String(),
-    });
-  }
-
+  // Track referral share event
   static Future<void> trackReferralShare(String referralCode) async {
     await logEvent('referral_shared', {
       'referral_code': referralCode,
       'timestamp': DateTime.now().toIso8601String(),
     });
   }
-
-  static Future<void> trackReferralRedeemed(String referralCode) async {
-    await logEvent('referral_redeemed', {
-      'referral_code': referralCode,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
-  }
-
-  // Check if AppsFlyer is available on current platform
-  static bool get isAvailable => _isInitialized;
 
   // Test SDK Integration
   static Future<void> testIntegration() async {

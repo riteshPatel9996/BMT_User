@@ -12,6 +12,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../../../core/widgets/LabeledWidget.dart';
 import '../../widgets/business_details_section.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class YourInformation extends ConsumerStatefulWidget {
   final VoidCallback? onWalletTap;
@@ -480,7 +481,7 @@ class WebVerifyDialog extends StatelessWidget {
           Text("We have sent you a 4 digit code on +91 9283929484",
               textAlign: TextAlign.center,
               style: appTextTheme.displaySmall
-                  ?.copyWith(fontSize: 14, color: Color(0xff6A6A6A))),
+                  ?.copyWith(fontSize: 14.sp, color: Color(0xff6A6A6A))),
           const SizedBox(height: 16),
 
            SizedBox(width: 480, child: OtpInputField(controller: controller)),
@@ -510,7 +511,7 @@ class WebVerifyDialog extends StatelessWidget {
               ),
               child: Text("Confirm",
                   style: appTextTheme.displaySmall
-                      ?.copyWith(fontSize: 24, color: Color(0xffCACACA))),
+                      ?.copyWith(fontSize: 24.sp, color: Color(0xffCACACA))),
             ),
           ),
         ],

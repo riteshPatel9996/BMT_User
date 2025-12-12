@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 Future<void> requestAService(
   BuildContext context,
@@ -133,14 +134,14 @@ class _FormHeaderContent extends StatelessWidget {
               Text(
                 'Request a service',
                 style: appTextTheme.titleMedium
-                    ?.copyWith(color: AppColors.secondary, fontSize: 22),
+                    ?.copyWith(color: AppColors.secondary, fontSize: 22.sp),
               ),
               verticalSpaceMoreThanRegular,
               Text(
                 'Tell us more about the service that you would like',
                 style: appTextTheme.bodySmall?.copyWith(
                   color: AppColors.secondary,
-                  fontSize: 12,
+                  fontSize: 12.sp,
                 ),
               ),
               verticalSpaceMoreThanRegular,

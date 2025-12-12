@@ -24,6 +24,7 @@ import '../../../../core/provider/guest_login_provider.dart';
 import '../../../interior/web_widgets/faq.dart';
 import '../../../service/web_widgets/bmt_assurance.dart';
 import '../../widgets/service_policy_widget.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
   const TaskDetailsScreen(
@@ -126,7 +127,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                       const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                   controller: widget.scrollController,
                   children: [
-                    _buildHeader(widget.service),
+                    _buildHeader(serviceId: widget.service.id!,serviceName: widget.service.name ?? 'Electrical Service'),
                     verticalSpaceMedium,
                     BannerImage(serviceId: widget.service.id),
                     _buildPricingTiers(),
@@ -217,7 +218,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                     child: Text(
                       discount,
                       style: appTextTheme.titleSmall
-                          ?.copyWith(color: Colors.white, fontSize: 14),
+                          ?.copyWith(color: Colors.white, fontSize: 14.sp),
                     ),
                   ),
                 ],
@@ -243,7 +244,9 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
     );
   }
 
-  Widget _buildHeader(ServiceModel service) {
+  Widget _buildHeader({required int serviceId,required String serviceName}) {
+    final serviceParagraphAsync = ref.watch(serviceParagraphProvider(serviceId ?? 0));
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -251,7 +254,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              service.name ?? 'Electrical Service',
+              serviceName ,
               style: appTextTheme.titleMedium,
             ),
             InkWell(
@@ -267,19 +270,71 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
           ],
         ),
         verticalSpaceMedium,
-        Text(
-          'Need electrical work? Just BookMyTask!\n'
-          'Our licensed electricians handle any job, big or small, at a fixed hourly rate.',
-          style: appTextTheme.headlineSmall?.copyWith(
-            color: AppColors.secondary,
-          ),
-        ),
-        verticalSpaceRegular,
-        Text(
-          'Pay only for the time spent on your project—total control over your expenses!',
-          style: appTextTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
+        serviceParagraphAsync.when(
+          data: (paragraphs) {
+            if (paragraphs.isEmpty || paragraphs.first.paragraph == null) {
+              // Fallback to default text if no paragraph data
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Need electrical work? Just BookMyTask!\n'
+                    'Our licensed electricians handle any job, big or small, at a fixed hourly rate.',
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                  verticalSpaceRegular,
+                  Text(
+                    'Pay only for the time spent on your project—total control over your expenses!',
+                    style: appTextTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              );
+            }
+
+            return HtmlWidget(
+              paragraphs.first.paragraph ?? '',
+              customStylesBuilder: (element) {
+                if (element.localName == 'p') {
+                  return {
+                    'color': '#${AppColors.secondary.value.toRadixString(16).substring(2)}',
+                    'font-size': '14px',
+                    'line-height': '1.5',
+                    'margin': '0 0 8px 0',
+                  };
+                }
+                if (element.localName == 'br') {
+                  return {
+                    'margin': '8px 0',
+                  };
+                }
+                if (element.localName == 'strong' ||
+                    element.localName == 'b') {
+                  return {
+                    'color':
+                        '#${AppColors.primary.value.toRadixString(16).substring(2)}',
+                    'font-weight': 'bold',
+                    'font-size': '14px',
+                  };
+                }
+                return {
+                  'color': '#${AppColors.secondary.value.toRadixString(16).substring(2)}',
+                  'font-size': '14px',
+                };
+              },
+              textStyle: appTextTheme.headlineSmall?.copyWith(
+                color: AppColors.secondary,
+              ),
+              onTapUrl: (url) {
+                return true;
+              },
+            );
+          },
+          loading: () => Text("..."),
+          error: (error, stack) =>  Text("Internal Error ${error.toString}"),
         ),
       ],
     );
@@ -353,7 +408,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                 style: appTextTheme.displaySmall?.copyWith(
                     color: AppColors.greyColor2,
                     fontWeight: FontWeight.w500,
-                    fontSize: 14)),
+                    fontSize: 14.sp)),
           ],
         ],
       ),
@@ -417,7 +472,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                     title: Text(
                       firstItem.name ?? 'Unknown Service',
                       style: appTextTheme.titleSmall
-                          ?.copyWith(fontSize: 16, color: Colors.black),
+                          ?.copyWith(fontSize: 16.sp, color: Colors.black),
                     ),
                     children: [
                       Padding(
@@ -517,11 +572,11 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                         strokeWidth: 2.0,
                       ),
                     )
-                  : const Text(
+                  :  Text(
                       'Add task',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 16,
+                        fontSize: 16.sp,
                       ),
                     ),
             );
@@ -639,7 +694,7 @@ class TaskNotesCard extends ConsumerWidget {
                           };
                         },
                         textStyle: appTextTheme.displaySmall?.copyWith(
-                          fontSize: 14,
+                          fontSize: 14.sp,
                           color: AppColors.secondary,
                         ),
                         onTapUrl: (url) {

@@ -9,6 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/common_faq_widget.dart';
+import '../../provider/fetch_profile_faq_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ReferAndEarnMobileBody extends ConsumerStatefulWidget {
   const ReferAndEarnMobileBody({super.key});
@@ -25,6 +28,10 @@ class _ReferAndEarnMobileBodyState
   @override
   Widget build(BuildContext context) {
     final walletBalanceAsync = ref.watch(walletBalanceProvider);
+    final faqWallet = ref.watch(fetchProfileFAQWithSearchProvider((
+    key: 'refer and earn',
+    searchQuery: '',
+    )));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -41,12 +48,12 @@ class _ReferAndEarnMobileBodyState
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: const Color(0xffCACACA))),
             child: Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
                   SvgPicture.asset(
                     SvgPaths.partner,
-                    color: Color(0xffCACACA),
+                    color: const Color(0xffCACACA),
                   ),
                   horizontalSpaceSmall,
                   Text(
@@ -78,11 +85,11 @@ class _ReferAndEarnMobileBodyState
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            const Padding(
+             Padding(
               padding: EdgeInsets.only(left: 15.0),
               child: Text(
                 "|",
-                style: TextStyle(fontSize: 20, color: Color(0xffFF9800)),
+                style: TextStyle(fontSize: 20.sp, color: Color(0xffFF9800)),
               ),
             ),
             horizontalSpaceMedium,
@@ -106,11 +113,11 @@ class _ReferAndEarnMobileBodyState
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            const Padding(
+             Padding(
               padding: EdgeInsets.only(left: 15.0),
               child: Text(
                 "|",
-                style: TextStyle(fontSize: 20, color: Color(0xffFF9800)),
+                style: TextStyle(fontSize: 20.sp, color: Color(0xffFF9800)),
               ),
             ),
             horizontalSpaceMedium,
@@ -159,7 +166,7 @@ class _ReferAndEarnMobileBodyState
                             return Text(
                               "₹${(wallet.balance ?? 0) == 0 ? '0' : wallet.balance?.toStringAsFixed(1)}",
                               style: appTextTheme.titleLarge
-                                  ?.copyWith(fontSize: 48, color: Colors.white),
+                                  ?.copyWith(fontSize: 48.sp, color: Colors.white),
                             );
                           },
                           error: (er, st) => Text(
@@ -188,41 +195,52 @@ class _ReferAndEarnMobileBodyState
           ),
         ),
         verticalSpaceMedium,
-        Text(
-          "Frequently Asked Questions",
-          style: appTextTheme.bodyMedium?.copyWith(color: AppColors.primary),
-        ),
-        verticalSpaceMedium,
-        _buildFAQItem(
-          "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-          "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-          0,
-        ),
-        _buildFAQItem(
-          "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-          "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-          1,
-        ),
-        _buildFAQItem(
-          "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-          "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-          2,
-        ),
-        _buildFAQItem(
-          "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-          "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-          3,
-        ),
-        _buildFAQItem(
-          "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-          "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-          4,
-        ),
-        _buildFAQItem(
-          "Torem ipsum dolor sit amet, consectetur adipiscing elit.",
-          "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-          5,
-        ),
+        faqWallet.when(
+            data: (faqList) {
+              if (faqList.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Frequently Asked Questions",
+                    style: appTextTheme.bodyMedium?.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  verticalSpaceMedium,
+                  ...faqList.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final faq = entry.value;
+
+                    return Column(
+                      children: [
+                        ExpandableSection(
+                          index: index,
+                          expandedIndex: expandedIndex,
+                          onToggle: (newIndex) {
+                            setState(() {
+                              expandedIndex = newIndex;
+                            });
+                          },
+                          title: faq.question ?? "Question not available",
+                          expandedText:
+                          faq.answer ?? "Answer not available",
+                        ),
+                        if (index < faqList.length - 1)
+                          const Divider(
+                            color: Color(0xffCACACA),
+                            thickness: 1,
+                          ),
+                      ],
+                    );
+                  }).toList(),
+                ],
+              );
+            },
+            error: (er, st) => Text(er.toString()),
+            loading: () => const CircularProgressIndicator()),
       ],
     );
   }
@@ -247,54 +265,10 @@ class _ReferAndEarnMobileBodyState
             style: appTextTheme.headlineSmall?.copyWith(
               color: const Color(0xff6A6A6A),
               fontWeight: FontWeight.w500,
-              fontSize: 16,
+              fontSize: 16.sp,
             ),
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildFAQItem(String title, String content, int index) {
-    bool isExpanded = expandedIndex == index;
-
-    return Column(
-      children: [
-        const Divider(color: Color(0xffCACACA), thickness: 1),
-        InkWell(
-          onTap: () {
-            setState(() {
-              expandedIndex = isExpanded ? null : index;
-            });
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(title, style: appTextTheme.headlineSmall),
-                ),
-                Icon(
-                  isExpanded
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
-                  color: const Color(0xff6A6A6A),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (isExpanded) ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              content,
-              style: appTextTheme.headlineSmall?.copyWith(
-                color: const Color(0xff6A6A6A),
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }

@@ -80,8 +80,7 @@ class _BookingCardState extends ConsumerState<BookingCard> {
                       isDesktop: isDesktopView,
                       categoryName: category?.name ?? "",
                       serviceName: service.name ?? "",
-                      duration:
-                          "${service.avgDuration?.toString() ?? '0'} hours",
+                      duration: AppUtils.formatDuration(service.avgDuration),
                     ),
                   );
                 }).toList(),
@@ -268,11 +267,8 @@ class _BookingCardState extends ConsumerState<BookingCard> {
                                 );
                             ref.invalidate(fetchCartProvider);
                             if (mounted) {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => const CartScreenPage()),
-                              );
+                              context.router.push(const CartScreenRoute());
+
                             }
                           } finally {
                             if (mounted) {

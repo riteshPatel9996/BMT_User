@@ -11,6 +11,7 @@ import 'package:bookmytask/feature/entry/screens/dummy_login.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bookmytask/core/utility/url_launcher_utility.dart';
 
 @RoutePage()
@@ -140,11 +141,11 @@ class _PhoneNumberInput extends StatelessWidget {
       validator: Validators.validatePhoneNumber,
       controller: phoneNumberController,
       keyboardType: TextInputType.number,
-      decoration: const InputDecoration(
+      decoration: InputDecoration(
         hintText: 'Enter mobile number',
         hintStyle: TextStyle(
           color: Color(0xffCACACA),
-          fontSize: 16,
+          fontSize: 16.sp,
         ),
         prefixIcon: _PhoneInputPrefix(),
         prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
@@ -191,7 +192,7 @@ class _WhatsAppConsent extends StatelessWidget {
     return Text(
       'By sharing the number, you consent to WhatsApp updates.',
       style: appTextTheme.bodySmall?.copyWith(
-        fontSize: 12,
+        fontSize: 12.sp,
         color: AppColors.secondary,
       ),
     );
@@ -213,7 +214,7 @@ class _TermsAndConditions extends StatelessWidget {
       textAlign: TextAlign.center,
       text: TextSpan(
         style: appTextTheme.bodySmall?.copyWith(
-          fontSize: 10,
+          fontSize: 10.sp,
           color: AppColors.secondary,
         ),
         children: [
@@ -221,7 +222,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Terms of Service',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10,
+              fontSize: 10.sp,
               color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()..onTap = onTermsTap,
@@ -230,7 +231,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Privacy Policy.',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10,
+              fontSize: 10.sp,
               color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()..onTap = onPrivacyTap,
@@ -303,9 +304,9 @@ class _LockScreenButton extends StatelessWidget {
                 const SizedBox(width: 12),
                 Text(
                   text,
-                  style: const TextStyle(
+                  style:  TextStyle(
                     color: Colors.white,
-                    fontSize: 16,
+                    fontSize: 16.sp,
                   ),
                 ),
               ],

@@ -1,3 +1,5 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/provider/guest_login_provider.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/screens/sub_screen/task_details_screen.dart';
@@ -10,12 +12,14 @@ import 'package:bookmytask/feature/cart/cart_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import '../../../../core/router/app_router.gr.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_theme.dart';
 import '../../../../core/utility/design_utility.dart';
 import '../../../../core/widgets/symmetric_padding.dart';
 import '../../../../core/constants/paths.dart';
 import '../../../task/providers/booking_notifier.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CategoryServiceListScreen extends ConsumerStatefulWidget {
   CategoryServiceListScreen(
@@ -466,7 +470,7 @@ class _CategoryServiceListScreenState
                   ? 'Flat ${service.discountValue ?? 0}% off'
                   : '${service.discountValue ?? 0}% Savings',
               style: appTextTheme.titleSmall?.copyWith(
-                fontSize: 15,
+                fontSize: 15.sp,
                 color: service.membershipName == "GENERAL"
                     ? Colors.white
                     : AppColors.primary,
@@ -499,7 +503,7 @@ class _CategoryServiceListScreenState
                       service.name ?? "",
                       style: appTextTheme.bodyMedium?.copyWith(
                         color: AppColors.primary,
-                        fontSize: 18,
+                        fontSize: 18.sp,
                       ),
                     ),
                     if (service.categories != null &&
@@ -508,7 +512,7 @@ class _CategoryServiceListScreenState
                       Text(
                         service.categories!.join(' / '),
                         style: appTextTheme.displaySmall?.copyWith(
-                          fontSize: 10,
+                          fontSize: 10.sp,
                           color: AppColors.secondary,
                         ),
                       ),
@@ -563,7 +567,7 @@ class _CategoryServiceListScreenState
                             child: Text(
                               "View details",
                               style: appTextTheme.titleSmall?.copyWith(
-                                fontSize: 14,
+                                fontSize: 14.sp,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
@@ -738,7 +742,7 @@ class _CategoryServiceListScreenState
               child: SelectableText(
                 point.trim(),
                 style: appTextTheme.headlineSmall?.copyWith(
-                  fontSize: 14,
+                  fontSize: 14.sp,
                   color: AppColors.secondary,
                 ),
               ),
@@ -840,12 +844,7 @@ class _CategoryServiceListScreenState
           ref.invalidate(fetchCartProvider);
           if (context.mounted) {
             // Navigate to cart screen
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CartScreenPage(),
-              ),
-            );
+            context.router.push(const CartScreenRoute());
           }
         },
       );

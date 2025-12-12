@@ -31,8 +31,8 @@ class AnimatedTextCarousel extends StatelessWidget {
             ? 35.0
             : 48.0;
 
-    final lineHeight = fontSize * 1.2;
-    final fixedHeight = lineHeight * 3;
+    final lineHeight = fontSize * 1.2 ;
+    final fixedHeight =isMobileDevice  || isTablet ? lineHeight * 3 :lineHeight *1 ;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

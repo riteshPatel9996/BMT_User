@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MobileHelloBMTBody extends StatelessWidget {
   final bool isTablet;
@@ -418,7 +419,7 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
           verticalSpaceRegular,
           Text(
             description,
-            style: appTextTheme.bodySmall?.copyWith(color: AppColors.secondary,fontSize: 12),
+            style: appTextTheme.bodySmall?.copyWith(color: AppColors.secondary,fontSize: 12.sp),
           ),
         ],
       ),

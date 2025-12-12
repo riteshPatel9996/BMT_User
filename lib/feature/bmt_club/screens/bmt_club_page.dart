@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:flutter/foundation.dart';
@@ -8,10 +10,13 @@ import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
+import '../../../core/widgets/common_faq_widget.dart';
 import '../../../core/widgets/gradient_text_widget.dart';
 import '../../../core/widgets/symmetric_padding.dart';
+import '../../../core/widgets/loader.dart';
 import '../../home/widgets/top_nav_bar_web.dart';
 import '../../home/widgets/web_footer_section.dart';
+import '../../profile/provider/fetch_profile_faq_provider.dart';
 import '../web_widgets/bmt_club_body_web.dart';
 import '../widgets/benefits_list.dart';
 import '../widgets/club_header.dart';
@@ -21,13 +26,70 @@ import '../provider/loading_provider.dart';
 import '../service/bmt_club_service.dart';
 
 @RoutePage()
-class BmtClubPage extends ConsumerWidget {
+class BmtClubPage extends ConsumerStatefulWidget {
   const BmtClubPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BmtClubPage> createState() => _BmtClubPageState();
+}
+
+class _BmtClubPageState extends ConsumerState<BmtClubPage> {
+  DateTime? _startTime;
+  Timer? _timer;
+  bool _showLoader = true;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final planMetaData = ref.watch(planMetadataProvider);
     final userDetails = ref.watch(userDetailsProvider);
+    final isLoading = planMetaData.isLoading || userDetails.isLoading;
+
+    // Start timer when loading begins
+    if (isLoading && _startTime == null) {
+      _startTime = DateTime.now();
+      _showLoader = true;
+    }
+
+    // When loading completes, ensure minimum 2 seconds
+    if (!isLoading && _startTime != null && _showLoader) {
+      final elapsed = DateTime.now().difference(_startTime!);
+      final remaining = const Duration(seconds: 2) - elapsed;
+
+      if (remaining > Duration.zero) {
+        _timer?.cancel();
+        _timer = Timer(remaining, () {
+          if (mounted) {
+            setState(() {
+              _showLoader = false;
+              _startTime = null;
+            });
+          }
+        });
+      } else {
+        _timer?.cancel();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            setState(() {
+              _showLoader = false;
+              _startTime = null;
+            });
+          }
+        });
+      }
+    }
+
+    // Show loader if still loading or minimum time hasn't passed
+    if (isLoading || _showLoader) {
+      return const Scaffold(
+        body: CommonScreenNavLoader(),
+      );
+    }
 
     return kIsWeb
         ? Scaffold(
@@ -54,12 +116,10 @@ class BmtClubPage extends ConsumerWidget {
                             ),
                             verticalSpaceLarge100,
                             const WebFooterSection(),
-                            verticalSpaceLarge200,
                           ],
                         ),
                       ),
                     ),
-                    // Only show the Join The Club button if user doesn't have membership
                     if (!userDetails.when(
                       data: (user) => user?.membership != null,
                       loading: () => false,
@@ -142,7 +202,7 @@ class BmtClubPage extends ConsumerWidget {
               ),
               child: SafeArea(
                 bottom: false,
-                child: Column(
+                child:  Column(
                   children: [
                     Expanded(
                       child: SingleChildScrollView(
@@ -368,7 +428,7 @@ class BmtClubPage extends ConsumerWidget {
                                           'BMT Club member',
                                           style:
                                               appTextTheme.titleSmall?.copyWith(
-                                            fontSize: 12,
+                                            fontSize: 12.sp,
                                             foreground: Paint()
                                               ..shader = const LinearGradient(
                                                 colors: [
@@ -488,7 +548,7 @@ class BmtClubPage extends ConsumerWidget {
                                       ),
                                       verticalSpaceSmall,
                                       Text(
-                                        'You’re a BMT Club Member',
+                                        "You're a BMT Club Member",
                                         style: appTextTheme.bodySmall?.copyWith(
                                             color: AppColors.primary),
                                       ),
@@ -721,11 +781,7 @@ class BmtClubPage extends ConsumerWidget {
                                   );
                                 }
                               },
-                              loading: () => const Center(
-                                child: CircularProgressIndicator(
-                                  color: AppColors.primary,
-                                ),
-                              ),
+                              loading: () => const SizedBox.shrink(), // This should not happen as we check loading state earlier
                               error: (error, stack) => const Center(
                                 child: Text(
                                   'Failed to load user details',
@@ -734,7 +790,7 @@ class BmtClubPage extends ConsumerWidget {
                               ),
                             );
                           },
-                          loading: () => const CircularProgressIndicator(),
+                          loading: () => const SizedBox.shrink(), // This should not happen as we check loading state earlier
                           error: (error, stack) => const Center(
                             child: Text(
                               'Failed to load plan details',
@@ -772,7 +828,7 @@ class BmtClubPage extends ConsumerWidget {
                 child: Text(
                   discount,
                   style: appTextTheme.titleSmall
-                      ?.copyWith(color: AppColors.primary, fontSize: 14),
+                      ?.copyWith(color: AppColors.primary, fontSize: 14.sp),
                 ),
               ),
             ],
@@ -797,120 +853,82 @@ class ClubCardBodyMobile extends StatelessWidget {
   }
 }
 
-class FrequentlyWidget extends StatefulWidget {
+class FrequentlyWidget extends ConsumerStatefulWidget {
   const FrequentlyWidget({super.key});
 
   @override
-  State<FrequentlyWidget> createState() => _FAQWidgetState();
+  ConsumerState<FrequentlyWidget> createState() => _FAQWidgetState();
 }
 
-class _FAQWidgetState extends State<FrequentlyWidget> {
+class _FAQWidgetState extends ConsumerState<FrequentlyWidget> {
   int? expandedIndex;
 
   @override
   Widget build(BuildContext context) {
+    final faqClub = ref.watch(fetchProfileFAQWithSearchProvider((
+    key: 'club membership',
+    searchQuery: '',
+    )));
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Text(
-            "Frequently Asked Questions",
-            style: appTextTheme.titleMedium?.copyWith(color: Colors.white),
-          ),
-          verticalSpaceMedium,
-          _buildFAQItem(
-            "Why should I subscribe to BMT Club Membership program?",
-            "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-            0,
-          ),
-          const Divider(color: Colors.black, thickness: 1),
-          _buildFAQItem(
-            "Is there any maximum limit or cap on the benefits?",
-            "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-            1,
-          ),
-          const Divider(color: Colors.black, thickness: 1),
-          _buildFAQItem(
-            "Can we avail the BMT Club Membership benefits with other ongoing offers?",
-            "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-            2,
-          ),
-          const Divider(color: Colors.black, thickness: 1),
-          _buildFAQItem(
-            "Can I avail the benefits of BMT Club Membership for Task already booked?",
-            "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-            3,
-          ),
-          const Divider(color: Colors.black, thickness: 1),
-          _buildFAQItem(
-            "Can I cancel or transfer the subscription?",
-            "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-            4,
-          ),
-          const Divider(color: Colors.black, thickness: 1),
-          _buildFAQItem(
-            "Are there any terms and conditions that I need to know?",
-            "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-            5,
-          ),
-          const Divider(color: Colors.black, thickness: 1),
-          _buildFAQItem(
-            "I want to know more about your BMT Superstar Club?",
-            "Dorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus. Sed dignissim, mebcccctus nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum tellus elit sed",
-            6,
-          ),
+          faqClub.when(
+              data: (faqList) {
+                if (faqList.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Frequently Asked Questions",
+                      style: appTextTheme.titleMedium?.copyWith(color: Colors.white),
+                    ),
+                    verticalSpaceMedium,
+                    ...faqList.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final faq = entry.value;
+
+                      return Column(
+                        children: [
+                          ExpandableSection(
+                            index: index,
+                            expandedIndex: expandedIndex,
+                            onToggle: (newIndex) {
+                              setState(() {
+                                expandedIndex = newIndex;
+                              });
+                            },
+                            title: faq.question ?? "Question not available",
+                            questionStyle: appTextTheme.bodySmall?.copyWith(
+                      color: Colors.white,
+                      ),
+                            expandedText:
+                            faq.answer ?? "Answer not available",
+                           answerStyle: appTextTheme.headlineSmall?.copyWith(
+                             color: Colors.white,
+                           ),
+                          ),
+                          if (index < faqList.length - 1)
+                            const Divider(
+                              color: Color(0xffCACACA),
+                              thickness: 1,
+                            ),
+                        ],
+                      );
+                    }).toList(),
+                  ],
+                );
+              },
+              error: (er, st) => Text(er.toString()),
+              loading: () => const CircularProgressIndicator()),
         ],
       ),
     );
   }
 
-  Widget _buildFAQItem(String title, String content, int index) {
-    bool isExpanded = expandedIndex == index;
-    return Column(
-      children: [
-        InkWell(
-          onTap: () {
-            setState(() {
-              expandedIndex = isExpanded ? null : index;
-            });
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: appTextTheme.bodySmall?.copyWith(
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                Icon(
-                  isExpanded
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
-                  color: Colors.white,
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (isExpanded) ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              content,
-              style: appTextTheme.headlineSmall?.copyWith(
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
 }
 
 class CardWidgetMobile extends StatelessWidget {
@@ -941,7 +959,7 @@ class CardWidgetMobile extends StatelessWidget {
                   Text(
                     'Redeem now',
                     style: appTextTheme.headlineSmall?.copyWith(
-                        fontSize: 18,
+                        fontSize: 18.sp,
                         foreground: Paint()
                           ..shader = const LinearGradient(
                             colors: [

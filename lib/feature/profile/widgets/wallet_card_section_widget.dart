@@ -119,6 +119,9 @@ class WalletCardSectionWidget extends ConsumerWidget {
               Expanded(
                 child: userDetailsAsync.when(
                   data: (userDetails) => WalletCard(
+                    onPressed: (){
+                      context.router.push(const ReferAndEarnRoute());
+                    },
                     startColor: const Color(0xffF2F2F2),
                     endColor: const Color(0xffF2F2F2),
                     title: "Earned via referrals",
@@ -131,6 +134,9 @@ class WalletCardSectionWidget extends ConsumerWidget {
                     isPrice: false,
                   ),
                   loading: () => WalletCard(
+                    onPressed: (){
+                      context.router.push(const ReferAndEarnRoute());
+                    },
                     startColor: const Color(0xffF2F2F2),
                     endColor: const Color(0xffF2F2F2),
                     title: "Earned via referrals",
@@ -142,6 +148,9 @@ class WalletCardSectionWidget extends ConsumerWidget {
                     isPrice: false,
                   ),
                   error: (error, stackTrace) => WalletCard(
+                    onPressed: (){
+                      context.router.push(const ReferAndEarnRoute());
+                    },
                     startColor: const Color(0xffF2F2F2),
                     endColor: const Color(0xffF2F2F2),
                     title: "Earned via referrals",

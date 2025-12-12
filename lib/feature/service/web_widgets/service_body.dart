@@ -12,6 +12,7 @@ import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../home/providers/categories_provider.dart';
 import '../../home/widgets/app_promotion.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TaskCategoriesWebBodyPage extends ConsumerStatefulWidget {
   TaskCategoriesWebBodyPage({
@@ -79,7 +80,9 @@ class _TaskCategoriesWebBodyPageState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   widget.isComeFromDiscountedServices
-                      ? DiscountedServicesListWeb(categoryId: widget.categoryId == 0 ? null : widget.categoryId)
+                      ? DiscountedServicesListWeb(
+                      categoryId: widget.categoryId == 0 ? 0 : widget.categoryId,
+                  )
                       : widget.isComeFromHappyHourServices
                           ? HappyHourServicesListWeb(
                               categoryId: widget.categoryId == 0 ? null : widget.categoryId)
@@ -126,7 +129,7 @@ class _TaskCategoriesWebBodyPageState
           child: Text(
             "Looking for Something Else?",
             textAlign: TextAlign.center,
-            style: appTextTheme.titleLarge?.copyWith(fontSize: 32),
+            style: appTextTheme.titleLarge?.copyWith(fontSize: 32.sp),
           ),
         ),
         verticalSpaceMediumLarge,

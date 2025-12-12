@@ -3,6 +3,7 @@ import '../../../core/constants/paths.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import 'payment_method_item.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PaymentMethodsSection extends StatelessWidget {
   const PaymentMethodsSection(
@@ -18,7 +19,7 @@ class PaymentMethodsSection extends StatelessWidget {
         Text(
           title,
           style: appTextTheme.labelMedium?.copyWith(
-              fontSize: 18,
+              fontSize: 18.sp,
               color: const Color(0xff6A6A6A)),
         ),
         verticalSpaceRegular,

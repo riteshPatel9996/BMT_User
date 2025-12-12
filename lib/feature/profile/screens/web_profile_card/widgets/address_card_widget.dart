@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AddressCard extends StatelessWidget {
   final String initial;
@@ -58,7 +59,7 @@ class AddressCard extends StatelessWidget {
                         Text(
                             address,
                             style: appTextTheme.bodySmall?.copyWith(
-                                fontSize: 16,
+                                fontSize: 16.sp,
                                 color: const Color(0xff6A6A6A))
                         ),
                       ],

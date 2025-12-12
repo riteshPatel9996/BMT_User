@@ -15,6 +15,7 @@ import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class RequestServiceWebModal extends ConsumerStatefulWidget {
   const RequestServiceWebModal({super.key});
@@ -92,7 +93,7 @@ class _RequestServiceWebModalState extends ConsumerState<RequestServiceWebModal>
               Text(
                 'Request a service',
                 style: appTextTheme.titleMedium?.copyWith(
-                  fontSize: 20,
+                  fontSize: 20.sp,
                   color: AppColors.primary,
                 ),
               ),

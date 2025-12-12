@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
@@ -95,7 +96,7 @@ class ChooseYourSpaceForm extends HookWidget {
                   'Choose your space',
                   style: appTextTheme.titleMedium?.copyWith(
                     color: AppColors.primary,
-                    fontSize: 22,
+                    fontSize: 22.sp,
                   ),
                   maxLines: 5,
                 ),

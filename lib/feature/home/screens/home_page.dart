@@ -8,23 +8,20 @@ import 'package:bookmytask/feature/home/screens/sub_view/home_content_web.dart';
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/home/widgets/discount_sercvices_widget.dart';
 import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
+import 'package:bookmytask/feature/home/widgets/location_button_widget.dart';
 import 'package:bookmytask/feature/home/widgets/search_bar_home.dart';
 import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';
 import 'package:bookmytask/feature/home/widgets/web_footer_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart';
-import '../../../core/constants/paths.dart';
 import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
+import '../../../core/widgets/loader.dart';
+import '../../../core/exceptions/failure.dart';
 import '../../task/widgets/cart_icon_with_count.dart';
-import '../../task/widgets/sub_widget/saved_address_task_widget.dart';
-import '../../task/providers/booking_notifier.dart';
-import '../../profile/provider/fetch_address_provider.dart';
 import '../providers/home_data_provider.dart';
 
 @RoutePage()
@@ -40,7 +37,6 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   final ScrollController _webScrollController = ScrollController();
   final ScrollController _mobileScrollController = ScrollController();
   bool _hasRequestedNotificationPermission = false;
-  String? _currentLocationAddressName;
 
   @override
   void initState() {
@@ -154,28 +150,33 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
                             ),
                             homeDataAsync.when(
                               data: (homeData) {
-                                if (homeData == null) {
-                                  return const Center(child: Text('Failed to load home data'));
-                                }
                                 return isDesktop
                                     ? HomeContentWeb(homeData: homeData)
                                     : HomeContent(homeData: homeData);
                               },
                               loading: () => const Center(
                                   child: CircularProgressIndicator()),
-                              error: (error, stack) => Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text('Error: $error'),
-                                    ElevatedButton(
-                                      onPressed: () =>
-                                          ref.refresh(homeDataProvider),
-                                      child: const Text('Retry'),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              error: (error, stack) {
+                                // Extract error message from Failure if it's a Failure object
+                                String errorMessage = 'Server error, please try again later';
+                                if (error is Failure) {
+                                  // Check if it's a connection error
+                                  if (error.errorCode == 0 && 
+                                      (error.message?.toLowerCase().contains('connection') == true ||
+                                       error.message?.toLowerCase().contains('network') == true ||
+                                       error.message?.toLowerCase().contains('internet') == true)) {
+                                    errorMessage = 'Connection error. Please check your internet connection and try again.';
+                                  } else if (error.message != null && error.message!.isNotEmpty) {
+                                    errorMessage = error.message!;
+                                  }
+                                } else {
+                                  errorMessage = error.toString();
+                                }
+                                
+                                return CommonErrorWidget(
+                                  onRetry: () => ref.refresh(homeDataProvider),
+                                );
+                              },
                             ),
                             // Padding(
                             //   padding: EdgeInsets.symmetric(
@@ -282,27 +283,32 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
                           verticalSpaceLarge,
                           homeDataAsync.when(
                             data: (homeData) {
-                              if (homeData == null) {
-                                return const Center(
-                                    child: Text('Failed to load home data'));
-                              }
                               return HomeContent(
                                 homeData: homeData,
                               );
                             },
                             loading: () => const Center(child: CircularProgressIndicator()),
-                            error: (error, stack) => Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text('Error: $error'),
-                                  ElevatedButton(
-                                    onPressed: () =>ref.refresh(homeDataProvider),
-                                    child: const Text('Retry'),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            error: (error, stack) {
+                              // Extract error message from Failure if it's a Failure object
+                              String errorMessage = 'Server error, please try again later';
+                              if (error is Failure) {
+                                // Check if it's a connection error
+                                if (error.errorCode == 0 && 
+                                    (error.message?.toLowerCase().contains('connection') == true ||
+                                     error.message?.toLowerCase().contains('network') == true ||
+                                     error.message?.toLowerCase().contains('internet') == true)) {
+                                  errorMessage = 'Connection error. Please check your internet connection and try again.';
+                                } else if (error.message != null && error.message!.isNotEmpty) {
+                                  errorMessage = error.message!;
+                                }
+                              } else {
+                                errorMessage = error.toString();
+                              }
+                              
+                              return CommonErrorWidget(
+                                onRetry: () => ref.refresh(homeDataProvider),
+                              );
+                            },
                           ),
                           // Padding(
                           //   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -359,7 +365,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
                           //       textAlign: TextAlign.center,
                           //       style: TextStyle(
                           //         color: Colors.white,
-                          //         fontSize: 16,
+                          //         fontSize: 16.sp,
                           //         fontWeight: FontWeight.w500,
                           //       ),
                           //     ),
@@ -402,93 +408,21 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   }
 
   Widget _homeAppBar() {
-    final bookingData = ref.watch(bookingProvider);
-    final addressesAsync = ref.watch(addressProvider);
-    
-    // Trigger current location fetch if needed when addresses are loaded
-    addressesAsync.whenData((addresses) {
-      if (addresses.isEmpty && _currentLocationAddressName == null) {
-        _getCurrentLocationAddress();
-      }
-    });
-    
-    // Determine which address name to display
-    // First priority: Check if there's a selected address in bookingProvider (when user selects from modal)
-    // Second priority: Check saved addresses (first address)
-    // Third priority: Use current location address
-    // Fallback: Show "Home"
-    String displayName = 'Home';
-    
-    // First priority: Check bookingProvider for selected address
-    if (bookingData.address?.addressName != null && 
-        bookingData.address!.addressName!.isNotEmpty) {
-      displayName = bookingData.address!.addressName!;
-    } else {
-      // Second priority: Check saved addresses
-      displayName = addressesAsync.when(
-        data: (addresses) {
-          if (addresses.isNotEmpty && 
-              addresses.first.addressName != null && 
-              addresses.first.addressName!.isNotEmpty) {
-            return addresses.first.addressName!;
-          } else {
-            // Third priority: If no saved addresses, use current location address
-            if (_currentLocationAddressName == null) {
-              _getCurrentLocationAddress();
-            }
-            return _currentLocationAddressName ?? 'Home';
-          }
-        },
-        loading: () {
-          // While loading, try to get current location if not already fetched
-          if (_currentLocationAddressName == null) {
-            _getCurrentLocationAddress();
-          }
-          return _currentLocationAddressName ?? 'Home';
-        },
-        error: (_, __) {
-          // On error, try to get current location
-          if (_currentLocationAddressName == null) {
-            _getCurrentLocationAddress();
-          }
-          return _currentLocationAddressName ?? 'Home';
-        },
-      );
-    }
-    
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 16,
       ),
       child: Row(
         children: [
-          InkWell(
-            onTap: () {
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (context) => const SavedAddressModelSheet(),
-              );
-            },
-            child: Row(
-              children: [
-                Text(
-                  displayName,
-                  style: appTextTheme.titleSmall?.copyWith(
-                    fontSize: 16,
-                    color: AppColors.secondary,
-                  ),
-                ),
-                horizontalSpaceSmall,
-                SvgPicture.asset(
-                  SvgPaths.arrowDownIcon,
-                  height: 8,
-                  width: 8,
-                  color: AppColors.secondary,
-                ),
-              ],
+          LocationButtonWidget(
+            fallbackText: 'Home',
+            textStyle: appTextTheme.titleSmall?.copyWith(
+              fontSize: 16.sp,
+              color: AppColors.secondary,
             ),
+            iconHeight: 8,
+            iconWidth: 8,
+            iconColor: AppColors.secondary,
           ),
           const Spacer(),
           Row(
@@ -512,84 +446,5 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
         ],
       ),
     );
-  }
-
-  Future<void> _getCurrentLocationAddress() async {
-    if (_currentLocationAddressName != null) return; // Already fetched
-    
-    try {
-      // Check if location service is enabled
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        return;
-      }
-
-      // Check location permission
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied || 
-            permission == LocationPermission.deniedForever) {
-          return;
-        }
-      }
-
-      // Get current position
-      Position? position;
-      try {
-        if (!kIsWeb) {
-          position = await Geolocator.getLastKnownPosition();
-        }
-        if (position == null) {
-          position = await Geolocator.getCurrentPosition(
-            desiredAccuracy: LocationAccuracy.medium,
-            timeLimit: const Duration(seconds: 5),
-          );
-        }
-      } catch (e) {
-        debugPrint('Error getting position: $e');
-        return;
-      }
-
-      // Get address from coordinates
-      try {
-        List<Placemark> placemarks = await placemarkFromCoordinates(
-          position.latitude,
-          position.longitude,
-        );
-        
-        if (placemarks.isNotEmpty) {
-          Placemark place = placemarks[0];
-          // Combine location name and city name
-          List<String> addressParts = [];
-          
-          // Get location name (subLocality or name)
-          if (place.subLocality != null && place.subLocality!.isNotEmpty) {
-            addressParts.add(place.subLocality!);
-          } else if (place.name != null && place.name!.isNotEmpty) {
-            addressParts.add(place.name!);
-          }
-          
-          // Get city name (locality)
-          if (place.locality != null && place.locality!.isNotEmpty) {
-            addressParts.add(place.locality!);
-          }
-          
-          // Combine location name and city name
-          if (addressParts.isNotEmpty) {
-            final combinedName = addressParts.join(', ');
-            if (mounted) {
-              setState(() {
-                _currentLocationAddressName = combinedName;
-              });
-            }
-          }
-        }
-      } catch (e) {
-        debugPrint('Error getting address from coordinates: $e');
-      }
-    } catch (e) {
-      debugPrint('Error getting current location address: $e');
-    }
   }
 }

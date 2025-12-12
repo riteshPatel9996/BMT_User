@@ -15,7 +15,7 @@ class BookingCardShimmer extends StatelessWidget {
         parent: BouncingScrollPhysics(),
       ),
       shrinkWrap: true,
-      itemCount: 3,
+      itemCount: 6,
       itemBuilder: (context, index) {
         return const Padding(
           padding: EdgeInsets.only(bottom: 16),

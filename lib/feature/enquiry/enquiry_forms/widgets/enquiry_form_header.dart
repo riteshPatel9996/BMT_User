@@ -5,6 +5,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EnquiryFormHeader extends StatelessWidget {
   const EnquiryFormHeader({
@@ -81,14 +82,14 @@ class _FormHeaderContent extends StatelessWidget {
           Text(
             serviceName.toTitleCase(),
             style: appTextTheme.titleMedium
-                ?.copyWith(color: AppColors.secondary, fontSize: 22),
+                ?.copyWith(color: AppColors.secondary, fontSize: 22.sp),
           ),
           verticalSpaceMoreThanRegular,
           Text(
             serviceDescription,
             style: appTextTheme.bodySmall?.copyWith(
               color: AppColors.secondary,
-              fontSize: 12,
+              fontSize: 12.sp,
             ),
           ),
           verticalSpaceMoreThanRegular,

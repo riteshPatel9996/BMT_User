@@ -13,7 +13,6 @@ import '../../home/providers/categories_provider.dart';
 
 @RoutePage()
 class TaskCategoriesWebPage extends ConsumerWidget {
-
   const TaskCategoriesWebPage(
       {@PathParam('categoryId') required this.categoryId,
       this.isComeFromDiscountedServices = false,
@@ -28,10 +27,10 @@ class TaskCategoriesWebPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
-    
+
     // For discounted/happy hour services (categoryId = 0), we don't need to fetch category details
     final shouldFetchCategory = categoryId != 0;
-    final categoryDetails = shouldFetchCategory 
+    final categoryDetails = shouldFetchCategory
         ? ref.watch(categoryDetailsProvider(categoryId))
         : null;
 
@@ -55,8 +54,10 @@ class TaskCategoriesWebPage extends ConsumerWidget {
                             children: [
                               TaskCategoriesWebBodyPage(
                                 categoryId: categoryId,
-                                isComeFromDiscountedServices: isComeFromDiscountedServices,
-                                isComeFromHappyHourServices: isComeFromHappyHourServices,
+                                isComeFromDiscountedServices:
+                                    isComeFromDiscountedServices,
+                                isComeFromHappyHourServices:
+                                    isComeFromHappyHourServices,
                                 serviceId: serviceId,
                               ),
                               const WebFooterSection()
@@ -101,8 +102,10 @@ class TaskCategoriesWebPage extends ConsumerWidget {
                               children: [
                                 TaskCategoriesWebBodyPage(
                                   categoryId: categoryId,
-                                  isComeFromDiscountedServices: isComeFromDiscountedServices,
-                                  isComeFromHappyHourServices: isComeFromHappyHourServices,
+                                  isComeFromDiscountedServices:
+                                      isComeFromDiscountedServices,
+                                  isComeFromHappyHourServices:
+                                      isComeFromHappyHourServices,
                                   serviceId: serviceId,
                                 ),
                                 const WebFooterSection()

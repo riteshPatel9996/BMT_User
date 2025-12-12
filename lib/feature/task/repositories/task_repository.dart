@@ -25,6 +25,7 @@ import '../../profile/model/reschedule_booking_model.dart';
 import '../../profile/model/user_action_booking.dart';
 import '../../profile/model/booking_addon.dart';
 import '../models/service_banner_image_model.dart';
+import '../models/service_paragraph_model.dart';
 
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   return TaskRepositoryImpl(
@@ -49,6 +50,8 @@ abstract class TaskRepository {
   Future<Either<Failure, ServiceModel>> getServiceById(int serviceId);
   Future<Either<Failure, ServiceModel>> getPackageById(int packageId);
   Future<Either<Failure, List<ServiceBannerImageModel>>> fetchServiceBannerImg(
+      int serviceId);
+  Future<Either<Failure, List<ServiceParagraphModel>>> fetchServiceParagraph(
       int serviceId);
   Future<Either<Failure, List<InclusionExclusionModel>>>
       fetchInclusionExclusionList(int serviceId);

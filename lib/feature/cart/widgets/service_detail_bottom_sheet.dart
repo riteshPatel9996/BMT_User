@@ -1,6 +1,7 @@
 import 'package:bookmytask/feature/cart/widgets/service_detail_sheet_body_mobile.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServiceDetailBottomSheet extends StatelessWidget {
   final int? serviceId;
@@ -30,14 +31,14 @@ class ServiceDetailBottomSheet extends StatelessWidget {
   }
 
   Widget _buildDummyWebContent() {
-    return const SingleChildScrollView(
+    return  SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Service Details Web soon',
             style: TextStyle(
-              fontSize: 24,
+              fontSize: 24.sp,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
             ),

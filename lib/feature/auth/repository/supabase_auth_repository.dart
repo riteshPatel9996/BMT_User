@@ -97,6 +97,45 @@ class SupabaseAuthRepoistory implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, String>> registerApiRequest(
+      RegisterApiRequest registerRequest) async {
+    try {
+      final response = await httpService.post(
+        url: '/register',
+        data: registerRequest.toJson(),
+      );
+
+      return response.fold(
+            (failure) {
+          debugPrint('Register API Error: ${failure.message}');
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('Register API Response Data: ${success.data}');
+          if (success.data != null) {
+            try {
+              final String userId = success.data["user_id"];
+
+              debugPrint("Registration successful for user: $userId");
+              return Right(userId);
+            } catch (parseError) {
+              debugPrint("ERROR parsing register response: $parseError");
+              return Left(
+                  Failure('Failed to parse register response: $parseError', 500));
+            }
+          } else {
+            debugPrint("ERROR: No data in register response");
+            return const Left(Failure('No data in response', 500));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint("EXCEPTION in register: $e");
+      return Left(Failure('Exception occurred: $e', 500));
+    }
+  }
+
+  @override
   Future<Either<Failure, String>> loginApiRequest(
       LoginApiRequest loginRequest) async {
     try {

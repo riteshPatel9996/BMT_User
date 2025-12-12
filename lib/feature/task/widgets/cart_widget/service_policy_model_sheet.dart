@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/common_bar_model_sheet.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/task/widgets/cart_widget/pledge_to_dignity_modal_sheet.dart';
@@ -263,11 +264,9 @@ class _ServicePolicyContentState extends State<ServicePolicyContent> {
                   builder: (context) => const PledgeToDignityModalSheet(),
                 );
               } else {
-                showModalBottomSheet(
+                CommonBarModelSheet.show(
                   context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => const PledgeToDignityModalSheet(),
+                  child: const PledgeToDignityModalSheet(),
                 );
               }
 

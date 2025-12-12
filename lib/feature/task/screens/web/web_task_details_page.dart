@@ -4,6 +4,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/providers/fetch_inclusion_exclusion_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_procedure_step_provider.dart';
 import 'package:bookmytask/feature/task/providers/service_note_provider.dart';
 import 'package:bookmytask/feature/task/providers/fetch_faq_provider.dart';
@@ -15,6 +16,7 @@ import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import '../../../../core/widgets/bmt_assurance_web_common.dart';
 import '../../widgets/join_register_button.dart';
 
@@ -254,10 +256,67 @@ class _WebTaskDetailsPageState extends ConsumerState<WebTaskDetailsPage> {
     final procedureStepsAsync = ref.watch(procedureStepsProvider(widget.service.id ?? 0));
     final serviceNoteAsync = ref.watch(serviceNotesProvider(widget.service.id ?? 0));
     final faqAsync = ref.watch(faqProvider(widget.service.id ?? 0));
+    final serviceParagraphAsync = ref.watch(serviceParagraphProvider(widget.service.id ?? 0));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Service Name
+        Text(
+          widget.service.name ?? "",
+          style: appTextTheme.titleMedium,
+        ),
+        verticalSpaceMedium,
+        // Service Paragraph
+        serviceParagraphAsync.when(
+          data: (paragraphs) {
+            if (paragraphs.isEmpty || paragraphs.first.paragraph == null) {
+              return const SizedBox.shrink();
+            }
+            
+            return HtmlWidget(
+              paragraphs.first.paragraph ?? '',
+              customStylesBuilder: (element) {
+                if (element.localName == 'p') {
+                  return {
+                    'color': '#${AppColors.secondary.value.toRadixString(16).substring(2)}',
+                    'font-size': '14px',
+                    'line-height': '1.5',
+                    'margin': '0 0 8px 0',
+                  };
+                }
+                if (element.localName == 'br') {
+                  return {
+                    'margin': '8px 0',
+                  };
+                }
+                // Handle bold text - make it primary color
+                if (element.localName == 'strong' ||
+                    element.localName == 'b') {
+                  return {
+                    'color':
+                        '#${AppColors.primary.value.toRadixString(16).substring(2)}',
+                    'font-weight': 'bold',
+                    'font-size': '14px',
+                  };
+                }
+                return {
+                  'color': '#${AppColors.secondary.value.toRadixString(16).substring(2)}',
+                  'font-size': '14px',
+                };
+              },
+              textStyle: appTextTheme.headlineSmall?.copyWith(
+                color: AppColors.secondary,
+              ),
+              onTapUrl: (url) {
+                return true;
+              },
+            );
+          },
+          loading: () => const SizedBox.shrink(),
+          error: (error, stack) => const SizedBox.shrink(),
+        ),
+        verticalSpaceLarge,
         ServiceInclusionGroupWidget(
             serviceName: widget.service.name ?? "",
             serviceId: widget.service.id ?? 0),

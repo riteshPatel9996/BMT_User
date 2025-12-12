@@ -2,6 +2,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppLoader {
   BuildContext? context;
@@ -29,7 +30,7 @@ class AppLoader {
               Text(
                 message ?? 'Loading...',
                 style: appTextTheme.bodyMedium?.copyWith(
-                  fontSize: 16,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.w500,
                   color: AppColors.primary,
                 ),

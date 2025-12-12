@@ -62,7 +62,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                     style: appTextTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w400,
                         color: AppColors.orangeColor,
-                        fontSize: 32)),
+                        fontSize: 32.sp)),
                 verticalSpaceRegular,
                 Text(
                     'Your Growth Partner! We offer on-demand services to handle your non-core tasks, allowing you to focus on what matters most.',
@@ -140,7 +140,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                   SvgPicture.asset(SvgPaths.bookMyTaskEnterprise),
                   Text('enterprise solutions',
                       style: appTextTheme.labelLarge?.copyWith(
-                          fontSize: 48, color: AppColors.orangeColor)),
+                          fontSize: 48.sp, color: AppColors.orangeColor)),
                   verticalSpaceSemiLarge,
                   Expanded(
                     child: ListView.separated(
@@ -175,7 +175,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                         style: appTextTheme.labelMedium
                             ?.copyWith(
                             color: Colors.white,
-                            fontSize: 18),
+                            fontSize: 18.sp),
                       ))
                 ],
               ),

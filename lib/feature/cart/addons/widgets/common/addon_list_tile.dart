@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:super_tooltip/super_tooltip.dart';
 import '../../../../../core/theme/app_colors.dart';
@@ -172,8 +173,8 @@ class CommonAddonListTile extends StatelessWidget {
           width: 300,
           child: Text(
             _getTooltipText(),
-            style: const TextStyle(
-              fontSize: 16,
+            style: TextStyle(
+              fontSize: 16.sp,
               height: 1.5,
               color: Color(0xFF6A6A6A),
               fontWeight: FontWeight.w400,
@@ -207,8 +208,16 @@ class CommonAddonListTile extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: buttonColor,
-          gradient: buttonGradient,
+          color: isSelected ? Colors.transparent : buttonColor,
+          gradient: isSelected ? null : buttonGradient,
+          border: isSelected
+              ? Border.all(
+                  width: 1,
+                  color: buttonGradient != null
+                      ? const Color(0xFFFF9800)
+                      : (buttonColor ?? AppColors.primary),
+                )
+              : null,
         ),
         child: Text(
           _getButtonText(),

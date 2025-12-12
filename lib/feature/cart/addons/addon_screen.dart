@@ -30,22 +30,22 @@ class AddonScreenModelSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
-      return ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.4,
-        ),
-        child: IntrinsicHeight(
-          child: AddTaskDetailsWeb(
-            isYourTaskList: isYourTaskList,
-            service: service,
-            scrollController: ScrollController(),
-            currentAddons: currentAddons,
-            currentAddonSelections: currentAddonSelections,
-            packageId: packageId,
-            packageBookingId: packageBookingId,
-            isPackageServiceBooking: isPackageServiceBooking,
-            optionId: optionId,
-          ),
+      final screenWidth = MediaQuery.of(context).size.width;
+      final screenHeight = MediaQuery.of(context).size.height;
+      
+      return SizedBox(
+        width: screenWidth * 0.4,
+        height: screenHeight * 0.4,
+        child: AddTaskDetailsWeb(
+          isYourTaskList: isYourTaskList,
+          service: service,
+          scrollController: ScrollController(),
+          currentAddons: currentAddons,
+          currentAddonSelections: currentAddonSelections,
+          packageId: packageId,
+          packageBookingId: packageBookingId,
+          isPackageServiceBooking: isPackageServiceBooking,
+          optionId: optionId,
         ),
       );
     }

@@ -1,6 +1,7 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
@@ -206,43 +207,43 @@ class HelpAndSupportPage extends StatelessWidget {
                     ),
             ),
             horizontalSpaceSmall,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: appTextTheme.titleSmall
-                      ?.copyWith(fontSize: 14, color: Colors.black),
-                ),
-                verticalSpaceTiny,
-                content.contains("+91 82938 39384")
-                    ? RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: "Ashish | ",
-                              style: appTextTheme.titleSmall?.copyWith(
-                                color: const Color(0xFF6A6A6A),
-                                fontSize: 14,
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: appTextTheme.titleSmall
+                        ?.copyWith(fontSize: 14.sp, color: Colors.black),
+                  ),
+                  verticalSpaceTiny,
+                  content.contains("+91 82938 39384")
+                      ? RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: "Ashish | ",
+                                style: appTextTheme.titleSmall?.copyWith(
+                                  color: Color(0xFF6A6A6A), fontSize: 14.sp,
+                                ),
                               ),
-                            ),
-                            TextSpan(
-                              text: "+91 82938 39384",
-                              style: appTextTheme.titleSmall?.copyWith(
-                                color: const Color(0xFF6A6A6A),
-                                fontSize: 14,
-                                decoration: TextDecoration.underline,
+                              TextSpan(
+                                text: "+91 82938 39384",
+                                style: appTextTheme.titleSmall?.copyWith(
+                                  color: Color(0xFF6A6A6A), fontSize: 14.sp,
+                                  decoration: TextDecoration.underline,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                        )
+                      : Text(
+                          content,
+                          style: appTextTheme.titleSmall?.copyWith(
+                              color: Color(0xFF6A6A6A), fontSize: 14.sp),
                         ),
-                      )
-                    : Text(
-                        content,
-                        style: appTextTheme.titleSmall?.copyWith(
-                            color: const Color(0xFF6A6A6A), fontSize: 14),
-                      ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -267,7 +268,7 @@ class HelpAndSupportPage extends StatelessWidget {
             Text(
               title,
               style: appTextTheme.bodySmall
-                  ?.copyWith(fontSize: 18, color: const Color(0xff6A6A6A)),
+                  ?.copyWith(fontSize: 18.sp, color: const Color(0xff6A6A6A)),
             ),
             const Spacer(),
             const Icon(

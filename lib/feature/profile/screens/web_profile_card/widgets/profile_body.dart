@@ -16,6 +16,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../widgets/profile_menu_item.dart';
 import '../your_information.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProfileBody extends ConsumerStatefulWidget {
   const ProfileBody({ super.key, this.initialTabIndex = 0});
@@ -342,7 +343,7 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
                           child: Text(
                             "Cancel",
                             style: appTextTheme.displaySmall?.copyWith(
-                              fontSize: 20,
+                              fontSize: 20.sp,
                               color: Colors.white,
                             ),
                           )),
@@ -358,7 +359,7 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
                           child: Text(
                             "Logout",
                             style: appTextTheme.displaySmall?.copyWith(
-                              fontSize: 20,
+                              fontSize: 20.sp,
                               color: Colors.white,
                             ),
                           )),

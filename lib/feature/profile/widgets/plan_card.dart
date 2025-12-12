@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/plan_details_web.dart';
@@ -8,6 +9,7 @@ import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import '../../../core/router/app_router.gr.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
@@ -16,6 +18,7 @@ import '../../cart/providers/cart_notifier.dart';
 import '../../cart/repository/cart_repository.dart';
 import '../../cart/providers/fetch_cart_provider.dart';
 import '../model/rating_model.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PlanBookingCard extends ConsumerStatefulWidget {
   const PlanBookingCard({required this.planBooking, super.key});
@@ -199,7 +202,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                     ? "Completed on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
                     : "Valid until ${AppUtils.simpleFormatDateWithYear(expiryDate)}",
             style: appTextTheme.headlineSmall?.copyWith(
-              fontSize: 16,
+              fontSize: 16.sp,
               color: isCompleted
                   ? Colors.green
                   : isExpired
@@ -371,12 +374,8 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
               );
           ref.invalidate(fetchCartProvider);
           if (mounted) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CartScreenPage(),
-              ),
-            );
+            context.router.push(const CartScreenRoute());
+
           }
           _isLoadingNotifier.value = false;
         }
@@ -389,12 +388,8 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
               );
           ref.invalidate(fetchCartProvider);
           if (mounted) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CartScreenPage(),
-              ),
-            );
+            context.router.push(const CartScreenRoute());
+
           }
           _isLoadingNotifier.value = false;
         } else {

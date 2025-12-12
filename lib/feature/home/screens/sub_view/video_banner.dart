@@ -1,8 +1,10 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../../core/utility/design_utility.dart';
 import '../../../../core/widgets/banner_video_player.dart';
+import '../../../../core/widgets/banner_video_player_web.dart';
 import '../../../../core/widgets/shimmer_base.dart';
 import '../../models/home_data_model.dart';
 
@@ -42,37 +44,39 @@ class _HomeVideoBannerState extends State<HomeVideoBanner> {
     )
         : Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        width: double.infinity,
-        height: 205,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: Colors.grey[300],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: _videoContent(),
-        ),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: _videoContent(),
       ),
     );
   }
 
   Widget _videoContent() {
     final videoUrl = _getVideoUrl();
-
     if (videoUrl == null || videoUrl.isEmpty) {
       return _buildErrorWidget();
     }
-    return  BannerVideoPlayer(
-      videoUrl: videoUrl,
-      autoPlay: true,
-      looping: true,
-      muted: true,
-      fit: BoxFit.cover,
-      placeholder: _buildLoadingWidget(),
-      errorWidget: _buildErrorWidget(),
-    );
-
+    if (kIsWeb) {
+      return BannerVideoPlayerWeb(
+        videoUrl: videoUrl,
+        autoPlay: true,
+        looping: true,
+        muted: true,
+        fit: BoxFit.cover,
+        placeholder: _buildLoadingWidget(),
+        errorWidget: _buildErrorWidget(),
+      );
+    } else {
+      return BannerVideoPlayer(
+        videoUrl: videoUrl,
+        autoPlay: true,
+        looping: true,
+        muted: true,
+        fit: BoxFit.contain,
+        placeholder: _buildLoadingWidget(),
+        errorWidget: _buildErrorWidget(),
+      );
+    }
   }
 
   Widget _buildLoadingWidget() {

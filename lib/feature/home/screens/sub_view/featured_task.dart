@@ -14,6 +14,7 @@ import '../../../../core/utility/common_bar_model_sheet.dart';
 import '../../../auth/widgets/login_web_modal.dart';
 import '../../../cart/widgets/service_detail_sheet_body_mobile.dart';
 import '../../models/home_data_model.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FeaturedTask extends ConsumerWidget {
   const FeaturedTask({
@@ -217,7 +218,7 @@ class FeaturedTask extends ConsumerWidget {
                                 color: AppColors.orangeColor,
                                 child: Text(title,
                                     style: appTextTheme.bodyMedium
-                                        ?.copyWith(fontSize: 14)),
+                                        ?.copyWith(fontSize: 14.sp)),
                               ),
                               Container(
                                 width: double.infinity,
@@ -228,7 +229,7 @@ class FeaturedTask extends ConsumerWidget {
                                 color: const Color(0XFF61007D),
                                 child: Text(discountText,
                                     style: appTextTheme.titleSmall?.copyWith(
-                                        fontSize: 14, color: Colors.white)),
+                                        fontSize: 14.sp, color: Colors.white)),
                               ),
                               verticalSpaceSemiLarge,
                               Padding(
@@ -240,7 +241,7 @@ class FeaturedTask extends ConsumerWidget {
                                     Text(name,
                                         style: appTextTheme.bodyMedium
                                             ?.copyWith(
-                                                fontSize: 18,
+                                                fontSize: 18.sp,
                                                 color: Colors.white)),
                                     verticalSpaceRegular,
                                     RichText(
@@ -250,7 +251,7 @@ class FeaturedTask extends ConsumerWidget {
                                               text: 'Starting at ',
                                               style: appTextTheme.headlineSmall
                                                   ?.copyWith(
-                                                      fontSize: 14,
+                                                      fontSize: 14.sp,
                                                       color: AppColors
                                                           .orangeColor)),
                                           TextSpan(
@@ -259,7 +260,7 @@ class FeaturedTask extends ConsumerWidget {
                                                 ?.copyWith(
                                                     color:
                                                         AppColors.orangeColor,
-                                                    fontSize: 14,
+                                                    fontSize: 14.sp,
                                                     decoration: TextDecoration
                                                         .lineThrough),
                                           ),
@@ -271,7 +272,7 @@ class FeaturedTask extends ConsumerWidget {
                                         '₹$discountedPrice an ${priceUnit.toLowerCase()}',
                                         style: appTextTheme.headlineSmall
                                             ?.copyWith(
-                                                fontSize: 14,
+                                                fontSize: 14.sp,
                                                 color: Colors.white)),
                                     verticalSpaceRegular
                                   ],

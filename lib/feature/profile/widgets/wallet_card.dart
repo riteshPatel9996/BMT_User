@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class WalletCard extends StatelessWidget {
   final Color startColor;
@@ -67,7 +68,7 @@ class WalletCard extends StatelessWidget {
                                 color: isTitle == true
                                     ? const Color(0xff6A6A6A)
                                     : Colors.white,
-                                fontSize: 18
+                                fontSize: 18.sp
                               )),
                         )
                       : Text(title ?? "",

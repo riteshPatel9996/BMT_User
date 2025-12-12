@@ -9,6 +9,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../model/taskman_details.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TaskmanDetailsCard extends StatelessWidget {
   final List<Taskman> taskmen;
@@ -130,7 +131,7 @@ class TaskmanCard extends StatelessWidget {
                       child: Text(
                         "Know your taskman >",
                         style: appTextTheme.titleSmall
-                            ?.copyWith(color: AppColors.primary, fontSize: 14),
+                            ?.copyWith(color: AppColors.primary, fontSize: 14.sp),
                       ),
                     ),
                   ],
@@ -216,7 +217,7 @@ class RatingStatusWithContent extends StatelessWidget {
                     "Know your taskman",
                     style: appTextTheme.titleLarge?.copyWith(
                       color: AppColors.primary,
-                      fontSize: 14,
+                      fontSize: 14.sp,
                     ),
                   ),
                   horizontalSpaceLessThenRegular,
@@ -255,7 +256,7 @@ class RatingStatusWithContent extends StatelessWidget {
             child: Row(
               children: [
                 Text("Rate your taskman",
-                    style: appTextTheme.titleSmall?.copyWith(fontSize: 14)),
+                    style: appTextTheme.titleSmall?.copyWith(fontSize: 14.sp)),
                 horizontalSpaceSmall,
                 const Icon(Icons.arrow_forward_ios,
                     color: AppColors.primary, size: 12),

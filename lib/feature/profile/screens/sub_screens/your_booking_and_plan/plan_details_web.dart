@@ -17,6 +17,7 @@ import '../../../widgets/booking_card.dart';
 import '../../../widgets/contact_details_widget.dart';
 import '../../web_profile_card/booking_details_web.dart';
 import '../../web_profile_card/widgets/profile_sub_header_widget.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
 class PlanDetailsWebPage extends ConsumerWidget {
@@ -170,7 +171,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
             Text(
               userPackage.package?.name ?? "Quarterly maintenance package",
               style: appTextTheme.titleMedium?.copyWith(
-                  fontSize: 24,
+                  fontSize: 24.sp,
                   color: AppColors.primary),
             ),
             verticalSpaceSmall,
@@ -178,7 +179,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
               userPackage.package?.servingCategories?.map((cat) => cat.name).where((name) => name != null).join(' / ') ?? '',
               style: appTextTheme.titleSmall
                   ?.copyWith(
-                  fontSize: 18,
+                  fontSize: 18.sp,
                   color: const Color(0xff6A6A6A)),
             ),
           ],
@@ -233,7 +234,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
                           ? "Completed on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
                           : "Valid until ${AppUtils.simpleFormatDateWithYear(expiryDate)}",
                       style: appTextTheme.displaySmall?.copyWith(
-                        fontSize: 16,
+                        fontSize: 16.sp,
                           color: isCompleted
                               ? Colors.green
                               : const Color(0xff6A6A6A)),
@@ -345,7 +346,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
           "Bookings made",
           style: appTextTheme.titleMedium?.copyWith(
             color: AppColors.primary,
-            fontSize: 24
+            fontSize: 24.sp
           ),
         ),
         verticalSpaceMedium,

@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/top_nav_bar_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/booking_details_web.dart';
@@ -17,6 +18,9 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/model/booking_detail_model.dart';
+
+import '../../models/service_price_breakdown.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class WebBookingConfirmationScreen extends ConsumerStatefulWidget {
   const WebBookingConfirmationScreen({
@@ -209,7 +213,7 @@ class _WebBookingConfirmationScreenState
                             Text(
                               "Your space just got a happiness upgrade!",
                               style: appTextTheme.bodySmall?.copyWith(
-                                  color: AppColors.secondary, fontSize: 18),
+                                  color: AppColors.secondary, fontSize: 18.sp),
                             ),
                           ],
                         )
@@ -354,7 +358,7 @@ class TaskDetailsCard extends StatelessWidget {
                         overflow: TextOverflow.visible,
                         packageDetails?.package?.name ?? "",
                         style: appTextTheme.titleSmall
-                            ?.copyWith(color: AppColors.primary, fontSize: 18),
+                            ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
                       ),
                       verticalSpaceTiny,
                       Row(
@@ -390,7 +394,7 @@ class TaskDetailsCard extends StatelessWidget {
                 Text(
                   "₹${packageDetails?.package?.startingPrice}",
                   style: appTextTheme.headlineSmall
-                      ?.copyWith(color: AppColors.secondary, fontSize: 18),
+                      ?.copyWith(color: AppColors.secondary, fontSize: 18.sp),
                 ),
               ],
             ),
@@ -425,7 +429,7 @@ class TaskDetailsCard extends StatelessWidget {
                                           ''
                                       : '',
                                   style: appTextTheme.titleSmall?.copyWith(
-                                      color: Colors.black, fontSize: 16),
+                                      color: Colors.black, fontSize: 16.sp),
                                 ),
                                 Text(
                                   '₹${service.amountPaid ?? 0}',
@@ -452,9 +456,7 @@ class TaskDetailsCard extends StatelessWidget {
                                 ),
                                 horizontalSpaceSmall,
                                 Text(
-                                  service.avgDuration == 0
-                                      ? '30 minutes'
-                                      : '${service.avgDuration ?? 1} hour',
+                                  AppUtils.formatDuration(service.avgDuration),
                                   style: appTextTheme.headlineSmall?.copyWith(
                                     color: const Color(0xFF6A6A6A),
                                   ),
@@ -596,7 +598,7 @@ class ServiceProcessScreen extends StatelessWidget {
                             style: appTextTheme.headlineSmall?.copyWith(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w500,
-                                fontSize: 14)),
+                                fontSize: 14.sp)),
                         const SizedBox(
                           width: 2,
                         ),
@@ -684,7 +686,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
                         ? "You saved ₹${widget.packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
                         : "You saved ₹${widget.packageDetails?.pricingBreakdown?.discountTotal}! ",
                     style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 15,
+                        fontSize: 15.sp,
                         decorationColor: const Color(0xFFF8AF3C),
                         color:
                             isMembershipDiscountPackage ? null : Colors.black87,
@@ -716,7 +718,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
                   Text(
                     "Payment mode",
                     style: appTextTheme.titleSmall
-                        ?.copyWith(color: Colors.black, fontSize: 14),
+                        ?.copyWith(color: Colors.black, fontSize: 14.sp),
                   ),
                   verticalSpaceSmall,
                   Text(
@@ -734,7 +736,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
             Column(
               children: [
                 BillingDetails(
-                    priceBreakdown: widget.packageDetails?.pricingBreakdown),
+                    priceBreakdown: widget.packageDetails!.pricingBreakdown ?? BreakDownPrice()),
                 verticalSpaceSmall,
                 const Divider(
                   color: AppColors.secondary,

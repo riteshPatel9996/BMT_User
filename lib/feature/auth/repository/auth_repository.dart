@@ -24,6 +24,8 @@ abstract class AuthRepository {
   Future<Either<AuthFailure, void>> sendResetEmail(String email);
   Future<Either<AuthFailure, void>> updatePassword(String password);
   Future<Either<AuthFailure, void>> updateEmail(String email);
+  Future<Either<Failure, String>> registerApiRequest(
+      RegisterApiRequest registerRequest);
   Future<Either<Failure, String>> loginApiRequest(LoginApiRequest loginRequest);
   Future<Either<Failure, bool>> refreshTokenApi(LoginApiRequest refreshRequest);
   Future<Either<Failure, Map<String, dynamic>>> sendOtp(String phone,

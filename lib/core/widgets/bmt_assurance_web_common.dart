@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/paths.dart';
 import '../theme/app_colors.dart';
 import '../theme/text_theme.dart';
@@ -26,7 +27,7 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
           child: Text(
             '*Terms and conditions apply',
             style: appTextTheme.displaySmall?.copyWith(
-              fontSize: 10,
+              fontSize: 10.sp,
               color: AppColors.secondary,
             ),
           ),
@@ -134,7 +135,7 @@ class BmtAssuranceSectionWeb extends StatelessWidget {
             text,
             textAlign: TextAlign.center,
             style: appTextTheme.labelMedium?.copyWith(
-                fontSize: 14,
+                fontSize: 14.sp,
                 color: AppColors.secondary),
           ),
         ],

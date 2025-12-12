@@ -23,6 +23,7 @@ import 'package:bookmytask/core/config/config.dart';
 import '../../cart/repository/cart_repository.dart';
 import '../providers/fetch_booking_confirmed.dart';
 import '../screens/web/web_booking_confirmation_screen.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 final taskServiceProvider = Provider<TaskService>((ref) {
   final service = TaskService(ref: ref);
@@ -1055,7 +1056,7 @@ class TaskService {
         timeInSecForIosWeb: 3, // Changed from 1 to 3 seconds
         backgroundColor: Colors.red,
         textColor: Colors.white,
-        fontSize: 16.0);
+        fontSize: 16.sp);
   }
 
   /// Handles slot availability errors from the API

@@ -7,11 +7,13 @@ import 'package:fluttertoast/fluttertoast.dart';
 import '../../../../../core/constants/paths.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
+import '../../../../../core/utility/app_utiles.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/custom_checkbox.dart';
 import '../../../../../core/widgets/gradient_text_widget.dart';
 import '../../../provider/fetch_wallet_balance_provider.dart';
 import '../../../service/profile_service.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PaymentSummaryMobileBody extends ConsumerStatefulWidget {
   const PaymentSummaryMobileBody({required this.bookingId, super.key});
@@ -42,7 +44,7 @@ class _PaymentSummaryMobileBodyState
         gravity: ToastGravity.BOTTOM,
         backgroundColor: isSuccess ? Colors.green : Colors.red,
         textColor: Colors.white,
-        fontSize: 16.0);
+        fontSize: 16.sp);
   }
 
   Future<void> _initiatePayment() async {
@@ -111,7 +113,7 @@ class _PaymentSummaryMobileBodyState
                   Text(
                     "Payment Summary",
                     style: appTextTheme.titleSmall
-                        ?.copyWith(fontSize: 18, color: AppColors.primary),
+                        ?.copyWith(fontSize: 18.sp, color: AppColors.primary),
                   ),
                   const Spacer(),
                   InkWell(
@@ -196,7 +198,7 @@ class _PaymentSummaryMobileBodyState
     final isPaid = item.paymentStatus == 'paid';
     final serviceName = item.name ?? 'Unknown Service';
     final serviceType = item.type?.toUpperCase() ?? 'SERVICE';
-    final amount = item.amount?.toStringAsFixed(2) ?? '0.00';
+    final amount = item.amount;
     final referenceId = item.referenceId ?? '';
 
     return Container(
@@ -228,12 +230,13 @@ class _PaymentSummaryMobileBodyState
                         Text(
                           serviceName,
                           style: appTextTheme.titleSmall?.copyWith(
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             color: AppColors.primary,
                           ),
                         ),
                         Text(
-                          "₹$amount",
+                        "₹${AppUtils.formatPrice(amount)}",
+                          // "₹$amount",
                           style: appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.secondary,
                           ),
@@ -275,7 +278,7 @@ class _PaymentSummaryMobileBodyState
                           isPaid ? "Paid" : "To be paid",
                           style: appTextTheme.titleSmall?.copyWith(
                             color: AppColors.primary,
-                            fontSize: 14,
+                            fontSize: 14.sp,
                           ),
                         ),
                       ],
@@ -373,7 +376,7 @@ class _PaymentSummaryMobileBodyState
                       ),
                     ),
                     Text(
-                      '₹ ${taxes.toStringAsFixed(0)}',
+                      "₹${AppUtils.formatPrice(taxes)}",
                       style: appTextTheme.headlineSmall?.copyWith(
                         color: Colors.black,
                       ),
@@ -389,10 +392,10 @@ class _PaymentSummaryMobileBodyState
                     children: [
                       Text(
                         'BMT Club discount',
-                        style: appTextTheme.titleSmall?.copyWith(fontSize: 14),
+                        style: appTextTheme.titleSmall?.copyWith(fontSize: 14.sp),
                       ),
                       Text(
-                        '- ₹ ${totalMembershipDiscount.toStringAsFixed(0)}',
+                        "- ₹ ${AppUtils.formatPrice(totalMembershipDiscount)}",
                         style: appTextTheme.headlineSmall?.copyWith(
                           color: AppColors.primary,
                         ),
@@ -407,9 +410,11 @@ class _PaymentSummaryMobileBodyState
                   MainAxisAlignment.spaceBetween,
                   children: [
                     Text('BMT Wallet Balance',
-                        style: appTextTheme.titleSmall?.copyWith(fontSize: 14)),
+                        style: appTextTheme.titleSmall?.copyWith(fontSize: 14.sp)),
                     Text(
-                      '- ₹ ${totalWalletDeducted.toStringAsFixed(0)}',
+                      (totalWalletDeducted ?? 0) > 0
+                          ? "- ₹${AppUtils.formatPrice(totalWalletDeducted)}"
+                          : "₹${AppUtils.formatPrice(totalWalletDeducted)}",
                       style: appTextTheme.headlineSmall?.copyWith(
                         color: AppColors.primary,
                       ),)
@@ -450,7 +455,7 @@ class _PaymentSummaryMobileBodyState
                       Row(
                         children: [
                           Text(
-                            '₹ ${paidAmount.toStringAsFixed(0)}',
+                            "₹ ${AppUtils.formatPrice(paidAmount)}",
                             style: appTextTheme.titleSmall?.copyWith(
                               color: Colors.black,
                             ),
@@ -491,7 +496,7 @@ class _PaymentSummaryMobileBodyState
                       Row(
                         children: [
                           Text(
-                            '₹ ${pendingAmount.toStringAsFixed(0)}',
+                            "₹ ${AppUtils.formatPrice(pendingAmount)}",
                             style: appTextTheme.titleSmall?.copyWith(
                               color: Colors.black,
                             ),
@@ -540,10 +545,10 @@ class _PaymentSummaryMobileBodyState
       ),
       child: GradientText(
         text: isMembershipDiscount
-            ? "You saved ₹${membershipDiscount.toStringAsFixed(0)} with BMT club! "
-            : "You saved ₹${nonMembershipDiscount.toStringAsFixed(0)}! ",
+            ? "You saved ₹${AppUtils.formatPrice(membershipDiscount)} with BMT club! "
+            : "You saved ₹${AppUtils.formatPrice(nonMembershipDiscount)}! ",
         style: appTextTheme.titleSmall!.copyWith(
-          fontSize: 14,
+          fontSize: 14.sp,
           decorationColor: const Color(0xFFF8AF3C),
         ),
         gradientColors: const [

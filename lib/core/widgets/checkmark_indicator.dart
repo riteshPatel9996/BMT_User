@@ -2,6 +2,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CheckmarkIndicator extends StatelessWidget {
   final bool standardInclusion;
@@ -64,7 +65,7 @@ class CheckmarkIndicator extends StatelessWidget {
             child: Text(
               note,
               style: appTextTheme.displaySmall?.copyWith(
-                fontSize: 10,
+                fontSize: 10.sp,
                 color: AppColors.secondary,
               ),
               textAlign: TextAlign.center,
@@ -89,7 +90,7 @@ class CheckmarkIndicator extends StatelessWidget {
             child: Text(
               note,
               style: appTextTheme.displaySmall?.copyWith(
-                fontSize: 10,
+                fontSize: 10.sp,
                 color: AppColors.secondary,
               ),
               textAlign: TextAlign.center,

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 // Custom ScrollBehavior to prevent macOS trackpad horizontal scroll navigation
 class _PreventNavigationScrollBehavior extends ScrollBehavior {
@@ -155,9 +156,9 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar>
                   indicatorSize: TabBarIndicatorSize.tab,
                   dividerColor: Colors.transparent,
                   labelStyle:
-                      appTextTheme.displayMedium?.copyWith(fontSize: 22),
+                      appTextTheme.displayMedium?.copyWith(fontSize: 22.sp),
                   unselectedLabelStyle:
-                      appTextTheme.displayMedium?.copyWith(fontSize: 22),
+                      appTextTheme.displayMedium?.copyWith(fontSize: 22.sp),
                   isScrollable: MediaQuery.of(context).size.width < 800,
                   tabs: categories
                       .map((category) => Tab(text: category))
@@ -211,7 +212,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar>
                         categories[index],
                         style: TextStyle(
                           color: isSelected ? Colors.white : AppColors.primary,
-                          fontSize: 18,
+                          fontSize: 18.sp,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
@@ -244,7 +245,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar>
                       categories[index],
                       style: TextStyle(
                         color: isSelected ? Colors.white : AppColors.primary,
-                        fontSize: 18,
+                        fontSize: 18.sp,
                         fontWeight: FontWeight.w400,
                       ),
                     ),

@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import '../../../core/router/app_router.gr.dart';
 import '../../cart/cart_screen.dart';
 import '../../cart/repository/cart_repository.dart';
 import '../../cart/providers/fetch_cart_provider.dart';
@@ -244,12 +246,7 @@ class ProfileTaskService {
         ref.invalidate(fetchCartProvider);
         if (context.mounted) {
           // Navigate to cart screen
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const CartScreenPage(),
-            ),
-          );
+          context.router.push(const CartScreenRoute());
         }
       },
     );

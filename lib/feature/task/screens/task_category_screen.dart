@@ -227,7 +227,7 @@ class _BookMyTaskBenfietsCard extends ConsumerWidget {
                           children: [
                             Text('Save With',
                                 style: appTextTheme.bodyMedium
-                                    ?.copyWith(fontSize: 14)),
+                                    ?.copyWith(fontSize: 14.sp)),
                             verticalSpaceSmall,
                             SvgPicture.asset(
                               SvgPaths.bookMyTaskClubIcon,

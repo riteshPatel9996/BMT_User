@@ -13,6 +13,7 @@ import '../../../core/utility/design_utility.dart';
 import '../../profile/widgets/contact_details_widget.dart';
 import '../../service/web_widgets/bmt_assurance.dart';
 import 'Booking_confirmed_screen.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PackageServicesListPage extends StatelessWidget {
   const PackageServicesListPage(
@@ -127,14 +128,14 @@ class PackageServicesListPage extends StatelessWidget {
                                 service.name ?? 'Electrical Service',
                                 maxLines: 2,
                                 style: appTextTheme.titleSmall?.copyWith(
-                                    color: AppColors.primary, fontSize: 18,
+                                    color: AppColors.primary, fontSize: 18.sp,
                                 ),
                               ),
                             ),
                             Text(
                               '₹${service.price?.toInt() ?? 250}',
                               style: appTextTheme.headlineSmall?.copyWith(
-                                  color: AppColors.secondary, fontSize: 18),
+                                  color: AppColors.secondary, fontSize: 18.sp),
                             ),
                           ],
                         ),
@@ -185,7 +186,7 @@ class PackageServicesListPage extends StatelessWidget {
                         child: Text(
                           "You saved ₹${((service.price ?? 0) - (service.finalPrice ?? 0)).toStringAsFixed(0)} with BMT club!",
                           style: appTextTheme.titleSmall?.copyWith(
-                            fontSize: 15,
+                            fontSize: 15.sp,
                             decorationColor: const Color(0xFFF8AF3C),
                             foreground: Paint()
                               ..shader = const LinearGradient(
@@ -213,7 +214,7 @@ class PackageServicesListPage extends StatelessWidget {
                             Text(
                               "Payment mode",
                               style: appTextTheme.titleSmall
-                                  ?.copyWith(color: Colors.black, fontSize: 14),
+                                  ?.copyWith(color: Colors.black, fontSize: 14.sp),
                             ),
                             verticalSpaceSmall,
                             Text(

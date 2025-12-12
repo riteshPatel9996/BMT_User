@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../core/provider/guest_login_provider.dart';
+import '../../../core/router/app_router.gr.dart';
 import '../../auth/widgets/login_web_modal.dart';
 import '../../cart/cart_screen.dart';
 
@@ -28,12 +30,7 @@ class CartIconWithCount extends ConsumerWidget {
             if (kIsWeb) {
               final isLoggedIn = ref.read(isLoggedInProvider);
               if (isLoggedIn) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => CartScreenPage(),
-                  ),
-                );
+                context.router.push(const CartScreenRoute());
               } else {
                 showDialog(
                   context: context,
@@ -42,12 +39,7 @@ class CartIconWithCount extends ConsumerWidget {
               }
             } else {
               if (AuthGuard.requireAuth(context, ref)) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => CartScreenPage(),
-                  ),
-                );
+                context.router.push(const CartScreenRoute());
               }
             }
           },
@@ -88,12 +80,7 @@ class CartIconWithCount extends ConsumerWidget {
       loading: () => InkWell(
         onTap: () {
           if (comeFromCart) return;
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => CartScreenPage(),
-            ),
-          );
+          context.router.push(const CartScreenRoute());
         },
         child: SvgPicture.asset(
           height: kIsWeb ? 32 : 24,
@@ -105,12 +92,8 @@ class CartIconWithCount extends ConsumerWidget {
       error: (error, stack) => InkWell(
         onTap: () {
           if (comeFromCart) return;
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => CartScreenPage(),
-            ),
-          );
+          context.router.push(const CartScreenRoute());
+
         },
         child: SvgPicture.asset(
           height: kIsWeb ? 32 : 24,

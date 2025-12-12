@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/validation%20copy/validation.dart';
@@ -57,7 +58,7 @@ class AddressTypeForm extends HookWidget {
                   label,
                   style: appTextTheme.titleMedium?.copyWith(
                     color: AppColors.primary,
-                    fontSize: 22,
+                    fontSize: 22.sp,
                   ),
                   maxLines: 5,
                 ),
@@ -74,9 +75,9 @@ class AddressTypeForm extends HookWidget {
                     hintText: 'Name',
                     filled: true,
                     fillColor: Colors.white,
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       color: AppColors.thirdColor,
-                      fontSize: 16,
+                      fontSize: 16.sp,
                     ),
                     prefixIcon: const Icon(
                       Icons.person,
@@ -145,13 +146,13 @@ class AddressTypeForm extends HookWidget {
                     LengthLimitingTextInputFormatter(10),
                     FilteringTextInputFormatter.digitsOnly,
                   ],
-                  decoration: const InputDecoration(
+                  decoration:  InputDecoration(
                     hintText: 'Phone number',
                     filled: true,
                     fillColor: Colors.white,
                     hintStyle: TextStyle(
                       color: AppColors.thirdColor,
-                      fontSize: 16,
+                      fontSize: 16.sp,
                     ),
                     prefixIcon: Icon(Icons.phone, color: AppColors.thirdColor),
                   ),
@@ -161,7 +162,7 @@ class AddressTypeForm extends HookWidget {
                   'By sharing the number, you consent to WhatsApp updates.',
                   style: appTextTheme.bodySmall?.copyWith(
                     color: AppColors.secondary,
-                    fontSize: 12,
+                    fontSize: 12.sp,
                   ),
                   textAlign: TextAlign.center,
                 ),

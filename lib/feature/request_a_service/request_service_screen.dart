@@ -17,6 +17,7 @@ import '../user/repository/user_repository.dart';
 import '../user/model/address_model.dart';
 import '../profile/repository/profile_repository.dart';
 import 'model/req_service_model.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
 class RequestServicePage extends ConsumerStatefulWidget {
@@ -108,7 +109,7 @@ class _RequestServicePageState extends ConsumerState<RequestServicePage> {
                               Text(
                                 'Request a service',
                                 style: appTextTheme.titleSmall?.copyWith(
-                                  fontSize: 16,
+                                  fontSize: 16.sp,
                                   color: AppColors.primary,
                                 ),
                               ),

@@ -6,6 +6,7 @@ import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:video_player/video_player.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProudHomeOwners extends StatefulWidget {
   const ProudHomeOwners({required this.maxWidth, super.key});
@@ -99,9 +100,9 @@ class _ProudHomeOwnersState extends State<ProudHomeOwners> {
                 Text(
                   'Hear it from our proud home owners',
                   style: isMobile
-                      ? appTextTheme.titleLarge?.copyWith(fontSize: 20)
+                      ? appTextTheme.titleLarge?.copyWith(fontSize: 20.sp)
                       : isTablet
-                          ? appTextTheme.titleLarge?.copyWith(fontSize: 25)
+                          ? appTextTheme.titleLarge?.copyWith(fontSize: 25.sp)
                           : appTextTheme.titleLarge?.copyWith(),
                 ),
                 verticalSpaceMedium,

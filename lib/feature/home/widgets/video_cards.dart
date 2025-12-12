@@ -6,6 +6,7 @@ import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class RunningVideoCard extends ConsumerStatefulWidget {
   const RunningVideoCard({
@@ -248,8 +249,7 @@ class _RunningVideoCardWithRatingState
                     "Booked chef at home",
                     style: widget.isMobile
                         ? appTextTheme.headlineSmall?.copyWith(
-                            color: const Color(0xff6A6A6A),
-                            fontSize: 12,
+                            color: Color(0xff6A6A6A), fontSize: 12.sp,
                           )
                         : appTextTheme.titleSmall?.copyWith(
                             color: const Color(0xff6A6A6A),

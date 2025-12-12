@@ -9,6 +9,7 @@ import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/providers/tags_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServicesListWeb extends ConsumerStatefulWidget {
   const ServicesListWeb({super.key, required this.categoryId});
@@ -52,7 +53,7 @@ class _ServicesListWebState extends ConsumerState<ServicesListWeb> {
               Text(
                 navTitle,
                 style: (appTextTheme.displaySmall)?.copyWith(
-                  fontSize: 12,
+                  fontSize: 12.sp,
                   color: AppColors.primary,
                 ),
               ),

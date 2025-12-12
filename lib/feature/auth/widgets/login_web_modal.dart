@@ -22,6 +22,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:pinput/pinput.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/router/app_router.gr.dart';
+import '../../cart/providers/fetch_cart_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LoginWebModal extends ConsumerStatefulWidget {
   final Function(String phoneNumber)? onProceed;
@@ -127,8 +129,9 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
     ref.read(isLoadingProvider.notifier).state = true;
 
     try {
-      final otpVerified = await ref.read(authRepositoryProvider).verifyPhoneOtp(
-          phone: _phoneNumber, token: otp, type: OtpType.sms);
+      final otpVerified = await ref
+          .read(authRepositoryProvider)
+          .verifyPhoneOtp(phone: _phoneNumber, token: otp, type: OtpType.sms);
       otpVerified.fold(
         (failure) {
           ref.read(isLoadingProvider.notifier).state = false;
@@ -137,7 +140,6 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           );
         },
         (success) {
-          // OTP verified successfully, now proceed with login
           _proceedWithLogin(success);
         },
       );
@@ -172,6 +174,7 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           ref.invalidate(fetchCurrentUserProvider);
           ref.read(isLoadingProvider.notifier).state = false;
           if (mounted) {
+            ref.invalidate(fetchCartProvider);
             Navigator.of(context).pop();
             if (kIsWeb) {
               context.router.replace(const HomeRoute());
@@ -185,8 +188,7 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           if (mounted) {
             Navigator.of(context).pop();
             context.router.push(SignUpRoute(
-                phoneNumber: _phoneNumber,
-                uid: authResponse.user?.id ?? ''));
+                phoneNumber: _phoneNumber, uid: authResponse.user?.id ?? ''));
           }
         }
       });
@@ -232,7 +234,7 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
         children: [
           // Header
           Text(
-            'Enter your phone number!',
+            'Login/Sign up',
             style: appTextTheme.displayMedium?.copyWith(
               color: AppColors.primary,
             ),
@@ -243,7 +245,7 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           Text(
             'By sharing the number, you consent to WhatsApp updates.',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 12,
+              fontSize: 12.sp,
               color: Colors.grey.shade700,
             ),
           ),
@@ -251,14 +253,7 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           const Divider(
             color: AppColors.thirdColor,
           ),
-          verticalSpaceRegular,
-          _TermsAndConditions(
-            onTermsTap: () =>
-                UrlLauncherUtility.launchTermsOfService(context),
-            onPrivacyTap: () =>
-                UrlLauncherUtility.launchPrivacyPolicy(context),
-          ),
-          verticalSpaceRegular,
+          verticalSpaceMoreThanRegular,
           SizedBox(
             width: double.infinity,
             child: _ProceedButton(
@@ -280,23 +275,15 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Please enter the',
-              style: appTextTheme.displayMedium?.copyWith(
-                color: AppColors.primary,
-              ),
+              "Verify",
+              style: appTextTheme.displayMedium
+                  ?.copyWith(color: AppColors.primary),
             ),
+            verticalSpaceMoreThanRegular,
             Text(
-              '6 digit code sent to',
-              style: appTextTheme.displayMedium?.copyWith(
-                color: AppColors.primary,
-              ),
-            ),
-            verticalSpaceSmall,
-            Text(
-              '+91 ${_phoneNumber.substring(3)}',
-              style: appTextTheme.displayMedium?.copyWith(
-                color: AppColors.primary,
-              ),
+              "We have sent you a 6 digit code on +91 ${_phoneNumber.substring(3)}",
+              style: appTextTheme.headlineSmall
+                  ?.copyWith(color: AppColors.secondary),
             ),
           ],
         ),
@@ -316,9 +303,7 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           onResend: _resendOtp,
           onEditNumber: _goBackToPhoneInput,
         ),
-        verticalSpaceRegular,
-        const _TermsAndConditionsOtp(),
-        verticalSpaceRegular,
+        verticalSpaceMoreThanRegular,
         SizedBox(
           width: double.infinity,
           child: _ConfirmButton(
@@ -342,9 +327,9 @@ class PhoneNumberInput extends StatelessWidget {
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
         hintText: 'Your phone number',
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           color: AppColors.thirdColor,
-          fontSize: 16,
+          fontSize: 16.sp,
         ),
         prefixIcon: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -391,7 +376,7 @@ class _OtpInputField extends StatelessWidget {
       width: 60,
       height: 60,
       textStyle: appTextTheme.headlineMedium?.copyWith(
-        fontSize: 24,
+        fontSize: 24.sp,
         fontWeight: FontWeight.w600,
       ),
       decoration: BoxDecoration(
@@ -514,7 +499,7 @@ class _TermsAndConditions extends StatelessWidget {
       textAlign: TextAlign.center,
       text: TextSpan(
         style: appTextTheme.bodySmall?.copyWith(
-          fontSize: 10,
+          fontSize: 10.sp,
           color: Colors.grey.shade700,
         ),
         children: [
@@ -522,7 +507,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Terms of Service',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10,
+              fontSize: 10.sp,
               color: Colors.grey.shade900,
               decoration: TextDecoration.underline,
             ),
@@ -532,7 +517,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Privacy Policy',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10,
+              fontSize: 10.sp,
               color: Colors.grey.shade900,
               decoration: TextDecoration.underline,
             ),
@@ -554,7 +539,7 @@ class _TermsAndConditionsOtp extends StatelessWidget {
       textAlign: TextAlign.center,
       text: TextSpan(
         style: appTextTheme.bodySmall?.copyWith(
-          fontSize: 10,
+          fontSize: 10.sp,
           color: Colors.grey.shade700,
         ),
         children: [
@@ -562,7 +547,7 @@ class _TermsAndConditionsOtp extends StatelessWidget {
           TextSpan(
             text: 'Terms of Service',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10,
+              fontSize: 10.sp,
               color: Colors.grey.shade900,
               decoration: TextDecoration.underline,
             ),
@@ -573,7 +558,7 @@ class _TermsAndConditionsOtp extends StatelessWidget {
           TextSpan(
             text: 'Privacy Policy',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10,
+              fontSize: 10.sp,
               color: Colors.grey.shade900,
               decoration: TextDecoration.underline,
             ),

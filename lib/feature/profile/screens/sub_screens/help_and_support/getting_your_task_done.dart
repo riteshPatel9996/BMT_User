@@ -29,85 +29,87 @@ class _GettingYourTaskDoneState extends ConsumerState<GettingYourTaskDone> {
         child: SymmetricPadding(
           vertical: 24,
           horizontal: 16,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
-                  ),
-                  horizontalSpaceTiny,
-                  Text(
-                    'Getting your task done',
-                    style: appTextTheme.titleSmall,
-                  ),
-                ],
-              ),
-              verticalSpaceMedium,
-              faqAsync.when(
-                data: (faqs) => ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: faqs.length,
-                  separatorBuilder: (context, index) => const Divider(
-                    color: Color(0xffCACACA),
-                    thickness: 1,
-                  ),
-                  itemBuilder: (context, index) {
-                    final faq = faqs[index];
-                    return ExpandableSection(
-                      index: index,
-                      expandedIndex: expandedIndex,
-                      onToggle: (newIndex) {
-                        setState(() {
-                          expandedIndex = newIndex;
-                        });
-                      },
-                      title: faq.question ?? "No question available",
-                      expandedText: faq.answer ?? "No answer available",
-                    );
-                  },
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: const Icon(Icons.arrow_back_ios_new_rounded,size: 16,color: AppColors.secondary,),
+                    ),
+                    horizontalSpaceTiny,
+                    Text(
+                      'Getting your task done',
+                      style: appTextTheme.titleSmall,
+                    ),
+                  ],
                 ),
-                loading: () => const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(20.0),
-                    child: CircularProgressIndicator(),
+                verticalSpaceMedium,
+                faqAsync.when(
+                  data: (faqs) => ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: faqs.length,
+                    separatorBuilder: (context, index) => const Divider(
+                      color: Color(0xffCACACA),
+                      thickness: 1,
+                    ),
+                    itemBuilder: (context, index) {
+                      final faq = faqs[index];
+                      return ExpandableSection(
+                        index: index,
+                        expandedIndex: expandedIndex,
+                        onToggle: (newIndex) {
+                          setState(() {
+                            expandedIndex = newIndex;
+                          });
+                        },
+                        title: faq.question ?? "No question available",
+                        expandedText: faq.answer ?? "No answer available",
+                      );
+                    },
                   ),
-                ),
-                error: (error, stack) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          size: 48,
-                          color: Color(0xFF9E9E9E),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Failed to load FAQs',
-                          style: appTextTheme.titleSmall?.copyWith(
-                            color: const Color(0xff6A6A6A),
+                  loading: () => const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(20.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                  ),
+                  error: (error, stack) => Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 48,
+                            color: Color(0xFF9E9E9E),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+                          Text(
+                            'Failed to load FAQs',
+                            style: appTextTheme.titleSmall?.copyWith(
+                              color: const Color(0xff6A6A6A),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              verticalSpaceMedium,
-              Text(
-                'Need more help?',
-                style: appTextTheme.titleSmall?.copyWith(
-                  color: AppColors.primary,
+                verticalSpaceMedium,
+                Text(
+                  'Need more help?',
+                  style: appTextTheme.titleSmall?.copyWith(
+                    color: AppColors.primary,
+                  ),
                 ),
-              ),
-              verticalSpaceMedium,
-              const SupportButtonsWidget(),
-              verticalSpaceLarge
-            ],
+                verticalSpaceMedium,
+                const SupportButtonsWidget(),
+                verticalSpaceLarge
+              ],
+            ),
           ),
         ),
       ),

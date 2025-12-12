@@ -1,6 +1,8 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import '../../../core/router/app_router.gr.dart';
 import '../../../core/utility/common_bar_model_sheet.dart';
 import '../repository/cart_repository.dart';
 import '../model/add_cart_item_model.dart';
@@ -139,10 +141,7 @@ class CartNotifier extends StateNotifier<CartState> {
       if (serviceAlreadyExists) {
         // Close any open modal sheets first
         Navigator.of(context).popUntil((route) => route.isFirst);
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const CartScreenPage()),
-        );
+        context.router.push(const CartScreenRoute());
         return;
       }
 
@@ -423,17 +422,13 @@ class CartNotifier extends StateNotifier<CartState> {
       showDialog(
         context: context,
         builder: (context) => CommonWebModalSheet(
-          child: IntrinsicWidth(
-            child: IntrinsicHeight(
-              child: AddonScreenModelSheet(
-                service: service,
-                isYourTaskList: false,
-                packageId: packageId,
-                packageBookingId: packageBookingId,
-                isPackageServiceBooking: isPackageServiceBooking,
-                optionId: optionId,
-              ),
-            ),
+          child: AddonScreenModelSheet(
+            service: service,
+            isYourTaskList: false,
+            packageId: packageId,
+            packageBookingId: packageBookingId,
+            isPackageServiceBooking: isPackageServiceBooking,
+            optionId: optionId,
           ),
         ),
       ).then((_) {
@@ -623,23 +618,19 @@ class CartNotifier extends StateNotifier<CartState> {
         await showDialog<Map<String, dynamic>>(
           context: context,
           builder: (context) => CommonWebModalSheet(
-            child: IntrinsicWidth(
-              child: IntrinsicHeight(
-                child: AddonScreenModelSheet(
-                  service: ServiceModel(
-                    id: item.serviceId,
-                    name: item.service.name,
-                    description: item.service.description,
-                  ),
-                  isYourTaskList: true,
-                  currentAddons: currentAddons,
-                  currentAddonSelections: currentAddonSelections,
-                  packageId: null,
-                  packageBookingId: null,
-                  isPackageServiceBooking: false,
-                  optionId: null,
-                ),
+            child: AddonScreenModelSheet(
+              service: ServiceModel(
+                id: item.serviceId,
+                name: item.service.name,
+                description: item.service.description,
               ),
+              isYourTaskList: true,
+              currentAddons: currentAddons,
+              currentAddonSelections: currentAddonSelections,
+              packageId: null,
+              packageBookingId: null,
+              isPackageServiceBooking: false,
+              optionId: null,
             ),
           ),
         );
@@ -915,10 +906,7 @@ class CartNotifier extends StateNotifier<CartState> {
                 duration: Duration(seconds: 2),
               ),
             );
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CartScreenPage()),
-            );
+            context.router.push(const CartScreenRoute());
           }
         } else {
           if (message.contains("Addon is required")) {
@@ -943,10 +931,8 @@ class CartNotifier extends StateNotifier<CartState> {
           Navigator.of(context).popUntil((route) => route.isFirst || route.settings.name == '/');
           
           // Then navigate to cart
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const CartScreenPage()),
-          );
+          context.router.push(const CartScreenRoute());
+
         } else {
           // Close questionnaire sheet if coming from questionnaire
           if (isFromQuestionnaire) {

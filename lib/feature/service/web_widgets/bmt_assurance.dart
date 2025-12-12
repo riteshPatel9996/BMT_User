@@ -16,7 +16,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('BMT Assurance', style: appTextTheme.titleMedium),
+        Text('BMT assurance', style: appTextTheme.titleMedium),
         verticalSpaceRegular,
         Container(
           padding: const EdgeInsets.all(16),
@@ -74,7 +74,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
           alignment: Alignment.bottomRight,
           child: Text('*Terms & Conditions apply',
               style: appTextTheme.displaySmall
-                  ?.copyWith(color: AppColors.secondary, fontSize: 10)),
+                  ?.copyWith(color: AppColors.secondary, fontSize: 10.sp)),
         ),
       ],
     );
@@ -99,7 +99,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
                   ? RichText(
                 text: TextSpan(
                   style: appTextTheme.titleSmall
-                      ?.copyWith(color: AppColors.secondary, fontSize: 12),
+                      ?.copyWith(color: AppColors.secondary, fontSize: 12.sp),
                   children: [
                     const TextSpan(text: 'Verified by '),
                     TextSpan(
@@ -107,7 +107,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
                       style: appTextTheme.titleSmall
                           ?.copyWith(
                         color: AppColors.secondary,
-                        fontSize: 12,
+                        fontSize: 12.sp,
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -117,7 +117,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
                   : Text(
                 text1,
                 style: appTextTheme.titleSmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 12),
+                    ?.copyWith(color: AppColors.secondary, fontSize: 12.sp),
               ),
             ],
           ),
@@ -154,7 +154,7 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
               Text(
                 "BMT assurance",
                 style: appTextTheme.bodyMedium?.copyWith(
-                  fontSize: 18,
+                  fontSize: 18.sp,
                   color: AppColors.primary,
                 ),
               ),
@@ -212,7 +212,7 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
             "*Term and conditions apply",
             style: appTextTheme.bodySmall?.copyWith(
               color: AppColors.secondary,
-              fontSize: 10,
+              fontSize: 10.sp,
             ),
           ),
         ),
@@ -241,14 +241,14 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
               ? RichText(
                   text: TextSpan(
                     style: appTextTheme.displaySmall
-                        ?.copyWith(fontSize: 14, color: AppColors.secondary),
+                        ?.copyWith(fontSize: 14.sp, color: AppColors.secondary),
                     children: [
                       const TextSpan(text: 'Verified by '),
                       TextSpan(
                         text: 'Securitas',
                         style: appTextTheme.displaySmall
                             ?.copyWith(
-                              fontSize: 14, 
+                              fontSize: 14.sp, 
                               color: AppColors.secondary,
                               decoration: TextDecoration.underline,
                             ),
@@ -258,7 +258,7 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
                 )
               : Text(text1,
                   style: appTextTheme.displaySmall
-                      ?.copyWith(fontSize: 14, color: AppColors.secondary)),
+                      ?.copyWith(fontSize: 14.sp, color: AppColors.secondary)),
         ),
       ],
     );

@@ -5,6 +5,7 @@ import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.d
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FaqDialogWidget extends ConsumerStatefulWidget {
   final FaqCategory category;
@@ -80,9 +81,9 @@ class _FaqDialogWidgetState extends ConsumerState<FaqDialogWidget> {
                 },
                 decoration: InputDecoration(
                   hintText: 'Search questions...',
-                  hintStyle: const TextStyle(
+                  hintStyle:  TextStyle(
                     color: Color(0xFF9E9E9E),
-                    fontSize: 14,
+                    fontSize: 14.sp,
                   ),
                   prefixIcon: const Icon(
                     Icons.search,

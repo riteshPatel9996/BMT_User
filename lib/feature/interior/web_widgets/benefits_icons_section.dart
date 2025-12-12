@@ -6,6 +6,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/text_theme.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BenefitsIconsSection extends StatelessWidget {
   const BenefitsIconsSection({
@@ -88,12 +89,12 @@ class BenefitsIconsSection extends StatelessWidget {
                 Text(
                   title,
                   style: appTextTheme.bodyMedium
-                      ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                      ?.copyWith(fontSize: 18.sp, color: AppColors.secondary),
                 ),
                 Text(
                   subtitle,
                   style: appTextTheme.bodyMedium
-                      ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                      ?.copyWith(fontSize: 18.sp, color: AppColors.secondary),
                 ),
               ],
             ),

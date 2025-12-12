@@ -3,9 +3,8 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/cart/widgets/task_cart_details.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
-import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
-import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/cart/model/cart_model.dart';
 import 'package:bookmytask/feature/task/providers/coupon_provider.dart';
 import 'package:bookmytask/feature/task/service/task_service.dart';
@@ -32,8 +31,8 @@ import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/dotted_line_painter_widget.dart';
 import '../../../core/widgets/loader.dart';
 import '../../home/widgets/task_card.dart';
-import '../../task/providers/cart_provider.dart';
 import 'billing_section_web_widget.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServiceBookingBody extends ConsumerStatefulWidget {
   const ServiceBookingBody(
@@ -46,7 +45,8 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
       required this.canEditAddons,
       this.packageBookingId,
       required this.isPackageServiceBooking,
-      required this.userData});
+      required this.userData,
+      this.cart});
   final ServiceModel service;
   // final int categoryId;
   final int? optionId;
@@ -56,6 +56,7 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
   final int? packageBookingId;
   final bool isPackageServiceBooking;
   final UserDetailsModel userData;
+  final CartResponseModel? cart;
 
   @override
   ConsumerState<ServiceBookingBody> createState() => _ServiceBookingBodyState();
@@ -124,6 +125,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           categoryId,
           service,
           optionId,
+          cart: widget.cart,
           isFromPackage,
           packageId,
           widget.packageBookingId,
@@ -195,85 +197,47 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
   Widget serviceBookingInfo(
       bool isMobile, ServiceModel service, bool canEditAddons) {
     final bookingData = ref.watch(bookingProvider);
-    // final cartItems = ref.watch(cartProvider);
-    final cartAsync = ref.watch(fetchCartProvider);
+    final cartData = widget.cart;
 
-    // Use the same package booking detection as DetailsForBooking
-    final isPackageBooking = widget.isPackageServiceBooking;
+    // Determine package types (same as mobile cart_screen.dart)
+    final hasPackageData = cartData?.cart?.packageData != null;
+    final hasServices = (cartData?.cart?.serviceItems.isNotEmpty) == true;
+    final hasPackageBookingData = cartData?.cart?.packageBookingData != null;
+    final isPurePackage = hasPackageData && !hasServices && !hasPackageBookingData;
+    final isPackageServiceBooking = widget.isPackageServiceBooking;
 
-    return cartAsync.when(
-      data: (cartData) {
-        return Column(
-          children: [
-            // Show cart items if available, otherwise show single service
+    // If cart data is not available, show loading
+    if (cartData == null) {
+      return const CommonLoader();
+    }
+
+    return Column(
+      children: [
+            // Show cart items - TaskCartDetails handles iteration internally
             if (cartData.cart != null &&
-                cartData.cart!.serviceItems.isNotEmpty) ...[
+                (cartData.cart!.serviceItems.isNotEmpty || cartData.cart!.packageData != null)) ...[
               Container(
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: const Color(0XFFF2F2F2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
                   children: [
-                    ...cartData.cart!.serviceItems.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final item = entry.value;
-                      final isLast =
-                          index == cartData.cart!.serviceItems.length - 1;
-
-                      return Column(
-                        children: [
-                          verticalSpaceMedium,
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: TaskCartDetails(
-                              serviceItems: cartData.cart?.serviceItems ?? [],
-                              addonsDetails: cartData.cart?.addonsDetails,
-                              packageData: cartData.cart?.packageData,
-                            ),
-                          ),
-                          if (!isLast) ...[
-                            const Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: Color(0xFFE0E0E0),
-                            ),
-                            verticalSpaceSmall,
-                          ],
-                        ],
-                      );
-                    }).toList(),
-
-                    // Note about booking - only show for non-package bookings
-                    if (!isPackageBooking) ...[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-                          style: appTextTheme.headlineSmall?.copyWith(
-                            color: AppColors.secondary,
-                          ),
+                    TaskCartDetails(
+                      serviceItems: cartData.cart?.serviceItems ?? [],
+                      addonsDetails: cartData.cart?.addonsDetails,
+                      packageData: cartData.cart?.packageData,
+                      packageBookingData: cartData.cart?.packageBookingData,
+                    ),
+                    // Note about booking - only show for non-package bookings (same as mobile)
+                      Text(
+                        "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
+                        style: appTextTheme.headlineSmall?.copyWith(
+                          color: AppColors.secondary,
                         ),
                       ),
-                      verticalSpaceMedium,
-                    ],
                   ],
-                ),
-              ),
-            ] else ...[
-              // Show single service when no cart items
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0XFFF2F2F2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: TaskCartDetails(
-                    serviceItems: cartData.cart?.serviceItems ?? [],
-                    addonsDetails: cartData.cart?.addonsDetails,
-                    packageData: cartData.cart?.packageData,
-                  ),
                 ),
               ),
             ],
@@ -284,8 +248,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                 child: ClubCardTask(),
               ),
             verticalSpaceMedium,
-            // Only show note widget for non-package bookings
-            if (!isPackageBooking) ...[
+            if (cartData.cart?.packageData == null || isPackageServiceBooking) ...[
               InkWell(
                 onTap: () {
                   showDialog(
@@ -332,7 +295,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                               ? bookingData.notes!
                               : "Add a note for the Service Executive",
                           style: appTextTheme.titleSmall?.copyWith(
-                              fontSize: 18, color: AppColors.secondary),
+                              fontSize: 18.sp, color: AppColors.secondary),
                         ),
                       ),
                     ],
@@ -353,7 +316,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                   Text(
                     "Tasks often booked together",
                     style: appTextTheme.bodyMedium
-                        ?.copyWith(fontSize: 24, color: AppColors.primary),
+                        ?.copyWith(fontSize: 24.sp, color: AppColors.primary),
                   ),
                   verticalSpaceMedium,
                   SizedBox(
@@ -381,35 +344,16 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
               ),
             ),
             verticalSpaceMedium,
-            CouponWidgetWeb(),
-            verticalSpaceMedium,
-            (widget.isPackageServiceBooking &&
-                    (bookingData.priceBreakdown?.toPay == null ||
-                        (bookingData.priceBreakdown?.toPay ?? 0) <= 0))
-                ? const SizedBox()
-                : const BillingSectionWeb(),
+            // Only show coupon widget when packageData is null (same as mobile: hide for both pure packages and package service bookings)
+            if (cartData.cart?.packageData == null) ...[
+              CouponWidgetWeb(cart: cartData),
+              verticalSpaceMedium,
+            ],
+            BillingSectionWeb(
+              breakDownPrice: cartData.cart?.pricingSummary ?? BreakDownPrice(),
+            ),
           ],
         );
-      },
-      loading: () => CommonLoader(),
-      error: (error, stack) => Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0XFFF2F2F2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              'Error loading cart: $error',
-              style: appTextTheme.bodySmall?.copyWith(
-                color: Colors.red,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -516,17 +460,19 @@ class TaskInfoCard extends StatelessWidget {
 }
 
 class CouponWidgetWeb extends ConsumerWidget {
-  const CouponWidgetWeb({super.key});
+  const CouponWidgetWeb({required this.cart, super.key});
+  final CartResponseModel? cart;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final couponsAsync = ref.watch(couponsProvider);
-    final cartItems = ref.watch(cartProvider);
 
-    // Get the applied coupon from cart items
-    final appliedCoupon =
-        cartItems.isNotEmpty ? cartItems.first.couponCode : null;
-    final hasCoupon = appliedCoupon != null && appliedCoupon.isNotEmpty;
+    // Get the applied coupon from the new cart system (same as mobile)
+    final appliedCoupon = cart?.cart?.couponCode?.trim();
+    final couponDiscount = cart?.cart?.pricingSummary?.totalCouponDiscountAvailed ?? 0.0;
+    final hasCoupon = (appliedCoupon != null && 
+                       appliedCoupon.isNotEmpty && 
+                       couponDiscount > 0);
 
     return InkWell(
       onTap: () async {
@@ -571,7 +517,7 @@ class CouponWidgetWeb extends ConsumerWidget {
                     Text(
                       "Applied: $appliedCoupon",
                       style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 16,
+                        fontSize: 16.sp,
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -586,7 +532,7 @@ class CouponWidgetWeb extends ConsumerWidget {
                     Text(
                       "Apply coupons & offers",
                       style: appTextTheme.titleSmall
-                          ?.copyWith(fontSize: 18, color: AppColors.secondary),
+                          ?.copyWith(fontSize: 18.sp, color: AppColors.secondary),
                     ),
                   ],
                 ],
@@ -639,7 +585,8 @@ class DetailsForBooking extends ConsumerStatefulWidget {
       this.isPackageServiceBooking,
       {super.key,
       this.isDignityPledgeAccepted = false,
-      this.onDignityPledgeAccepted});
+      this.onDignityPledgeAccepted,
+      this.cart});
   final int categoryId;
   final ServiceModel? service;
   final int? optionId;
@@ -649,6 +596,7 @@ class DetailsForBooking extends ConsumerStatefulWidget {
   final bool isPackageServiceBooking;
   final bool isDignityPledgeAccepted;
   final VoidCallback? onDignityPledgeAccepted;
+  final CartResponseModel? cart;
 
   @override
   ConsumerState<DetailsForBooking> createState() => _DetailsForBookingState();
@@ -660,26 +608,26 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
 
   Future<void> _handleBookTask() async {
     ref.read(isLoadingBookingProvider.notifier).state = true;
-    final bookingId = await ref.read(taskServiceProvider).bookTask(
-          context: context,
-          categoryId: widget.categoryId,
-          serviceId: widget.service?.id,
-          optionId: widget.optionId,
-          isFromPackage: widget.isFromPackage,
-          packageId: widget.packageId,
-          packageBookingId: widget.packageBookingId,
-          payNow: _payNow,
-          useWallet: _useWallet,
+    try {
+      // Use bookTaskFromCart (same as mobile) - doesn't require fetchCurrentUserProvider
+      await ref.read(taskServiceProvider).bookTaskFromCart(
+            context: context,
+            payNow: _payNow,
+            useWallet: _useWallet,
+          );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
-    ref.read(isLoadingBookingProvider.notifier).state = false;
-    if (bookingId != null) {
-      // Navigator.push(
-      //     context,
-      //     MaterialPageRoute(
-      //         builder: (context) => BookingConfirmedScreen(
-      //               bookingId: bookingId,
-      //               isPackage: widget.isFromPackage,
-      //             )));
+      }
+    } finally {
+      if (mounted) {
+        ref.read(isLoadingBookingProvider.notifier).state = false;
+      }
     }
   }
 
@@ -748,9 +696,26 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
                   ? AppUtils.formatScheduleDateTime(bookingData.taskSchedule!)
                   : 'Choose a date to schedule',
               onTap: () {
-                // Use service ID directly from widget
-                final serviceId = widget.service?.id;
-                if (serviceId == null) {
+                // Get service IDs from cart data passed from WebCartPage, same as mobile
+                final cartData = widget.cart;
+                final isPackageServiceBooking = widget.isPackageServiceBooking;
+                
+                List<int> serviceIds;
+                
+                if (isPackageServiceBooking &&
+                    cartData?.cart?.packageBookingData != null &&
+                    cartData!.cart!.packageBookingData!.packageServiceId != null) {
+                  // For package service bookings, use packageServiceId
+                  serviceIds = [cartData.cart!.packageBookingData!.packageServiceId!];
+                } else if (cartData?.cart?.serviceItems.isNotEmpty == true) {
+                  // For regular services, get all service IDs from cart
+                  serviceIds = cartData!.cart!.serviceItems
+                      .map((item) => item.serviceId)
+                      .toList();
+                } else if (widget.service?.id != null) {
+                  // Fallback to widget service ID if cart is empty
+                  serviceIds = [widget.service!.id!];
+                } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Service ID not available'),
@@ -765,24 +730,21 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
                     builder: (dialogContext) =>
                         Builder(builder: (builderContext) {
                           return TaskScheduleModelSheet(
-                            serviceIds: [serviceId],
+                            serviceIds: serviceIds,
                           );
                         }));
               }),
         ],
-        verticalSpaceRegular,
+       if(widget.cart?.cart?.packageData == null) verticalSpaceRegular,
         PaymentRow(
           isLoading: isLoading,
           isFromPackage: widget.isFromPackage,
           bookingData: bookingData,
-          onTap: (bookingData.taskSchedule != null || widget.isFromPackage) &&
-                  widget.isDignityPledgeAccepted
-              ? _handleBookTask
-              : null,
+          cart: widget.cart,
+          onTap: _handleBookTask,
           isPackageServiceBooking: widget.isPackageServiceBooking,
           payNow: _payNow,
           useWallet: _useWallet,
-          isDignityPledgeAccepted: widget.isDignityPledgeAccepted,
           onPaymentOptionsChanged: _onPaymentOptionsChanged,
         ),
         verticalSpaceMediumLarge,
@@ -800,20 +762,20 @@ class PaymentRow extends StatefulWidget {
       required this.isLoading,
       required this.isFromPackage,
       required this.bookingData,
+      required this.cart,
       required this.onTap,
       required this.isPackageServiceBooking,
       required this.payNow,
       required this.useWallet,
-      required this.isDignityPledgeAccepted,
       required this.onPaymentOptionsChanged});
   final bool isLoading;
   final bool isFromPackage;
   final BookingData bookingData;
+  final CartResponseModel? cart;
   final Function()? onTap;
   final bool isPackageServiceBooking;
   final bool payNow;
   final bool useWallet;
-  final bool isDignityPledgeAccepted;
   final void Function(bool, bool)? onPaymentOptionsChanged;
 
   @override
@@ -830,8 +792,14 @@ class _PaymentRowState extends State<PaymentRow> {
     super.initState();
     // Initialize with passed values
     _useWallet = widget.useWallet;
-    // For package bookings, always default to "Pay online"
-    if (widget.isPackageServiceBooking) {
+    // For package bookings (both pure packages and package service bookings), always default to "Pay online"
+    final hasPackageData = widget.cart?.cart?.packageData != null;
+    final hasServices = (widget.cart?.cart?.serviceItems.isNotEmpty) == true;
+    final hasPackageBookingData = widget.cart?.cart?.packageBookingData != null;
+    final isPurePackage = hasPackageData && !hasServices && !hasPackageBookingData;
+    final isAnyPackage = isPurePackage || widget.isPackageServiceBooking;
+    
+    if (isAnyPackage) {
       _selectedPaymentMethod = "Pay online";
     } else {
       _selectedPaymentMethod = widget.payNow ? "Pay online" : "Pay on arrival";
@@ -841,8 +809,14 @@ class _PaymentRowState extends State<PaymentRow> {
   void _updatePaymentOptions(bool payNow, bool useWallet) {
     setState(() {
       _useWallet = useWallet;
-      // For package bookings, always use "Pay online"
-      if (widget.isPackageServiceBooking) {
+      // For package bookings (both pure packages and package service bookings), always use "Pay online"
+      final hasPackageData = widget.cart?.cart?.packageData != null;
+      final hasServices = (widget.cart?.cart?.serviceItems.isNotEmpty) == true;
+      final hasPackageBookingData = widget.cart?.cart?.packageBookingData != null;
+      final isPurePackage = hasPackageData && !hasServices && !hasPackageBookingData;
+      final isAnyPackage = isPurePackage || widget.isPackageServiceBooking;
+      
+      if (isAnyPackage) {
         _selectedPaymentMethod = "Pay online";
       } else {
         _selectedPaymentMethod = payNow ? "Pay online" : "Pay on arrival";
@@ -854,9 +828,41 @@ class _PaymentRowState extends State<PaymentRow> {
 
   @override
   Widget build(BuildContext context) {
+    // Use cart pricingSummary (same as mobile) instead of bookingData.priceBreakdown
+    final cartToPay = widget.cart?.cart?.pricingSummary?.toPay ?? 0.0;
     final shouldHidePaymentRow = widget.isPackageServiceBooking &&
-        (widget.bookingData.priceBreakdown?.toPay == null ||
-            (widget.bookingData.priceBreakdown?.toPay ?? 0) <= 0);
+        cartToPay <= 0;
+
+    // Determine package types (same as mobile)
+    final hasPackageData = widget.cart?.cart?.packageData != null;
+    final hasServices = (widget.cart?.cart?.serviceItems.isNotEmpty) == true;
+    final hasPackageBookingData = widget.cart?.cart?.packageBookingData != null;
+    final isPurePackage = hasPackageData && !hasServices && !hasPackageBookingData;
+    final isAnyPackage = isPurePackage || widget.isPackageServiceBooking;
+
+    // Check required fields same as mobile (cart_screen.dart lines 824-855)
+    final hasScheduleSlot = widget.cart?.cart?.scheduleSlot != null;
+    final hasName = widget.bookingData.name != null && 
+                    widget.bookingData.name!.isNotEmpty;
+    final hasPhone = widget.bookingData.phoneNumber != null && 
+                     widget.bookingData.phoneNumber!.isNotEmpty;
+    final hasAddress = widget.bookingData.address != null;
+    
+    // Determine if button should be enabled based on booking type (same as mobile)
+    bool hasRequiredFields = false;
+    
+    if (isPurePackage) {
+      // Pure Package: No requirements - always enable if not loading
+      hasRequiredFields = true;
+    } else if (widget.isPackageServiceBooking) {
+      // Package Service Booking: Require name, phone, address, scheduleSlot
+      hasRequiredFields = hasName && hasPhone && hasAddress && hasScheduleSlot;
+    } else {
+      // Pure Service Booking: Require name, phone, address, scheduleSlot
+      hasRequiredFields = hasName && hasPhone && hasAddress && hasScheduleSlot;
+    }
+
+    final isButtonEnabled = !widget.isLoading && hasRequiredFields;
 
     return Column(
       children: [
@@ -877,8 +883,8 @@ class _PaymentRowState extends State<PaymentRow> {
                         title: "Pay online",
                         isSelected: _selectedPaymentMethod == "Pay online",
                       ),
-                      // Only show "Pay on arrival" for non-package bookings
-                      if (!widget.isPackageServiceBooking) ...[
+                      // Only show "Pay on arrival" for non-package bookings (hide for both pure packages and package service bookings)
+                      if (!isAnyPackage) ...[
                         verticalSpaceRegular,
                         _buildPaymentOption(
                           path: SvgPaths.payments,
@@ -1006,9 +1012,9 @@ class _PaymentRowState extends State<PaymentRow> {
                   const SizedBox(width: 16),
                   // Pay button
                   ElevatedButton(
-                    onPressed: widget.isLoading ? null : widget.onTap,
+                    onPressed: isButtonEnabled ? widget.onTap : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: widget.isDignityPledgeAccepted
+                      backgroundColor: isButtonEnabled
                           ? AppColors.primary
                           : Colors.grey,
                       padding: const EdgeInsets.symmetric(
@@ -1034,7 +1040,7 @@ class _PaymentRowState extends State<PaymentRow> {
                                 ? "Book Now"
                                 : _selectedPaymentMethod == "Pay on arrival"
                                     ? "Book task"
-                                    : "Pay ₹${widget.bookingData.priceBreakdown?.toPay?.toStringAsFixed(0) ?? '0'}",
+                                    : "Pay ₹${cartToPay.toStringAsFixed(0)}",
                             style: appTextTheme.labelMedium?.copyWith(
                               color: Colors.white,
                             ),

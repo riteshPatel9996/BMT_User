@@ -16,6 +16,7 @@ import '../../../core/constants/paths.dart';
 import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../auth/widgets/login_web_modal.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SearchBarHome extends ConsumerStatefulWidget {
   final VoidCallback? onCloseSearch;
@@ -427,7 +428,7 @@ class GradientCategoryButton extends StatelessWidget {
                   children: [
                     Text("Explore all our services for",
                         style:
-                            appTextTheme.displaySmall?.copyWith(fontSize: 10)),
+                            appTextTheme.displaySmall?.copyWith(fontSize: 10.sp)),
                     Text(categoryName,
                         style: appTextTheme.bodySmall
                             ?.copyWith(color: AppColors.buttonTextColor)),
@@ -561,7 +562,7 @@ class _SearchResultTileState extends State<SearchResultTile> {
       widget.categoryName,
       style: appTextTheme.bodySmall?.copyWith(
         color: AppColors.secondary,
-        fontSize: 10,
+        fontSize: 10.sp,
       ),
     );
   }
@@ -616,7 +617,7 @@ class _SearchResultTileState extends State<SearchResultTile> {
       style: appTextTheme.bodyMedium?.copyWith(
           fontWeight: isBold ? FontWeight.bold : FontWeight.w400,
           color: color,
-          fontSize: 16),
+          fontSize: 16.sp),
     );
   }
 }

@@ -82,4 +82,11 @@ abstract class ProfileRepository {
   });
 
   Future<Either<Failure, String>> deleteUser();
+
+  Future<Either<Failure, String>> generateReferralCode();
+
+  Future<Either<Failure, String>> sendReferralSms({
+    required String phone,
+    required String referralUrl,
+  });
 }

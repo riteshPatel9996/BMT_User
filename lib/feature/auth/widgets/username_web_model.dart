@@ -5,6 +5,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class UsernameWebModal extends ConsumerStatefulWidget {
   final String? userName;
@@ -109,7 +110,7 @@ class _UsernameWebModalState extends ConsumerState<UsernameWebModal> {
                 decoration: InputDecoration(
                   hintText: 'Your name',
                   hintStyle: appTextTheme.labelLarge
-                      ?.copyWith(fontSize: 18, color: AppColors.thirdColor),
+                      ?.copyWith(fontSize: 18.sp, color: AppColors.thirdColor),
                   prefixIcon: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.0),
                     child: Row(

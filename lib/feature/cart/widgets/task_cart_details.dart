@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
@@ -127,52 +128,30 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                           item.service.categories.name,
                           style: appTextTheme.titleSmall?.copyWith(
                             color: AppColors.primary,
-                            fontSize: 18,
+                            fontSize: 18.sp,
                           ),
                         ),
                         verticalSpaceTiny,
-                        Row(
-                          children: [
-                            Text(
-                              item.service.name.length > 16 
-                                  ? '${item.service.name.substring(0, 16)}...'
-                                  : item.service.name,
-                              style: appTextTheme.headlineSmall?.copyWith(
-                                fontSize: isMobile ? 14 : 16,
-                                color: const Color(0xFF6A6A6A),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              '  |  ',
-                              style: appTextTheme.headlineSmall?.copyWith(
-                                fontSize: isMobile ? 14 : 16,
-                                color: const Color(0xFF6A6A6A),
-                              ),
-                            ),
-                            Text(
-                              '${item.service.avgDuration} hour',
-                              style: appTextTheme.headlineSmall?.copyWith(
-                                fontSize: isMobile ? 14 : 16,
-                                color: const Color(0xFF6A6A6A),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          "${item.service.name}  |  ${AppUtils.formatDuration(item.service.avgDuration)}",
+                          style: appTextTheme.headlineSmall?.copyWith(
+                            fontSize: isMobile ? 14.sp : 16.sp,
+                            color: const Color(0xFF6A6A6A),
+                          ),
+                          overflow: TextOverflow.visible,
                         ),
                       ],
                     ),
                   ),
                   Row(
                     children: [
-
                       Text(
                         item.pricing != null
                             ? '₹${AppUtils.formatPrice(item.pricing!.finalPrice)}'
-                            : 'Price not available',
+                            : 'Price N/A',
                         style: appTextTheme.headlineSmall?.copyWith(
                           color: AppColors.secondary,
-                          fontSize: 18,
+                          fontSize: 18.sp,
                         ),
                       ),
                       horizontalSpaceSmall,
@@ -389,7 +368,7 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                                 'Package',
                             style: appTextTheme.titleSmall?.copyWith(
                               color: AppColors.primary,
-                              fontSize: 18,
+                              fontSize: 18.sp,
                             ),
                           ),
                           verticalSpaceTiny,
@@ -399,7 +378,7 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                               fontSize: isMobile ? 14 : 16,
                               color: const Color(0xFF6A6A6A),
                             ),
-                            maxLines: 2,
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
@@ -408,10 +387,12 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                     Row(
                       children: [
                         Text(
-                          '₹${widget.packageData!.startingPrice}',
+                          widget.packageData!.pricing != null
+                              ? '₹${AppUtils.formatPrice(widget.packageData!.pricing!.finalPrice)}'
+                              : '₹${widget.packageData!.startingPrice}',
                           style: appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.secondary,
-                            fontSize: 18,
+                            fontSize: 18.sp,
                           ),
                         ),
                         horizontalSpaceSmall,

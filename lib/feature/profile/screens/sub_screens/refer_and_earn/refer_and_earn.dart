@@ -6,9 +6,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
-import '../../../widgets/rating_modal_sheet.dart';
 import '../../../widgets/sub_widgets/refer_and_earn_mobile_body_widget.dart';
-import '../../../widgets/wallet_card.dart';
 import '../../../widgets/wallet_card_section_widget.dart';
 
 

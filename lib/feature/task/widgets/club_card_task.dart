@@ -81,29 +81,47 @@ class _ClubCardTaskState extends ConsumerState<ClubCardTask> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        SvgPicture.asset(SvgPaths.bookMyTaskClubGroupIcon),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: SvgPicture.asset(SvgPaths.bookMyTaskClubGroupIcon),
+          ),
+        ),
+       isMobile ? horizontalSpaceRegular : SizedBox.shrink(),
         isMobile ? _buildMobileSavingsText() : _buildDesktopSavingsText(),
       ],
     );
   }
 
   Widget _buildMobileSavingsText() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Saved ₹ 120 with",
-          style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
-          softWrap: true,
-          overflow: TextOverflow.visible,
-        ),
-        verticalSpaceTiny,
-        InkWell(
+    return Flexible(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              "Saved ₹ 120 with",
+              style: appTextTheme.bodyMedium?.copyWith(color: Colors.white),
+              softWrap: true,
+              overflow: TextOverflow.visible,
+            ),
+          ),
+          verticalSpaceTiny,
+          InkWell(
             onTap: () {
               context.router.push(const BmtClubRoute());
             },
-            child: _buildGradientMembershipText()),
-      ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: _buildGradientMembershipText(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -146,51 +164,66 @@ class _ClubCardTaskState extends ConsumerState<ClubCardTask> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          isMembershipAdded
-              ? "Added for ₹49 for 3 months"
-              : "Add for ₹49 for 3 months",
-          style: appTextTheme.bodyMedium?.copyWith(
-            color: Colors.white,
-            fontSize: isMobile ? 14 : 18,
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              isMembershipAdded
+                  ? "Added for ₹49 for 3 months"
+                  : "Add for ₹49 for 3 months",
+              style: appTextTheme.bodyMedium?.copyWith(
+                color: Colors.white,
+                fontSize: isMobile ? 14 : 18,
+              ),
+            ),
           ),
         ),
         ValueListenableBuilder<bool>(
           valueListenable: _isAddingMembershipNotifier,
           builder: (context, isAdding, _) {
-            return InkWell(
-              onTap:
-                  isAdding ? null : () => _toggleMembership(isMembershipAdded),
-              child: Container(
-                width: 70,
-                decoration: BoxDecoration(
-                  color: Colors.purpleAccent.withOpacity(.4),
-                  border: Border.all(color: Colors.white),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 16,
+            return Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: InkWell(
+                  onTap:
+                      isAdding ? null : () => _toggleMembership(isMembershipAdded),
+                  child: Container(
+                    constraints: BoxConstraints(
+                      minWidth: isMobile ? 50 : 70,
+                      maxWidth: 70,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.purpleAccent.withOpacity(.4),
+                      border: Border.all(color: Colors.white),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: isMobile ? 12 : 16,
+                      ),
+                      child: isAdding
+                          ? const Center(
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            )
+                          : Center(
+                              child: Text(
+                                isMembershipAdded ? "Remove" : "Add",
+                                style: appTextTheme.headlineSmall?.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                    ),
                   ),
-                  child: isAdding
-                      ? const Center(
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          ),
-                        )
-                      : Center(
-                          child: Text(
-                            isMembershipAdded ? "Remove" : "Add",
-                            style: appTextTheme.headlineSmall?.copyWith(
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
                 ),
               ),
             );

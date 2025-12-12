@@ -14,6 +14,7 @@ import '../web_widgets/home_owner.dart';
 import '../web_widgets/how_it_works_section.dart';
 import '../web_widgets/unique_features_section.dart';
 import '../web_widgets/benefits_section.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
 class InteriorPage extends StatelessWidget {
@@ -53,10 +54,10 @@ class InteriorPage extends StatelessWidget {
                             child: Column(
                               children: [
                                 verticalSpaceSemiLarge,
-                                Text("Design with Purpose, Live with Passion",style: appTextTheme.titleLarge?.copyWith(fontSize: 32),),
+                                Text("Design with Purpose, Live with Passion",style: appTextTheme.titleLarge?.copyWith(fontSize: 32.sp),),
                                 verticalSpaceLessThanRegular,
                                 Text("A one stop solution for your interior design",style: appTextTheme.titleMedium?.copyWith(
-                                    fontSize: 24,
+                                    fontSize: 24.sp,
                                     color: AppColors.secondary
                                 ),),
                                 verticalSpaceMediumLarge,
@@ -67,7 +68,7 @@ class InteriorPage extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(8)
                                   ),
                                   child: Text("Schedule My Free Consultation",style: appTextTheme.titleMedium?.copyWith(
-                                      fontSize: 24,
+                                      fontSize: 24.sp,
                                       color: Colors.white
                                   ),),
                                 )

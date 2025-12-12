@@ -1,84 +1,86 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 final appTextTheme = const TextTheme().copyWith(
-  titleLarge: const TextStyle(
+  titleLarge:  TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w500,
     height: 1.2,
     letterSpacing: 0,
-    fontSize: 32,
+    fontSize: 32.sp,
     color: AppColors.primary,
   ),
-  labelLarge: const TextStyle(
+  labelLarge: TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w400,
     height: 1.2,
     letterSpacing: 0,
-    fontSize: 48,
+    fontSize: 48.sp,
     color: Colors.white,
   ),
-  labelMedium: const TextStyle(
+  labelMedium: TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w400,
     height: 1.2,
     letterSpacing: 0,
-    fontSize: 18,
+    fontSize: 18.sp,
     color: AppColors.orangeColor,
   ),
-  titleMedium: const TextStyle(
+  titleMedium: TextStyle(
     fontFamily: "Ubuntu",
-    fontWeight: FontWeight.w500,   height: 1.2,
+    fontWeight: FontWeight.w500,
+    height: 1.2,
     letterSpacing: 0,
-    fontSize: 24,
+    fontSize: 24.sp,
     color: AppColors.primary,
   ),
-  displayMedium: const TextStyle(
+  displayMedium: TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w400,
     height: 1.2,
     letterSpacing: 0,
-    fontSize: 24,
+    fontSize: 24.sp,
     color: AppColors.greyColor2,
   ),
-  titleSmall: const TextStyle(
+  titleSmall: TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w500,
     height: 1.2,
     letterSpacing: 0,
-    fontSize: 16,
+    fontSize: 16.sp,
     color: AppColors.primary,
   ),
-  bodySmall: const TextStyle(
+  bodySmall: TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w400,
     height: 1.2,
     letterSpacing: 0,
-    fontSize: 16,
+    fontSize: 16.sp,
     color: AppColors.thirdColor,
   ),
-  headlineSmall: const TextStyle(
+  headlineSmall: TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w400,
     height: 1.2,
     letterSpacing: 0,
-    fontSize: 14,
+    fontSize: 14.sp,
     color: AppColors.blackColor,
   ),
-  bodyMedium: const TextStyle(
+  bodyMedium: TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w500,
     height: 1.2,
     letterSpacing: 0,
-    fontSize: 18,
+    fontSize: 18.sp,
     color: AppColors.buttonTextColor,
   ),
-  displaySmall: const TextStyle(
+  displaySmall: TextStyle(
     fontFamily: "Ubuntu",
     fontWeight: FontWeight.w400,
     height: 1.2,
     letterSpacing: 0,
-    fontSize: 12,
+    fontSize: 12.sp,
     color: AppColors.buttonTextColor,
   ),
 );

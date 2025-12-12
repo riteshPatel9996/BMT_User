@@ -7,6 +7,7 @@ import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/option_selectio
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 enum ParcelType {
   document,
@@ -113,7 +114,7 @@ class ParcelTypeForm extends HookWidget {
                   'Parcel type',
                   style: appTextTheme.titleMedium?.copyWith(
                     color: AppColors.primary,
-                    fontSize: 22,
+                    fontSize: 22.sp,
                   ),
                   maxLines: 5,
                 ),

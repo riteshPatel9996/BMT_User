@@ -6,6 +6,7 @@ import '../../../../../core/utility/design_utility.dart';
 import '../../model/addon_model.dart';
 import '../../service/service_addon_handler.dart';
 import 'addon_list_tile.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Common addon widgets that can be shared between mobile and web platforms
 /// These widgets handle the UI rendering while the business logic is managed by ServiceAddonHandler
@@ -301,7 +302,7 @@ class OptionBasedAddonWidget extends StatelessWidget {
                             child: Text(
                               "Selected",
                               style: appTextTheme.headlineSmall?.copyWith(
-                                fontSize: 14,
+                                fontSize: 14.sp,
                                 color:
                                     buttonStyling['textColor'] ?? Colors.white,
                               ),
@@ -409,7 +410,7 @@ class _CountBasedAddonWidgetState extends State<CountBasedAddonWidget> {
                         style: appTextTheme.headlineSmall?.copyWith(
                           decoration: TextDecoration.lineThrough,
                           color: AppColors.secondary,
-                          fontSize: 14,
+                          fontSize: 14.sp,
                         ),
                       ),
                       horizontalSpaceSmall,
@@ -417,7 +418,7 @@ class _CountBasedAddonWidgetState extends State<CountBasedAddonWidget> {
                         "₹${widget.addon.preBookingFinalPrice?.toInt() ?? 0}",
                         style: appTextTheme.headlineSmall?.copyWith(
                           color: AppColors.primary,
-                          fontSize: 14,
+                          fontSize: 14.sp,
                         ),
                       ),
                     ],
@@ -504,8 +505,8 @@ class _CountBasedAddonWidgetState extends State<CountBasedAddonWidget> {
           width: 300,
           child: Text(
             _getTooltipText(),
-            style: const TextStyle(
-              fontSize: 16,
+            style: TextStyle(
+              fontSize: 16.sp,
               height: 1.5,
               color: Color(0xFF6A6A6A),
               fontWeight: FontWeight.w400,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../providers/booking_notifier.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SelectedAddonsDisplay extends ConsumerWidget {
   const SelectedAddonsDisplay({
@@ -46,7 +47,7 @@ class SelectedAddonsDisplay extends ConsumerWidget {
             child: Text(
               addon.name ?? "Add-on",
               style: appTextTheme.headlineSmall?.copyWith(
-                fontSize: 16,
+                fontSize: 16.sp,
                 color: const Color(0xFF6A6A6A),
               ),
             ),
@@ -56,7 +57,7 @@ class SelectedAddonsDisplay extends ConsumerWidget {
                 ? "Free"
                 : "₹${addon.preBookingFinalPrice?.toInt() ?? 0}",
             style: appTextTheme.headlineSmall
-                ?.copyWith(color: AppColors.secondary, fontSize: 16),
+                ?.copyWith(color: AppColors.secondary, fontSize: 16.sp),
           ),
         ],
       ),

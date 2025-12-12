@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CategoryConflictDialog extends ConsumerStatefulWidget {
   final String currentCategoryName;
@@ -108,7 +109,7 @@ class _CategoryConflictDialogState
                 child: Text(
               widget.currentCategoryName,
               style: appTextTheme.titleSmall
-                  ?.copyWith(color: AppColors.primary, fontSize: 14),
+                  ?.copyWith(color: AppColors.primary, fontSize: 14.sp),
             )),
           ),
           Center(child: SvgPicture.asset(SvgPaths.swapIcon)),
@@ -123,7 +124,7 @@ class _CategoryConflictDialogState
                 child: Text(
               widget.newCategoryName,
               style: appTextTheme.titleSmall
-                  ?.copyWith(color: AppColors.primary, fontSize: 14),
+                  ?.copyWith(color: AppColors.primary, fontSize: 14.sp),
             )),
           ),
           verticalSpaceMedium,

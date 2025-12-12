@@ -9,6 +9,7 @@ import 'package:bookmytask/feature/task/models/inclusion_exclusion_model.dart';
 import 'package:bookmytask/feature/task/models/multiservice_booking.dart';
 import 'package:bookmytask/feature/task/models/option.dart';
 import 'package:bookmytask/feature/task/models/question.dart';
+import 'package:bookmytask/feature/task/models/service_paragraph_model.dart';
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/service_procedure_step_model.dart';
 import 'package:bookmytask/feature/task/models/slot_availability_model.dart';
@@ -216,6 +217,23 @@ class TaskRepositoryImpl implements TaskRepository {
 
 
       final notes = response.map((e) => ServiceBannerImageModel.fromMap(e)).toList();
+      return Right(notes);
+    } catch (e) {
+      return Left(Failure(e.toString(), 0));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<ServiceParagraphModel>>> fetchServiceParagraph(
+      int serviceId) async {
+    try {
+      final response = await supabaseDatabase
+          .from('service_paragraph')
+          .select()
+          .eq('service_id', serviceId)
+          .eq('soft_delete', false);
+
+      final notes = response.map((e) => ServiceParagraphModel.fromMap(e)).toList();
       return Right(notes);
     } catch (e) {
       return Left(Failure(e.toString(), 0));

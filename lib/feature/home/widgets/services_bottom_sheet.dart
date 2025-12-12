@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServicesBottomSheet extends ConsumerWidget {
   const ServicesBottomSheet({super.key});
@@ -29,10 +30,10 @@ class ServicesBottomSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
+           Text(
             'All Services',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 18.sp,
               fontWeight: FontWeight.bold,
             ),
           ),

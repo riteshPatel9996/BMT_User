@@ -4,6 +4,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/option_selection_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 enum GardeningServices {
   gardenDesignAndExecution,
@@ -49,7 +50,7 @@ class GardeningServicesRequiredForm extends StatelessWidget {
                 'Select the services required',
                 style: appTextTheme.titleMedium?.copyWith(
                   color: AppColors.primary,
-                  fontSize: 22,
+                  fontSize: 22.sp,
                 ),
                 maxLines: 5,
               ),

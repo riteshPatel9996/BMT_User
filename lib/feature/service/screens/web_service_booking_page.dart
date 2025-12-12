@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
-
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/user/model/user_model_api.dart';
@@ -17,15 +15,13 @@ import '../web_widgets/service_booking_body.dart';
 @RoutePage()
 class WebCartPage extends StatelessWidget {
   const WebCartPage(
-      {required this.serviceItems,
-      required this.addonsDetails,
-      required this.packageData,
-      required this.cart,
+      {required this.cart,
+      required this.isPackageServiceBooking,
+      required this.userData,
       super.key});
   final CartResponseModel? cart;
-  final List<ServiceItemDetail> serviceItems;
-  final List<AddonDetailInfo>? addonsDetails;
-  final PackageData? packageData;
+  final bool isPackageServiceBooking;
+  final UserDetailsModel userData;
 
   @override
   Widget build(BuildContext context) {
@@ -45,13 +41,14 @@ class WebCartPage extends StatelessWidget {
               children: [
                 ServiceBookingBody(
                   service: ServiceModel(),
-                  // categoryId: categoryId,
-                  isFromPackage: false,
+                  isFromPackage: cart?.cart?.packageData != null,
                   optionId: null,
-                  packageId: null,
-                  canEditAddons: false,
-                  packageBookingId: null,
-                  isPackageServiceBooking: false, userData: UserDetailsModel(),
+                  packageId: cart?.cart?.packageData?.id,
+                  canEditAddons: true,
+                  packageBookingId: cart?.cart?.packageBookingData?.packageBookingId,
+                  isPackageServiceBooking: isPackageServiceBooking,
+                  userData: userData,
+                  cart: cart,
                 ),
                 verticalSpaceLarge100,
                 verticalSpaceLarge200,

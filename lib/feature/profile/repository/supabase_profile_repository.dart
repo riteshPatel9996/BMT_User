@@ -421,6 +421,7 @@ class SupabaseProfileRepository implements ProfileRepository {
               debugPrint("ERROR: No data in response");
               return const Left(Failure('No data in response', 500));
             }
+
           }
       );
     } catch (e) {
@@ -718,4 +719,75 @@ class SupabaseProfileRepository implements ProfileRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, String>> generateReferralCode() async {
+    try {
+      final response = await httpService.get(
+        '/generate_referral_code',
+      );
+
+      return response.fold(
+            (failure) {
+          return Left(failure);
+        },
+            (success) {
+          if (success.data != null) {
+            try {
+              final referralCode = success.data['referralCode'] as String;
+              return Right(referralCode);
+            } catch (parseError) {
+              return Left(Failure('Failed to parse response data: $parseError', 500));
+            }
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred while generating referral code: $e', 500));
+    }
+  }
+
+
+  @override
+  Future<Either<Failure, String>> sendReferralSms({
+    required String phone,
+    required String referralUrl,
+  }) async {
+    try {
+      final response = await httpService.post(
+        url: '/send_referral_sms',
+        data: {
+          'phone': phone,
+          'referral_url': referralUrl,
+        },
+      );
+
+      return response.fold(
+            (failure) {
+          return Left(failure);
+        },
+            (success) {
+          if (success.data != null) {
+            try {
+              final smsSuccess = success.data['success'] as bool;
+
+              if (smsSuccess) {
+                final smsId = success.data['sms_sent'] as String;
+                return Right(smsId);
+              } else {
+                return const Left(Failure('SMS sending failed', 500));
+              }
+            } catch (parseError) {
+              return Left(Failure('Failed to parse response data: $parseError', 500));
+            }
+          } else {
+            return const Left(Failure('No data received from API', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred while sending referral SMS: $e', 500));
+    }
+  }
 }

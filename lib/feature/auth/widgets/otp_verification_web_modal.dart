@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
@@ -162,7 +163,7 @@ class _OtpVerificationWebModalState
       width: 100,
       height: 64,
       textStyle: appTextTheme.headlineMedium?.copyWith(
-        fontSize: 24,
+        fontSize: 24.sp,
         fontWeight: FontWeight.w600,
       ),
       decoration: BoxDecoration(
