@@ -138,9 +138,26 @@ class _RatingSuccessDetailsState extends ConsumerState<RatingSuccessDetails> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Booking #${widget.bookingId}',
-            style: appTextTheme.titleMedium,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  'Booking #${widget.bookingId}',
+                  style: appTextTheme.titleMedium,
+                ),
+              ),
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                },
+                child: const Icon(
+                  Icons.cancel,
+                  color: AppColors.secondary,
+                  size: 30,
+                ),
+              ),
+            ],
           ),
           verticalSpaceRegular,
           Row(
