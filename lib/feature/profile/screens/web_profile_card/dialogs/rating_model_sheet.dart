@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
+import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -263,6 +264,7 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
           if (mounted) {
             ref.invalidate(fetchAllServiceBookingProfileProvider);
             ref.invalidate(getUserPackageBookingsApiProvider);
+            ref.invalidate(userServiceBookingsProvider);
             Navigator.of(context).pop();
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
@@ -298,9 +300,26 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
-            Text('Booking #${widget.bookingId}',
-                style: appTextTheme.titleMedium
-                    ?.copyWith(color: AppColors.primary)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text('Booking #${widget.bookingId}',
+                      style: appTextTheme.titleMedium
+                          ?.copyWith(color: AppColors.primary)),
+                ),
+                InkWell(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(
+                    Icons.cancel,
+                    color: AppColors.secondary,
+                    size: 30,
+                  ),
+                ),
+              ],
+            ),
             verticalSpaceRegular,
             Row(
               children: [
