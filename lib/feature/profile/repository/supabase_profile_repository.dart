@@ -130,22 +130,22 @@ class SupabaseProfileRepository implements ProfileRepository {
     }
   }
 
-  @override
-  Future<void> addRating(RatingModel rating) async {
-    try {
-      await supabase.from('booking_ratings').insert(rating.toJson());
-    } catch (e) {
-      throw Failure(e.toString(), 0);
-    }
-  }
-  @override
-  Future<void> addTaskmanRating(RatingModel rating) async {
-    try {
-      await supabase.from('taskman_ratings').insert(rating.toJson());
-    } catch (e) {
-      throw Failure(e.toString(), 0);
-    }
-  }
+  // @override
+  // Future<void> addRating(RatingModel rating) async {
+  //   try {
+  //     await supabase.from('booking_ratings').insert(rating.toJson());
+  //   } catch (e) {
+  //     throw Failure(e.toString(), 0);
+  //   }
+  // }
+  // @override
+  // Future<void> addTaskmanRating(RatingModel rating) async {
+  //   try {
+  //     await supabase.from('taskman_ratings').insert(rating.toJson());
+  //   } catch (e) {
+  //     throw Failure(e.toString(), 0);
+  //   }
+  // }
 
   @override
   Future<void> updateNote({ required int bookingId,required String userId,required String note}) async {
@@ -452,7 +452,7 @@ class SupabaseProfileRepository implements ProfileRepository {
           if (success.data != null) {
             try {
               // The response is directly an array of bookings, not wrapped in an object
-              final List<dynamic> bookingsJson = success.data is List 
+              final List<dynamic> bookingsJson = success.data is List
                   ? success.data as List<dynamic>
                   : [];
 
@@ -462,7 +462,7 @@ class SupabaseProfileRepository implements ProfileRepository {
               }
 
               debugPrint("Processing ${bookingsJson.length} package bookings...");
-              
+
               final List<UserPackage> packages = [];
               for (int i = 0; i < bookingsJson.length; i++) {
                 try {
@@ -788,6 +788,40 @@ class SupabaseProfileRepository implements ProfileRepository {
       );
     } catch (e) {
       return Left(Failure('Exception occurred while sending referral SMS: $e', 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ProvideFeedbackResponse>> provideFeedback(
+      RatingModel rating,
+      ) async {
+    try {
+      final requestData = rating.toApiRequestJson();
+      final response = await httpService.post(
+        url: '/provide_feedback',
+        data: requestData,
+      );
+
+      return response.fold(
+            (failure) {
+          return Left(failure);
+        },
+            (success) {
+          debugPrint('API Response Data: ${success.data}');
+          if (success.data != null) {
+            try {
+              final feedbackResponse = ProvideFeedbackResponse.fromJson(success.data);
+              return Right(feedbackResponse);
+            } catch (parseError) {
+              return Left(Failure('Failed to parse feedback response: $parseError', 500));
+            }
+          } else {
+            return const Left(Failure('No data in response', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred: $e', 500));
     }
   }
 }
