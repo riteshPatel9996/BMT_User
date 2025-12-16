@@ -147,11 +147,19 @@ class DeviceInfoService {
   }
 
   /// Get all device info for login request
+  /// On iOS, waits for FCM token if not available yet (with timeout)
   Future<Map<String, String>> getDeviceInfoForLogin(String userId) async {
+    String fcmToken = getFcmToken() ?? '';
+    
+    // On iOS, if FCM token is not available, wait for it (with timeout)
+    if (fcmToken.isEmpty && !kIsWeb && Platform.isIOS) {
+      fcmToken = await _waitForFcmTokenWithTimeout();
+    }
+    
     return {
       'installation_id': await getInstallationId(),
       'platform': getPlatform(),
-      'fcm_token': getFcmToken() ?? '',
+      'fcm_token': fcmToken,
       'app_id': getAppId(),
       'app_version': getAppVersion(),
       'os_version': await getOsVersion(),
@@ -160,6 +168,30 @@ class DeviceInfoService {
       'user_id': userId,
       'user_type': 'user',
     };
+  }
+  
+  /// Wait for FCM token to become available (with timeout)
+  /// Returns empty string if timeout is reached
+  Future<String> _waitForFcmTokenWithTimeout({int maxWaitSeconds = 3}) async {
+    final startTime = DateTime.now();
+    
+    while (DateTime.now().difference(startTime).inSeconds < maxWaitSeconds) {
+      final token = getFcmToken();
+      if (token != null && token.isNotEmpty) {
+        if (kDebugMode) {
+          print('DeviceInfoService: FCM token obtained after waiting');
+        }
+        return token;
+      }
+      // Wait 300ms before checking again
+      await Future.delayed(const Duration(milliseconds: 300));
+    }
+    
+    // Timeout reached, return empty string
+    if (kDebugMode) {
+      print('DeviceInfoService: FCM token not available after ${maxWaitSeconds}s timeout');
+    }
+    return '';
   }
 }
 

@@ -93,6 +93,14 @@ class AuthService {
             if (kDebugMode) {
               print('Login API request successful for user: $userId');
             }
+            
+            // If FCM token was empty, set up a listener to send it when available
+            if (deviceInfo['fcm_token']?.isEmpty ?? true) {
+              if (kDebugMode) {
+                print('Login: FCM token was empty, will send when token becomes available');
+              }
+              // The token refresh listener will automatically send device info when token is available
+            }
           },
         );
       }

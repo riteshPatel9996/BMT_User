@@ -5,6 +5,7 @@ import 'package:bookmytask/core/theme/app_theme.dart';
 import 'package:bookmytask/core/services/appsflyer_service.dart';
 import 'package:bookmytask/core/services/device_info_service.dart';
 import 'package:bookmytask/core/provider/fcm_notification_provider.dart';
+import 'package:bookmytask/core/services/notificaion/local_notification_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,11 @@ void main() async {
     // Ignore if binding not ready on some platforms; safe to continue
   }
 
+  // Initialize Firebase FIRST (before other services that might need it)
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   await Supabase.initialize(
     url: Config.databaseUrl,
     anonKey: Config.anonKey,
@@ -37,9 +43,6 @@ void main() async {
 
   getIt.registerSingleton<AppRouter>(AppRouter());
   SharedPreferences prefs =  await SharedPreferences.getInstance();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
   
   runApp(ProviderScope(
       overrides: [prefsProvider.overrideWithValue(prefs)],
@@ -56,8 +59,11 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
+        // Initialize local notifications for foreground notifications
+        await ref.read(localNoitifcationServiceProvider).initialize();
+        // Initialize FCM notifications
         ref.read(fcmNotificationServiceProvider).initialize();
       }
     });

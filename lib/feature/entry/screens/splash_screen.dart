@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/provider/supbase_provider.dart';
+import 'package:bookmytask/core/provider/fcm_notification_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
-import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,6 +68,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       context.router.replaceAll(
          kIsWeb ? [const HomeRoute()] : [BottomNavBarRoute()],
       );
+      // Handle pending notification after navigation (for terminated app state)
+      // Use addPostFrameCallback to ensure navigation is complete
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Give router time to complete navigation, then check for pending notification
+        Future.delayed(const Duration(milliseconds: 1200), () {
+          if (kDebugMode) {
+            print('Splash: Calling handlePendingNotification after navigation');
+          }
+          ref.read(fcmNotificationServiceProvider).handlePendingNotification();
+        });
+      });
     } else {
       context.router.replace(
         kIsWeb ? const HomeRoute() : const TaskListRoute(),

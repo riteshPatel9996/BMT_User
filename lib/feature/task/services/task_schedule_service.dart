@@ -39,7 +39,7 @@ class TaskScheduleService {
 
       // Check availability
       final availabilityParams = {
-        'pincode': "400050",
+        'pincode': finalPincode,
         'date': formattedDate,
         'service_ids': serviceIds,
         'timezone': 'Asia/Kolkata',

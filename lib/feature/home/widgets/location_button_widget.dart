@@ -42,7 +42,6 @@ class _LocationButtonWidgetState extends ConsumerState<LocationButtonWidget> {
     final bookingData = ref.watch(bookingProvider);
     final addressesAsync = ref.watch(addressProvider);
 
-    // Trigger current location fetch if needed when addresses are loaded
     addressesAsync.whenData((addresses) {
       if (addresses.isEmpty && _currentLocationAddressName == null) {
         _getCurrentLocationAddress();

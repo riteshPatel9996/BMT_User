@@ -1,4 +1,5 @@
 import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
+import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_package_bookings_provider.dart';
@@ -568,7 +569,7 @@ class TaskService {
       name: cart.name,
       phone: cart.phone,
       // addressId: cart.addressId ?? 0,
-      addressId: 0,
+      addressId:  cart.addressId ?? 0,
       scheduleSlot:
           cart.scheduleSlot != null ? DateTime.parse(cart.scheduleSlot!) : null,
       pricingBreakdown: cart.pricingSummary!,
@@ -727,7 +728,7 @@ class TaskService {
               bookingData: bookingData,
               name: name,
               phone: phone,
-              addressId: 0, //0 for now testing //addressId
+              addressId: addressId,
               packageBookingId: packageBookingId,
               payNow: payNow, // Pass the payNow parameter
               useWallet: useWallet, // Pass the useWallet parameter

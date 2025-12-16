@@ -36,7 +36,6 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   final SearchBarHomeController _searchBarController = SearchBarHomeController();
   final ScrollController _webScrollController = ScrollController();
   final ScrollController _mobileScrollController = ScrollController();
-  bool _hasRequestedNotificationPermission = false;
 
   @override
   void initState() {
@@ -46,10 +45,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
     _webScrollController.addListener(_onScroll);
     _mobileScrollController.addListener(_onScroll);
     
-    // Request notification permission when user first visits home page
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _requestNotificationPermissionIfNeeded();
-      
       final element = _pageWrapperKey.currentContext?.findRenderObject();
       if (element != null) {
         try {
@@ -85,26 +81,6 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
     // Called when navigating away from this page
     _searchBarController.closeSearchBar();
     super.didPushNext();
-  }
-
-  Future<void> _requestNotificationPermissionIfNeeded() async {
-    if (_hasRequestedNotificationPermission) return;
-    
-    try {
-      _hasRequestedNotificationPermission = true;
-      
-      // Request notification permission
-      final fcmService = ref.read(fcmNotificationServiceProvider);
-      final hasPermission = await fcmService.requestPermissionsWhenNeeded();
-      
-      if (hasPermission) {
-        debugPrint('Notification permission granted on home page');
-      } else {
-        debugPrint('Notification permission denied on home page');
-      }
-    } catch (e) {
-      debugPrint('Error requesting notification permission: $e');
-    }
   }
 
   @override
