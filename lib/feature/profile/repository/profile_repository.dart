@@ -6,11 +6,8 @@ import 'package:bookmytask/feature/profile/repository/supabase_profile_repositor
 import 'package:bookmytask/feature/task/models/faq_model.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:dartz/dartz.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/constants/prefs_keys.dart';
 import '../../../core/exceptions/failure.dart';
-import '../../../core/provider/shared_prefs_provider.dart';
 import '../../../core/services/http/http_service_provider.dart';
 import '../../task/models/user_package.dart';
 import '../../user/model/address_model.dart';
@@ -22,7 +19,7 @@ final profileRepositoryProvider = Provider((ref) => SupabaseProfileRepository(
     ref, ref.watch(supabaseDatabaseProvider), ref.watch(httpServiceProvider)));
 
 abstract class ProfileRepository {
-  Future<void> addTaskmanRating(RatingModel rating);
+  // Future<void> addTaskmanRating(RatingModel rating);
 
   Future<void> saveAddress(AddressModel address);
 
@@ -41,7 +38,10 @@ abstract class ProfileRepository {
   Future<Either<Failure, List<MultipleServiceBookingModel>>>
       fetchServicesBookings(int? packageId, String userId);
 
-  Future<void> addRating(RatingModel rating);
+
+  Future<Either<Failure, ProvideFeedbackResponse>> provideFeedback(
+    RatingModel rating,
+  );
 
   Future<void> updateNote(
       {required int bookingId, required String userId, required String note});
@@ -61,7 +61,8 @@ abstract class ProfileRepository {
 
   Future<Either<Failure, List<UserPackage>>> getUserPackageBookingsApi();
 
-  Future<Either<Failure, PackageBookingDetailsResponse>> getUserPackageBookingDetailsApi(int packageBookingId);
+  Future<Either<Failure, PackageBookingDetailsResponse>>
+      getUserPackageBookingDetailsApi(int packageBookingId);
 
   Future<Either<Failure, BookingDetailsModel>> getBookingDetails(int bookingId);
 
@@ -74,8 +75,7 @@ abstract class ProfileRepository {
     BillingShippingAddressModel? shippingAddress,
   });
 
-  Future<Either<Failure, String>> fetchLatestEnterpriseStatus(
-      String userId);
+  Future<Either<Failure, String>> fetchLatestEnterpriseStatus(String userId);
 
   Future<Either<Failure, Map<String, dynamic>>> redeemGiftVoucher({
     required String code,

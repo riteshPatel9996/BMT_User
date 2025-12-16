@@ -92,7 +92,7 @@ class _BookingCardState extends ConsumerState<BookingCard> {
             RatingSectionWidget(
               bookingId: widget.booking.id ?? 0,
               displayRating: displayRating,
-              ratingModel: RatingModel(),
+              ratingModel: widget.booking.ratings ?? RatingModel(),
             ),
           const Divider(height: 0, color: Color(0xffCACACA)),
           verticalSpaceRegular,
@@ -202,9 +202,7 @@ class _BookingCardState extends ConsumerState<BookingCard> {
                 isDeskTop: true,
                 bookingId: widget.booking.id ?? 0,
                 displayRating: displayRating,
-                //                ratingModel: booking.ratings ?? RatingModel(),
-                ratingModel:
-                    RatingModel(), // Create empty rating model since ratings is now a double
+                ratingModel: widget.booking.ratings ?? RatingModel(),
               )
             : const SizedBox.shrink(),
         _buildActionButtons(true, context, ref, isLoadingNotifier),

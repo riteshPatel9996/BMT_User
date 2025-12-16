@@ -1,8 +1,10 @@
 import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_plan/post_addon_payment_page.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -101,9 +103,9 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
     }
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
           children: [
             Expanded(
               child: bookingConfirmDetails.when(
@@ -126,7 +128,18 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                             Row(
                               children: [
                                 InkWell(
-                                  onTap: () => Navigator.pop(context),
+                                  onTap: () {
+                                    // Safely pop - check if we can pop first
+                                    if (context.router.canPop()) {
+                                      // Use Future.microtask to avoid Navigator lock errors
+                                      Future.microtask(() {
+                                        context.router.maybePop();
+                                      });
+                                    } else {
+                                      // If no route to pop, navigate to BottomNavBar
+                                      context.router.replaceAll([BottomNavBarRoute(currentIndex: 2)]);
+                                    }
+                                  },
                                   child: const Icon(
                                     Icons.arrow_back_ios_new_rounded,
                                     size: 20,
@@ -789,7 +802,14 @@ class _BookingNoteContentState extends ConsumerState<BookingNoteContent> {
                                     textColor: Colors.white,
                                   );
 
-                                  Navigator.pop(context);
+                                  // Safely pop to avoid Navigator lock errors
+                                  if (context.mounted) {
+                                    Future.microtask(() {
+                                      if (Navigator.canPop(context)) {
+                                        Navigator.pop(context);
+                                      }
+                                    });
+                                  }
                                 } else {
                                   Fluttertoast.showToast(
                                     msg:

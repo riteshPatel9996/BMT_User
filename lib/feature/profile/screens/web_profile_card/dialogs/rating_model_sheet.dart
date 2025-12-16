@@ -249,19 +249,30 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
             : null,
       );
 
-      await ref.read(profileRepositoryProvider).addRating(rating);
+      final result = await ref.read(profileRepositoryProvider).provideFeedback(rating);
 
-      if (mounted) {
-        ref.invalidate(fetchAllServiceBookingProfileProvider);
-        ref.invalidate(getUserPackageBookingsApiProvider);
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Thank you for your feedback!'),
-            backgroundColor: AppColors.primary,
-          ),
-        );
-      }
+      result.fold(
+        (failure) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Error submitting rating: ${failure.message}')),
+            );
+          }
+        },
+        (response) {
+          if (mounted) {
+            ref.invalidate(fetchAllServiceBookingProfileProvider);
+            ref.invalidate(getUserPackageBookingsApiProvider);
+            Navigator.of(context).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Thank you for your feedback!'),
+                backgroundColor: AppColors.primary,
+              ),
+            );
+          }
+        },
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
