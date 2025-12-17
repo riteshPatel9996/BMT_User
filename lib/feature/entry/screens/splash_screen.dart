@@ -22,8 +22,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
@@ -31,9 +31,31 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               Color(0xffB000E3),
             ],
           ),
-          borderRadius: BorderRadius.circular(12),
         ),
-        child: Column(
+        child:kIsWeb ?
+        Stack(
+          children: [
+            Center(
+              child: Lottie.asset(
+                'assets/animations/splash.json',
+                fit: BoxFit.contain,
+                repeat: false,
+                onLoaded: (composition) {
+                  Future.delayed(composition.duration, () {
+                    _navigate();
+                  });
+                },
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Image.asset(
+                height: MediaQuery.of(context).size.height * .4,
+                AppPaths.splashLogoIcon,
+              ),
+            ),
+          ],
+        ) : Column(
           children: [
             SizedBox(height: MediaQuery.of(context).size.height * .3),
             Center(
@@ -68,10 +90,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       context.router.replaceAll(
          kIsWeb ? [const HomeRoute()] : [BottomNavBarRoute()],
       );
-      // Handle pending notification after navigation (for terminated app state)
-      // Use addPostFrameCallback to ensure navigation is complete
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        // Give router time to complete navigation, then check for pending notification
         Future.delayed(const Duration(milliseconds: 1200), () {
           if (kDebugMode) {
             print('Splash: Calling handlePendingNotification after navigation');
