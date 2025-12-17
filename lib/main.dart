@@ -98,15 +98,23 @@ class _MyAppState extends ConsumerState<MyApp> {
       designSize: const Size(390, 844),
       builder: (context, child) {
         return MaterialApp.router(
-          builder: (context, child) => ResponsiveBreakpoints.builder(
-            child: child!,
-            breakpoints: [
-              const Breakpoint(start: 0, end: 600, name: MOBILE),
-              const Breakpoint(start: 601, end: 1100, name: TABLET),
-              const Breakpoint(start: 1100, end: 1920, name: DESKTOP),
-              const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
-            ],
-          ),
+          builder: (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                  textScaler: const TextScaler.linear(1.0),
+                  boldText: false,
+                  ),
+              child: ResponsiveBreakpoints.builder(
+                child: child!,
+                breakpoints: [
+                  const Breakpoint(start: 0, end: 600, name: MOBILE),
+                  const Breakpoint(start: 601, end: 1100, name: TABLET),
+                  const Breakpoint(start: 1100, end: 1920, name: DESKTOP),
+                  const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
+                ],
+              ),
+            );
+          },
           routerConfig: appRouter.config(),
           title: 'Book My Task',
           theme: AppTheme.lightTheme,
