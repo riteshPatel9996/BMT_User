@@ -58,7 +58,7 @@ class AddressTypeForm extends HookWidget {
                   label,
                   style: appTextTheme.titleMedium?.copyWith(
                     color: AppColors.primary,
-                    fontSize: 22.sp,
+                    fontSize: kIsWeb ? 22 : 22.sp,
                   ),
                   maxLines: 5,
                 ),
@@ -77,7 +77,7 @@ class AddressTypeForm extends HookWidget {
                     fillColor: Colors.white,
                     hintStyle: TextStyle(
                       color: AppColors.thirdColor,
-                      fontSize: 16.sp,
+                      fontSize: kIsWeb ? 16 : 16.sp,
                     ),
                     prefixIcon: const Icon(
                       Icons.person,
@@ -152,7 +152,7 @@ class AddressTypeForm extends HookWidget {
                     fillColor: Colors.white,
                     hintStyle: TextStyle(
                       color: AppColors.thirdColor,
-                      fontSize: 16.sp,
+                      fontSize: kIsWeb ? 16 : 16.sp,
                     ),
                     prefixIcon: Icon(Icons.phone, color: AppColors.thirdColor),
                   ),
@@ -162,7 +162,7 @@ class AddressTypeForm extends HookWidget {
                   'By sharing the number, you consent to WhatsApp updates.',
                   style: appTextTheme.bodySmall?.copyWith(
                     color: AppColors.secondary,
-                    fontSize: 12.sp,
+                    fontSize: kIsWeb ? 12 : 12.sp,
                   ),
                   textAlign: TextAlign.center,
                 ),

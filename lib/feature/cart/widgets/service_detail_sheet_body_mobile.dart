@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/cart/model/add_cart_item_model.dart';
 import 'package:bookmytask/feature/cart/providers/cart_notifier.dart';
 import 'package:bookmytask/feature/cart/widgets/show_service_details.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/provider/guest_login_provider.dart';
@@ -109,7 +110,7 @@ class _ServiceDetailSheetBodyMobileState
                                         "Prebook and save ${service.discountValue}%",
                                         style:
                                         appTextTheme.titleMedium?.copyWith(
-                                          fontSize: 18.sp,
+                                          fontSize: kIsWeb ? 18 : 18.sp,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -195,7 +196,7 @@ class _ServiceDetailSheetBodyMobileState
                         'Add task',
                         style: appTextTheme.bodyMedium?.copyWith(
                           color: Colors.white,
-                          fontSize: 18.sp,
+                          fontSize: kIsWeb ? 18 : 18.sp,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

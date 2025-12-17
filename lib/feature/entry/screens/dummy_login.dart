@@ -170,7 +170,7 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
                   hintText: 'Enter Email',
                   hintStyle: TextStyle(
                     color: Colors.grey[400],
-                    fontSize: 16.sp,
+                    fontSize: kIsWeb ? 16 : 16.sp,
                   ),
                   prefixIcon: const Icon(Icons.email),
                   border: OutlineInputBorder(
@@ -189,7 +189,7 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
                   hintText: 'Enter Password',
                   hintStyle: TextStyle(
                     color: Colors.grey[400],
-                    fontSize: 16.sp,
+                    fontSize: kIsWeb ? 16 : 16.sp,
                   ),
                   prefixIcon: const Icon(Icons.lock),
                   suffixIcon: IconButton(
@@ -237,7 +237,7 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginPage> {
                                 :  Text(
                                     'Continue',
                                     style: TextStyle(
-                                      fontSize: 16.sp,
+                                      fontSize: kIsWeb ? 16 : 16.sp,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   )));

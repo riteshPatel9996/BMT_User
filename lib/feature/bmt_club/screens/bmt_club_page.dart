@@ -428,7 +428,7 @@ class _BmtClubPageState extends ConsumerState<BmtClubPage> {
                                           'BMT Club member',
                                           style:
                                               appTextTheme.titleSmall?.copyWith(
-                                            fontSize: 12.sp,
+                                            fontSize: kIsWeb ? 12 : 12.sp,
                                             foreground: Paint()
                                               ..shader = const LinearGradient(
                                                 colors: [
@@ -828,7 +828,7 @@ class _BmtClubPageState extends ConsumerState<BmtClubPage> {
                 child: Text(
                   discount,
                   style: appTextTheme.titleSmall
-                      ?.copyWith(color: AppColors.primary, fontSize: 14.sp),
+                      ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 14 : 14.sp),
                 ),
               ),
             ],
@@ -959,7 +959,7 @@ class CardWidgetMobile extends StatelessWidget {
                   Text(
                     'Redeem now',
                     style: appTextTheme.headlineSmall?.copyWith(
-                        fontSize: 18.sp,
+                        fontSize: kIsWeb ? 18 : 18.sp,
                         foreground: Paint()
                           ..shader = const LinearGradient(
                             colors: [

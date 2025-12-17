@@ -380,7 +380,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                                   decoration: InputDecoration(
                                     hintText: "Enter coupon code",
                                     hintStyle: appTextTheme.bodySmall
-                                        ?.copyWith(fontSize: 18.sp),
+                                        ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       borderSide: const BorderSide(
@@ -445,7 +445,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                                             : Text(
                                                 "Apply",
                                                 style: appTextTheme.bodySmall
-                                                    ?.copyWith(fontSize: 18.sp),
+                                                    ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp),
                                               ),
                                       ),
                                     );
@@ -474,7 +474,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                                             errorMessage,
                                             style: appTextTheme.bodySmall?.copyWith(
                                               color: Colors.red[600],
-                                              fontSize: 14.sp,
+                                              fontSize: kIsWeb ? 14 : 14.sp,
                                             ),
                                           ),
                                         ),
@@ -655,7 +655,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                       child: Text(
                         "View details",
                         style: appTextTheme.bodyMedium?.copyWith(
-                            color: AppColors.secondary, fontSize: 12.sp),
+                            color: AppColors.secondary, fontSize: kIsWeb ? 12 : 12.sp),
                       ),
                     ),
                 ],
@@ -744,7 +744,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
               child: Text(
                 "Hide details",
                 style: appTextTheme.bodyMedium
-                    ?.copyWith(color: AppColors.secondary, fontSize: 12.sp),
+                    ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 12 : 12.sp),
               ),
             ),
           ),

@@ -11,6 +11,7 @@ import 'package:bookmytask/feature/task/widgets/services_packages_list.dart';
 import 'package:bookmytask/feature/task/widgets/task_category_filter.dart';
 import 'package:bookmytask/feature/task/widgets/task_lisitng.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
@@ -227,7 +228,7 @@ class _BookMyTaskBenfietsCard extends ConsumerWidget {
                           children: [
                             Text('Save With',
                                 style: appTextTheme.bodyMedium
-                                    ?.copyWith(fontSize: 14.sp)),
+                                    ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp)),
                             verticalSpaceSmall,
                             SvgPicture.asset(
                               SvgPaths.bookMyTaskClubIcon,

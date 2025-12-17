@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/text_theme.dart';
@@ -19,7 +20,7 @@ class PaymentMethodsSection extends StatelessWidget {
         Text(
           title,
           style: appTextTheme.labelMedium?.copyWith(
-              fontSize: 18.sp,
+              fontSize: kIsWeb ? 18 : 18.sp,
               color: const Color(0xff6A6A6A)),
         ),
         verticalSpaceRegular,

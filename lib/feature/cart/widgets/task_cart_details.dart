@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -128,14 +129,14 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                           item.service.categories.name,
                           style: appTextTheme.titleSmall?.copyWith(
                             color: AppColors.primary,
-                            fontSize: 18.sp,
+                            fontSize: kIsWeb ? 18 : 18.sp,
                           ),
                         ),
                         verticalSpaceTiny,
                         Text(
                           "${item.service.name}  |  ${AppUtils.formatDuration(item.service.avgDuration)}",
                           style: appTextTheme.headlineSmall?.copyWith(
-                            fontSize: isMobile ? 14.sp : 16.sp,
+                            fontSize: isMobile ? (kIsWeb ? 14 : 14.sp) : (kIsWeb ? 16 : 16.sp),
                             color: const Color(0xFF6A6A6A),
                           ),
                           overflow: TextOverflow.visible,
@@ -151,7 +152,7 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                             : 'Price N/A',
                         style: appTextTheme.headlineSmall?.copyWith(
                           color: AppColors.secondary,
-                          fontSize: 18.sp,
+                          fontSize: kIsWeb ? 18 : 18.sp,
                         ),
                       ),
                       horizontalSpaceSmall,
@@ -368,7 +369,7 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                                 'Package',
                             style: appTextTheme.titleSmall?.copyWith(
                               color: AppColors.primary,
-                              fontSize: 18.sp,
+                              fontSize: kIsWeb ? 18 : 18.sp,
                             ),
                           ),
                           verticalSpaceTiny,
@@ -392,7 +393,7 @@ class _TaskCartDetailsState extends ConsumerState<TaskCartDetails> {
                               : '₹${widget.packageData!.startingPrice}',
                           style: appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.secondary,
-                            fontSize: 18.sp,
+                            fontSize: kIsWeb ? 18 : 18.sp,
                           ),
                         ),
                         horizontalSpaceSmall,

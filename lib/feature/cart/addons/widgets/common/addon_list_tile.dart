@@ -174,7 +174,7 @@ class CommonAddonListTile extends StatelessWidget {
           child: Text(
             _getTooltipText(),
             style: TextStyle(
-              fontSize: 16.sp,
+              fontSize: kIsWeb ? 16 : 16.sp,
               height: 1.5,
               color: Color(0xFF6A6A6A),
               fontWeight: FontWeight.w400,

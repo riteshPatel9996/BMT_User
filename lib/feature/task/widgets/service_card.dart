@@ -6,6 +6,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -129,7 +130,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                       ? 'Flat ${widget.service.discountValue ?? 0} off'
                       : '${widget.service.discountValue ?? 0}% Savings',
                   style: appTextTheme.titleSmall?.copyWith(
-                      fontSize: 15.sp,
+                      fontSize: kIsWeb ? 15 : 15.sp,
                       color: widget.service.membershipName == "GENERAL"
                           ? Colors.white
                           : AppColors.primary),
@@ -206,7 +207,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                         : widget.service.name?.toTitleCase() ??
                                             '-',
                                     style: appTextTheme.titleSmall
-                                        ?.copyWith(fontSize: 14.sp),
+                                        ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp),
                                   ),
                                   if (widget.service.categories != null &&
                                       widget.service.categories!.isNotEmpty &&
@@ -216,7 +217,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                       widget.service.categories!.join(' / '),
                                       style:
                                           appTextTheme.displaySmall?.copyWith(
-                                        fontSize: 10.sp,
+                                        fontSize: kIsWeb ? 10 : 10.sp,
                                         color: AppColors.secondary,
                                       ),
                                     ),
@@ -267,7 +268,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                                     ?.copyWith(
                                                         color:
                                                             AppColors.greyColor2,
-                                                        fontSize: 16.sp),
+                                                        fontSize: kIsWeb ? 16 : 16.sp),
                                               ),
                                             ),
                                           ),
@@ -319,7 +320,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                                                 style: appTextTheme.headlineSmall
                                                     ?.copyWith(
                                                         color: Colors.white,
-                                                        fontSize: 16.sp),
+                                                        fontSize: kIsWeb ? 16 : 16.sp),
                                               ),
                                             ),
                                         ),
@@ -349,7 +350,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                           '•  ',
                           style: appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.greyColor2,
-                            fontSize: 16.sp,
+                            fontSize: kIsWeb ? 16 : 16.sp,
                             height: 1.2,
                           ),
                         ),
@@ -358,7 +359,7 @@ class _CategoryServiceCardState extends State<CategoryServiceCard> {
                             feature.trim(),
                             style: appTextTheme.headlineSmall?.copyWith(
                               color: AppColors.secondary,
-                              fontSize: 15.sp,
+                              fontSize: kIsWeb ? 15 : 15.sp,
                               height: 1.2,
                             ),
                           ),

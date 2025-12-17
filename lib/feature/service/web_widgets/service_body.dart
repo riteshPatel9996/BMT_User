@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/service/web_widgets/happy_hour_services_web.d
 import 'package:bookmytask/feature/service/web_widgets/service_list_web.dart';
 import 'package:bookmytask/feature/service/web_widgets/service_web_highlight_promotions.dart';
 import 'package:bookmytask/feature/service/web_widgets/task_category_filter_web.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/text_theme.dart';
@@ -129,7 +130,7 @@ class _TaskCategoriesWebBodyPageState
           child: Text(
             "Looking for Something Else?",
             textAlign: TextAlign.center,
-            style: appTextTheme.titleLarge?.copyWith(fontSize: 32.sp),
+            style: appTextTheme.titleLarge?.copyWith(fontSize: kIsWeb ? 32 : 32.sp),
           ),
         ),
         verticalSpaceMediumLarge,

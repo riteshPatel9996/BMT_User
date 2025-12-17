@@ -8,6 +8,7 @@ import 'package:bookmytask/feature/enquiry/enquiry_widget.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/screens/web/web_task_details_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -91,7 +92,7 @@ class _ServiceCardWithTitleState extends ConsumerState<ServiceCardWithTitle> {
                     ? 'Flat ${widget.service.discountValue ?? 0}% off'
                     : '${widget.service.discountValue ?? 0}% Savings',
                 style: appTextTheme.titleSmall?.copyWith(
-                    fontSize: 15.sp,
+                    fontSize: kIsWeb ? 15 : 15.sp,
                     color: widget.service.membershipName == "GENERAL"
                         ? Colors.white
                         : AppColors.primary),
@@ -123,7 +124,7 @@ class _ServiceCardWithTitleState extends ConsumerState<ServiceCardWithTitle> {
                     Text(
                       widget.service.name ?? "",
                       style: appTextTheme.bodyMedium
-                          ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
+                          ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 18 : 18.sp),
                     ),
                     if (widget.service.categories != null &&
                         widget.service.categories!.isNotEmpty) ...[
@@ -131,7 +132,7 @@ class _ServiceCardWithTitleState extends ConsumerState<ServiceCardWithTitle> {
                       Text(
                         widget.service.categories!.join(' / '),
                         style: appTextTheme.displaySmall?.copyWith(
-                          fontSize: 10.sp,
+                          fontSize: kIsWeb ? 10 : 10.sp,
                           color: AppColors.secondary,
                         ),
                       ),
@@ -198,7 +199,7 @@ class _ServiceCardWithTitleState extends ConsumerState<ServiceCardWithTitle> {
                                 child: Text(
                                   "View details",
                                   style: appTextTheme.titleSmall?.copyWith(
-                                      fontSize: 14.sp,
+                                      fontSize: kIsWeb ? 14 : 14.sp,
                                       decoration: TextDecoration.underline),
                                 ),
                               ),
@@ -381,7 +382,7 @@ Widget _buildServicePoint(String? serviceDescription) {
             child: SelectableText(
               point.trim(),
               style: appTextTheme.headlineSmall?.copyWith(
-                fontSize: 14.sp,
+                fontSize: kIsWeb ? 14 : 14.sp,
                 color: AppColors.secondary,
               ),
             ),

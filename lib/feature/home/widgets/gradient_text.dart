@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -32,7 +33,7 @@ class GradientText extends StatelessWidget {
         style: style ?? TextStyle(
           fontFamily: "Ubuntu",
           fontWeight: FontWeight.w500,
-          fontSize: 24.sp,
+          fontSize: kIsWeb ? 24 : 24.sp,
           height: 1.2,
         ),
         textAlign: textAlign,

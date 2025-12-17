@@ -134,14 +134,14 @@ class _FormHeaderContent extends StatelessWidget {
               Text(
                 'Request a service',
                 style: appTextTheme.titleMedium
-                    ?.copyWith(color: AppColors.secondary, fontSize: 22.sp),
+                    ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 22 : 22.sp),
               ),
               verticalSpaceMoreThanRegular,
               Text(
                 'Tell us more about the service that you would like',
                 style: appTextTheme.bodySmall?.copyWith(
                   color: AppColors.secondary,
-                  fontSize: 12.sp,
+                  fontSize: kIsWeb ? 12 : 12.sp,
                 ),
               ),
               verticalSpaceMoreThanRegular,

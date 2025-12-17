@@ -5,6 +5,7 @@ import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wall
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:bookmytask/feature/profile/provider/enterprise_verification_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -481,7 +482,7 @@ class WebVerifyDialog extends StatelessWidget {
           Text("We have sent you a 4 digit code on +91 9283929484",
               textAlign: TextAlign.center,
               style: appTextTheme.displaySmall
-                  ?.copyWith(fontSize: 14.sp, color: Color(0xff6A6A6A))),
+                  ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: Color(0xff6A6A6A))),
           const SizedBox(height: 16),
 
            SizedBox(width: 480, child: OtpInputField(controller: controller)),
@@ -511,7 +512,7 @@ class WebVerifyDialog extends StatelessWidget {
               ),
               child: Text("Confirm",
                   style: appTextTheme.displaySmall
-                      ?.copyWith(fontSize: 24.sp, color: Color(0xffCACACA))),
+                      ?.copyWith(fontSize: kIsWeb ? 24 : 24.sp, color: Color(0xffCACACA))),
             ),
           ),
         ],

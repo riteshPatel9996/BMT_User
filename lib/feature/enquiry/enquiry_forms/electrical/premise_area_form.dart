@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -44,7 +45,7 @@ class PremiseAreaForm extends HookWidget {
                   'Help us with the area of your premise',
                   style: appTextTheme.titleMedium?.copyWith(
                     color: AppColors.primary,
-                    fontSize: 22.sp,
+                    fontSize: kIsWeb ? 22 : 22.sp,
                   ),
                   maxLines: 5,
                 ),

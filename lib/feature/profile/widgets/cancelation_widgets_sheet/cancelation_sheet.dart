@@ -142,7 +142,7 @@ class CancellationBottomSheet {
                       child: Text(
                         'Cancel booking',
                         style: appTextTheme.displaySmall?.copyWith(
-                            color: Color(0xffD70015), fontSize: 16.sp),
+                            color: Color(0xffD70015), fontSize: kIsWeb ? 16 : 16.sp),
                       ),
                     ),
                   ),
@@ -165,7 +165,7 @@ class CancellationBottomSheet {
                       child: Text(
                         'Reschedule',
                         style: appTextTheme.displaySmall
-                            ?.copyWith(color: Colors.white, fontSize: 16.sp),
+                            ?.copyWith(color: Colors.white, fontSize: kIsWeb ? 16 : 16.sp),
                       ),
                     ),
                   ),
@@ -426,7 +426,7 @@ class _CancelBottomSheetState extends ConsumerState<CancelConfirmBottomSheet> {
                       'Cancel booking',
                       style: appTextTheme.headlineSmall?.copyWith(
                         color: Colors.red,
-                        fontSize: 16.sp,
+                        fontSize: kIsWeb ? 16 : 16.sp,
                       ),
                     ),
                   );

@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -109,7 +110,7 @@ class _CategoryConflictDialogState
                 child: Text(
               widget.currentCategoryName,
               style: appTextTheme.titleSmall
-                  ?.copyWith(color: AppColors.primary, fontSize: 14.sp),
+                  ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 14 : 14.sp),
             )),
           ),
           Center(child: SvgPicture.asset(SvgPaths.swapIcon)),
@@ -124,7 +125,7 @@ class _CategoryConflictDialogState
                 child: Text(
               widget.newCategoryName,
               style: appTextTheme.titleSmall
-                  ?.copyWith(color: AppColors.primary, fontSize: 14.sp),
+                  ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 14 : 14.sp),
             )),
           ),
           verticalSpaceMedium,

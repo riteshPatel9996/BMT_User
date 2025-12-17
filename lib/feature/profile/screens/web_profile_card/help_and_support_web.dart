@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/faq_dialog_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -94,7 +95,7 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
                 hintText: 'Search all FAQs...',
                 hintStyle:  TextStyle(
                   color: Color(0xFF9E9E9E),
-                  fontSize: 14.sp,
+                  fontSize: kIsWeb ? 14 : 14.sp,
                 ),
                 prefixIcon: const Icon(
                   Icons.search,
@@ -327,7 +328,7 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
                 'No results found for "${_searchQuery}"',
                 style:  TextStyle(
                   color: Color(0xff6A6A6A),
-                  fontSize: 16.sp,
+                  fontSize: kIsWeb ? 16 : 16.sp,
                 ),
               ),
               const SizedBox(height: 8),
@@ -335,7 +336,7 @@ class _HelpAndSupportWebState extends ConsumerState<HelpAndSupportWeb> {
                 'Try searching with different keywords',
                 style: TextStyle(
                   color: Color(0xFF9E9E9E),
-                  fontSize: 14.sp,
+                  fontSize: kIsWeb ? 14 : 14.sp,
                 ),
               ),
             ],

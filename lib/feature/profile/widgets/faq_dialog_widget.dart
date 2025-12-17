@@ -2,6 +2,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -83,7 +84,7 @@ class _FaqDialogWidgetState extends ConsumerState<FaqDialogWidget> {
                   hintText: 'Search questions...',
                   hintStyle:  TextStyle(
                     color: Color(0xFF9E9E9E),
-                    fontSize: 14.sp,
+                    fontSize: kIsWeb ? 14 : 14.sp,
                   ),
                   prefixIcon: const Icon(
                     Icons.search,

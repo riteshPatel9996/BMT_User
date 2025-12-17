@@ -3,6 +3,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/service_enquiry_request.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AddressPointReviewWidget extends StatelessWidget {
@@ -47,7 +48,7 @@ class AddressPointReviewWidget extends StatelessWidget {
                                 ? 'Delivery point'
                                 : 'Additional Delivery point',
                         style: TextStyle(
-                          fontSize: 24.sp,
+                          fontSize: kIsWeb ? 24 : 24.sp,
                           fontWeight: FontWeight.w500,
                           color: AppColors.primary,
                         ),
@@ -68,7 +69,7 @@ class AddressPointReviewWidget extends StatelessWidget {
                                Text(
                                 'Contact details',
                                 style: TextStyle(
-                                  fontSize: 12.sp,
+                                  fontSize: kIsWeb ? 12 : 12.sp,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.blackColor,
                                 ),
@@ -77,7 +78,7 @@ class AddressPointReviewWidget extends StatelessWidget {
                               Text(
                                 '${addressPoints[i].contactName}|${addressPoints[i].contactNumber}',
                                 style: TextStyle(
-                                  fontSize: 12.sp,
+                                  fontSize: kIsWeb ? 12 : 12.sp,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.greyColor2,
                                 ),
@@ -106,7 +107,7 @@ class AddressPointReviewWidget extends StatelessWidget {
                                  Text(
                                   'Address',
                                   style: TextStyle(
-                                    fontSize: 12.sp,
+                                    fontSize: kIsWeb ? 12 : 12.sp,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.blackColor,
                                   ),
@@ -116,7 +117,7 @@ class AddressPointReviewWidget extends StatelessWidget {
                                   addressPoints[i].address ?? '',
                                   maxLines: 5,
                                   style: TextStyle(
-                                    fontSize: 12.sp,
+                                    fontSize: kIsWeb ? 12 : 12.sp,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.greyColor2,
                                   ),
@@ -150,7 +151,7 @@ class AddressPointReviewWidget extends StatelessWidget {
                          Text(
                           'Add additional point',
                           style: TextStyle(
-                            fontSize: 16.sp,
+                            fontSize: kIsWeb ? 16 : 16.sp,
                             fontWeight: FontWeight.w500,
                             color: AppColors.blackColor2,
                           ),
@@ -180,7 +181,7 @@ class AddressPointReviewWidget extends StatelessWidget {
                        Text(
                         'Rearrange points',
                         style: TextStyle(
-                          fontSize: 16.sp,
+                          fontSize: kIsWeb ? 16 : 16.sp,
                           fontWeight: FontWeight.w500,
                           color: AppColors.blackColor2,
                         ),

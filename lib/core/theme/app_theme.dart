@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pinput/pinput.dart';
@@ -58,7 +59,7 @@ final defaultPinTheme = PinTheme(
   width: 73,
   height: 73,
   textStyle: TextStyle(
-    fontSize: 22.sp,
+    fontSize: kIsWeb ? 22 : 22.sp,
     color: const Color.fromRGBO(30, 60, 87, 1),
   ),
   decoration: BoxDecoration(

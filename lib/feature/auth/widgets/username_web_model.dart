@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -110,7 +111,7 @@ class _UsernameWebModalState extends ConsumerState<UsernameWebModal> {
                 decoration: InputDecoration(
                   hintText: 'Your name',
                   hintStyle: appTextTheme.labelLarge
-                      ?.copyWith(fontSize: 18.sp, color: AppColors.thirdColor),
+                      ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.thirdColor),
                   prefixIcon: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.0),
                     child: Row(

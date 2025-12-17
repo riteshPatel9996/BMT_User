@@ -18,6 +18,7 @@ import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/task/widgets/cart_widget/service_policy_model_sheet.dart';
 import 'package:bookmytask/feature/task/widgets/sub_widget/task_schedule_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -220,7 +221,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
             Text(
               "Booking #${bookingData.id}",
               style: appTextTheme.titleMedium?.copyWith(
-                fontSize: 24.sp,
+                fontSize: kIsWeb ? 24 : 24.sp,
                 color: const Color(0xFF6A1B9A),
               ),
             ),
@@ -441,14 +442,14 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
               Text(
                 "Task details",
                 style: appTextTheme.titleMedium?.copyWith(
-                  fontSize: 24.sp,
+                  fontSize: kIsWeb ? 24 : 24.sp,
                   color: const Color(0xFF6A1B9A),
                 ),
               ),
               Text(
                 "Booking ID #${bookingData.id}",
                 style: appTextTheme.headlineSmall?.copyWith(
-                  fontSize: 14.sp,
+                  fontSize: kIsWeb ? 14 : 14.sp,
                   color: const Color(0xff6A6A6A),
                 ),
               ),
@@ -486,7 +487,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
                                       ? bookingData.categories![0].name ?? ''
                                       : '',
                                   style: appTextTheme.titleSmall?.copyWith(
-                                      color: Colors.black, fontSize: 16.sp),
+                                      color: Colors.black, fontSize: kIsWeb ? 16 : 16.sp),
                                 ),
                                 Text(
                                   '₹${service.amountPaid ?? 0}',
@@ -595,7 +596,7 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
                       Text(
                         'Electrical Service',
                         style: appTextTheme.titleSmall
-                            ?.copyWith(color: Colors.black, fontSize: 16.sp),
+                            ?.copyWith(color: Colors.black, fontSize: kIsWeb ? 16 : 16.sp),
                       ),
                       verticalSpaceSmall,
                       Row(
@@ -731,7 +732,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("Booked for",
-              style: appTextTheme.titleMedium?.copyWith(fontSize: 32.sp)),
+              style: appTextTheme.titleMedium?.copyWith(fontSize: kIsWeb ? 32 : 32.sp)),
           verticalSpaceMediumLarge,
           _buildInfoRow(
             icon: SvgPicture.asset(SvgPaths.person,
@@ -740,7 +741,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
             content: Text(
               "${widget.bookingDetails.name ?? 'N/A'}  |  ${widget.bookingDetails.phone ?? ''}",
               style: appTextTheme.bodySmall
-                  ?.copyWith(fontSize: 16.sp, color: Color(0xff6A6A6A)),
+                  ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: Color(0xff6A6A6A)),
             ),
           ),
           verticalSpaceRegular,
@@ -753,7 +754,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
             content: Text(
               "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
               style: appTextTheme.bodySmall
-                  ?.copyWith(fontSize: 16.sp, color: Color(0xff6A6A6A)),
+                  ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: Color(0xff6A6A6A)),
             ),
           ),
           verticalSpaceRegular,
@@ -772,7 +773,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                             .toLocal()
                         : DateTime.now()),
                     style: appTextTheme.bodySmall
-                        ?.copyWith(fontSize: 16.sp, color: Color(0xff6A6A6A)),
+                        ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: Color(0xff6A6A6A)),
                   ),
                   editOntap: ((!_isBookingCancelled(
                               widget.bookingDetails.status) &&
@@ -794,7 +795,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                   content: Text(
                     "${widget.bookingDetails.address?.name ?? 'N/A'}  |  ${widget.bookingDetails.address?.houseFlatFloor ?? ''}, ${widget.bookingDetails.address?.buildingName ?? ''}, ${widget.bookingDetails.address?.area ?? ''}, ${widget.bookingDetails.address?.pincode ?? ''}",
                     style: appTextTheme.bodySmall
-                        ?.copyWith(fontSize: 16.sp, color: Color(0xff6A6A6A)),
+                        ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: Color(0xff6A6A6A)),
                   ),
                 ),
           verticalSpaceRegular,
@@ -813,7 +814,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                   ? Text(
                       widget.bookingDetails.note!,
                       style: appTextTheme.bodySmall
-                          ?.copyWith(fontSize: 16.sp, color: Color(0xff6A6A6A)),
+                          ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: Color(0xff6A6A6A)),
                     )
                   : const SizedBox.shrink(),
               editOntap: ((!_isBookingCancelled(widget.bookingDetails.status) &&
@@ -905,7 +906,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                         Text(
                           content as String,
                           style: appTextTheme.bodySmall?.copyWith(
-                              fontSize: 16.sp, color: Color(0xff6A6A6A)),
+                              fontSize: kIsWeb ? 16 : 16.sp, color: Color(0xff6A6A6A)),
                         ),
                       ],
                     )
@@ -929,7 +930,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                             : "Reschedule task",
                         style: appTextTheme.titleSmall?.copyWith(
                           color: AppColors.primary,
-                          fontSize: 14.sp,
+                          fontSize: kIsWeb ? 14 : 14.sp,
                         ),
                       ),
                       horizontalSpaceTiny,
@@ -1032,7 +1033,7 @@ class BmtAssuranceSection extends StatelessWidget {
           child: Text(
             "*Term and conditions apply",
             style: appTextTheme.bodySmall?.copyWith(
-              color: Color(0xff6A6A6A), fontSize: 12.sp,
+              color: Color(0xff6A6A6A), fontSize: kIsWeb ? 12 : 12.sp,
             ),
           ),
         ),
@@ -1202,7 +1203,7 @@ class SupportButton extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: appTextTheme.bodyMedium?.copyWith(
-                fontSize: 14.sp,
+                          fontSize: kIsWeb ? 14 : 14.sp,
                 color: AppColors.primary,
               ),
             ),

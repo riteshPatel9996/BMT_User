@@ -48,7 +48,7 @@ class JoinRegisterButtons extends ConsumerWidget {
                 ),
                 child: Text("Join Now",
                     style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 14.sp,
+                        fontSize: kIsWeb ? 14 : 14.sp,
                         fontWeight: isWeb ? FontWeight.w400 : FontWeight.w500)),
               ),
             ),
@@ -97,7 +97,7 @@ class JoinRegisterButtons extends ConsumerWidget {
           ),
           child: Text("Join Now",
               style: appTextTheme.titleSmall?.copyWith(
-                  fontSize: 14.sp,
+                  fontSize: kIsWeb ? 14 : 14.sp,
                   fontWeight: isWeb ? FontWeight.w400 : FontWeight.w500)),
         ),
       ),
@@ -112,7 +112,7 @@ class JoinRegisterButtons extends ConsumerWidget {
           ),
           child: Text("Register Now",
               style: appTextTheme.titleSmall?.copyWith(
-                  fontSize: 14.sp,
+                  fontSize: kIsWeb ? 14 : 14.sp,
                   color: Colors.white,
                   fontWeight: isWeb ? FontWeight.w400 : FontWeight.w500)),
         ),

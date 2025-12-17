@@ -82,14 +82,14 @@ class _FormHeaderContent extends StatelessWidget {
           Text(
             serviceName.toTitleCase(),
             style: appTextTheme.titleMedium
-                ?.copyWith(color: AppColors.secondary, fontSize: 22.sp),
+                ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 22 : 22.sp),
           ),
           verticalSpaceMoreThanRegular,
           Text(
             serviceDescription,
             style: appTextTheme.bodySmall?.copyWith(
               color: AppColors.secondary,
-              fontSize: 12.sp,
+              fontSize: kIsWeb ? 12 : 12.sp,
             ),
           ),
           verticalSpaceMoreThanRegular,

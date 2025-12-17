@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -107,7 +108,7 @@ class CancellationPolicyDialogDetails extends StatelessWidget {
                   // Title
                   Text(
                     'Our cancellation policy',
-                    style: appTextTheme.titleLarge?.copyWith(fontSize: 24.sp),
+                    style: appTextTheme.titleLarge?.copyWith(fontSize: kIsWeb ? 24 : 24.sp),
                   ),
                   verticalSpaceMedium,
                   Text(

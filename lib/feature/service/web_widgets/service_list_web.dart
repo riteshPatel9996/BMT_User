@@ -7,6 +7,7 @@ import 'package:bookmytask/feature/service/web_widgets/services_list_web_shimmer
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/service_provider.dart';
 import 'package:bookmytask/feature/task/providers/tags_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -53,7 +54,7 @@ class _ServicesListWebState extends ConsumerState<ServicesListWeb> {
               Text(
                 navTitle,
                 style: (appTextTheme.displaySmall)?.copyWith(
-                  fontSize: 12.sp,
+                  fontSize: kIsWeb ? 12 : 12.sp,
                   color: AppColors.primary,
                 ),
               ),

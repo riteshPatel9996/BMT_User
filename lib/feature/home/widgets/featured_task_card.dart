@@ -4,6 +4,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -74,7 +75,7 @@ class FeaturedTaskCard extends ConsumerWidget {
                               color: AppColors.orangeColor,
                               child: Text('Featured Task',
                                   style: appTextTheme.bodyMedium
-                                      ?.copyWith(fontSize: 15.sp)),
+                                      ?.copyWith(fontSize: kIsWeb ? 15 : 15.sp)),
                             ),
                             Container(
                               width: double.infinity,
@@ -85,7 +86,7 @@ class FeaturedTaskCard extends ConsumerWidget {
                               color: const Color(0XFF61007D),
                               child: Text('Flat 50% off',
                                   style: appTextTheme.bodyMedium
-                                      ?.copyWith(fontSize: 15.sp)),
+                                      ?.copyWith(fontSize: kIsWeb ? 15 : 15.sp)),
                             ),
                             verticalSpaceSemiLarge,
                         Padding(
@@ -96,7 +97,7 @@ class FeaturedTaskCard extends ConsumerWidget {
                             children: [
                               Text('Car cleaning',
                                   style: appTextTheme.bodyMedium
-                                      ?.copyWith(fontSize: 19.sp)),
+                                      ?.copyWith(fontSize: kIsWeb ? 19 : 19.sp)),
                               verticalSpaceSmall,
                               RichText(
                                 text: TextSpan(
@@ -105,7 +106,7 @@ class FeaturedTaskCard extends ConsumerWidget {
                                         text: 'Starting at ',
                                         style: appTextTheme.headlineSmall
                                             ?.copyWith(
-                                            fontSize: 15.sp,
+                                            fontSize: kIsWeb ? 15 : 15.sp,
                                             color:
                                             AppColors.orangeColor)),
                                     TextSpan(
@@ -113,7 +114,7 @@ class FeaturedTaskCard extends ConsumerWidget {
                                       style: appTextTheme.headlineSmall
                                           ?.copyWith(
                                           color: AppColors.orangeColor,
-                                          fontSize: 15.sp,
+                                          fontSize: kIsWeb ? 15 : 15.sp,
                                           decoration: TextDecoration
                                               .lineThrough),
                                     ),
@@ -124,7 +125,7 @@ class FeaturedTaskCard extends ConsumerWidget {
                               Text('₹32 an hour',
                                   style: appTextTheme.headlineSmall
                                       ?.copyWith(
-                                      fontSize: 15.sp,
+                                      fontSize: kIsWeb ? 15 : 15.sp,
                                       color: Colors.white)),
                               verticalSpaceRegular
                             ],

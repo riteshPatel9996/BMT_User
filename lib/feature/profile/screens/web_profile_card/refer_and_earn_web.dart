@@ -1,4 +1,5 @@
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -194,7 +195,7 @@ class _ReferAndEarnWebState extends ConsumerState<ReferAndEarnWeb> {
                                     Text(
                                       "₹ 0",
                                       style: appTextTheme.titleLarge?.copyWith(
-                                          fontSize: 48.sp, color: Colors.white),
+                                          fontSize: kIsWeb ? 48 : 48.sp, color: Colors.white),
                                     ),
                                   ],
                                 ),
@@ -349,7 +350,7 @@ class _ReferAndEarnWebState extends ConsumerState<ReferAndEarnWeb> {
           padding: EdgeInsets.only(left: 12.0, top: 4, bottom: 4),
           child: Text(
             "|",
-            style: TextStyle(fontSize: 10.sp, color: Color(0xffFF9800)),
+            style: TextStyle(fontSize: kIsWeb ? 10 : 10.sp, color: Color(0xffFF9800)),
           ),
         ),
         SizedBox(
@@ -426,7 +427,7 @@ class _ReferAndEarnWebState extends ConsumerState<ReferAndEarnWeb> {
                         Text(
                           "₹ 0",
                           style: appTextTheme.titleLarge
-                              ?.copyWith(fontSize: 48.sp, color: Colors.white),
+                              ?.copyWith(fontSize: kIsWeb ? 48 : 48.sp, color: Colors.white),
                         ),
                       ],
                     ),

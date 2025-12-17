@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -35,7 +36,7 @@ class CustomTextFieldWidget extends StatelessWidget {
         hintText: hintText,
         hintStyle: TextStyle(
           color: AppColors.thirdColor,
-          fontSize: 16.sp,
+          fontSize: kIsWeb ? 16 : 16.sp,
         ),
         prefixIcon: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -52,7 +53,7 @@ class CustomTextFieldWidget extends StatelessWidget {
                 Text(
                   "+91",
                   style: TextStyle(
-                    fontSize: 16.sp,
+                    fontSize: kIsWeb ? 16 : 16.sp,
                     color: AppColors.greyColor2,
                     fontWeight: FontWeight.w400,
                   ),

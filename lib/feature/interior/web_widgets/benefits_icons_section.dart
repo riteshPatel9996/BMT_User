@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -89,12 +90,12 @@ class BenefitsIconsSection extends StatelessWidget {
                 Text(
                   title,
                   style: appTextTheme.bodyMedium
-                      ?.copyWith(fontSize: 18.sp, color: AppColors.secondary),
+                      ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.secondary),
                 ),
                 Text(
                   subtitle,
                   style: appTextTheme.bodyMedium
-                      ?.copyWith(fontSize: 18.sp, color: AppColors.secondary),
+                      ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.secondary),
                 ),
               ],
             ),

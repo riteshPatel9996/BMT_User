@@ -428,7 +428,7 @@ class GradientCategoryButton extends StatelessWidget {
                   children: [
                     Text("Explore all our services for",
                         style:
-                            appTextTheme.displaySmall?.copyWith(fontSize: 10.sp)),
+                            appTextTheme.displaySmall?.copyWith(fontSize: kIsWeb ? 10 : 10.sp)),
                     Text(categoryName,
                         style: appTextTheme.bodySmall
                             ?.copyWith(color: AppColors.buttonTextColor)),
@@ -562,7 +562,7 @@ class _SearchResultTileState extends State<SearchResultTile> {
       widget.categoryName,
       style: appTextTheme.bodySmall?.copyWith(
         color: AppColors.secondary,
-        fontSize: 10.sp,
+        fontSize: kIsWeb ? 10 : 10.sp,
       ),
     );
   }
@@ -617,7 +617,7 @@ class _SearchResultTileState extends State<SearchResultTile> {
       style: appTextTheme.bodyMedium?.copyWith(
           fontWeight: isBold ? FontWeight.bold : FontWeight.w400,
           color: color,
-          fontSize: 16.sp),
+          fontSize: kIsWeb ? 16 : 16.sp),
     );
   }
 }

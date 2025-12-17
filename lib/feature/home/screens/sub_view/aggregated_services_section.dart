@@ -7,6 +7,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/models/home_data_model.dart';
 import 'package:bookmytask/feature/home/widgets/task_card.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -191,8 +192,8 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
                   ),
                   indicatorSize: TabBarIndicatorSize.tab,
                   dividerColor: Colors.transparent,
-                  labelStyle: appTextTheme.displayMedium?.copyWith(fontSize: 22.sp),
-                  unselectedLabelStyle: appTextTheme.displayMedium?.copyWith(fontSize: 22.sp),
+                  labelStyle: appTextTheme.displayMedium?.copyWith(fontSize: kIsWeb ? 22 : 22.sp),
+                  unselectedLabelStyle: appTextTheme.displayMedium?.copyWith(fontSize: kIsWeb ? 22 : 22.sp),
                   isScrollable: MediaQuery.of(context).size.width < 800,
                   tabs: filterTitles.map((title) => Tab(text: title)).toList(),
                 ),
@@ -238,7 +239,7 @@ class _AggregatedServicesSectionState extends ConsumerState<AggregatedServicesSe
                 filterTitles[index],
                 style: TextStyle(
                   color: isSelected ? Colors.white : AppColors.primary,
-                  fontSize: 18.sp,
+                  fontSize: kIsWeb ? 18 : 18.sp,
                   fontWeight: FontWeight.w400,
                 ),
               ),

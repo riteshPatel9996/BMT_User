@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -128,10 +129,10 @@ class AdditionalBenefitsGrid extends StatelessWidget {
           GradientText(
             text: benefit['title']!,
             style: appTextTheme.titleMedium?.copyWith(
-                  fontSize:isMobile ? 16.sp: 24.sp,
+                  fontSize:isMobile ? (kIsWeb ? 16 : 16.sp) : (kIsWeb ? 24 : 24.sp),
                   height: 1.2,
                 ) ??
-                 TextStyle(fontSize: 20.sp, height: 1.2),
+                 TextStyle(fontSize: kIsWeb ? 20 : 20.sp, height: 1.2),
             gradientColors: const [
               Color(0xffFFEA75),
               Color(0xffFEE66C),

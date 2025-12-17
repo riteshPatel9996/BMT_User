@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
@@ -82,13 +83,13 @@ class InteriorDesignServices extends ConsumerWidget {
              verticalSpaceMedium,
               Text('Interior Design Services',
                   style: appTextTheme.titleLarge
-                      ?.copyWith(fontSize: 24.sp )),
+                      ?.copyWith(fontSize: kIsWeb ? 24 : 24.sp )),
               verticalSpaceRegular,
               Text(
                 'Starting at just ₹1000 / sq. ft',
                 style: appTextTheme.bodySmall
                     ?.copyWith(
-                    color: Color(0xff6A6A6A), fontSize: 16.sp),
+                    color: Color(0xff6A6A6A), fontSize: kIsWeb ? 16 : 16.sp),
               ),
               verticalSpaceMedium,
               Text(
@@ -96,7 +97,7 @@ class InteriorDesignServices extends ConsumerWidget {
                   style: appTextTheme.headlineSmall
                       ?.copyWith(
                       color:AppColors.secondary,
-                      fontSize: 14.sp)),
+                      fontSize: kIsWeb ? 14 : 14.sp)),
               verticalSpaceMedium,
               ListView.separated(
                 physics: const NeverScrollableScrollPhysics(),
@@ -132,7 +133,7 @@ class InteriorDesignServices extends ConsumerWidget {
                   'Explore our offerings',
                   style: appTextTheme.bodyMedium
                       ?.copyWith(
-                      fontSize: 18.sp,
+                      fontSize: kIsWeb ? 18 : 18.sp,
                       fontWeight: FontWeight.w400),
                 ),
               ),

@@ -156,9 +156,9 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar>
                   indicatorSize: TabBarIndicatorSize.tab,
                   dividerColor: Colors.transparent,
                   labelStyle:
-                      appTextTheme.displayMedium?.copyWith(fontSize: 22.sp),
+                      appTextTheme.displayMedium?.copyWith(fontSize: kIsWeb ? 22 : 22.sp),
                   unselectedLabelStyle:
-                      appTextTheme.displayMedium?.copyWith(fontSize: 22.sp),
+                      appTextTheme.displayMedium?.copyWith(fontSize: kIsWeb ? 22 : 22.sp),
                   isScrollable: MediaQuery.of(context).size.width < 800,
                   tabs: categories
                       .map((category) => Tab(text: category))
@@ -212,7 +212,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar>
                         categories[index],
                         style: TextStyle(
                           color: isSelected ? Colors.white : AppColors.primary,
-                          fontSize: 18.sp,
+                          fontSize: kIsWeb ? 18 : 18.sp,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
@@ -245,7 +245,7 @@ class _ServiceCategoryBarState extends ConsumerState<ServiceCategoryBar>
                       categories[index],
                       style: TextStyle(
                         color: isSelected ? Colors.white : AppColors.primary,
-                        fontSize: 18.sp,
+                        fontSize: kIsWeb ? 18 : 18.sp,
                         fontWeight: FontWeight.w400,
                       ),
                     ),

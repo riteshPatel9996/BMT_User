@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -242,7 +243,7 @@ class _AppsFlyerTestScreenState extends State<AppsFlyerTestScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'Note: For development, direct deep links (bookmytask://) will work. For production, configure OneLink in AppsFlyer dashboard.',
-                        style: TextStyle(fontSize: 12.sp, fontStyle: FontStyle.italic),
+                        style: TextStyle(fontSize: kIsWeb ? 12 : 12.sp, fontStyle: FontStyle.italic),
                       ),
                     ],
                   ),

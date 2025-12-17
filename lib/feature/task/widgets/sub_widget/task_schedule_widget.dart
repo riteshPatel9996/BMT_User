@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
@@ -565,7 +566,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                                                   : isSelected
                                                       ? AppColors.primary
                                                       : Colors.black54,
-                                              fontSize: 14.sp,
+                                              fontSize: kIsWeb ? 14 : 14.sp,
                                             ),
                                           ),
                                         ),
@@ -866,7 +867,7 @@ class _TaskScheduleWebContentState
         Text(
           'Select your preferred date',
           style: appTextTheme.displayMedium
-              ?.copyWith(color: AppColors.primary, fontSize: 24.sp),
+              ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 24 : 24.sp),
         ),
         verticalSpaceMedium,
         // Date selector
@@ -924,7 +925,7 @@ class _TaskScheduleWebContentState
                               Text(
                                 '${date.day}',
                                 style: appTextTheme.titleMedium?.copyWith(
-                                  fontSize: 24.sp,
+                                  fontSize: kIsWeb ? 24 : 24.sp,
                                   color: isSelected
                                       ? Colors.white
                                       : AppColors.secondary,
@@ -934,7 +935,7 @@ class _TaskScheduleWebContentState
                               Text(
                                 _service.getDayName(date.weekday),
                                 style: appTextTheme.headlineSmall?.copyWith(
-                                  fontSize: 14.sp,
+                                  fontSize: kIsWeb ? 14 : 14.sp,
                                   fontWeight: FontWeight.w500,
                                   color: isSelected
                                       ? Colors.white
@@ -993,7 +994,7 @@ class _TaskScheduleWebContentState
         Text(
           'Select task start time',
           style: appTextTheme.displayMedium
-              ?.copyWith(color: AppColors.primary, fontSize: 24.sp),
+              ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 24 : 24.sp),
         ),
         // Show loading indicator when checking availability
         ValueListenableBuilder<bool>(
@@ -1017,7 +1018,7 @@ class _TaskScheduleWebContentState
                       'Checking slot availability...',
                       style: appTextTheme.bodySmall?.copyWith(
                         color: AppColors.secondary,
-                        fontSize: 12.sp,
+                        fontSize: kIsWeb ? 12 : 12.sp,
                       ),
                     ),
                   ],
@@ -1129,7 +1130,7 @@ class _TaskScheduleWebContentState
                                 child: Text(timeSlots[index],
                                     style: appTextTheme.headlineSmall?.copyWith(
                                       fontWeight: FontWeight.w500,
-                                      fontSize: 14.sp,
+                                      fontSize: kIsWeb ? 14 : 14.sp,
                                       color: !canSelect
                                           ? Colors.grey.withOpacity(0.7)
                                           : isSelected
@@ -1179,7 +1180,7 @@ class _TaskScheduleWebContentState
                     : Text(
                         widget.isRescheduling ? 'Reschedule Task' : 'Proceed',
                         style: appTextTheme.displayMedium
-                            ?.copyWith(color: Colors.white, fontSize: 24.sp),
+                            ?.copyWith(color: Colors.white, fontSize: kIsWeb ? 24 : 24.sp),
                       ),
               );
             },

@@ -224,7 +224,7 @@ class CouponDetailsContent extends StatelessWidget {
                   style: appTextTheme.titleMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
-                    fontSize: 18.sp,
+                    fontSize: kIsWeb ? 18 : 18.sp,
                   ),
                 ),
               ),

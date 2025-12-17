@@ -1,4 +1,5 @@
 import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -166,7 +167,7 @@ class _BillingSectionState extends ConsumerState<BillingSection> {
                 ? "You saved ₹${AppUtils.formatPrice(amount)} with BMT club!"
                 : "You saved ₹${AppUtils.formatPrice(amount)}!",
             style: appTextTheme.titleSmall?.copyWith(
-              fontSize: 15.sp,
+              fontSize: kIsWeb ? 15 : 15.sp,
               color: hasMembership ? null : Colors.black87,
               foreground: hasMembership
                   ? (Paint()

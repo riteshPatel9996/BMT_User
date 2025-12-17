@@ -2,6 +2,7 @@ import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:bookmytask/feature/profile/screens/taskman/taskman_screen.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/dialogs/rating_model_sheet.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -131,7 +132,7 @@ class TaskmanCard extends StatelessWidget {
                       child: Text(
                         "Know your taskman >",
                         style: appTextTheme.titleSmall
-                            ?.copyWith(color: AppColors.primary, fontSize: 14.sp),
+                            ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 14 : 14.sp),
                       ),
                     ),
                   ],
@@ -217,7 +218,7 @@ class RatingStatusWithContent extends StatelessWidget {
                     "Know your taskman",
                     style: appTextTheme.titleLarge?.copyWith(
                       color: AppColors.primary,
-                      fontSize: 14.sp,
+                      fontSize: kIsWeb ? 14 : 14.sp,
                     ),
                   ),
                   horizontalSpaceLessThenRegular,
@@ -256,7 +257,7 @@ class RatingStatusWithContent extends StatelessWidget {
             child: Row(
               children: [
                 Text("Rate your taskman",
-                    style: appTextTheme.titleSmall?.copyWith(fontSize: 14.sp)),
+                    style: appTextTheme.titleSmall?.copyWith(fontSize: kIsWeb ? 14 : 14.sp)),
                 horizontalSpaceSmall,
                 const Icon(Icons.arrow_forward_ios,
                     color: AppColors.primary, size: 12),

@@ -14,6 +14,7 @@ import 'package:bookmytask/feature/task/widgets/join_register_button.dart';
 import 'package:bookmytask/feature/task/widgets/procedure_timeline_steps_widget.dart';
 import 'package:bookmytask/feature/task/widgets/task_faq_widget.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -218,7 +219,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                     child: Text(
                       discount,
                       style: appTextTheme.titleSmall
-                          ?.copyWith(color: Colors.white, fontSize: 14.sp),
+                          ?.copyWith(color: Colors.white, fontSize: kIsWeb ? 14 : 14.sp),
                     ),
                   ),
                 ],
@@ -408,7 +409,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                 style: appTextTheme.displaySmall?.copyWith(
                     color: AppColors.greyColor2,
                     fontWeight: FontWeight.w500,
-                    fontSize: 14.sp)),
+                    fontSize: kIsWeb ? 14 : 14.sp)),
           ],
         ],
       ),
@@ -472,7 +473,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                     title: Text(
                       firstItem.name ?? 'Unknown Service',
                       style: appTextTheme.titleSmall
-                          ?.copyWith(fontSize: 16.sp, color: Colors.black),
+                          ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: Colors.black),
                     ),
                     children: [
                       Padding(
@@ -576,7 +577,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
                       'Add task',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 16.sp,
+                        fontSize: kIsWeb ? 16 : 16.sp,
                       ),
                     ),
             );
@@ -694,7 +695,7 @@ class TaskNotesCard extends ConsumerWidget {
                           };
                         },
                         textStyle: appTextTheme.displaySmall?.copyWith(
-                          fontSize: 14.sp,
+                          fontSize: kIsWeb ? 14 : 14.sp,
                           color: AppColors.secondary,
                         ),
                         onTapUrl: (url) {

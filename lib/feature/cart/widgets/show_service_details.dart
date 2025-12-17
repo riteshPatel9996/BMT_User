@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,7 +60,7 @@ class _ShowServiceDetailState extends ConsumerState<ShowServiceDetail> {
                           ? 'Flat ${widget.service.discountValue} off'
                           : '${widget.service.discountValue}% off',
                       style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 15.sp,
+                        fontSize: kIsWeb ? 15 : 15.sp,
                         color: widget.service.membershipTypeForDiscount == "GENERAL"
                             ? Colors.white
                             : AppColors.primary,
@@ -70,14 +71,14 @@ class _ShowServiceDetailState extends ConsumerState<ShowServiceDetail> {
                 Text(
                   widget.service.name ?? 'Service',
                   style: appTextTheme.bodyMedium
-                      ?.copyWith(fontSize: 18.sp, color: AppColors.primary),
+                      ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.primary),
                 ),
                 if (widget.service.categoryNames != null &&
                     widget.service.categoryNames!.isNotEmpty) ...[
                   Text(
                     widget.service.categoryNames!.join(' / '),
                     style: appTextTheme.headlineSmall?.copyWith(
-                      fontSize: 14.sp,
+                      fontSize: kIsWeb ? 14 : 14.sp,
                       color: AppColors.secondary,
                     ),
                   ),
@@ -151,7 +152,7 @@ class _ShowServiceDetailState extends ConsumerState<ShowServiceDetail> {
                         '•  ',
                         style: appTextTheme.headlineSmall?.copyWith(
                           color: AppColors.greyColor2,
-                          fontSize: 16.sp,
+                          fontSize: kIsWeb ? 16 : 16.sp,
                           height: 1.2,
                         ),
                       ),
@@ -160,7 +161,7 @@ class _ShowServiceDetailState extends ConsumerState<ShowServiceDetail> {
                           feature.trim(),
                           style: appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.secondary,
-                            fontSize: 15.sp,
+                            fontSize: kIsWeb ? 15 : 15.sp,
                             height: 1.2,
                           ),
                         ),
@@ -268,14 +269,14 @@ class _ShowServiceDetailState extends ConsumerState<ShowServiceDetail> {
     if (service.pricingType == "DIRECT") {
       return RichText(
         text: TextSpan(
-          style: appTextTheme.headlineSmall?.copyWith(fontSize: 16.sp),
+          style: appTextTheme.headlineSmall?.copyWith(fontSize: kIsWeb ? 16 : 16.sp),
           children: [
             if (service.discountValue != null &&
                 service.discountValue != 0) ...[
               TextSpan(
                 text: '₹${service.price ?? 0}',
                 style: appTextTheme.headlineSmall?.copyWith(
-                  fontSize: 16.sp,
+                  fontSize: kIsWeb ? 16 : 16.sp,
                   color: const Color(0xffCACACA),
                   decoration: TextDecoration.lineThrough,
                 ),
@@ -296,7 +297,7 @@ class _ShowServiceDetailState extends ConsumerState<ShowServiceDetail> {
     } else {
       return Text(
         'Starting from ₹${service.startingPrice ?? 0}',
-        style: appTextTheme.headlineSmall?.copyWith(fontSize: 16.sp),
+        style: appTextTheme.headlineSmall?.copyWith(fontSize: kIsWeb ? 16 : 16.sp),
       );
     }
   }

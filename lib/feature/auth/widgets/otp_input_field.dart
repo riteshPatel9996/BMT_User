@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pinput/pinput.dart';
@@ -22,7 +23,7 @@ class OtpInputField extends StatelessWidget {
       width: 70.w,
       height: 70.h,
       textStyle: appTextTheme.headlineMedium?.copyWith(
-        fontSize: 24.sp,
+        fontSize: kIsWeb ? 24 : 24.sp,
       ),
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.thirdColor),

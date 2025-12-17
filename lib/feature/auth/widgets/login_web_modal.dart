@@ -245,7 +245,7 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           Text(
             'By sharing the number, you consent to WhatsApp updates.',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 12.sp,
+              fontSize: kIsWeb ? 12 : 12.sp,
               color: Colors.grey.shade700,
             ),
           ),
@@ -329,7 +329,7 @@ class PhoneNumberInput extends StatelessWidget {
         hintText: 'Your phone number',
         hintStyle: TextStyle(
           color: AppColors.thirdColor,
-          fontSize: 16.sp,
+          fontSize: kIsWeb ? 16 : 16.sp,
         ),
         prefixIcon: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -376,7 +376,7 @@ class _OtpInputField extends StatelessWidget {
       width: 60,
       height: 60,
       textStyle: appTextTheme.headlineMedium?.copyWith(
-        fontSize: 24.sp,
+        fontSize: kIsWeb ? 24 : 24.sp,
         fontWeight: FontWeight.w600,
       ),
       decoration: BoxDecoration(
@@ -499,7 +499,7 @@ class _TermsAndConditions extends StatelessWidget {
       textAlign: TextAlign.center,
       text: TextSpan(
         style: appTextTheme.bodySmall?.copyWith(
-          fontSize: 10.sp,
+          fontSize: kIsWeb ? 10 : 10.sp,
           color: Colors.grey.shade700,
         ),
         children: [
@@ -507,7 +507,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Terms of Service',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10.sp,
+              fontSize: kIsWeb ? 10 : 10.sp,
               color: Colors.grey.shade900,
               decoration: TextDecoration.underline,
             ),
@@ -517,7 +517,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Privacy Policy',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10.sp,
+              fontSize: kIsWeb ? 10 : 10.sp,
               color: Colors.grey.shade900,
               decoration: TextDecoration.underline,
             ),
@@ -539,7 +539,7 @@ class _TermsAndConditionsOtp extends StatelessWidget {
       textAlign: TextAlign.center,
       text: TextSpan(
         style: appTextTheme.bodySmall?.copyWith(
-          fontSize: 10.sp,
+          fontSize: kIsWeb ? 10 : 10.sp,
           color: Colors.grey.shade700,
         ),
         children: [
@@ -547,7 +547,7 @@ class _TermsAndConditionsOtp extends StatelessWidget {
           TextSpan(
             text: 'Terms of Service',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10.sp,
+              fontSize: kIsWeb ? 10 : 10.sp,
               color: Colors.grey.shade900,
               decoration: TextDecoration.underline,
             ),
@@ -558,7 +558,7 @@ class _TermsAndConditionsOtp extends StatelessWidget {
           TextSpan(
             text: 'Privacy Policy',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10.sp,
+              fontSize: kIsWeb ? 10 : 10.sp,
               color: Colors.grey.shade900,
               decoration: TextDecoration.underline,
             ),

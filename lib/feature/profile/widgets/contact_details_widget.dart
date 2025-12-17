@@ -127,8 +127,8 @@ class ClubCard extends StatelessWidget {
                           GradientText(
                             text: benefitText,
                             style: appTextTheme.displaySmall?.copyWith(
-                              fontSize: 12.sp,
-                            ) ?? TextStyle(fontSize: 12.sp, height: 1.2),
+                              fontSize: kIsWeb ? 12 : 12.sp,
+                            ) ?? TextStyle(fontSize: kIsWeb ? 12 : 12.sp, height: 1.2),
                             gradientColors: const [
                               Color(0xffFFEA75),
                               Color(0xffFEE66C),
@@ -253,7 +253,7 @@ class PaymentSectionWidget extends StatelessWidget {
                     ? "You saved ₹${discountAmount.toStringAsFixed(0)} with BMT club! "
                     : "You saved ₹${discountAmount.toStringAsFixed(0)}! ",
                 style: appTextTheme.titleSmall?.copyWith(
-                    fontSize: 15.sp,
+                    fontSize: kIsWeb ? 15 : 15.sp,
                     decorationColor: const Color(0xFFF8AF3C),
                     color: isMembershipDiscount ? null : Colors.black87,
                     foreground: isMembershipDiscount
@@ -284,7 +284,7 @@ class PaymentSectionWidget extends StatelessWidget {
                   Text(
                     "Payment mode",
                     style: appTextTheme.titleSmall
-                        ?.copyWith(color: Colors.black, fontSize: 14.sp),
+                        ?.copyWith(color: Colors.black, fontSize: kIsWeb ? 14 : 14.sp),
                   ),
                   verticalSpaceTiny,
                   Row(
@@ -406,7 +406,7 @@ class _PaymentBreakdownSectionState extends State<_PaymentBreakdownSection> {
               Text(
                 "₹${widget.totalAmount}",
                 style: appTextTheme.bodySmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 16.sp),
+                    ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 16 : 16.sp),
               ),
               horizontalSpaceTiny,
               Icon(

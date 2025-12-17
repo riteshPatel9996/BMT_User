@@ -683,7 +683,7 @@ class _LocationSelectionWidgetState
                                     prediction
                                         .structuredFormatting!.secondaryText!,
                                     style: TextStyle(
-                                      fontSize: 12.sp,
+                                      fontSize: kIsWeb ? 12 : 12.sp,
                                     ),
                                   ),
                               ],

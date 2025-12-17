@@ -4,6 +4,7 @@ import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indi
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
 import 'package:bookmytask/feature/profile/shimmer/plan_detail_shimmer.dart';
 import 'package:bookmytask/feature/profile/service/profile_task_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -171,7 +172,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
             Text(
               userPackage.package?.name ?? "Quarterly maintenance package",
               style: appTextTheme.titleMedium?.copyWith(
-                  fontSize: 24.sp,
+                  fontSize: kIsWeb ? 24 : 24.sp,
                   color: AppColors.primary),
             ),
             verticalSpaceSmall,
@@ -179,7 +180,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
               userPackage.package?.servingCategories?.map((cat) => cat.name).where((name) => name != null).join(' / ') ?? '',
               style: appTextTheme.titleSmall
                   ?.copyWith(
-                  fontSize: 18.sp,
+                  fontSize: kIsWeb ? 18 : 18.sp,
                   color: const Color(0xff6A6A6A)),
             ),
           ],
@@ -234,7 +235,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
                           ? "Completed on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
                           : "Valid until ${AppUtils.simpleFormatDateWithYear(expiryDate)}",
                       style: appTextTheme.displaySmall?.copyWith(
-                        fontSize: 16.sp,
+                        fontSize: kIsWeb ? 16 : 16.sp,
                           color: isCompleted
                               ? Colors.green
                               : const Color(0xff6A6A6A)),
@@ -346,7 +347,7 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
           "Bookings made",
           style: appTextTheme.titleMedium?.copyWith(
             color: AppColors.primary,
-            fontSize: 24.sp
+            fontSize: kIsWeb ? 24 : 24.sp
           ),
         ),
         verticalSpaceMedium,

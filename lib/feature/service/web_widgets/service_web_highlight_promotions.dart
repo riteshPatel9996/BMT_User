@@ -4,6 +4,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/service/web_widgets/bmt_assurance.dart';
 import 'package:bookmytask/feature/service/web_widgets/club_category_card.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -31,7 +32,7 @@ class ServiceWebHighlightPromotions extends StatelessWidget {
                     ? categoryName
                     : "$categoryName in Mumbai",
             style: appTextTheme.titleMedium?.copyWith(
-              fontSize: 24.sp,
+              fontSize: kIsWeb ? 24 : 24.sp,
               color: AppColors.primary,
             ),
           ),

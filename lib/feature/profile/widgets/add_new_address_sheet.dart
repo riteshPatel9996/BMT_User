@@ -5,6 +5,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/user/model/address_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -248,7 +249,7 @@ class _AddNewAddressSheetState extends ConsumerState<AddNewAddressSheet> {
                     : 'Add new address',
                 style: appTextTheme.titleMedium?.copyWith(
                   color: AppColors.primary,
-                  fontSize: 24.sp,
+                  fontSize: kIsWeb ? 24 : 24.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),

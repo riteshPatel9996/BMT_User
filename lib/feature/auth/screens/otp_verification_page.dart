@@ -222,13 +222,13 @@ class _HeaderText extends StatelessWidget {
         Text(
           'Please enter the',
           style: appTextTheme.titleLarge?.copyWith(
-            fontSize: 32.sp,
+            fontSize: kIsWeb ? 32 : 32.sp,
           ),
         ),
         Text(
           '6 digit code sent to',
           style: appTextTheme.titleLarge?.copyWith(
-            fontSize: 32.sp,
+            fontSize: kIsWeb ? 32 : 32.sp,
           ),
         ),
       ],
@@ -247,7 +247,7 @@ class _PhoneNumberDisplay extends StatelessWidget {
       '+91 $phoneNumber',
       style: appTextTheme.titleLarge?.copyWith(
         color: AppColors.primary,
-        fontSize: 32.sp,
+        fontSize: kIsWeb ? 32 : 32.sp,
       ),
     );
   }
@@ -262,7 +262,7 @@ class _TermsAndConditions extends StatelessWidget {
       textAlign: TextAlign.center,
       text: TextSpan(
         style: appTextTheme.bodySmall?.copyWith(
-          fontSize: 10.sp,
+          fontSize: kIsWeb ? 10 : 10.sp,
           color: AppColors.secondary,
         ),
         children: [
@@ -270,7 +270,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Terms of Service',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10.sp,
+              fontSize: kIsWeb ? 10 : 10.sp,
               color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()..onTap = () {},
@@ -279,7 +279,7 @@ class _TermsAndConditions extends StatelessWidget {
           TextSpan(
             text: 'Privacy Policy.',
             style: appTextTheme.bodySmall?.copyWith(
-              fontSize: 10.sp,
+              fontSize: kIsWeb ? 10 : 10.sp,
               color: const Color(0xff222222),
             ),
             recognizer: TapGestureRecognizer()

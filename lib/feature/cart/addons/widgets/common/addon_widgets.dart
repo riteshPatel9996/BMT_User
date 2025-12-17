@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:super_tooltip/super_tooltip.dart';
 import '../../../../../core/theme/app_colors.dart';
@@ -302,7 +303,7 @@ class OptionBasedAddonWidget extends StatelessWidget {
                             child: Text(
                               "Selected",
                               style: appTextTheme.headlineSmall?.copyWith(
-                                fontSize: 14.sp,
+                                fontSize: kIsWeb ? 14 : 14.sp,
                                 color:
                                     buttonStyling['textColor'] ?? Colors.white,
                               ),
@@ -410,7 +411,7 @@ class _CountBasedAddonWidgetState extends State<CountBasedAddonWidget> {
                         style: appTextTheme.headlineSmall?.copyWith(
                           decoration: TextDecoration.lineThrough,
                           color: AppColors.secondary,
-                          fontSize: 14.sp,
+                          fontSize: kIsWeb ? 14 : 14.sp,
                         ),
                       ),
                       horizontalSpaceSmall,
@@ -418,7 +419,7 @@ class _CountBasedAddonWidgetState extends State<CountBasedAddonWidget> {
                         "₹${widget.addon.preBookingFinalPrice?.toInt() ?? 0}",
                         style: appTextTheme.headlineSmall?.copyWith(
                           color: AppColors.primary,
-                          fontSize: 14.sp,
+                          fontSize: kIsWeb ? 14 : 14.sp,
                         ),
                       ),
                     ],
@@ -506,7 +507,7 @@ class _CountBasedAddonWidgetState extends State<CountBasedAddonWidget> {
           child: Text(
             _getTooltipText(),
             style: TextStyle(
-              fontSize: 16.sp,
+              fontSize: kIsWeb ? 16 : 16.sp,
               height: 1.5,
               color: Color(0xFF6A6A6A),
               fontWeight: FontWeight.w400,

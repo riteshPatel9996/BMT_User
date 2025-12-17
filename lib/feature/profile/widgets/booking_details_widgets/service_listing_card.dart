@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
@@ -91,7 +92,7 @@ class ServiceListingCard extends StatelessWidget {
                   Text(
                     service.name ?? 'Service Name',
                     style: appTextTheme.titleSmall
-                        ?.copyWith(color: AppColors.primary, fontSize: 16.sp),
+                        ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 16 : 16.sp),
                   ),
                   Text(
                     '₹250',
@@ -150,7 +151,7 @@ class ServiceListingCard extends StatelessWidget {
               Text(
                 item.name ?? 'Service Name',
                 style: appTextTheme.titleSmall
-                    ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
+                    ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 18 : 18.sp),
               ),
               verticalSpaceTiny,
               Row(
@@ -199,7 +200,7 @@ class ServiceListingCard extends StatelessWidget {
               Text(
                 'Service information not available',
                 style: appTextTheme.titleSmall
-                    ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
+                    ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 18 : 18.sp),
               ),
               verticalSpaceTiny,
               Text(

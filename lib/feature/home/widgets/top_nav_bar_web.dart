@@ -5,6 +5,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/utility/url_launcher_utility.dart';
 import 'package:bookmytask/feature/request_a_service/widgets/request_service_web_modal.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -193,7 +194,7 @@ class TopNavBarWeb extends ConsumerWidget {
           text,
           style: appTextTheme.bodySmall?.copyWith(
             color: Colors.white,
-            fontSize: 18.sp,
+            fontSize: kIsWeb ? 18 : 18.sp,
             height: 1.2, // Line height = 120%
             letterSpacing: 0.0,
           ),

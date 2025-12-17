@@ -7,6 +7,7 @@ import 'package:bookmytask/core/validation%20copy/validation.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -132,7 +133,7 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
         hintText: hint,
         hintStyle: TextStyle(
           color: AppColors.thirdColor,
-          fontSize: 16.sp,
+          fontSize: kIsWeb ? 16 : 16.sp,
         ),
         prefixIcon: _InputPrefix(prefixIcon: prefixIcon),
         prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),

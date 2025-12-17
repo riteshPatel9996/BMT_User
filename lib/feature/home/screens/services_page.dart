@@ -5,6 +5,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/home/widgets/location_button_widget.dart';
 import 'package:bookmytask/feature/home/widgets/scrollable_services_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -29,7 +30,7 @@ class ServicesPage extends ConsumerWidget {
           LocationButtonWidget(
             fallbackText: 'Mumbai',
             textStyle: appTextTheme.titleSmall?.copyWith(
-              fontSize: 14.sp,
+              fontSize: kIsWeb ? 14 : 14.sp,
               color: AppColors.greyColor2,
               fontWeight: FontWeight.w400,
             ),

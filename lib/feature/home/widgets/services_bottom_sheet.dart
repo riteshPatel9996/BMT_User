@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +34,7 @@ class ServicesBottomSheet extends ConsumerWidget {
            Text(
             'All Services',
             style: TextStyle(
-              fontSize: 18.sp,
+              fontSize: kIsWeb ? 18 : 18.sp,
               fontWeight: FontWeight.bold,
             ),
           ),

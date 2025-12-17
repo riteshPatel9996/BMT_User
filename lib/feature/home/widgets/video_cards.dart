@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:chewie/chewie.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -249,7 +250,7 @@ class _RunningVideoCardWithRatingState
                     "Booked chef at home",
                     style: widget.isMobile
                         ? appTextTheme.headlineSmall?.copyWith(
-                            color: Color(0xff6A6A6A), fontSize: 12.sp,
+                            color: Color(0xff6A6A6A), fontSize: kIsWeb ? 12 : 12.sp,
                           )
                         : appTextTheme.titleSmall?.copyWith(
                             color: const Color(0xff6A6A6A),

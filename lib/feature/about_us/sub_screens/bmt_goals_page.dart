@@ -55,7 +55,7 @@ class BMTGoalsPage extends StatelessWidget {
       children: [
         Text(
           "BMT - GOALS",
-          style: appTextTheme.titleLarge?.copyWith(fontSize: 48.sp),
+          style: appTextTheme.titleLarge?.copyWith(fontSize: kIsWeb ? 48 : 48.sp),
         ),
         verticalSpaceMedium,
         Text(

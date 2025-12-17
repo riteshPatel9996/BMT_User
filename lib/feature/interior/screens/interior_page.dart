@@ -2,6 +2,7 @@ import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
@@ -54,10 +55,10 @@ class InteriorPage extends StatelessWidget {
                             child: Column(
                               children: [
                                 verticalSpaceSemiLarge,
-                                Text("Design with Purpose, Live with Passion",style: appTextTheme.titleLarge?.copyWith(fontSize: 32.sp),),
+                                Text("Design with Purpose, Live with Passion",style: appTextTheme.titleLarge?.copyWith(fontSize: kIsWeb ? 32 : 32.sp),),
                                 verticalSpaceLessThanRegular,
                                 Text("A one stop solution for your interior design",style: appTextTheme.titleMedium?.copyWith(
-                                    fontSize: 24.sp,
+                                    fontSize: kIsWeb ? 24 : 24.sp,
                                     color: AppColors.secondary
                                 ),),
                                 verticalSpaceMediumLarge,
@@ -68,7 +69,7 @@ class InteriorPage extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(8)
                                   ),
                                   child: Text("Schedule My Free Consultation",style: appTextTheme.titleMedium?.copyWith(
-                                      fontSize: 24.sp,
+                                      fontSize: kIsWeb ? 24 : 24.sp,
                                       color: Colors.white
                                   ),),
                                 )

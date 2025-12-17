@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -70,7 +71,7 @@ class CouponCode extends StatelessWidget {
                           alignment: Alignment.topLeft,
                           child: Text(
                             "Got a coupon code?",
-                            style: appTextTheme.titleLarge?.copyWith(fontSize: 48.sp,color: Colors.white),
+                            style: appTextTheme.titleLarge?.copyWith(fontSize: kIsWeb ? 48 : 48.sp,color: Colors.white),
                           ),
                         ),
                         verticalSpaceMedium,

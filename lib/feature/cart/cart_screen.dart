@@ -11,6 +11,7 @@ import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/widgets/add_note_modelsheet_widget.dart';
 import 'package:bookmytask/feature/task/widgets/booking_confimation_section.dart';
 import 'package:bookmytask/feature/task/widgets/cancellation_policy_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -184,7 +185,7 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                                   style: appTextTheme
                                                       .headlineSmall
                                                       ?.copyWith(
-                                                      fontSize: 12.sp,
+                                                      fontSize: kIsWeb ? 12 : 12.sp,
                                                       color: AppColors
                                                           .secondary),
                                                 ) :
@@ -193,7 +194,7 @@ class _YourTaskListState extends ConsumerState<CartScreenPage> {
                                                   style: appTextTheme
                                                       .headlineSmall
                                                       ?.copyWith(
-                                                    fontSize: 12.sp,
+                                                    fontSize: kIsWeb ? 12 : 12.sp,
                                                           color: AppColors
                                                               .secondary),
                                                 ),
@@ -1043,7 +1044,7 @@ class _CouponWidgetCartState extends ConsumerState<CouponWidgetCart> {
                     Text(
                       "Applied: $appliedCoupon",
                       style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 16.sp,
+                        fontSize: kIsWeb ? 16 : 16.sp,
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1058,7 +1059,7 @@ class _CouponWidgetCartState extends ConsumerState<CouponWidgetCart> {
                     Text(
                       "Apply coupons & offers",
                       style: appTextTheme.titleSmall
-                          ?.copyWith(fontSize: 18.sp, color: AppColors.secondary),
+                          ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.secondary),
                     ),
                   ],
                 ],
@@ -1089,7 +1090,7 @@ class _CouponWidgetCartState extends ConsumerState<CouponWidgetCart> {
                   "Error loading coupons",
                   style: appTextTheme.bodySmall?.copyWith(
                     color: Colors.red,
-                    fontSize: 12.sp,
+                    fontSize: kIsWeb ? 12 : 12.sp,
                   ),
                 ),
               )

@@ -207,7 +207,7 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
                   hintText: 'Enter coupon code',
                   hintStyle: kIsWeb
                       ? appTextTheme.displayMedium?.copyWith(
-                          fontSize: 18.sp,
+                          fontSize: kIsWeb ? 18 : 18.sp,
                         )
                       : appTextTheme.titleSmall
                           ?.copyWith(color: AppColors.thirdColor),

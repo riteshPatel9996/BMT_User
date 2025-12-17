@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -74,7 +75,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
           alignment: Alignment.bottomRight,
           child: Text('*Terms & Conditions apply',
               style: appTextTheme.displaySmall
-                  ?.copyWith(color: AppColors.secondary, fontSize: 10.sp)),
+                  ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 10 : 10.sp)),
         ),
       ],
     );
@@ -99,7 +100,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
                   ? RichText(
                 text: TextSpan(
                   style: appTextTheme.titleSmall
-                      ?.copyWith(color: AppColors.secondary, fontSize: 12.sp),
+                      ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 12 : 12.sp),
                   children: [
                     const TextSpan(text: 'Verified by '),
                     TextSpan(
@@ -107,7 +108,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
                       style: appTextTheme.titleSmall
                           ?.copyWith(
                         color: AppColors.secondary,
-                        fontSize: 12.sp,
+                        fontSize: kIsWeb ? 12 : 12.sp,
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -117,7 +118,7 @@ class BmTaskAssuranceCard extends StatelessWidget {
                   : Text(
                 text1,
                 style: appTextTheme.titleSmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 12.sp),
+                    ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 12 : 12.sp),
               ),
             ],
           ),
@@ -154,7 +155,7 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
               Text(
                 "BMT assurance",
                 style: appTextTheme.bodyMedium?.copyWith(
-                  fontSize: 18.sp,
+                  fontSize: kIsWeb ? 18 : 18.sp,
                   color: AppColors.primary,
                 ),
               ),
@@ -212,7 +213,7 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
             "*Term and conditions apply",
             style: appTextTheme.bodySmall?.copyWith(
               color: AppColors.secondary,
-              fontSize: 10.sp,
+              fontSize: kIsWeb ? 10 : 10.sp,
             ),
           ),
         ),
@@ -241,14 +242,14 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
               ? RichText(
                   text: TextSpan(
                     style: appTextTheme.displaySmall
-                        ?.copyWith(fontSize: 14.sp, color: AppColors.secondary),
+                        ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: AppColors.secondary),
                     children: [
                       const TextSpan(text: 'Verified by '),
                       TextSpan(
                         text: 'Securitas',
                         style: appTextTheme.displaySmall
                             ?.copyWith(
-                              fontSize: 14.sp, 
+                              fontSize: kIsWeb ? 14 : 14.sp, 
                               color: AppColors.secondary,
                               decoration: TextDecoration.underline,
                             ),
@@ -258,7 +259,7 @@ class BmTaskAssuranceCardWeb extends StatelessWidget {
                 )
               : Text(text1,
                   style: appTextTheme.displaySmall
-                      ?.copyWith(fontSize: 14.sp, color: AppColors.secondary)),
+                      ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: AppColors.secondary)),
         ),
       ],
     );

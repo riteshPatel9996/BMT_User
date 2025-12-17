@@ -9,6 +9,7 @@ import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/cart/repository/cart_repository.dart';
 import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
 import 'package:bookmytask/feature/cart/cart_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -470,7 +471,7 @@ class _CategoryServiceListScreenState
                   ? 'Flat ${service.discountValue ?? 0}% off'
                   : '${service.discountValue ?? 0}% Savings',
               style: appTextTheme.titleSmall?.copyWith(
-                fontSize: 15.sp,
+                fontSize: kIsWeb ? 15 : 15.sp,
                 color: service.membershipName == "GENERAL"
                     ? Colors.white
                     : AppColors.primary,
@@ -503,7 +504,7 @@ class _CategoryServiceListScreenState
                       service.name ?? "",
                       style: appTextTheme.bodyMedium?.copyWith(
                         color: AppColors.primary,
-                        fontSize: 18.sp,
+                        fontSize: kIsWeb ? 18 : 18.sp,
                       ),
                     ),
                     if (service.categories != null &&
@@ -512,7 +513,7 @@ class _CategoryServiceListScreenState
                       Text(
                         service.categories!.join(' / '),
                         style: appTextTheme.displaySmall?.copyWith(
-                          fontSize: 10.sp,
+                          fontSize: kIsWeb ? 10 : 10.sp,
                           color: AppColors.secondary,
                         ),
                       ),
@@ -567,7 +568,7 @@ class _CategoryServiceListScreenState
                             child: Text(
                               "View details",
                               style: appTextTheme.titleSmall?.copyWith(
-                                fontSize: 14.sp,
+                                fontSize: kIsWeb ? 14 : 14.sp,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
@@ -742,7 +743,7 @@ class _CategoryServiceListScreenState
               child: SelectableText(
                 point.trim(),
                 style: appTextTheme.headlineSmall?.copyWith(
-                  fontSize: 14.sp,
+                  fontSize: kIsWeb ? 14 : 14.sp,
                   color: AppColors.secondary,
                 ),
               ),

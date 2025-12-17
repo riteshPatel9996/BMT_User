@@ -1,4 +1,5 @@
 import 'package:bookmytask/feature/cart/addons/model/addon_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
@@ -47,7 +48,7 @@ class SelectedAddonsDisplay extends ConsumerWidget {
             child: Text(
               addon.name ?? "Add-on",
               style: appTextTheme.headlineSmall?.copyWith(
-                fontSize: 16.sp,
+                fontSize: kIsWeb ? 16 : 16.sp,
                 color: const Color(0xFF6A6A6A),
               ),
             ),
@@ -57,7 +58,7 @@ class SelectedAddonsDisplay extends ConsumerWidget {
                 ? "Free"
                 : "₹${addon.preBookingFinalPrice?.toInt() ?? 0}",
             style: appTextTheme.headlineSmall
-                ?.copyWith(color: AppColors.secondary, fontSize: 16.sp),
+                ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 16 : 16.sp),
           ),
         ],
       ),

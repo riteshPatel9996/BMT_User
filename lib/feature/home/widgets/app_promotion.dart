@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/store_buttons.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -49,13 +50,13 @@ class _BuildMobileLayout extends StatelessWidget {
                         text: 'Countless ',
                         style: appTextTheme.titleLarge?.copyWith(
                           color: Colors.white,
-                          fontSize: 26.sp,
+                          fontSize: kIsWeb ? 26 : 26.sp,
                         )),
                     TextSpan(
                       text: 'tasks.',
                       style: appTextTheme.titleLarge?.copyWith(
                         color: AppColors.orangeColor,
-                        fontSize: 26.sp,
+                        fontSize: kIsWeb ? 26 : 26.sp,
                       ),
                     ),
                   ],
@@ -68,13 +69,13 @@ class _BuildMobileLayout extends StatelessWidget {
                         text: 'One ',
                         style: appTextTheme.titleLarge?.copyWith(
                           color: Colors.white,
-                          fontSize: 26.sp,
+                          fontSize: kIsWeb ? 26 : 26.sp,
                         )),
                     TextSpan(
                       text: 'Solution.',
                       style: appTextTheme.titleLarge?.copyWith(
                         color: AppColors.orangeColor,
-                        fontSize: 26.sp,
+                        fontSize: kIsWeb ? 26 : 26.sp,
                       ),
                     ),
                   ],
@@ -83,7 +84,7 @@ class _BuildMobileLayout extends StatelessWidget {
               Text(
                 "Easily book and manage all your tasks in one place with the BookMyTask app.",
                 style: appTextTheme.displayMedium
-                    ?.copyWith(color: AppColors.purpleColor, fontSize: 14.sp),
+                    ?.copyWith(color: AppColors.purpleColor, fontSize: kIsWeb ? 14 : 14.sp),
               ),
               verticalSpaceSmall,
               SizedBox(
@@ -109,7 +110,7 @@ class _BuildMobileLayout extends StatelessWidget {
                         style: appTextTheme.bodyMedium?.copyWith(
                           color: AppColors.greyColor2,
                           fontWeight: FontWeight.w400,
-                          fontSize: 14.sp,
+                          fontSize: kIsWeb ? 14 : 14.sp,
                         ),
                       ),
                     ),
@@ -127,7 +128,7 @@ class _BuildMobileLayout extends StatelessWidget {
                         style: appTextTheme.bodyMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w400,
-                          fontSize: 14.sp,
+                          fontSize: kIsWeb ? 14 : 14.sp,
                         ),
                       ),
                     ),
@@ -245,7 +246,7 @@ class _BuildDesktopLayout extends StatelessWidget {
                     height: 40,
                     child: TextField(
                       style: appTextTheme.headlineSmall
-                          ?.copyWith(fontSize: 18.sp, color: AppColors.primary),
+                          ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.primary),
                       keyboardType: TextInputType.number,
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
@@ -264,7 +265,7 @@ class _BuildDesktopLayout extends StatelessWidget {
                             style: appTextTheme.bodyMedium?.copyWith(
                               color: AppColors.greyColor2,
                               fontWeight: FontWeight.w400,
-                              fontSize: 18.sp,
+                              fontSize: kIsWeb ? 18 : 18.sp,
                             ),
                           ),
                         ),
@@ -282,7 +283,7 @@ class _BuildDesktopLayout extends StatelessWidget {
                             style: appTextTheme.bodyMedium?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w400,
-                              fontSize: 18.sp,
+                              fontSize: kIsWeb ? 18 : 18.sp,
                             ),
                           ),
                         ),
@@ -305,7 +306,7 @@ class _BuildDesktopLayout extends StatelessWidget {
                         ),
                         hintText: 'Your phone number',
                         hintStyle: appTextTheme.headlineSmall?.copyWith(
-                            fontSize: 18.sp, color: AppColors.purpleColor),
+                            fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.purpleColor),
                       ),
                     ),
                   ),

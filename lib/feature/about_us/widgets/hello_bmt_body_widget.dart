@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../core/constants/paths.dart';
@@ -419,7 +420,7 @@ So go ahead, scratch that task off your list, and leave the rest to us. With BMT
           verticalSpaceRegular,
           Text(
             description,
-            style: appTextTheme.bodySmall?.copyWith(color: AppColors.secondary,fontSize: 12.sp),
+            style: appTextTheme.bodySmall?.copyWith(color: AppColors.secondary,fontSize: kIsWeb ? 12 : 12.sp),
           ),
         ],
       ),

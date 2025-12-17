@@ -278,7 +278,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                       'Are you sure you want to logout?',
                                       style: appTextTheme.labelMedium?.copyWith(
                                         color: AppColors.secondary,
-                                        fontSize: 16.sp,
+                                        fontSize: kIsWeb ? 16 : 16.sp,
                                       ),
                                       textAlign: TextAlign.center,
                                     ),
@@ -407,7 +407,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                       'Are you sure you want to delete your account?',
                                       style: appTextTheme.labelMedium?.copyWith(
                                         color: AppColors.secondary,
-                                        fontSize: 16.sp,
+                                        fontSize: kIsWeb ? 16 : 16.sp,
                                       ),
                                       textAlign: TextAlign.center,
                                     ),

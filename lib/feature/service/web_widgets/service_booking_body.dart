@@ -1,5 +1,6 @@
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:flutter/foundation.dart';
 import 'package:bookmytask/feature/cart/widgets/task_cart_details.dart';
 import 'package:bookmytask/feature/task/models/booking_data.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
@@ -295,7 +296,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                               ? bookingData.notes!
                               : "Add a note for the Service Executive",
                           style: appTextTheme.titleSmall?.copyWith(
-                              fontSize: 18.sp, color: AppColors.secondary),
+                              fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.secondary),
                         ),
                       ),
                     ],
@@ -316,7 +317,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                   Text(
                     "Tasks often booked together",
                     style: appTextTheme.bodyMedium
-                        ?.copyWith(fontSize: 24.sp, color: AppColors.primary),
+                        ?.copyWith(fontSize: kIsWeb ? 24 : 24.sp, color: AppColors.primary),
                   ),
                   verticalSpaceMedium,
                   SizedBox(
@@ -517,7 +518,7 @@ class CouponWidgetWeb extends ConsumerWidget {
                     Text(
                       "Applied: $appliedCoupon",
                       style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 16.sp,
+                        fontSize: kIsWeb ? 16 : 16.sp,
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -532,7 +533,7 @@ class CouponWidgetWeb extends ConsumerWidget {
                     Text(
                       "Apply coupons & offers",
                       style: appTextTheme.titleSmall
-                          ?.copyWith(fontSize: 18.sp, color: AppColors.secondary),
+                          ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.secondary),
                     ),
                   ],
                 ],

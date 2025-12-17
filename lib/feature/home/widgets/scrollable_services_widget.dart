@@ -10,6 +10,7 @@ import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/home/providers/categories_provider.dart';
 import 'package:bookmytask/feature/home/providers/selected_category_provider.dart';
 import 'package:bookmytask/feature/home/widgets/service_item_card.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -38,7 +39,7 @@ class _ScrollableServicesWidgetState extends ConsumerState<ScrollableServicesWid
               GradientText(
                 text: "Darwaja making\nDarrrrrrrrr Daravani Noise?",
                 style: appTextTheme.titleLarge!.copyWith(
-                  fontSize: 24.sp,
+                  fontSize: kIsWeb ? 24 : 24.sp,
                 ),
                 gradientColors: const [
                   Color(0xFF61007D), // #61007D
@@ -46,7 +47,7 @@ class _ScrollableServicesWidgetState extends ConsumerState<ScrollableServicesWid
                 ],
               ),
               Text('Book Our Carpenter', style: appTextTheme.titleLarge?.copyWith(
-                fontSize: 24.sp,
+                fontSize: kIsWeb ? 24 : 24.sp,
                 color: AppColors.orangeColor,
               ),),
               verticalSpaceMedium,

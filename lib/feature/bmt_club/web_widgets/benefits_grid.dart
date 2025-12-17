@@ -1,5 +1,5 @@
 import 'dart:ui';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -155,7 +155,7 @@ class BenefitsGrid extends StatelessWidget {
                                 ? 20
                                 : 24,
                       ) ??
-                      TextStyle(fontSize: 20.sp, height: 1.2),
+                      TextStyle(fontSize: kIsWeb ? 20 : 20.sp, height: 1.2),
                   gradientColors: const [
                     Color(0xffFFEA75),
                     Color(0xffFEE66C),

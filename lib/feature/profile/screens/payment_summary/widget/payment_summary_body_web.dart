@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/profile/service/profile_service.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +43,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
         gravity: ToastGravity.BOTTOM,
         backgroundColor: isSuccess ? Colors.green : Colors.red,
         textColor: Colors.white,
-        fontSize: 16.sp);
+        fontSize: kIsWeb ? 16 : 16.sp);
   }
 
   Future<void> _initiatePayment() async {
@@ -120,7 +121,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
                   Text(
                     "Payment Summary",
                     style: appTextTheme.titleSmall
-                        ?.copyWith(fontSize: 18.sp, color: AppColors.primary),
+                        ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.primary),
                   ),
                   const Spacer(),
                   InkWell(
@@ -226,7 +227,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
                         Text(
                           serviceName,
                           style: appTextTheme.titleSmall?.copyWith(
-                            fontSize: 16.sp,
+                            fontSize: kIsWeb ? 16 : 16.sp,
                             color: AppColors.primary,
                           ),
                         ),
@@ -273,7 +274,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
                           isPaid ? "Paid" : "To be paid",
                           style: appTextTheme.titleSmall?.copyWith(
                             color: AppColors.primary,
-                            fontSize: 14.sp,
+                            fontSize: kIsWeb ? 14 : 14.sp,
                           ),
                         ),
                       ],
@@ -386,7 +387,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
                     children: [
                       Text(
                         'BMT Club discount',
-                        style: appTextTheme.titleSmall?.copyWith(fontSize: 14.sp),
+                        style: appTextTheme.titleSmall?.copyWith(fontSize: kIsWeb ? 14 : 14.sp),
                       ),
                       Text(
                         '- ₹ ${totalMembershipDiscount.toStringAsFixed(0)}',
@@ -414,7 +415,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
                                 MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text('BMT Wallet Balance',
-                                      style: appTextTheme.titleSmall?.copyWith(fontSize: 14.sp)),
+                                      style: appTextTheme.titleSmall?.copyWith(fontSize: kIsWeb ? 14 : 14.sp)),
                                   Text(
                                     '₹ ${walletBalance.toStringAsFixed(0)}',
                                     style: appTextTheme.headlineSmall?.copyWith(
@@ -560,7 +561,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
             ? "You saved ₹${membershipDiscount.toStringAsFixed(0)} with BMT club! "
             : "You saved ₹${nonMembershipDiscount.toStringAsFixed(0)}! ",
         style: appTextTheme.titleSmall!.copyWith(
-          fontSize: 14.sp,
+          fontSize: kIsWeb ? 14 : 14.sp,
           decorationColor: const Color(0xFFF8AF3C),
         ),
         gradientColors: const [

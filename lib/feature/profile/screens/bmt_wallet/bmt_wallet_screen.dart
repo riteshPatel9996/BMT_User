@@ -8,6 +8,7 @@ import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provide
 import 'package:bookmytask/feature/profile/service/profile_service.dart';
 import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/redeem_coupon_modal_sheet.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -335,7 +336,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
                               Text(
                                 "₹${(wallet.balance ?? 0).toStringAsFixed(0)}",
                                 style: appTextTheme.titleLarge?.copyWith(
-                                    fontSize: 48.sp, color: Colors.white),
+                                    fontSize: kIsWeb ? 48 : 48.sp, color: Colors.white),
                               ),
                             ],
                           ),
@@ -419,7 +420,7 @@ class _BmtWalletState extends ConsumerState<BmtWalletPage> {
         child: Text(
           amount,
           style: appTextTheme.titleSmall
-              ?.copyWith(fontSize: 14.sp, color: Color(0xff6A6A6A)),
+              ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: Color(0xff6A6A6A)),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -47,7 +48,7 @@ class QualityTestedForm extends StatelessWidget {
               Text(
                 'Have you got your water quality tested in the past?',
                 style: appTextTheme.bodyMedium?.copyWith(
-                  fontSize: 24.sp,
+                  fontSize: kIsWeb ? 24 : 24.sp,
                   fontWeight: FontWeight.w500,
                   color: AppColors.primary,
                 ),
@@ -73,7 +74,7 @@ class QualityTestedForm extends StatelessWidget {
                     child: Text(
                       e.title,
                       style: appTextTheme.bodyMedium?.copyWith(
-                        fontSize: 16.sp,
+                        fontSize: kIsWeb ? 16 : 16.sp,
                         fontWeight: FontWeight.w500,
                         color: qualityTested.value == e
                             ? Colors.white

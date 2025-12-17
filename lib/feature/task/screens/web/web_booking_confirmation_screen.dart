@@ -10,6 +10,7 @@ import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/service/web_widgets/billing_section_web_widget.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/screens/Booking_confirmed_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -213,7 +214,7 @@ class _WebBookingConfirmationScreenState
                             Text(
                               "Your space just got a happiness upgrade!",
                               style: appTextTheme.bodySmall?.copyWith(
-                                  color: AppColors.secondary, fontSize: 18.sp),
+                                  color: AppColors.secondary, fontSize: kIsWeb ? 18 : 18.sp),
                             ),
                           ],
                         )
@@ -358,7 +359,7 @@ class TaskDetailsCard extends StatelessWidget {
                         overflow: TextOverflow.visible,
                         packageDetails?.package?.name ?? "",
                         style: appTextTheme.titleSmall
-                            ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
+                            ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 18 : 18.sp),
                       ),
                       verticalSpaceTiny,
                       Row(
@@ -394,7 +395,7 @@ class TaskDetailsCard extends StatelessWidget {
                 Text(
                   "₹${packageDetails?.package?.startingPrice}",
                   style: appTextTheme.headlineSmall
-                      ?.copyWith(color: AppColors.secondary, fontSize: 18.sp),
+                      ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 18 : 18.sp),
                 ),
               ],
             ),
@@ -429,7 +430,7 @@ class TaskDetailsCard extends StatelessWidget {
                                           ''
                                       : '',
                                   style: appTextTheme.titleSmall?.copyWith(
-                                      color: Colors.black, fontSize: 16.sp),
+                                      color: Colors.black, fontSize: kIsWeb ? 16 : 16.sp),
                                 ),
                                 Text(
                                   '₹${service.amountPaid ?? 0}',
@@ -598,7 +599,7 @@ class ServiceProcessScreen extends StatelessWidget {
                             style: appTextTheme.headlineSmall?.copyWith(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w500,
-                                fontSize: 14.sp)),
+                                fontSize: kIsWeb ? 14 : 14.sp)),
                         const SizedBox(
                           width: 2,
                         ),
@@ -686,7 +687,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
                         ? "You saved ₹${widget.packageDetails?.pricingBreakdown?.discountTotal?.toStringAsFixed(0)} with BMT club! "
                         : "You saved ₹${widget.packageDetails?.pricingBreakdown?.discountTotal}! ",
                     style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 15.sp,
+                        fontSize: kIsWeb ? 15 : 15.sp,
                         decorationColor: const Color(0xFFF8AF3C),
                         color:
                             isMembershipDiscountPackage ? null : Colors.black87,
@@ -718,7 +719,7 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCard> {
                   Text(
                     "Payment mode",
                     style: appTextTheme.titleSmall
-                        ?.copyWith(color: Colors.black, fontSize: 14.sp),
+                        ?.copyWith(color: Colors.black, fontSize: kIsWeb ? 14 : 14.sp),
                   ),
                   verticalSpaceSmall,
                   Text(

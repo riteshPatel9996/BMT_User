@@ -3,6 +3,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/option_selection_tile.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -54,7 +55,7 @@ class DedicatedTimeForm extends StatelessWidget {
                 'How much time are you willing to dedicate for maintaining the Garden?',
                 style: appTextTheme.titleMedium?.copyWith(
                   color: AppColors.primary,
-                  fontSize: 22.sp,
+                  fontSize: kIsWeb ? 22 : 22.sp,
                 ),
                 maxLines: 5,
               ),

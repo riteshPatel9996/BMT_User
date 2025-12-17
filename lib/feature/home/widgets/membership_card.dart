@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -110,7 +111,7 @@ class MembershipCard extends StatelessWidget {
                     'Qorem ipsum dolor sit amet, consectetur adipiscing elit. Et iam eu turpis molestie, dictum est a, mattis tellus. ',
                     style: appTextTheme.displayMedium?.copyWith(
                       color: Colors.white70,
-                      fontSize: 18.sp,
+                      fontSize: kIsWeb ? 18 : 18.sp,
                     ),
                   ),
                   verticalSpaceMedium,
@@ -243,7 +244,7 @@ class MembershipCard extends StatelessWidget {
           verticalSpaceSmall,
           Expanded(
             child: Text(text,
-                style: appTextTheme.bodyMedium?.copyWith(fontSize: 17.sp)),
+                style: appTextTheme.bodyMedium?.copyWith(fontSize: kIsWeb ? 17 : 17.sp)),
           ),
         ],
       ),

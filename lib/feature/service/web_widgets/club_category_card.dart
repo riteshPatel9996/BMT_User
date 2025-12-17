@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -50,7 +51,7 @@ class ClubCardCategory extends ConsumerWidget {
           child: Text(
             "Join now ",
             style: appTextTheme.headlineSmall?.copyWith(
-                fontSize: 14.sp,
+                fontSize: kIsWeb ? 14 : 14.sp,
                 decoration: TextDecoration.underline, color: Colors.white),
           ),
         ),
@@ -113,7 +114,7 @@ class ClubCardCategory extends ConsumerWidget {
               },              child: Text(
                 "Join now ",
                 style: appTextTheme.headlineSmall?.copyWith(
-                    fontSize: 14.sp,
+                    fontSize: kIsWeb ? 14 : 14.sp,
                     decoration: TextDecoration.underline, color: Colors.white),
               ),
             ),

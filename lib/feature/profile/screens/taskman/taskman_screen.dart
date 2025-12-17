@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/feature/profile/screens/taskman/model/taskman_rating_model.dart';
 import 'package:bookmytask/feature/profile/screens/taskman/provider/get_taskman_ratings_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -378,7 +379,7 @@ class TaskmanDetails extends ConsumerWidget {
                   Text(
                     'Professional Skillset',
                     style: appTextTheme.titleSmall?.copyWith(
-                      fontSize: 12.sp,
+                      fontSize: kIsWeb ? 12 : 12.sp,
                       color: Colors.black,
                     ),
                   ),
@@ -421,7 +422,7 @@ class TaskmanDetails extends ConsumerWidget {
                   Text(
                     'Number of hours completed',
                     style: appTextTheme.titleSmall?.copyWith(
-                      fontSize: 12.sp,
+                      fontSize: kIsWeb ? 12 : 12.sp,
                       color: Colors.black,
                     ),
                   ),
@@ -496,7 +497,7 @@ class TaskmanDetails extends ConsumerWidget {
                     Text(
                       '${taskman.name ?? 'Ashish'} is often appreciated for his',
                       style: appTextTheme.titleSmall?.copyWith(
-                        fontSize: 12.sp,
+                        fontSize: kIsWeb ? 12 : 12.sp,
                         color: Colors.black,
                       ),
                     ),

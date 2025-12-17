@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
 import 'package:bookmytask/feature/request_a_service/repository/req_service_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/paths.dart';
@@ -109,7 +110,7 @@ class _RequestServicePageState extends ConsumerState<RequestServicePage> {
                               Text(
                                 'Request a service',
                                 style: appTextTheme.titleSmall?.copyWith(
-                                  fontSize: 16.sp,
+                                  fontSize: kIsWeb ? 16 : 16.sp,
                                   color: AppColors.primary,
                                 ),
                               ),

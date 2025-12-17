@@ -330,7 +330,7 @@ class ProfileService {
       timeInSecForIosWeb: 1,
       backgroundColor: Colors.red,
       textColor: Colors.white,
-      fontSize: 16.sp,
+      fontSize: kIsWeb ? 16 : 16.sp,
     );
   }
 

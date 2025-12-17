@@ -128,14 +128,14 @@ class PackageServicesListPage extends StatelessWidget {
                                 service.name ?? 'Electrical Service',
                                 maxLines: 2,
                                 style: appTextTheme.titleSmall?.copyWith(
-                                    color: AppColors.primary, fontSize: 18.sp,
+                                    color: AppColors.primary, fontSize: kIsWeb ? 18 : 18.sp,
                                 ),
                               ),
                             ),
                             Text(
                               '₹${service.price?.toInt() ?? 250}',
                               style: appTextTheme.headlineSmall?.copyWith(
-                                  color: AppColors.secondary, fontSize: 18.sp),
+                                  color: AppColors.secondary, fontSize: kIsWeb ? 18 : 18.sp),
                             ),
                           ],
                         ),
@@ -186,7 +186,7 @@ class PackageServicesListPage extends StatelessWidget {
                         child: Text(
                           "You saved ₹${((service.price ?? 0) - (service.finalPrice ?? 0)).toStringAsFixed(0)} with BMT club!",
                           style: appTextTheme.titleSmall?.copyWith(
-                            fontSize: 15.sp,
+                            fontSize: kIsWeb ? 15 : 15.sp,
                             decorationColor: const Color(0xFFF8AF3C),
                             foreground: Paint()
                               ..shader = const LinearGradient(
@@ -214,7 +214,7 @@ class PackageServicesListPage extends StatelessWidget {
                             Text(
                               "Payment mode",
                               style: appTextTheme.titleSmall
-                                  ?.copyWith(color: Colors.black, fontSize: 14.sp),
+                                  ?.copyWith(color: Colors.black, fontSize: kIsWeb ? 14 : 14.sp),
                             ),
                             verticalSpaceSmall,
                             Text(

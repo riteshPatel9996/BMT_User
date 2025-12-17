@@ -94,7 +94,7 @@ class _LocationButtonWidgetState extends ConsumerState<LocationButtonWidget> {
 
     // Default text style if not provided
     final defaultTextStyle = appTextTheme.titleSmall?.copyWith(
-      fontSize: 16.sp,
+      fontSize: kIsWeb ? 16 : 16.sp,
       color: AppColors.secondary,
     );
 

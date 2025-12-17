@@ -4,6 +4,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/gradient_text_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -218,7 +219,7 @@ class _TestimonialSectionState extends State<TestimonialSection> {
                 : isTablet
                 ? 20
                 : 24,
-          ) ?? TextStyle(fontSize: 20.sp, height: 1.2),
+          ) ?? TextStyle(fontSize: kIsWeb ? 20 : 20.sp, height: 1.2),
           gradientColors: const [
             Color(0xffFFEA75),
             Color(0xffFEE66C),
@@ -235,7 +236,7 @@ class _TestimonialSectionState extends State<TestimonialSection> {
             fontSize: isMobile
                 ? 12
                 : 14,
-          ) ?? TextStyle(fontSize: 20.sp, height: 1.2),
+          ) ?? TextStyle(fontSize: kIsWeb ? 20 : 20.sp, height: 1.2),
           gradientColors: const [
             Color(0xffFFEA75),
             Color(0xffFEE66C),

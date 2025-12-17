@@ -4,6 +4,7 @@ import 'package:bookmytask/core/utility/common_bar_model_sheet.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/cupons_refer_and_earn_modelsheet_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -89,7 +90,7 @@ class _ReferAndEarnMobileBodyState
               padding: EdgeInsets.only(left: 15.0),
               child: Text(
                 "|",
-                style: TextStyle(fontSize: 20.sp, color: Color(0xffFF9800)),
+                style: TextStyle(fontSize: kIsWeb ? 20 : 20.sp, color: Color(0xffFF9800)),
               ),
             ),
             horizontalSpaceMedium,
@@ -117,7 +118,7 @@ class _ReferAndEarnMobileBodyState
               padding: EdgeInsets.only(left: 15.0),
               child: Text(
                 "|",
-                style: TextStyle(fontSize: 20.sp, color: Color(0xffFF9800)),
+                style: TextStyle(fontSize: kIsWeb ? 20 : 20.sp, color: Color(0xffFF9800)),
               ),
             ),
             horizontalSpaceMedium,
@@ -166,7 +167,7 @@ class _ReferAndEarnMobileBodyState
                             return Text(
                               "₹${(wallet.balance ?? 0) == 0 ? '0' : wallet.balance?.toStringAsFixed(1)}",
                               style: appTextTheme.titleLarge
-                                  ?.copyWith(fontSize: 48.sp, color: Colors.white),
+                                  ?.copyWith(fontSize: kIsWeb ? 48 : 48.sp, color: Colors.white),
                             );
                           },
                           error: (er, st) => Text(
@@ -265,7 +266,7 @@ class _ReferAndEarnMobileBodyState
             style: appTextTheme.headlineSmall?.copyWith(
               color: const Color(0xff6A6A6A),
               fontWeight: FontWeight.w500,
-              fontSize: 16.sp,
+              fontSize: kIsWeb ? 16 : 16.sp,
             ),
           ),
         ),

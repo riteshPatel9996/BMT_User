@@ -180,12 +180,12 @@ class ServicePolicyWidget extends StatelessWidget {
       children: [
         Text('Refunds',
             style: appTextTheme.titleSmall
-                ?.copyWith(fontSize: 16.sp, color: AppColors.secondary)),
+                ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: AppColors.secondary)),
         verticalSpaceTiny,
         Text(
             'A refund request shall be processed within 10 working days, after completion of verification and confirmation of approval of the refund as per our Refund Policy.',
             style: appTextTheme.displaySmall
-                ?.copyWith(fontSize: 14.sp, color: AppColors.secondary)),
+                ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: AppColors.secondary)),
       ],
     );
   }
@@ -196,12 +196,12 @@ class ServicePolicyWidget extends StatelessWidget {
       children: [
         Text('Warranty',
             style: appTextTheme.titleSmall
-                ?.copyWith(fontSize: 16.sp, color: AppColors.secondary)),
+                ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: AppColors.secondary)),
         verticalSpaceTiny,
         Text(
             'All services undertaken by BookMyTask which are covered in the Warranty Policy will carry a warranty period as may be specified by BookMyTask for the Services offered. Warranty is restricted to the labour service only and any materials or consumables used in the warranty will be chargeable.',
             style: appTextTheme.displaySmall
-                ?.copyWith(fontSize: 14.sp, color: AppColors.secondary)),
+                ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: AppColors.secondary)),
       ],
     );
   }
@@ -378,12 +378,12 @@ class ServicePolicyWidgetWeb extends StatelessWidget {
         children: [
           Text('Refunds',
               style: appTextTheme.titleSmall
-                  ?.copyWith(fontSize: 16.sp, color: AppColors.secondary)),
+                  ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: AppColors.secondary)),
           verticalSpaceTiny,
           Text(
             'A refund request shall be processed within 10 working days, after completion of verification and confirmation of approval of the refund as per our Refund Policy.',
             style: appTextTheme.displaySmall
-                ?.copyWith(fontSize: 14.sp, color: AppColors.secondary),
+                ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: AppColors.secondary),
             softWrap: true,
             overflow: TextOverflow.visible,
           ),
@@ -402,12 +402,12 @@ class ServicePolicyWidgetWeb extends StatelessWidget {
         children: [
           Text('Warranty',
               style: appTextTheme.titleSmall
-                  ?.copyWith(fontSize: 16.sp, color: AppColors.secondary)),
+                  ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: AppColors.secondary)),
           verticalSpaceTiny,
           Text(
             'All services undertaken by BookMyTask which are covered in the Warranty Policy will carry a warranty period as may be specified by BookMyTask for the Services offered. Warranty is restricted to the labour service only and any materials or consumables used in the warranty will be chargeable.',
             style: appTextTheme.displaySmall
-                ?.copyWith(fontSize: 14.sp, color: AppColors.secondary),
+                ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: AppColors.secondary),
             softWrap: true,
             overflow: TextOverflow.visible,
           ),

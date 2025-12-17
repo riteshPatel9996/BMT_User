@@ -546,14 +546,14 @@ class _BookingConfirmationContentState
               Text(
                 title,
                 style: appTextTheme.bodyMedium
-                    ?.copyWith(color: Colors.black, fontSize: 14.sp),
+                    ?.copyWith(color: Colors.black, fontSize: kIsWeb ? 14 : 14.sp),
               ),
               verticalSpaceSmall,
               Text(
                 body,
                 maxLines: 3,
                 style: appTextTheme.headlineSmall
-                    ?.copyWith(color: AppColors.secondary, fontSize: 16.sp),
+                    ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 16 : 16.sp),
               )
             ],
           ),
@@ -630,7 +630,7 @@ class ServiceTimelineCard extends StatelessWidget {
                         style: appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w500,
-                            fontSize: 14.sp)),
+                            fontSize: kIsWeb ? 14 : 14.sp)),
                     const SizedBox(height: 4),
                     Text(step['description'],
                         style: appTextTheme.headlineSmall?.copyWith(
@@ -648,7 +648,7 @@ class ServiceTimelineCard extends StatelessWidget {
                         style: appTextTheme.headlineSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w500,
-                            fontSize: 14.sp)),
+                            fontSize: kIsWeb ? 14 : 14.sp)),
                     const SizedBox(
                       width: 2,
                     ),
@@ -765,7 +765,7 @@ class TaskDetailsCard extends StatelessWidget {
                         overflow: TextOverflow.visible,
                         packageDetails?.package?.name ?? "",
                         style: appTextTheme.titleSmall
-                            ?.copyWith(color: AppColors.primary, fontSize: 18.sp),
+                            ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 18 : 18.sp),
                       ),
                       verticalSpaceTiny,
                       // Row(
@@ -801,7 +801,7 @@ class TaskDetailsCard extends StatelessWidget {
                 Text(
                   "₹${packageDetails?.pricingBreakdown?.toPay}",
                   style: appTextTheme.headlineSmall
-                      ?.copyWith(color: AppColors.secondary, fontSize: 18.sp),
+                      ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 18 : 18.sp),
                 ),
               ],
             ),
@@ -829,7 +829,7 @@ class TaskDetailsCard extends StatelessWidget {
                               overflow: TextOverflow.visible,
                               service.name ?? 'Electrical Service',
                               style: appTextTheme.titleSmall?.copyWith(
-                                  color: AppColors.primary, fontSize: 18.sp),
+                                  color: AppColors.primary, fontSize: kIsWeb ? 18 : 18.sp),
                             ),
                             verticalSpaceTiny,
                             Row(
@@ -860,7 +860,7 @@ class TaskDetailsCard extends StatelessWidget {
                       Text(
                         '₹${bookingDetails?.pricingBreakdown?.total?.toInt() ?? 250}',
                         style: appTextTheme.headlineSmall?.copyWith(
-                            color: AppColors.secondary, fontSize: 18.sp),
+                            color: AppColors.secondary, fontSize: kIsWeb ? 18 : 18.sp),
                       ),
                     ],
                   ),
@@ -882,7 +882,7 @@ class TaskDetailsCard extends StatelessWidget {
               "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
               style: appTextTheme.headlineSmall?.copyWith(
                 color: AppColors.secondary,
-                fontSize: 14.sp,
+                fontSize: kIsWeb ? 14 : 14.sp,
               ),
             ),
           ],

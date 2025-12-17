@@ -59,7 +59,7 @@ class EmptyCartPage extends ConsumerWidget {
                                               child: Text('Good job!',
                                                   style: appTextTheme.titleLarge
                                                       ?.copyWith(
-                                                          fontSize: 48.sp))),
+                                                          fontSize: kIsWeb ? 48 : 48.sp))),
                                           verticalSpaceMedium,
                                           Text(
                                               'Looks like all you’ve \n completed all your tasks!',
@@ -133,7 +133,7 @@ class EmptyCartPage extends ConsumerWidget {
                                               "Tasks often booked together",
                                               style: appTextTheme.bodyMedium
                                                   ?.copyWith(
-                                                      fontSize: 24.sp,
+                                                      fontSize: kIsWeb ? 24 : 24.sp,
                                                       color: AppColors.primary),
                                             ),
                                             verticalSpaceMedium,
@@ -197,7 +197,7 @@ class EmptyCartPage extends ConsumerWidget {
                           Center(
                               child: Text('Good job!',
                                   style: appTextTheme.titleLarge
-                                      ?.copyWith(fontSize: 48.sp))),
+                                      ?.copyWith(fontSize: kIsWeb ? 48 : 48.sp))),
                           verticalSpaceRegular,
                           Text(
                               'Looks like all you’ve \n completed all your tasks!',

@@ -38,7 +38,7 @@ class ServiceDetailBottomSheet extends StatelessWidget {
           Text(
             'Service Details Web soon',
             style: TextStyle(
-              fontSize: 24.sp,
+              fontSize: kIsWeb ? 24 : 24.sp,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
             ),

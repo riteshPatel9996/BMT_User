@@ -7,6 +7,7 @@ import 'package:bookmytask/core/utility/media_picker_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/service_enquiry_request.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,7 +50,7 @@ class UploadMediaForm extends HookWidget {
                 title,
                 style: appTextTheme.titleMedium?.copyWith(
                   color: AppColors.primary,
-                  fontSize: 22.sp,
+                  fontSize: kIsWeb ? 22 : 22.sp,
                 ),
                 maxLines: 5,
               ),
@@ -95,7 +96,7 @@ class UploadMediaForm extends HookWidget {
                               child: Text(
                                 'Upload JPG / PDF / AutoCad file',
                                 style: appTextTheme.bodyMedium?.copyWith(
-                                    color: AppColors.primary, fontSize: 16.sp),
+                                    color: AppColors.primary, fontSize: kIsWeb ? 16 : 16.sp),
                                 maxLines: 2,
                               ),
                             ),
@@ -116,7 +117,7 @@ class UploadMediaForm extends HookWidget {
                                   selectedFile.value?.path ??
                                   'Uploaded file',
                               style: appTextTheme.bodyMedium?.copyWith(
-                                  color: AppColors.primary, fontSize: 16.sp),
+                                  color: AppColors.primary, fontSize: kIsWeb ? 16 : 16.sp),
                               maxLines: 2,
                             ),
                           ),

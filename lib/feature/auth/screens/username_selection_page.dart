@@ -11,6 +11,7 @@ import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/provider/fetch_avaialble_usernames.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -196,7 +197,7 @@ class _UsernameSelectionPageState extends ConsumerState<UsernameSelectionPage> {
         ),
         child: Text(
           username,
-          style: appTextTheme.headlineSmall?.copyWith(fontSize: 12.sp),
+          style: appTextTheme.headlineSmall?.copyWith(fontSize: kIsWeb ? 12 : 12.sp),
         ),
       ),
     );

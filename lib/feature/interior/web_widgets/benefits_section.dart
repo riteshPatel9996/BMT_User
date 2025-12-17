@@ -1,6 +1,7 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -120,11 +121,11 @@ class BenefitsSection extends StatelessWidget {
                 isMobile? Text(
               title,
               style:appTextTheme.titleMedium?.copyWith(
-                  fontSize: 16.sp
+                  fontSize: kIsWeb ? 16 : 16.sp
               )) : isTablet ?Text(
                     title,
                     style:appTextTheme.titleMedium?.copyWith(
-                        fontSize: 20.sp
+                        fontSize: kIsWeb ? 20 : 20.sp
                     )):
                 FittedBox(
                   child: Text(
@@ -135,7 +136,7 @@ class BenefitsSection extends StatelessWidget {
                 verticalSpaceSmall,
                 Text(
                   description,
-                  style: isMobile? appTextTheme.bodySmall?.copyWith(fontSize: 14.sp, color: AppColors.secondary) : appTextTheme.bodySmall?.copyWith(color:  AppColors.secondary),
+                  style: isMobile? appTextTheme.bodySmall?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: AppColors.secondary) : appTextTheme.bodySmall?.copyWith(color:  AppColors.secondary),
                 ),
               ],
             ),

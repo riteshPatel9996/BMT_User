@@ -3,6 +3,7 @@ import 'package:bookmytask/core/provider/check_device_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -62,7 +63,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                     style: appTextTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w400,
                         color: AppColors.orangeColor,
-                        fontSize: 32.sp)),
+                        fontSize: kIsWeb ? 32 : 32.sp)),
                 verticalSpaceRegular,
                 Text(
                     'Your Growth Partner! We offer on-demand services to handle your non-core tasks, allowing you to focus on what matters most.',
@@ -140,7 +141,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                   SvgPicture.asset(SvgPaths.bookMyTaskEnterprise),
                   Text('enterprise solutions',
                       style: appTextTheme.labelLarge?.copyWith(
-                          fontSize: 48.sp, color: AppColors.orangeColor)),
+                          fontSize: kIsWeb ? 48 : 48.sp, color: AppColors.orangeColor)),
                   verticalSpaceSemiLarge,
                   Expanded(
                     child: ListView.separated(
@@ -175,7 +176,7 @@ class EnterpriseSolutionCard extends ConsumerWidget {
                         style: appTextTheme.labelMedium
                             ?.copyWith(
                             color: Colors.white,
-                            fontSize: 18.sp),
+                            fontSize: kIsWeb ? 18 : 18.sp),
                       ))
                 ],
               ),

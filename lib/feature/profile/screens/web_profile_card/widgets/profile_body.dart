@@ -8,6 +8,7 @@ import 'package:bookmytask/feature/profile/screens/web_profile_card/bmt_wallet_w
 import 'package:bookmytask/feature/profile/screens/web_profile_card/help_and_support_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/refer_and_earn_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/your_booking_and_plans.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -343,7 +344,7 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
                           child: Text(
                             "Cancel",
                             style: appTextTheme.displaySmall?.copyWith(
-                              fontSize: 20.sp,
+                              fontSize: kIsWeb ? 20 : 20.sp,
                               color: Colors.white,
                             ),
                           )),
@@ -359,7 +360,7 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
                           child: Text(
                             "Logout",
                             style: appTextTheme.displaySmall?.copyWith(
-                              fontSize: 20.sp,
+                              fontSize: kIsWeb ? 20 : 20.sp,
                               color: Colors.white,
                             ),
                           )),

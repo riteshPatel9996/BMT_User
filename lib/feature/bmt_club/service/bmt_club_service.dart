@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/foundation.dart';
 
 final bmtClubServiceProvider = Provider.autoDispose<BmtClubService>((ref) {
   final service = BmtClubService(ref: ref);
@@ -175,7 +176,7 @@ class BmtClubService {
       timeInSecForIosWeb: 1,
       backgroundColor: Colors.red,
       textColor: Colors.white,
-      fontSize: 16.sp,
+      fontSize: kIsWeb ? 16 : 16.sp,
     );
   }
 

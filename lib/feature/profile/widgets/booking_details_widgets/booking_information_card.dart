@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/app_colors.dart';
@@ -109,14 +110,14 @@ class BookingInformationCard extends ConsumerWidget {
               Text(
                 title,
                 style: appTextTheme.bodyMedium
-                    ?.copyWith(color: Colors.black, fontSize: 14.sp),
+                    ?.copyWith(color: Colors.black, fontSize: kIsWeb ? 14 : 14.sp),
               ),
               verticalSpaceSmall,
               body is String
                   ? Text(
                       (body as String).isEmpty ? "N/A" : body as String,
                       style: appTextTheme.headlineSmall
-                          ?.copyWith(color: AppColors.secondary, fontSize: 16.sp),
+                          ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 16 : 16.sp),
                     )
                   : body,
               if (editOntap == true) ...[
@@ -131,7 +132,7 @@ class BookingInformationCard extends ConsumerWidget {
                             : "Reschedule task",
                         style: appTextTheme.titleSmall?.copyWith(
                           color: AppColors.primary,
-                          fontSize: 14.sp,
+                          fontSize: kIsWeb ? 14 : 14.sp,
                         ),
                       ),
                       horizontalSpaceTiny,

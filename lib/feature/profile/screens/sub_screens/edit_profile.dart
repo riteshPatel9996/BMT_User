@@ -16,6 +16,7 @@ import '../../../../core/theme/text_theme.dart';
 import '../../../../core/widgets/LabeledWidget.dart';
 import '../../widgets/business_details_section.dart';
 import '../../widgets/wallet_card_section_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
@@ -79,7 +80,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         child: Text(
           initial,
           style: TextStyle(
-            fontSize: 40.sp,
+            fontSize: kIsWeb ? 40 : 40.sp,
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
@@ -194,7 +195,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                                               ? user.name![0].toUpperCase()
                                               : 'U',
                                           style: TextStyle(
-                                            fontSize: 40.sp,
+                                            fontSize: kIsWeb ? 40 : 40.sp,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.white,
                                           ),
@@ -222,7 +223,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                                             ? user.name![0].toUpperCase()
                                             : 'U',
                                         style: TextStyle(
-                                          fontSize: 40.sp,
+                                          fontSize: kIsWeb ? 40 : 40.sp,
                                           fontWeight: FontWeight.bold,
                                           color: Colors.white,
                                         ),

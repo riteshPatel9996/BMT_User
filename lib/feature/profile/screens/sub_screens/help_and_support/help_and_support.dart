@@ -1,5 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -214,7 +215,7 @@ class HelpAndSupportPage extends StatelessWidget {
                   Text(
                     title,
                     style: appTextTheme.titleSmall
-                        ?.copyWith(fontSize: 14.sp, color: Colors.black),
+                        ?.copyWith(fontSize: kIsWeb ? 14 : 14.sp, color: Colors.black),
                   ),
                   verticalSpaceTiny,
                   content.contains("+91 82938 39384")
@@ -224,13 +225,13 @@ class HelpAndSupportPage extends StatelessWidget {
                               TextSpan(
                                 text: "Ashish | ",
                                 style: appTextTheme.titleSmall?.copyWith(
-                                  color: Color(0xFF6A6A6A), fontSize: 14.sp,
+                                  color: Color(0xFF6A6A6A), fontSize: kIsWeb ? 14 : 14.sp,
                                 ),
                               ),
                               TextSpan(
                                 text: "+91 82938 39384",
                                 style: appTextTheme.titleSmall?.copyWith(
-                                  color: Color(0xFF6A6A6A), fontSize: 14.sp,
+                                  color: Color(0xFF6A6A6A), fontSize: kIsWeb ? 14 : 14.sp,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
@@ -240,7 +241,7 @@ class HelpAndSupportPage extends StatelessWidget {
                       : Text(
                           content,
                           style: appTextTheme.titleSmall?.copyWith(
-                              color: Color(0xFF6A6A6A), fontSize: 14.sp),
+                              color: Color(0xFF6A6A6A), fontSize: kIsWeb ? 14 : 14.sp),
                         ),
                 ],
               ),
@@ -268,7 +269,7 @@ class HelpAndSupportPage extends StatelessWidget {
             Text(
               title,
               style: appTextTheme.bodySmall
-                  ?.copyWith(fontSize: 18.sp, color: const Color(0xff6A6A6A)),
+                  ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: const Color(0xff6A6A6A)),
             ),
             const Spacer(),
             const Icon(

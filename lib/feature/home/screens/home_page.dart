@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/core/provider/fcm_notification_provider.dart';
 import 'package:bookmytask/feature/home/screens/sub_view/home_content.dart';
 import 'package:bookmytask/feature/home/screens/sub_view/home_content_web.dart';
 import 'package:bookmytask/feature/home/widgets/app_promotion.dart';
@@ -393,7 +392,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
           LocationButtonWidget(
             fallbackText: 'Home',
             textStyle: appTextTheme.titleSmall?.copyWith(
-              fontSize: 16.sp,
+              fontSize: kIsWeb ? 16 : 16.sp,
               color: AppColors.secondary,
             ),
             iconHeight: 8,

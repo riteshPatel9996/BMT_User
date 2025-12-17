@@ -6,6 +6,7 @@ import 'package:bookmytask/feature/profile/widgets/sub_widgets/progress_bar_indi
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/rating_section_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/sub_widgets/select_category_service_sheet.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -202,7 +203,7 @@ class _PlanBookingCardState extends ConsumerState<PlanBookingCard> {
                     ? "Completed on ${AppUtils.simpleFormatDateWithYear(expiryDate)}"
                     : "Valid until ${AppUtils.simpleFormatDateWithYear(expiryDate)}",
             style: appTextTheme.headlineSmall?.copyWith(
-              fontSize: 16.sp,
+              fontSize: kIsWeb ? 16 : 16.sp,
               color: isCompleted
                   ? Colors.green
                   : isExpired

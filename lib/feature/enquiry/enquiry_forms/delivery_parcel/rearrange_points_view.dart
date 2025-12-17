@@ -4,6 +4,7 @@ import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/enquiry/enquiry_forms/widgets/enquiry_form_footer.dart';
 import 'package:bookmytask/feature/enquiry/service_enquiry_request.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -28,7 +29,7 @@ class RearrangePointsView extends HookWidget {
         Text(
           'Rearrange addresses',
           style: appTextTheme.bodyMedium?.copyWith(
-            fontSize: 24.sp,
+            fontSize: kIsWeb ? 24 : 24.sp,
             fontWeight: FontWeight.w500,
             color: AppColors.primary,
           ),
@@ -61,7 +62,7 @@ class RearrangePointsView extends HookWidget {
                             Text(
                               points.value[index].addressName ?? 'Home',
                               style: appTextTheme.bodyMedium?.copyWith(
-                                fontSize: 16.sp,
+                                fontSize: kIsWeb ? 16 : 16.sp,
                                 fontWeight: FontWeight.w500,
                                 color: AppColors.primary,
                               ),
@@ -71,7 +72,7 @@ class RearrangePointsView extends HookWidget {
                               points.value[index].address ?? '',
                               maxLines: 10,
                               style: appTextTheme.bodyMedium?.copyWith(
-                                fontSize: 14.sp,
+                                fontSize: kIsWeb ? 14 : 14.sp,
                                 fontWeight: FontWeight.w400,
                                 color: AppColors.blackColor2,
                               ),

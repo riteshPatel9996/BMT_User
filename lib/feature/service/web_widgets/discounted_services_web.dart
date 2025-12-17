@@ -7,6 +7,7 @@ import 'package:bookmytask/feature/service/web_widgets/service_card_with_title.d
 import 'package:bookmytask/feature/service/web_widgets/services_list_web_shimmer.dart';
 import 'package:bookmytask/feature/task/models/service_model.dart';
 import 'package:bookmytask/feature/task/providers/selected_discount_category_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -51,7 +52,7 @@ class _DiscountedServicesListWebState extends ConsumerState<DiscountedServicesLi
               Text(
                 navTitle,
                 style: (appTextTheme.displaySmall)?.copyWith(
-                  fontSize: 12.sp,
+                  fontSize: kIsWeb ? 12 : 12.sp,
                   color: AppColors.primary,
                 ),
               ),
