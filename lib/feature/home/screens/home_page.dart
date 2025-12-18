@@ -262,7 +262,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
                                 homeData: homeData,
                               );
                             },
-                            loading: () => const Center(child: CircularProgressIndicator()),
+                            loading: () => const Center(child: CommonLoader()),
                             error: (error, stack) {
                               // Extract error message from Failure if it's a Failure object
                               String errorMessage = 'Server error, please try again later';
