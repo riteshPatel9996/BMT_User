@@ -4,7 +4,6 @@ import 'package:bookmytask/core/provider/guest_login_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/auth/widgets/login_web_modal.dart';
 import 'package:bookmytask/feature/task/widgets/cart_icon_with_count.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -204,17 +203,11 @@ class _HomeAppBarState extends ConsumerState<HomeAppBar> {
   }
 
   void _handleProfileIconTap() {
-    final isLoggedIn = ref.read(isLoggedInProvider);
-    if (isLoggedIn) {
+    if (AuthGuard.requireAuth(context, ref)) {
       final currentRoute = context.router.current.name;
       if (currentRoute != ProfileRoute.name) {
         context.router.replaceAll([ProfileRoute()]);
       }
-    } else {
-      showDialog(
-        context: context,
-        builder: (context) => const LoginWebModal(),
-      );
     }
   }
 }

@@ -11,7 +11,6 @@ import '../../../../../core/constants/paths.dart';
 import '../../../../../core/provider/guest_login_provider.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
-import '../../../../auth/widgets/login_web_modal.dart';
 
 class ProfileSubHeaderCommon extends ConsumerStatefulWidget {
   const ProfileSubHeaderCommon({super.key});
@@ -123,17 +122,11 @@ class _ProfileBodyState extends ConsumerState<ProfileSubHeaderCommon> {
       focusColor: Colors.transparent,
       hoverColor: Colors.transparent,
       onTap: (){
-        final isLoggedIn = ref.read(isLoggedInProvider);
-        if (isLoggedIn) {
+        if (AuthGuard.requireAuth(context, ref)) {
           final currentRoute = context.router.current.name;
           if (currentRoute != ProfileRoute.name) {
             context.router.replaceAll([ProfileRoute()]);
           }
-        } else {
-          showDialog(
-            context: context,
-            builder: (context) => const LoginWebModal(),
-          );
         }
       },
       child: Icon(

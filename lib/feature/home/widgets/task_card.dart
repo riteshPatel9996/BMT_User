@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/utility/common_bar_model_sheet.dart';
-import '../../auth/widgets/login_web_modal.dart';
 import '../../cart/widgets/service_detail_bottom_sheet.dart';
 
 class TaskCard extends ConsumerWidget {
@@ -68,24 +67,18 @@ class TaskCard extends ConsumerWidget {
       debugPrint('TaskCard: Service ID is null, cannot navigate');
       return;
     }
+    if (!AuthGuard.requireAuth(context, ref)) return;
+
     if (kIsWeb) {
-      final isLoggedIn = ref.read(isLoggedInProvider);
-      if (isLoggedIn) {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          barrierColor: Colors.black.withOpacity(0.5),
-          builder: (context) => ServiceDetailBottomSheet(
-            serviceId: service?.id,
-          ),
-        );
-      } else {
-        showDialog(
-          context: context,
-          builder: (context) => const LoginWebModal(),
-        );
-      }
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        barrierColor: Colors.black.withOpacity(0.5),
+        builder: (context) => ServiceDetailBottomSheet(
+          serviceId: service?.id,
+        ),
+      );
     } else {
       CommonBarModelSheet.show(
           context: context,

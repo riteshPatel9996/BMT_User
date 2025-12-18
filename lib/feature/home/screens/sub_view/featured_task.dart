@@ -11,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../core/provider/guest_login_provider.dart';
 import '../../../../core/utility/common_bar_model_sheet.dart';
-import '../../../auth/widgets/login_web_modal.dart';
 import '../../../cart/widgets/service_detail_sheet_body_mobile.dart';
 import '../../models/home_data_model.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -311,22 +310,16 @@ class FeaturedTask extends ConsumerWidget {
       return;
     }
 
+    if (!AuthGuard.requireAuth(context, ref)) return;
+
     if (kIsWeb) {
-      final isLoggedIn = ref.read(isLoggedInProvider);
-      if (isLoggedIn) {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          barrierColor: Colors.black.withOpacity(0.5),
-          builder: (context) => ServiceDetailBottomSheet(serviceId: serviceId),
-        );
-      } else {
-        showDialog(
-          context: context,
-          builder: (context) => const LoginWebModal(),
-        );
-      }
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        barrierColor: Colors.black.withOpacity(0.5),
+        builder: (context) => ServiceDetailBottomSheet(serviceId: serviceId),
+      );
     } else {
       CommonBarModelSheet.show(context: context, child:ServiceDetailBottomSheet(
         serviceId: serviceId,

@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
-import '../../auth/widgets/login_web_modal.dart';
 import '../../cart/cart_screen.dart';
 
 class CartIconWithCount extends ConsumerWidget {
@@ -27,20 +26,8 @@ class CartIconWithCount extends ConsumerWidget {
         return InkWell(
           onTap: () {
             if (comeFromCart) return;
-            if (kIsWeb) {
-              final isLoggedIn = ref.read(isLoggedInProvider);
-              if (isLoggedIn) {
-                context.router.push(const CartScreenRoute());
-              } else {
-                showDialog(
-                  context: context,
-                  builder: (context) => const LoginWebModal(),
-                );
-              }
-            } else {
-              if (AuthGuard.requireAuth(context, ref)) {
-                context.router.push(const CartScreenRoute());
-              }
+            if (AuthGuard.requireAuth(context, ref)) {
+              context.router.push(const CartScreenRoute());
             }
           },
           child: Stack(

@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
-import '../../auth/widgets/login_web_modal.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TopNavBarWeb extends ConsumerWidget {
@@ -271,29 +270,17 @@ class TopNavBarWeb extends ConsumerWidget {
   }
 
   void _handleRequestAService(BuildContext context, WidgetRef ref) {
-    final isLoggedIn = ref.read(isLoggedInProvider);
-    if (isLoggedIn) {
+    if (AuthGuard.requireAuth(context, ref)) {
       showDialog(
         context: context,
         builder: (context) => const RequestServiceWebModal(),
-      );
-    } else {
-      showDialog(
-        context: context,
-        builder: (context) => const LoginWebModal(),
       );
     }
   }
 
   void _handleBMTGoals(BuildContext context, WidgetRef ref) {
-    final isLoggedIn = ref.read(isLoggedInProvider);
-    if (isLoggedIn) {
+    if (AuthGuard.requireAuth(context, ref)) {
       context.router.push(AboutRoute(initialTabIndex: 2));
-    } else {
-      showDialog(
-        context: context,
-        builder: (context) => const LoginWebModal(),
-      );
     }
   }
 }

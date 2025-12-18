@@ -15,7 +15,6 @@ import 'package:lottie/lottie.dart';
 import '../../../core/constants/paths.dart';
 import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
-import '../../auth/widgets/login_web_modal.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SearchBarHome extends ConsumerStatefulWidget {
@@ -277,21 +276,10 @@ class _RequestServiceWidget extends ConsumerWidget {
             child: ElevatedButton(
               onPressed: () {
                 onSearchComplete();
-                if (kIsWeb) {
-                  final isLoggedIn = ref.read(isLoggedInProvider);
-                  if (isLoggedIn) {
-                        context.router.push(const RequestServiceRoute());
-                  } else {
-                    showDialog(
-                      context: context,
-                      builder: (context) => const LoginWebModal(),
-                    );
-                  }
-                } else {
                 if (AuthGuard.requireAuth(context, ref)) {
                   context.router.push(const RequestServiceRoute());
                 }
-              }},
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF6B2C91), // Purple background
                 foregroundColor: Colors.white,
