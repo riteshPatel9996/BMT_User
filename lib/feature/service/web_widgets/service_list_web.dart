@@ -13,8 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServicesListWeb extends ConsumerStatefulWidget {
-  const ServicesListWeb({super.key, required this.categoryId});
+  const ServicesListWeb({super.key, required this.categoryId, this.serviceId});
   final int categoryId;
+  final int? serviceId;
 
   @override
   ConsumerState<ServicesListWeb> createState() => _ServicesListWebState();
@@ -86,10 +87,17 @@ class _ServicesListWebState extends ConsumerState<ServicesListWeb> {
                   );
                 }
 
-                // Filter services based on selectedSearchResult
+                // Filter services based on serviceId or selectedSearchResult
                 List<ServiceModel> filteredServices = services;
                 bool isFiltered = false;
-                if (selectedSearchResult != null) {
+                
+                // First check if serviceId is provided (from InfoChipsSection navigation)
+                if (widget.serviceId != null) {
+                  filteredServices = services.where((service) {
+                    return service.id == widget.serviceId;
+                  }).toList();
+                  isFiltered = true;
+                } else if (selectedSearchResult != null) {
                   final searchType = selectedSearchResult['type'] as String?;
                   final searchId = selectedSearchResult['id'] as int?;
 

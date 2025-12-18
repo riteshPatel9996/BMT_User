@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/home/models/home_data_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/provider/check_device_provider.dart';
@@ -168,10 +169,17 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
     
     debugPrint('Navigating to TaskCategoriesPage with categoryId: $categoryId, title: $title');
     
-    context.router.push(TaskCategoriesRoute(
-      categoryId: categoryId,
-      serviceId: serviceId,
-    ));
+    if (kIsWeb) {
+      context.router.push(TaskCategoriesWebRoute(
+        categoryId: categoryId,
+        serviceId: serviceId,
+      ));
+    } else {
+      context.router.push(TaskCategoriesRoute(
+        categoryId: categoryId,
+        serviceId: serviceId,
+      ));
+    }
   }
 
   @override

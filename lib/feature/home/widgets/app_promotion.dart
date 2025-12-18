@@ -1,20 +1,24 @@
 import 'package:bookmytask/core/constants/paths.dart';
+import 'package:bookmytask/core/provider/guest_login_provider.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/home/widgets/store_buttons.dart';
+import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/utility/url_launcher_utility.dart';
 
-class AppPromotion extends StatelessWidget {
+class AppPromotion extends ConsumerWidget {
   const AppPromotion({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDesktop = !ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
 
     return Container(
@@ -25,10 +29,74 @@ class AppPromotion extends StatelessWidget {
   }
 }
 
-class _BuildMobileLayout extends StatelessWidget {
-  const _BuildMobileLayout({
-    super.key,
-  });
+class _BuildMobileLayout extends ConsumerStatefulWidget {
+  const _BuildMobileLayout();
+
+  @override
+  ConsumerState<_BuildMobileLayout> createState() => _BuildMobileLayoutState();
+}
+
+class _BuildMobileLayoutState extends ConsumerState<_BuildMobileLayout> {
+  final TextEditingController _phoneController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendAppDownloadSms() async {
+    if (!AuthGuard.requireAuth(context, ref)) return;
+
+    final phone = _phoneController.text.trim();
+    final validationError = AppUtils.phoneValidation(phone);
+    if (validationError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(validationError)),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      const appDownloadUrl = 'https://bookmytask.onelink.me/ay0F/0558u769';
+      final result = await ref.read(profileRepositoryProvider).sendReferralSms(
+            phone: phone,
+            referralUrl: appDownloadUrl,
+          );
+
+      result.fold(
+        (failure) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Failed to send SMS: ${failure.message}')),
+            );
+          }
+        },
+        (success) {
+          if (mounted) {
+            _phoneController.clear();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('App download link sent successfully!'),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        },
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,15 +158,18 @@ class _BuildMobileLayout extends StatelessWidget {
               SizedBox(
                 height: 40,
                 child: TextField(
+                  controller: _phoneController,
                   style: appTextTheme.headlineSmall
                       ?.copyWith(color: AppColors.purpleColor),
                   keyboardType: TextInputType.number,
+                  maxLength: 10,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                   ],
                   decoration: InputDecoration(
                     fillColor: Colors.white,
                     filled: true,
+                    counterText: '',
                     prefixIconConstraints: const BoxConstraints(
                       minWidth: 20,
                       minHeight: 20,
@@ -115,7 +186,7 @@ class _BuildMobileLayout extends StatelessWidget {
                       ),
                     ),
                     suffixIcon: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: _isLoading ? null : _sendAppDownloadSms,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.orangeColor,
                         foregroundColor: Colors.white,
@@ -123,14 +194,23 @@ class _BuildMobileLayout extends StatelessWidget {
                           horizontal: 20,
                         ),
                       ),
-                      child: Text(
-                        'Get the app',
-                        style: appTextTheme.bodyMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w400,
-                          fontSize: kIsWeb ? 14 : 14.sp,
-                        ),
-                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              height: 16,
+                              width: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
+                          : Text(
+                              'Get the app',
+                              style: appTextTheme.bodyMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w400,
+                                fontSize: kIsWeb ? 14 : 14.sp,
+                              ),
+                            ),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -191,13 +271,78 @@ class _BuildMobileLayout extends StatelessWidget {
   }
 }
 
-class _BuildDesktopLayout extends StatelessWidget {
-  const _BuildDesktopLayout({
-    super.key,
-  });
+class _BuildDesktopLayout extends ConsumerStatefulWidget {
+  const _BuildDesktopLayout();
+
+  @override
+  ConsumerState<_BuildDesktopLayout> createState() => _BuildDesktopLayoutState();
+}
+
+class _BuildDesktopLayoutState extends ConsumerState<_BuildDesktopLayout> {
+  final TextEditingController _phoneController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendAppDownloadSms() async {
+    if (!AuthGuard.requireAuth(context, ref)) return;
+
+    final phone = _phoneController.text.trim();
+    final validationError = AppUtils.phoneValidation(phone);
+    if (validationError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(validationError)),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      const appDownloadUrl = 'https://bookmytask.onelink.me/ay0F/0558u769';
+      final result = await ref.read(profileRepositoryProvider).sendReferralSms(
+            phone: phone,
+            referralUrl: appDownloadUrl,
+          );
+
+      result.fold(
+        (failure) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Failed to send SMS: ${failure.message}')),
+            );
+          }
+        },
+        (success) {
+          if (mounted) {
+            _phoneController.clear();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('App download link sent successfully!'),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        },
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
       child: Row(
         children: [
@@ -245,15 +390,18 @@ class _BuildDesktopLayout extends StatelessWidget {
                   SizedBox(
                     height: 40,
                     child: TextField(
+                      controller: _phoneController,
                       style: appTextTheme.headlineSmall
                           ?.copyWith(fontSize: kIsWeb ? 18 : 18.sp, color: AppColors.primary),
                       keyboardType: TextInputType.number,
+                      maxLength: 10,
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
                       ],
                       decoration: InputDecoration(
                         fillColor: Colors.white,
                         filled: true,
+                        counterText: '',
                         prefixIconConstraints: const BoxConstraints(
                           minWidth: 20,
                           minHeight: 20,
@@ -270,7 +418,7 @@ class _BuildDesktopLayout extends StatelessWidget {
                           ),
                         ),
                         suffixIcon: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: _isLoading ? null : _sendAppDownloadSms,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.orangeColor,
                             foregroundColor: Colors.white,
@@ -278,14 +426,23 @@ class _BuildDesktopLayout extends StatelessWidget {
                               horizontal: 30,
                             ),
                           ),
-                          child: Text(
-                            'Get the app',
-                            style: appTextTheme.bodyMedium?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w400,
-                              fontSize: kIsWeb ? 18 : 18.sp,
-                            ),
-                          ),
+                          child: _isLoading
+                              ? const SizedBox(
+                                  height: 16,
+                                  width: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                )
+                              : Text(
+                                  'Get the app',
+                                  style: appTextTheme.bodyMedium?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: kIsWeb ? 18 : 18.sp,
+                                  ),
+                                ),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 24,

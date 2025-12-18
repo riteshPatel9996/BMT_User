@@ -87,7 +87,7 @@ class _TaskCategoriesWebBodyPageState
                       : widget.isComeFromHappyHourServices
                           ? HappyHourServicesListWeb(
                               categoryId: widget.categoryId == 0 ? null : widget.categoryId)
-                          : ServicesListWeb(categoryId: widget.categoryId),
+                          : ServicesListWeb(categoryId: widget.categoryId, serviceId: widget.serviceId),
                   horizontalSpaceMedium,
                   // For categoryId = 0, use the dynamic category name
                   shouldFetchCategory && categoryDetails != null
