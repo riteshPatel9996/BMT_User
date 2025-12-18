@@ -39,6 +39,12 @@ class _ServiceDetailSheetBodyMobileState
 
   @override
   Widget build(BuildContext context) {
+    if (widget.serviceId == null) {
+      return const Center(
+        child: Text('Service ID not available'),
+      );
+    }
+
     final serviceDetail =
     ref.watch(serviceDetailsHomeProvider(widget.serviceId!));
     final addonsAsync = ref.watch(addOnsProvider(widget.serviceId!));
@@ -48,6 +54,11 @@ class _ServiceDetailSheetBodyMobileState
     final isDataLoading = isServiceLoading || isAddonsLoading;
 
     if (isDataLoading) {
+      if (kIsWeb) {
+        return const Center(
+          child: CommonLoader(),
+        );
+      }
       return const Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -71,23 +82,23 @@ class _ServiceDetailSheetBodyMobileState
     return serviceDetail.when(
       data: (service) {
         return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.75,
-                ),
-                child: SingleChildScrollView(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ShowServiceDetail(service: service),
-                      verticalSpaceMedium,
-                      addonsAsync.when(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.of(context).size.height * (kIsWeb ? 0.5 : 0.75),
+                  ),
+                  child: SingleChildScrollView(
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ShowServiceDetail(service: service),
+                        verticalSpaceMedium,
+                        addonsAsync.when(
                         data: (addons) {
                           if (addons.isEmpty) {
                             return const SizedBox.shrink();
@@ -160,60 +171,65 @@ class _ServiceDetailSheetBodyMobileState
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: SizedBox(
-                width: double.infinity,
-                child: ValueListenableBuilder<int?>(
-                  valueListenable: isLoading,
-                  builder: (context, loadingId, child) {
-                    final isCurrentlyLoading = loadingId == service.id;
-                    return ElevatedButton(
-                      onPressed: isCurrentlyLoading
-                          ? null
-                          : () {
-                        if (AuthGuard.requireAuth(context, ref)) {
-                          addServiceToCart(service, context);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ValueListenableBuilder<int?>(
+                    valueListenable: isLoading,
+                    builder: (context, loadingId, child) {
+                      final isCurrentlyLoading = loadingId == service.id;
+                      return ElevatedButton(
+                        onPressed: isCurrentlyLoading
+                            ? null
+                            : () {
+                          if (AuthGuard.requireAuth(context, ref)) {
+                            addServiceToCart(service, context);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                      ),
-                      child: isCurrentlyLoading
-                          ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
+                        child: isCurrentlyLoading
+                            ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                            : Text(
+                          'Add task',
+                          style: appTextTheme.bodyMedium?.copyWith(
+                            color: Colors.white,
+                            fontSize: kIsWeb ? 18 : 18.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      )
-                          : Text(
-                        'Add task',
-                        style: appTextTheme.bodyMedium?.copyWith(
-                          color: Colors.white,
-                          fontSize: kIsWeb ? 18 : 18.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-          ],
-        );
+            ],
+          );
       },
       loading: () => const Center(
         child: CircularProgressIndicator(),
       ),
-      error: (error, stack) => Center(
-        child: Text('Error loading service: $error'),
-      ),
+      error: (error, stack) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Text('Error loading service: $error'),
+          ),
+        );
+      },
     );
   }
   //

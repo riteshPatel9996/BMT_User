@@ -3,7 +3,6 @@ import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/widgets/symmetric_padding.dart';
-import 'package:bookmytask/feature/cart/widgets/service_detail_bottom_sheet.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../core/provider/guest_login_provider.dart';
 import '../../../../core/utility/common_bar_model_sheet.dart';
+import '../../../../core/widgets/common_model_sheet.dart';
 import '../../../cart/widgets/service_detail_sheet_body_mobile.dart';
 import '../../models/home_data_model.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -313,25 +313,23 @@ class FeaturedTask extends ConsumerWidget {
     if (!AuthGuard.requireAuth(context, ref)) return;
 
     if (kIsWeb) {
-      showModalBottomSheet(
+      final screenWidth = MediaQuery.of(context).size.width;
+      final screenHeight = MediaQuery.of(context).size.height;
+      showDialog(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        barrierColor: Colors.black.withOpacity(0.5),
-        builder: (context) => ServiceDetailBottomSheet(serviceId: serviceId),
+        builder: (context) => CommonWebModalSheet(
+          child: SizedBox(
+            width: screenWidth * 0.45,
+            height: screenHeight * 0.45,
+            child: ServiceDetailSheetBodyMobile(serviceId: serviceId),
+          ),
+        ),
       );
     } else {
-      CommonBarModelSheet.show(context: context, child:ServiceDetailBottomSheet(
-        serviceId: serviceId,
-      ));
-
-      // showModalBottomSheet(
-      //   context: context,
-      //   isScrollControlled: true,
-      //   backgroundColor: Colors.transparent,
-      //   barrierColor: Colors.black.withOpacity(0.5),
-      //   builder: (context) => ServiceDetailBottomSheet(serviceId: serviceId),
-      // );
+      CommonBarModelSheet.show(
+        context: context,
+        child: ServiceDetailSheetBodyMobile(serviceId: serviceId),
+      );
     }
   }
 }

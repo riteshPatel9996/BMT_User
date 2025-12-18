@@ -9,7 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/utility/common_bar_model_sheet.dart';
-import '../../cart/widgets/service_detail_bottom_sheet.dart';
+import '../../../core/widgets/common_model_sheet.dart';
+import '../../cart/widgets/service_detail_sheet_body_mobile.dart';
 
 class TaskCard extends ConsumerWidget {
   final bool isMobile;
@@ -70,21 +71,22 @@ class TaskCard extends ConsumerWidget {
     if (!AuthGuard.requireAuth(context, ref)) return;
 
     if (kIsWeb) {
-      showModalBottomSheet(
+      final screenWidth = MediaQuery.of(context).size.width;
+      final screenHeight = MediaQuery.of(context).size.height;
+      showDialog(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        barrierColor: Colors.black.withOpacity(0.5),
-        builder: (context) => ServiceDetailBottomSheet(
-          serviceId: service?.id,
+        builder: (context) => CommonWebModalSheet(
+          child: SizedBox(
+            width: screenWidth * 0.45,
+            height: screenHeight * 0.45,
+            child: ServiceDetailSheetBodyMobile(serviceId: service?.id),
+          ),
         ),
       );
     } else {
       CommonBarModelSheet.show(
           context: context,
-          child: ServiceDetailBottomSheet(
-            serviceId: service?.id,
-          ));
+          child: ServiceDetailSheetBodyMobile(serviceId: service?.id));
     }
   }
 
