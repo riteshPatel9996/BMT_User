@@ -308,7 +308,7 @@ class _RatingDialogDetailsState extends ConsumerState<RatingDetails> {
                       style: appTextTheme.titleMedium
                           ?.copyWith(color: AppColors.primary)),
                 ),
-                InkWell(
+                kIsWeb ? const SizedBox.shrink() : InkWell(
                   onTap: () {
                     Navigator.pop(context);
                   },

@@ -17,6 +17,8 @@ import '../../../core/provider/guest_login_provider.dart';
 import '../../../core/router/app_router.gr.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../request_a_service/widgets/request_service_web_modal.dart';
+
 class SearchBarHome extends ConsumerStatefulWidget {
   final VoidCallback? onCloseSearch;
   final SearchBarHomeController? controller;
@@ -277,6 +279,10 @@ class _RequestServiceWidget extends ConsumerWidget {
               onPressed: () {
                 onSearchComplete();
                 if (AuthGuard.requireAuth(context, ref)) {
+                  kIsWeb ?       showDialog(
+                  context: context,
+                  builder: (context) => const RequestServiceWebModal(),
+                  ):
                   context.router.push(const RequestServiceRoute());
                 }
               },

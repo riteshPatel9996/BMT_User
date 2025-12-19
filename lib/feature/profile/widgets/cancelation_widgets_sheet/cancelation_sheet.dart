@@ -59,7 +59,7 @@ class CancellationBottomSheet {
                       color: AppColors.primary,
                     ),
                   ),
-                  InkWell(
+                  kIsWeb ? const SizedBox.shrink() : InkWell(
                     onTap: () {
                       Navigator.pop(context);
                     },
@@ -350,7 +350,7 @@ class _CancelBottomSheetState extends ConsumerState<CancelConfirmBottomSheet> {
                   color: AppColors.primary,
                 ),
               ),
-              InkWell(
+              kIsWeb ? const SizedBox.shrink() : InkWell(
                 onTap: () {
                   Navigator.pop(context);
                 },

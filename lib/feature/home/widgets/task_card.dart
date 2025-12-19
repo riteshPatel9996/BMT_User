@@ -74,7 +74,7 @@ class TaskCard extends ConsumerWidget {
       final screenWidth = MediaQuery.of(context).size.width;
       final screenHeight = MediaQuery.of(context).size.height;
       showDialog(
-        context: context,
+          context: context,
         builder: (context) => CommonWebModalSheet(
           child: SizedBox(
             width: screenWidth * 0.45,
@@ -82,7 +82,7 @@ class TaskCard extends ConsumerWidget {
             child: ServiceDetailSheetBodyMobile(serviceId: service?.id),
           ),
         ),
-      );
+        );
     } else {
       CommonBarModelSheet.show(
           context: context,

@@ -346,7 +346,7 @@ class _TaskScheduleContentState extends ConsumerState<TaskScheduleContent> {
                               color: AppColors.primary,
                             ),
                           ),
-                          InkWell(
+                          kIsWeb ? const SizedBox.shrink() : InkWell(
                             onTap: () {
                               Navigator.pop(context);
                             },

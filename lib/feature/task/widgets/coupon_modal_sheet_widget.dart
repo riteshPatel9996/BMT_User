@@ -341,7 +341,7 @@ class _CouponContentState extends ConsumerState<CouponContent> {
                               kIsWeb ? FontWeight.w400 : FontWeight.w500,
                         ),
                       ),
-                      InkWell(
+                      kIsWeb ? const SizedBox.shrink() : InkWell(
                         onTap: () {
                           Navigator.pop(context);
                         },

@@ -169,7 +169,7 @@ class _AddNoteState extends ConsumerState<AddNote> {
                                 : "Add a note for the taskman",
                             style: appTextTheme.titleMedium
                                 ?.copyWith(color: AppColors.primary)),
-                        InkWell(
+                        kIsWeb ? const SizedBox.shrink() : InkWell(
                           onTap: () {
                             Navigator.pop(context);
                           },

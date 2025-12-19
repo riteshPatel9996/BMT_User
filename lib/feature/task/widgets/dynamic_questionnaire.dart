@@ -226,7 +226,7 @@ class _DynamicQuestionnaireWidgetState
                     style: appTextTheme.titleMedium
                         ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 22 : 22.sp),
                   ),
-                  InkWell(
+                  kIsWeb ? const SizedBox.shrink() : InkWell(
                     onTap: () {
                       Navigator.pop(context);
                     },

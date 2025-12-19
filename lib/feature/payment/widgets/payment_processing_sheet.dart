@@ -432,7 +432,7 @@ class _PaymentProcessingSheetState extends ConsumerState<PaymentProcessingSheet>
       return CommonWebModalSheet(
         child: SizedBox(
           width: MediaQuery.of(context).size.width * 0.4,
-          height: MediaQuery.of(context).size.height * 0.3,
+          height: MediaQuery.of(context).size.height * 0.4,
           child: content,
         ),
       );
@@ -530,7 +530,7 @@ class PaymentFailedContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              InkWell(
+              kIsWeb ? const SizedBox.shrink() : InkWell(
                 onTap: () {
                   Navigator.pop(context);
                 },

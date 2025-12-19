@@ -313,7 +313,7 @@ class UserData extends StatelessWidget {
                 style: appTextTheme.titleMedium?.copyWith(
                     color: AppColors.primary,
                     fontWeight: kIsWeb ? FontWeight.w400 : FontWeight.w500)),
-            InkWell(
+            kIsWeb ? const SizedBox.shrink() : InkWell(
               onTap: () {
                 Navigator.pop(context);
               },

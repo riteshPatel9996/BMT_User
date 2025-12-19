@@ -5,9 +5,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../task/models/service_model.dart';
-import '../../../../task/providers/cart_provider.dart';
 import '../../../model/add_cart_item_model.dart';
-import '../../../widgets/category_conflict_dialog.dart';
 import '../../model/addon_model.dart';
 import '../../provider/addon_provider.dart';
 import '../../service/service_addon_handler.dart';
@@ -177,7 +175,7 @@ class _AddTaskDetailsMobileState extends ConsumerState<AddTaskDetailsMobile> {
                   style: appTextTheme.titleMedium,
                 ),
               ),
-              InkWell(
+              kIsWeb ? const SizedBox.shrink() : InkWell(
                 onTap: () {
                   Navigator.pop(context);
                 },

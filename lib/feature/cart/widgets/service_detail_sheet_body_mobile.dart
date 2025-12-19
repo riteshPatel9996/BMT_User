@@ -90,7 +90,7 @@ class _ServiceDetailSheetBodyMobileState
                     maxHeight: MediaQuery.of(context).size.height * (kIsWeb ? 0.5 : 0.75),
                   ),
                   child: SingleChildScrollView(
-                    padding:
+                    padding:kIsWeb ? EdgeInsets.zero:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

@@ -258,7 +258,7 @@ class _ReferAndEarnSheetState extends ConsumerState<ReferAndEarnSheet> {
                       'Refer & earn',
                       style: appTextTheme.titleMedium,
                     ),
-                    InkWell(
+                    kIsWeb ? const SizedBox.shrink() : InkWell(
                       onTap: () {
                         Navigator.pop(context);
                       },

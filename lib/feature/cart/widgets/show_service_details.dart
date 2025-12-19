@@ -10,6 +10,7 @@ import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
 import '../../task/models/service_model.dart';
 import '../../task/screens/sub_screen/task_details_screen.dart';
+import '../../task/screens/web/web_task_details_page.dart';
 
 class ShowServiceDetail extends ConsumerStatefulWidget {
   const ShowServiceDetail({required this.service, super.key});
@@ -87,7 +88,7 @@ class _ShowServiceDetailState extends ConsumerState<ShowServiceDetail> {
                 servicePrice(widget.service),
               ],
             ),
-            InkWell(
+            kIsWeb ? const SizedBox.shrink() : InkWell(
               onTap: () {
                 Navigator.pop(context);
               },
@@ -178,14 +179,23 @@ class _ShowServiceDetailState extends ConsumerState<ShowServiceDetail> {
           onTap: () {
             isLoadingNav.value = true;
             if (AuthGuard.requireAuth(context, ref)) {
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (context) => TaskDetailsScreen(
-                  service: widget.service,
-                ),
-              );
+              if (kIsWeb) {
+                showDialog(
+                  context: context,
+                  builder: (context) => WebTaskDetailsPage(
+                    service: widget.service,
+                  ),
+                );
+              } else {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => TaskDetailsScreen(
+                    service: widget.service,
+                  ),
+                );
+              }
             }
             isLoadingNav.value = false;
           },

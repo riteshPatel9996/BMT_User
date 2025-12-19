@@ -1,4 +1,5 @@
 import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/text_theme.dart';
 import '../../../core/utility/design_utility.dart';
@@ -108,7 +109,7 @@ class _FeedbackModelSheetState extends State<FeedbackModelSheet> with TickerProv
                   color: AppColors.primary,
                 ),
               ),
-              InkWell(
+              kIsWeb ? const SizedBox.shrink() : InkWell(
                 onTap: () {
                   Navigator.pop(context);
                 },

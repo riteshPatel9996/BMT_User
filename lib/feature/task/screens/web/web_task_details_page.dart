@@ -24,14 +24,14 @@ class WebTaskDetailsPage extends ConsumerStatefulWidget {
   const WebTaskDetailsPage({
     super.key,
     required this.service,
-    required this.categoryId,
+    this.categoryId,
     this.packageId,
     this.packageBookingId,
     this.isPackageServiceBooking = false,
   });
 
   final ServiceModel service;
-  final int categoryId;
+  final int? categoryId;
   final int? packageId;
   final int? packageBookingId;
   final bool isPackageServiceBooking;

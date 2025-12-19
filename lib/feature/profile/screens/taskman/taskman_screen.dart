@@ -151,7 +151,7 @@ class TaskmanDetails extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         _buildProfileHeader(),
-                        InkWell(
+                        kIsWeb ? const SizedBox.shrink() : InkWell(
                           onTap: () {
                             Navigator.pop(context);
                           },

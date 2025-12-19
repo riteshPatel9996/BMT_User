@@ -188,7 +188,7 @@ class _RedeemCouponContentState extends ConsumerState<RedeemCouponContent> {
                       ),
                     ],
                   ),
-                  InkWell(
+                  kIsWeb ? const SizedBox.shrink() : InkWell(
                     onTap: () {
                       Navigator.pop(context);
                     },

@@ -57,17 +57,17 @@ class DiscountServicesSection extends ConsumerWidget {
                     onTap: () {
                       if (!AuthGuard.requireAuth(context, ref)) return;
                       
-                      ref
-                          .read(selectedDiscountedCategoryProvider.notifier)
-                          .state = null;
+                          ref
+                              .read(selectedDiscountedCategoryProvider.notifier)
+                              .state = null;
                       if (kIsWeb) {
-                        context.router.push(TaskCategoriesWebRoute(
-                            categoryId: 0,
-                            isComeFromDiscountedServices: true));
+                          context.router.push(TaskCategoriesWebRoute(
+                              categoryId: 0,
+                              isComeFromDiscountedServices: true));
                       } else {
-                        context.router.push(TaskCategoriesRoute(
-                            categoryId: 0,
-                            isComeFromDiscountedServices: true));
+                          context.router.push(TaskCategoriesRoute(
+                              categoryId: 0,
+                              isComeFromDiscountedServices: true));
                       }
                     },
                     child: Container(

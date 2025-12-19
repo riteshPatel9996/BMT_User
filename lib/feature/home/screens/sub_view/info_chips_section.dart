@@ -21,74 +21,142 @@ class InfoChipsSection extends ConsumerStatefulWidget {
 }
 
 class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
-  final List<Timer> _scrollTimers = [];
-  final List<bool> _isRowHovered = [false, false, false, false];
   int? _hoveredRowIndex;
   int? _hoveredItemIndex;
-  List<ScrollController>? _controllers;
+  final List<ScrollController> _controllers = [];
+  final List<Timer> _scrollTimers = [];
+  final List<bool> _isRowHovered = [];
   bool _isDisposed = false;
 
   @override
   void dispose() {
     _isDisposed = true;
-
-    // Cancel all timers
     for (var timer in _scrollTimers) {
       timer.cancel();
     }
-    _scrollTimers.clear();
-
-    // Dispose all scroll controllers
-    if (_controllers != null) {
-      for (var controller in _controllers!) {
-        controller.dispose();
-      }
+    for (var controller in _controllers) {
+      controller.dispose();
     }
-
     super.dispose();
   }
 
-  @override
-  void deactivate() {
-    // Cancel timers when widget is deactivated (e.g., during navigation)
-    for (var timer in _scrollTimers) {
-      timer.cancel();
-    }
-    _scrollTimers.clear();
-    super.deactivate();
-  }
-
-  void _updateControllersForDevice(bool isMobileDevice) {
-    final expectedControllerCount = isMobileDevice ? 4 : 3;
-
-    // Only recreate controllers if the count actually changed
-    if (_controllers == null || _controllers!.length != expectedControllerCount) {
-      // Cancel existing timers
-      for (var timer in _scrollTimers) {
+  void _startContinuousScroll(ScrollController controller, bool isReverse, int rowIndex) {
+    const speed = 0.5;
+    
+    final timer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+      if (_isDisposed || !mounted) {
         timer.cancel();
+        return;
       }
-      _scrollTimers.clear();
+      if (!controller.hasClients) return;
+      if (_isRowHovered[rowIndex]) return;
 
-      // Dispose old controllers
-      if (_controllers != null) {
-        for (var controller in _controllers!) {
-          controller.dispose();
+      final maxScroll = controller.position.maxScrollExtent;
+      final halfMax = maxScroll / 2;
+      final current = controller.offset;
+
+      double newOffset;
+      if (isReverse) {
+        newOffset = current - speed;
+        if (newOffset <= 0) {
+          newOffset = halfMax;
+        }
+      } else {
+        newOffset = current + speed;
+        if (newOffset >= halfMax) {
+          newOffset = 0;
         }
       }
 
-      // Create new controllers
-      _controllers = List.generate(
-        expectedControllerCount,
-            (index) => ScrollController(),
-      );
+      controller.jumpTo(newOffset);
+    });
 
-      // Restart scrolling with new controllers
+    _scrollTimers.add(timer);
+
+    if (isReverse) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!_isDisposed && mounted) {
-          _startAllScrolling();
+        if (controller.hasClients && !_isDisposed) {
+          controller.jumpTo(controller.position.maxScrollExtent / 2);
         }
       });
     }
+  }
+
+  Widget _buildChipItem(Map<String, dynamic> tag, int lineIndex, int index) {
+    final title = tag['title'] as String;
+    final isThisItemHovered = _hoveredRowIndex == lineIndex && _hoveredItemIndex == index;
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: GestureDetector(
+        onTap: () => _handleItemTap(title, lineIndex, index, tag['action'], tag['styleType']),
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) {
+            setState(() {
+              _hoveredRowIndex = lineIndex;
+              _hoveredItemIndex = index;
+            });
+          },
+          onExit: (_) {
+            setState(() {
+              if (_hoveredRowIndex == lineIndex && _hoveredItemIndex == index) {
+                _hoveredRowIndex = null;
+                _hoveredItemIndex = null;
+              }
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: _getContainerColor(tag['styleType']),
+              gradient: _getContainerGradient(tag['styleType']),
+              borderRadius: BorderRadius.circular(8),
+              border: _getBorder(tag['styleType'], isThisItemHovered),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: appTextTheme.bodyMedium?.copyWith(
+                    foreground: _getTextForeground(tag['styleType']),
+                    color: _getTextColor(tag['styleType']),
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                if (tag['styleType'] == 'club')
+                  ShaderMask(
+                    shaderCallback: (Rect bounds) {
+                      return const LinearGradient(
+                        colors: [
+                          Color(0xFFFFEA75),
+                          Color(0xFFFEE66C),
+                          Color(0xFFFDD84E),
+                          Color(0xFFF8AF3C),
+                          Color(0xFFBD7611),
+                        ],
+                        stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                      ).createShader(bounds);
+                    },
+                    child: const Icon(
+                      Icons.arrow_outward,
+                      size: 20,
+                      color: Colors.white,
+                    ),
+                  )
+                else
+                  Icon(
+                    Icons.arrow_outward,
+                    size: 20,
+                    color: _getIconColor(tag['styleType']),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _handleItemTap(String title, int lineIndex, int originalIndex, ActionModel? action, String? styleType) {
@@ -185,23 +253,14 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
   @override
   Widget build(BuildContext context) {
     final isMobileDevice = ref.watch(checkDeviceProvider);
-    final expectedControllerCount = isMobileDevice ? 4 : 3;
-
-    // Update controllers if device type changed
-    _updateControllersForDevice(isMobileDevice);
-
-    // Ensure _isRowHovered list has the right length
-    if (_isRowHovered.length != expectedControllerCount) {
-      _isRowHovered.clear();
-      _isRowHovered.addAll(List.generate(expectedControllerCount, (index) => false));
-    }
+    final rowCount = isMobileDevice ? 4 : 3;
 
     // Get data from API
     final items = widget.section.items ?? [];
     
-    // Create 4 rows with the API data repeated
+    // Create rows with the API data
     final List<List<Map<String, dynamic>>> serviceTags = [];
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < rowCount; i++) {
       final rowData = items.map((item) {
         final data = item.data;
         if (data == null) return null;
@@ -217,165 +276,48 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
       serviceTags.add(rowData);
     }
 
-    return Column(
-      children: List.generate(expectedControllerCount, (lineIndex) {
-          // Safety check for serviceTags array
-          if (lineIndex >= serviceTags.length) {
-            return const SizedBox.shrink();
-          }
+    // Initialize controllers if needed
+    while (_controllers.length < rowCount) {
+      _controllers.add(ScrollController());
+      _isRowHovered.add(false);
+    }
 
-          return MouseRegion(
-            onEnter: (_) {
-              setState(() {
-                _isRowHovered[lineIndex] = true;
-              });
-            },
-            onExit: (_) {
-              setState(() {
-                _isRowHovered[lineIndex] = false;
-              });
-            },
-            child: Container(
-              height: 40,
-              margin: const EdgeInsets.symmetric(vertical: 10),
-              child: ListView.builder(
-                clipBehavior: Clip.none,
-                controller: lineIndex < _controllers!.length ? _controllers![lineIndex] : null,
-                scrollDirection: Axis.horizontal,
-                itemCount: serviceTags[lineIndex].length * 2,
-                itemBuilder: (context, index) {
-                  final originalIndex = index % serviceTags[lineIndex].length;
-                  final tag = serviceTags[lineIndex][originalIndex];
-                  final title = tag['title'] as String;
-
-                  final isThisItemHovered = _hoveredRowIndex == lineIndex &&
-                      _hoveredItemIndex == index;
-
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                     child: GestureDetector(
-                       onTap: () => _handleItemTap(title, lineIndex, originalIndex, tag['action'], tag['styleType']),
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        onEnter: (_) {
-                          setState(() {
-                            _isRowHovered[lineIndex] = true;
-                            _hoveredRowIndex = lineIndex;
-                            _hoveredItemIndex = index;
-                          });
-                        },
-                        onExit: (_) {
-                          setState(() {
-                            _isRowHovered[lineIndex] = false;
-                            if (_hoveredRowIndex == lineIndex && _hoveredItemIndex == index) {
-                              _hoveredRowIndex = null;
-                              _hoveredItemIndex = null;
-                            }
-                          });
-                        },
-                         child: Container(
-                           padding: const EdgeInsets.symmetric(
-                             horizontal: 8,
-                           ),
-                           decoration: BoxDecoration(
-                             color: _getContainerColor(tag['styleType']),
-                             gradient: _getContainerGradient(tag['styleType']),
-                             borderRadius: BorderRadius.circular(8),
-                             border: _getBorder(tag['styleType'], isThisItemHovered),
-                           ),
-                          child: Row(
-                            children: [
-                              Text(
-                                title,
-                                style: appTextTheme.bodyMedium?.copyWith(
-                                  foreground: _getTextForeground(tag['styleType']),
-                                  color: _getTextColor(tag['styleType']),
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              if (tag['styleType'] == 'club')
-                                ShaderMask(
-                                  shaderCallback: (Rect bounds) {
-                                    return const LinearGradient(
-                                      colors: [
-                                        Color(0xFFFFEA75), // #FFEA75
-                                        Color(0xFFFEE66C), // #FEE66C
-                                        Color(0xFFFDD84E), // #FDD84E
-                                        Color(0xFFF8AF3C), // #F8AF3C
-                                        Color(0xFFBD7611), // #BD7611
-                                      ],
-                                      stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                                    ).createShader(bounds);
-                                  },
-                                  child: const Icon(
-                                    Icons.arrow_outward,
-                                    size: 20,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              else
-                                Icon(
-                                  Icons.arrow_outward,
-                                  size: 20,
-                                  color: _getIconColor(tag['styleType']),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          );
-        }),
-    );
-  }
-
-  void _startContinuousScroll(ScrollController controller, bool isReverse, int rowIndex) {
-    const duration = Duration(milliseconds: 20);
-    const pixelsPerFrame = 1.0;
-
-    final timer = Timer.periodic(duration, (timer) {
-      // Check if widget is still mounted and not disposed
-      if (_isDisposed || !mounted) {
-        timer.cancel();
-        return;
-      }
-
-      // Check if controller is still valid and has clients
-      if (!controller.hasClients || !controller.positions.isNotEmpty) {
-        return;
-      }
-
-      if (_isRowHovered[rowIndex]) return;
-
-      try {
-        final maxScroll = controller.position.maxScrollExtent;
-        final currentScroll = controller.offset;
-
-        if (isReverse) {
-          if (currentScroll <= 0) {
-            controller.jumpTo(maxScroll);
-          } else {
-            controller.jumpTo(currentScroll - pixelsPerFrame);
-          }
-        } else {
-          if (currentScroll >= maxScroll) {
-            controller.jumpTo(0);
-          } else {
-            controller.jumpTo(currentScroll + pixelsPerFrame);
-          }
+    // Start scrolling after build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollTimers.isEmpty && !_isDisposed && mounted) {
+        for (int i = 0; i < rowCount; i++) {
+          _startContinuousScroll(_controllers[i], i == 1, i);
         }
-      } catch (e) {
-        // If there's an error, cancel the timer to prevent further errors
-        timer.cancel();
-        debugPrint('Scroll error: $e');
       }
     });
 
-    _scrollTimers.add(timer);
+    return Column(
+      children: List.generate(rowCount, (lineIndex) {
+        if (lineIndex >= serviceTags.length || serviceTags[lineIndex].isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final chips = serviceTags[lineIndex];
+
+        return MouseRegion(
+          onEnter: (_) => setState(() => _isRowHovered[lineIndex] = true),
+          onExit: (_) => setState(() => _isRowHovered[lineIndex] = false),
+          child: Container(
+            height: 40,
+            margin: const EdgeInsets.symmetric(vertical: 10),
+            child: ListView.builder(
+              controller: _controllers[lineIndex],
+              scrollDirection: Axis.horizontal,
+              itemCount: chips.length * 4,
+              itemBuilder: (context, index) {
+                final originalIndex = index % chips.length;
+                return _buildChipItem(chips[originalIndex], lineIndex, index);
+              },
+            ),
+          ),
+        );
+      }),
+    );
   }
 
   Color? _getContainerColor(String? styleType) {
@@ -457,30 +399,15 @@ class _ScrollingServicesState extends ConsumerState<InfoChipsSection> {
       case 'general':
         return Border.all(
           color: isHovered
-              ? const Color(0xFF61007D) // Purple color for hovered item
+              ? const Color(0xFF61007D)
               : const Color(0xff6A6A6A),
         );
       case 'club':
-        return null; // No border for club chips
+        return null;
       case 'enterprise':
-        return null; // No border for enterprise chips
+        return null;
       default:
-        return null; // No border by default
-    }
-
-  }
-
-  void _startAllScrolling() {
-    if (_isDisposed || !mounted || _controllers == null) return;
-
-    // Clear existing timers first
-    for (var timer in _scrollTimers) {
-      timer.cancel();
-    }
-    _scrollTimers.clear();
-
-    for (int i = 0; i < _controllers!.length; i++) {
-      _startContinuousScroll(_controllers![i], i == 1, i);
+        return null;
     }
   }
 }

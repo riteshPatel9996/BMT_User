@@ -22,6 +22,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:pinput/pinput.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/router/app_router.gr.dart';
+import '../../../core/widgets/snackbar.dart';
 import '../../cart/providers/fetch_cart_provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -176,6 +177,7 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           if (mounted) {
             ref.invalidate(fetchCartProvider);
             Navigator.of(context).pop();
+            AppSnackBar.show(context, message: 'Logged in successfully');
             if (kIsWeb) {
               context.router.replace(const HomeRoute());
             } else {
@@ -325,7 +327,9 @@ class PhoneNumberInput extends StatelessWidget {
       validator: Validators.validatePhoneNumber,
       controller: phoneNumberController,
       keyboardType: TextInputType.number,
+      maxLength: 10,
       decoration: InputDecoration(
+        counterText: '',
         hintText: 'Your phone number',
         hintStyle: TextStyle(
           color: AppColors.thirdColor,

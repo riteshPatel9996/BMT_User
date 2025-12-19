@@ -78,7 +78,7 @@ class PledgeToDignityContent extends StatelessWidget {
                   color: AppColors.primary,
                 ),
               ),
-              InkWell(
+              kIsWeb ? const SizedBox.shrink() : InkWell(
                 onTap: () {
                   Navigator.pop(context);
                 },

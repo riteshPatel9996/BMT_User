@@ -170,10 +170,6 @@ class _MediaViewerPageState extends State<MediaViewerPage> {
     final hasVideo = widget.videoUrl != null && widget.videoUrl!.isNotEmpty;
     final hasImage = widget.imageUrl != null && widget.imageUrl!.isNotEmpty;
 
-    debugPrint('MediaViewer: Build called - hasVideo: $hasVideo, hasImage: $hasImage');
-    debugPrint('MediaViewer: Video URL: ${widget.videoUrl}');
-    debugPrint('MediaViewer: Image URL: ${widget.imageUrl}');
-
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(

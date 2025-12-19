@@ -165,7 +165,7 @@ class _SavedAddressContentState extends ConsumerState<SavedAddressContent> {
                     children: [
                       Text(widget.title ?? 'Saved addresses',
                           style: appTextTheme.titleMedium),
-                      InkWell(
+                      kIsWeb ? const SizedBox.shrink() : InkWell(
                         onTap: () {
                           Navigator.pop(context);
                         },

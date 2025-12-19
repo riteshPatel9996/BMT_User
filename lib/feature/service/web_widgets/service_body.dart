@@ -94,6 +94,7 @@ class _TaskCategoriesWebBodyPageState
                       ? categoryDetails.when(
                           data: (category) => ServiceWebHighlightPromotions(
                             categoryName: category.name,
+                            categoryImage: category.imageUrl,
                             isComeFromDiscountedServices:
                                 widget.isComeFromDiscountedServices,
                             isComeFromHappyHourServices:

@@ -1,9 +1,8 @@
-import 'package:bookmytask/core/constants/paths.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:flutter/foundation.dart';
 import 'package:bookmytask/feature/profile/model/rating_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_theme.dart';
@@ -147,7 +146,7 @@ class _RatingSuccessDetailsState extends ConsumerState<RatingSuccessDetails> {
                   style: appTextTheme.titleMedium,
                 ),
               ),
-              InkWell(
+              kIsWeb ? const SizedBox.shrink() : InkWell(
                 onTap: () {
                   Navigator.pop(context);
                 },

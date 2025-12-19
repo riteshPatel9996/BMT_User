@@ -315,8 +315,8 @@ class FeaturedTask extends ConsumerWidget {
     if (kIsWeb) {
       final screenWidth = MediaQuery.of(context).size.width;
       final screenHeight = MediaQuery.of(context).size.height;
-      showDialog(
-        context: context,
+        showDialog(
+          context: context,
         builder: (context) => CommonWebModalSheet(
           child: SizedBox(
             width: screenWidth * 0.45,
@@ -324,7 +324,7 @@ class FeaturedTask extends ConsumerWidget {
             child: ServiceDetailSheetBodyMobile(serviceId: serviceId),
           ),
         ),
-      );
+        );
     } else {
       CommonBarModelSheet.show(
         context: context,

@@ -305,46 +305,46 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
               ),
               verticalSpaceMedium,
             ],
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0XFFF2F2F2),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Tasks often booked together",
-                    style: appTextTheme.bodyMedium
-                        ?.copyWith(fontSize: kIsWeb ? 24 : 24.sp, color: AppColors.primary),
-                  ),
-                  verticalSpaceMedium,
-                  SizedBox(
-                    height: 220,
-                    child: ListView.builder(
-                      physics: const BouncingScrollPhysics(),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: 10,
-                      itemBuilder: (context, index) {
-                        return Padding(
-                          padding: EdgeInsets.only(right: isMobile ? 16.0 : 8),
-                          child: SizedBox(
-                            width: 160,
-                            child: TaskCard(
-                              isMobile: isMobile ? true : false,
-                              addIcon: true,
-                              isDiscounted: false,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            verticalSpaceMedium,
+            // Container(
+            //   padding: const EdgeInsets.all(16),
+            //   decoration: BoxDecoration(
+            //     color: const Color(0XFFF2F2F2),
+            //     borderRadius: BorderRadius.circular(8),
+            //   ),
+            //   child: Column(
+            //     crossAxisAlignment: CrossAxisAlignment.start,
+            //     children: [
+            //       Text(
+            //         "Tasks often booked together",
+            //         style: appTextTheme.bodyMedium
+            //             ?.copyWith(fontSize: kIsWeb ? 24 : 24.sp, color: AppColors.primary),
+            //       ),
+            //       verticalSpaceMedium,
+            //       SizedBox(
+            //         height: 220,
+            //         child: ListView.builder(
+            //           physics: const BouncingScrollPhysics(),
+            //           scrollDirection: Axis.horizontal,
+            //           itemCount: 10,
+            //           itemBuilder: (context, index) {
+            //             return Padding(
+            //               padding: EdgeInsets.only(right: isMobile ? 16.0 : 8),
+            //               child: SizedBox(
+            //                 width: 160,
+            //                 child: TaskCard(
+            //                   isMobile: isMobile ? true : false,
+            //                   addIcon: true,
+            //                   isDiscounted: false,
+            //                 ),
+            //               ),
+            //             );
+            //           },
+            //         ),
+            //       ),
+            //     ],
+            //   ),
+            // ),
+            // verticalSpaceMedium,
             // Only show coupon widget when packageData is null (same as mobile: hide for both pure packages and package service bookings)
             if (cartData.cart?.packageData == null) ...[
               CouponWidgetWeb(cart: cartData),

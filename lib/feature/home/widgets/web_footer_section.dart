@@ -496,16 +496,16 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
   void _handleFooterLinkTap(BuildContext context, String text,WidgetRef ref) {
     if (!AuthGuard.requireAuth(context, ref)) return;
     
-    if (text == 'About us') {
-      context.router.push(AboutRoute());
-    } else if (text == 'Refer & Earn') {
-      context.router.push(ProfileRoute(initialTabIndex: 3));
-    } else if (text == 'Wallet Balance Tab') {
-      context.router.push(ProfileRoute(initialTabIndex: 1));
-    } else if (text == 'Your account') {
-      context.router.push(ProfileRoute(initialTabIndex: 2));
-    } else if (text == 'Your Orders') {
-      context.router.push(ProfileRoute(initialTabIndex: 0));
+      if (text == 'About us') {
+        context.router.push(AboutRoute());
+      } else if (text == 'Refer & Earn') {
+        context.router.push(ProfileRoute(initialTabIndex: 3));
+      } else if (text == 'Wallet Balance Tab') {
+        context.router.push(ProfileRoute(initialTabIndex: 1));
+      } else if (text == 'Your account') {
+        context.router.push(ProfileRoute(initialTabIndex: 2));
+      } else if (text == 'Your Orders') {
+        context.router.push(ProfileRoute(initialTabIndex: 0));
     }
     // Add your other navigation logic here
   }

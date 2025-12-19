@@ -204,13 +204,13 @@ class _BuildMobileLayoutState extends ConsumerState<_BuildMobileLayout> {
                               ),
                             )
                           : Text(
-                              'Get the app',
-                              style: appTextTheme.bodyMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w400,
-                                fontSize: kIsWeb ? 14 : 14.sp,
-                              ),
-                            ),
+                        'Get the app',
+                        style: appTextTheme.bodyMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w400,
+                          fontSize: kIsWeb ? 14 : 14.sp,
+                        ),
+                      ),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -436,13 +436,13 @@ class _BuildDesktopLayoutState extends ConsumerState<_BuildDesktopLayout> {
                                   ),
                                 )
                               : Text(
-                                  'Get the app',
-                                  style: appTextTheme.bodyMedium?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: kIsWeb ? 18 : 18.sp,
-                                  ),
-                                ),
+                            'Get the app',
+                            style: appTextTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w400,
+                              fontSize: kIsWeb ? 18 : 18.sp,
+                            ),
+                          ),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 24,

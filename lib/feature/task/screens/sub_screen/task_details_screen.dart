@@ -258,7 +258,7 @@ class _TaskDetailsState extends ConsumerState<TaskDetails> {
               serviceName ,
               style: appTextTheme.titleMedium,
             ),
-            InkWell(
+            kIsWeb ? const SizedBox.shrink() : InkWell(
               onTap: () {
                 Navigator.pop(context);
               },

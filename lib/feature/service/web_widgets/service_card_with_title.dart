@@ -127,7 +127,8 @@ class _ServiceCardWithTitleState extends ConsumerState<ServiceCardWithTitle> {
                           ?.copyWith(color: AppColors.primary, fontSize: kIsWeb ? 18 : 18.sp),
                     ),
                     if (widget.service.categories != null &&
-                        widget.service.categories!.isNotEmpty) ...[
+                        widget.service.categories!.isNotEmpty &&
+                        widget.service.type == "PACKAGE") ...[
                       verticalSpaceTiny,
                       Text(
                         widget.service.categories!.join(' / '),
