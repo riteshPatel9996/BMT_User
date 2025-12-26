@@ -160,4 +160,6 @@ abstract class TaskRepository {
     required List<int> serviceIds,
     required List<int> categoryIds,
   });
+
+  Future<Either<Failure, List<ServiceModel>>> getBestSellingServices();
 }

@@ -109,7 +109,7 @@ class CommonErrorWidget extends StatelessWidget {
             const CommonSadGifLoader(),
             const SizedBox(height: 24),
             Text(
-              "Internal server error, please try again later",
+              "Internal server error, Check your connection, please try again later",
               style: appTextTheme.titleSmall?.copyWith(
                 color: AppColors.secondary,
               ),

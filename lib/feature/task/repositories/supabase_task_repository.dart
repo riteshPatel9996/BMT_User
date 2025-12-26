@@ -1228,4 +1228,31 @@ class TaskRepositoryImpl implements TaskRepository {
       return Left(Failure('Exception occurred while fetching coupons: $e', 500));
     }
   }
+
+  @override
+  Future<Either<Failure, List<ServiceModel>>> getBestSellingServices() async {
+    try {
+      final response = await httpService.get(
+         '/get_best_selling_services',
+      );
+      return response.fold(
+            (failure) {
+          return Left(failure);
+        },
+            (success) {
+          if (success.data != null && success.data is List) {
+            final services = (success.data as List)
+                .map((json) => ServiceModel.fromJson(json))
+                .toList();
+
+            return Right(services);
+          } else {
+            return const Left(Failure('No services data in response', 500));
+          }
+        },
+      );
+    } catch (e) {
+      return Left(Failure('Exception occurred: $e', 500));
+    }
+  }
 }

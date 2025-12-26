@@ -19,6 +19,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 import '../../../core/router/app_router.gr.dart';
 import '../../task/providers/selected_discount_category_provider.dart';
 import '../../task/providers/selected_happy_hour_category_provider.dart';
+import '../../task/providers/best_selling_services_provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
@@ -138,31 +139,8 @@ class EmptyCartPage extends ConsumerWidget {
                                             ),
                                             verticalSpaceMedium,
                                             SizedBox(
-                                              height: 230,
-                                              child: ListView.builder(
-                                                physics:
-                                                    const BouncingScrollPhysics(),
-                                                scrollDirection:
-                                                    Axis.horizontal,
-                                                itemCount: 10,
-                                                itemBuilder: (context, index) {
-                                                  return const Padding(
-                                                    padding: EdgeInsets.only(
-                                                        right: kIsWeb ? 8 : 16),
-                                                    child: SizedBox(
-                                                      width: 160,
-                                                      child: TaskCard(
-                                                        isMobile: kIsWeb
-                                                            ? false
-                                                            : true,
-                                                        addIcon: true,
-                                                        isDiscounted: false,
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            ),
+                                                height: 230,
+                                                child: _buildBestSellingServicesList(ref)),
                                           ],
                                         ),
                                       ),
@@ -239,6 +217,42 @@ class EmptyCartPage extends ConsumerWidget {
                 ],
               ),
       ),
+    );
+  }
+
+  Widget _buildBestSellingServicesList(WidgetRef ref) {
+    final bestSellingServicesAsync = ref.watch(bestSellingServicesProvider);
+    return bestSellingServicesAsync.when(
+      data: (services) {
+        if (services == null || services.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return ListView.builder(
+          physics: const BouncingScrollPhysics(),
+          scrollDirection: Axis.horizontal,
+          itemCount: services.length > 10 ? 10 : services.length,
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.only(right: kIsWeb ? 8 : 16),
+              child: SizedBox(
+                width: 160,
+                child: TaskCard(
+                  isMobile: kIsWeb ? false : true,
+                  addIcon: true,
+                  isDiscounted: false,
+                  service: services[index],
+                ),
+              ),
+            );
+          },
+        );
+      },
+      loading: () => const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+        ),
+      ),
+      error: (error, stack) => const SizedBox.shrink(),
     );
   }
 }
