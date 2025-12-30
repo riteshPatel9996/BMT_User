@@ -4,6 +4,7 @@ import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/privacy_policy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -30,10 +31,9 @@ class WebFooterSection extends ConsumerStatefulWidget {
   ];
 
   static const List<String> _contactLinks = [
-    'hello@bookmytask.com',
+    'care@bookmytask.in',
     '1800 3000 5149',
     'WhatsApp',
-    'Partner with us',
   ];
 
   static const List<String> _companyLinks = [
@@ -41,9 +41,9 @@ class WebFooterSection extends ConsumerStatefulWidget {
     'Help & support',
     'Reviews',
     'Careers',
-    'BMT Goals',
+    'Press',
     'Trust, safety, & reliability',
-    'BMT Team',
+    'The task team',
   ];
 
   @override
@@ -506,8 +506,13 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
         context.router.push(ProfileRoute(initialTabIndex: 2));
       } else if (text == 'Your Orders') {
         context.router.push(ProfileRoute(initialTabIndex: 0));
-    }
-    // Add your other navigation logic here
+    } else if (text == 'Privacy Policy') {
+        context.router.push(const PrivacyPolicyRoute());
+  } else if (text == 'Terms of service') {
+  context.router.push(const TermsServiceRoute());
+   } else if (text == 'Terms & Conditions') {
+  context.router.push(const TermsAndConditionsRoute());
+  }
   }
 
   Widget _footerLink(BuildContext context, String text, bool isSmallScreen ,WidgetRef ref) {
@@ -577,6 +582,8 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
       _footerLink(context, 'Terms of service', isSmallScreen,ref),
       divider,
       _footerLink(context, 'Privacy Policy', isSmallScreen,ref),
+      divider,
+      _footerLink(context, 'Terms & Conditions', isSmallScreen,ref),
       divider,
       _footerLink(context, 'Disclaimer', isSmallScreen,ref),
     ];

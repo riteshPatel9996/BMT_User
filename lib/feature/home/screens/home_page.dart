@@ -97,7 +97,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
                   children: [
                     const TopNavBarWeb(),
                     verticalSpaceSemiLarge,
-                    const HomeAppBar(),
+                     isDesktop ? const HomeAppBar() : _homeAppBar(),
                     Expanded(
                       child: SingleChildScrollView(
                         controller: _webScrollController,

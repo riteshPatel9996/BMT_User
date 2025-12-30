@@ -48,7 +48,9 @@ class AppRouter extends $AppRouter {
         AutoRoute(page: MediaViewerRoute.page),
         AutoRoute(page: TaskListRoute.page),
         AutoRoute(page: EmptyCartRoute.page),
-        AutoRoute(page: CartScreenRoute.page)
-
+        AutoRoute(page: CartScreenRoute.page),
+        AutoRoute(page: PrivacyPolicyRoute.page),
+        AutoRoute(page: TermsAndConditionsRoute.page),
+        AutoRoute(page: TermsServiceRoute.page),
       ];
 }

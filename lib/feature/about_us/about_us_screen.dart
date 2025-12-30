@@ -1,9 +1,11 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
+import 'package:bookmytask/feature/about_us/sub_screens/privacy_policy.dart';
 import 'package:bookmytask/feature/home/widgets/home_app_bar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../../../core/theme/text_theme.dart';
 import '../../../../../core/utility/design_utility.dart';
 import '../../../../../core/widgets/symmetric_padding.dart';
@@ -114,7 +116,9 @@ class AboutPage extends StatelessWidget {
                     ),
                     aboutMenuItem(
                       title: "Terms of Service",
-                      onTap: () {},
+                      onTap: () {
+                        context.router.push(const TermsServiceRoute());
+                        },
                     ),
                     const Divider(
                       height: 0,
@@ -122,7 +126,9 @@ class AboutPage extends StatelessWidget {
                     ),
                     aboutMenuItem(
                       title: "Privacy Policy",
-                      onTap: () {},
+                      onTap: () {
+                        context.router.push(const PrivacyPolicyRoute());
+                      },
                     ),
                     const Divider(
                       height: 0,
@@ -130,7 +136,9 @@ class AboutPage extends StatelessWidget {
                     ),
                     aboutMenuItem(
                       title: "Terms & Conditions",
-                      onTap: () {},
+                      onTap: () {
+                        context.router.push(const TermsAndConditionsRoute());
+                      },
                     ),
                     const Divider(
                       height: 0,

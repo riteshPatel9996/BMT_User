@@ -26,6 +26,9 @@ import '../../../core/widgets/snackbar.dart';
 import '../../cart/providers/fetch_cart_provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../profile/provider/fetch_address_provider.dart';
+import '../../task/providers/booking_notifier.dart';
+
 class LoginWebModal extends ConsumerStatefulWidget {
   final Function(String phoneNumber)? onProceed;
 
@@ -176,6 +179,8 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           ref.read(isLoadingProvider.notifier).state = false;
           if (mounted) {
             ref.invalidate(fetchCartProvider);
+            ref.invalidate(addressProvider);
+            ref.invalidate(bookingProvider);
             Navigator.of(context).pop();
             AppSnackBar.show(context, message: 'Logged in successfully');
             if (kIsWeb) {
@@ -484,94 +489,6 @@ class _ConfirmButton extends ConsumerWidget {
                 color: AppColors.buttonTextColor,
               ),
             ),
-    );
-  }
-}
-
-class _TermsAndConditions extends StatelessWidget {
-  final VoidCallback onTermsTap;
-  final VoidCallback onPrivacyTap;
-
-  const _TermsAndConditions({
-    required this.onTermsTap,
-    required this.onPrivacyTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return RichText(
-      textAlign: TextAlign.center,
-      text: TextSpan(
-        style: appTextTheme.bodySmall?.copyWith(
-          fontSize: kIsWeb ? 10 : 10.sp,
-          color: Colors.grey.shade700,
-        ),
-        children: [
-          const TextSpan(text: 'By signing up, you agree to our '),
-          TextSpan(
-            text: 'Terms of Service',
-            style: appTextTheme.bodySmall?.copyWith(
-              fontSize: kIsWeb ? 10 : 10.sp,
-              color: Colors.grey.shade900,
-              decoration: TextDecoration.underline,
-            ),
-            recognizer: TapGestureRecognizer()..onTap = onTermsTap,
-          ),
-          const TextSpan(text: ', and '),
-          TextSpan(
-            text: 'Privacy Policy',
-            style: appTextTheme.bodySmall?.copyWith(
-              fontSize: kIsWeb ? 10 : 10.sp,
-              color: Colors.grey.shade900,
-              decoration: TextDecoration.underline,
-            ),
-            recognizer: TapGestureRecognizer()..onTap = onPrivacyTap,
-          ),
-          const TextSpan(text: '.'),
-        ],
-      ),
-    );
-  }
-}
-
-class _TermsAndConditionsOtp extends StatelessWidget {
-  const _TermsAndConditionsOtp();
-
-  @override
-  Widget build(BuildContext context) {
-    return RichText(
-      textAlign: TextAlign.center,
-      text: TextSpan(
-        style: appTextTheme.bodySmall?.copyWith(
-          fontSize: kIsWeb ? 10 : 10.sp,
-          color: Colors.grey.shade700,
-        ),
-        children: [
-          const TextSpan(text: 'By signing up, you agree to our '),
-          TextSpan(
-            text: 'Terms of Service',
-            style: appTextTheme.bodySmall?.copyWith(
-              fontSize: kIsWeb ? 10 : 10.sp,
-              color: Colors.grey.shade900,
-              decoration: TextDecoration.underline,
-            ),
-            recognizer: TapGestureRecognizer()
-              ..onTap = () => UrlLauncherUtility.launchTermsOfService(context),
-          ),
-          const TextSpan(text: ', and '),
-          TextSpan(
-            text: 'Privacy Policy',
-            style: appTextTheme.bodySmall?.copyWith(
-              fontSize: kIsWeb ? 10 : 10.sp,
-              color: Colors.grey.shade900,
-              decoration: TextDecoration.underline,
-            ),
-            recognizer: TapGestureRecognizer()
-              ..onTap = () => UrlLauncherUtility.launchPrivacyPolicy(context),
-          ),
-          const TextSpan(text: '.'),
-        ],
-      ),
     );
   }
 }
