@@ -4,7 +4,7 @@ import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
-import 'package:bookmytask/feature/about_us/sub_screens/privacy_policy.dart';
+import 'package:bookmytask/feature/profile/widgets/feedback_modelsheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -280,17 +280,17 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-            child: _buildFooterSection(
-                context, 'Your account', WebFooterSection._yourAccountLinks, false)),
+            child: _buildFooterSection(context, 'Your account',
+                WebFooterSection._yourAccountLinks, false)),
         Expanded(
-            child: _buildFooterSection(
-                context, 'For businesses', WebFooterSection._businessLinks, false)),
+            child: _buildFooterSection(context, 'For businesses',
+                WebFooterSection._businessLinks, false)),
         Expanded(
             child: _buildFooterSection(
                 context, 'Contact us', WebFooterSection._contactLinks, false)),
         Expanded(
-            child:
-                _buildFooterSection(context, 'Company', WebFooterSection._companyLinks, false)),
+            child: _buildFooterSection(
+                context, 'Company', WebFooterSection._companyLinks, false)),
       ],
     );
   }
@@ -300,12 +300,12 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildFooterSectionRow(
-            context, 'Your account', WebFooterSection._yourAccountLinks, isSmallScreen),
-        _buildFooterSectionRow(
-            context, 'For businesses', WebFooterSection._businessLinks, isSmallScreen),
-        _buildFooterSectionRow(
-            context, 'Contact us', WebFooterSection._contactLinks, isSmallScreen),
+        _buildFooterSectionRow(context, 'Your account',
+            WebFooterSection._yourAccountLinks, isSmallScreen),
+        _buildFooterSectionRow(context, 'For businesses',
+            WebFooterSection._businessLinks, isSmallScreen),
+        _buildFooterSectionRow(context, 'Contact us',
+            WebFooterSection._contactLinks, isSmallScreen),
         _buildFooterSectionRow(
             context, 'Company', WebFooterSection._companyLinks, isSmallScreen),
       ],
@@ -410,8 +410,12 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
     );
   }
 
-  Widget _buildFooterSection(BuildContext context, String title,
-      List<String> links, bool isSmallScreen,) {
+  Widget _buildFooterSection(
+    BuildContext context,
+    String title,
+    List<String> links,
+    bool isSmallScreen,
+  ) {
     final verticalPadding = isSmallScreen ? 8.0 : 16.0;
     final titleSize = isSmallScreen ? 16.0 : 24.0;
     final gapHeight = isSmallScreen ? 8.0 : 16.0;
@@ -430,7 +434,8 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
             ),
           ),
           SizedBox(height: gapHeight),
-          ...links.map((link) => _footerLink(context, link, isSmallScreen,ref)),
+          ...links
+              .map((link) => _footerLink(context, link, isSmallScreen, ref)),
         ],
       ),
     );
@@ -455,7 +460,7 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
 
     final linkWidgets = <Widget>[];
     for (int i = 0; i < links.length; i++) {
-      linkWidgets.add(_footerLinkRow(context, links[i], isSmallScreen,ref));
+      linkWidgets.add(_footerLinkRow(context, links[i], isSmallScreen, ref));
       if (i < links.length - 1) {
         linkWidgets.add(divider);
       }
@@ -493,29 +498,49 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
     );
   }
 
-  void _handleFooterLinkTap(BuildContext context, String text,WidgetRef ref) {
+  void _handleFooterLinkTap(BuildContext context, String text, WidgetRef ref) {
+    if (text == 'care@bookmytask.in') {
+      UrlLauncherUtility.launchUrlInBrowser(
+        'mailto:care@bookmytask.in',
+        context,
+        errorMessage: 'Could not open email client',
+      );
+      return;
+    } else if (text == '1800 3000 5149') {
+      UrlLauncherUtility.launchPhoneDialer('1800 3000 5149', context);
+      return;
+    } else if (text == 'WhatsApp') {
+      UrlLauncherUtility.launchBookMyTaskWhatsApp(context);
+      return;
+    }
+
     if (!AuthGuard.requireAuth(context, ref)) return;
-    
-      if (text == 'About us') {
-        context.router.push(AboutRoute());
-      } else if (text == 'Refer & Earn') {
-        context.router.push(ProfileRoute(initialTabIndex: 3));
-      } else if (text == 'Wallet Balance Tab') {
-        context.router.push(ProfileRoute(initialTabIndex: 1));
-      } else if (text == 'Your account') {
-        context.router.push(ProfileRoute(initialTabIndex: 2));
-      } else if (text == 'Your Orders') {
-        context.router.push(ProfileRoute(initialTabIndex: 0));
+
+    if (text == 'About us') {
+      context.router.push(AboutRoute());
+    } else if (text == 'Refer & Earn') {
+      context.router.push(ProfileRoute(initialTabIndex: 3));
+    } else if (text == 'Wallet Balance Tab') {
+      context.router.push(ProfileRoute(initialTabIndex: 1));
+    } else if (text == 'Your account') {
+      context.router.push(ProfileRoute(initialTabIndex: 2));
+    } else if (text == 'Your Orders') {
+      context.router.push(ProfileRoute(initialTabIndex: 0));
     } else if (text == 'Privacy Policy') {
-        context.router.push(const PrivacyPolicyRoute());
-  } else if (text == 'Terms of service') {
-  context.router.push(const TermsServiceRoute());
-   } else if (text == 'Terms & Conditions') {
-  context.router.push(const TermsAndConditionsRoute());
-  }
+      context.router.push(const PrivacyPolicyRoute());
+    } else if (text == 'Terms of service') {
+      context.router.push(const TermsServiceRoute());
+    } else if (text == 'Terms & Conditions') {
+      context.router.push(const TermsAndConditionsRoute());
+    } else if (text == 'Send Feedback') {
+      FeedbackModelSheet.show(context);
+    }else if (text == 'Explore benefits') {
+      context.router.push(const BmtClubRoute());
+    }
   }
 
-  Widget _footerLink(BuildContext context, String text, bool isSmallScreen ,WidgetRef ref) {
+  Widget _footerLink(
+      BuildContext context, String text, bool isSmallScreen, WidgetRef ref) {
     final isVerySmallScreen =
         isSmallScreen && MediaQuery.of(context).size.width < 360;
     final fontSize = isVerySmallScreen ? 12.0 : (isSmallScreen ? 14.0 : 18.0);
@@ -524,7 +549,7 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: verticalPadding),
       child: InkWell(
-        onTap: () => _handleFooterLinkTap(context, text,ref),
+        onTap: () => _handleFooterLinkTap(context, text, ref),
         child: Text(
           text,
           style: appTextTheme.bodyMedium?.copyWith(
@@ -538,13 +563,14 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
     );
   }
 
-  Widget _footerLinkRow(BuildContext context, String text, bool isSmallScreen, WidgetRef ref) {
+  Widget _footerLinkRow(
+      BuildContext context, String text, bool isSmallScreen, WidgetRef ref) {
     final isVerySmallScreen =
         isSmallScreen && MediaQuery.of(context).size.width < 360;
     final fontSize = isVerySmallScreen ? 12.0 : (isSmallScreen ? 14.0 : 18.0);
 
     return InkWell(
-      onTap: () => _handleFooterLinkTap(context, text,ref),
+      onTap: () => _handleFooterLinkTap(context, text, ref),
       child: Text(
         text,
         style: appTextTheme.bodyMedium?.copyWith(
@@ -577,15 +603,15 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
 
     return [
       _footerLink(context, '© Copyright 2024 BookMyTask - All right reserved',
-          isSmallScreen,ref),
+          isSmallScreen, ref),
       divider,
-      _footerLink(context, 'Terms of service', isSmallScreen,ref),
+      _footerLink(context, 'Terms of service', isSmallScreen, ref),
       divider,
-      _footerLink(context, 'Privacy Policy', isSmallScreen,ref),
+      _footerLink(context, 'Privacy Policy', isSmallScreen, ref),
       divider,
-      _footerLink(context, 'Terms & Conditions', isSmallScreen,ref),
+      _footerLink(context, 'Terms & Conditions', isSmallScreen, ref),
       divider,
-      _footerLink(context, 'Disclaimer', isSmallScreen,ref),
+      _footerLink(context, 'Disclaimer', isSmallScreen, ref),
     ];
   }
 }
