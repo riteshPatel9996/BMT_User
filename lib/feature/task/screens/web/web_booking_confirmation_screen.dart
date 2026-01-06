@@ -314,6 +314,30 @@ class TaskDetailsCard extends StatelessWidget {
   final BookingDetailsModel? bookingDetails;
   final bool? description;
 
+  // Helper method to get package price from pricing breakdown items
+  double _getPackagePrice(UserPackage? packageDetails) {
+    if (packageDetails?.pricingBreakdown?.items == null) {
+      final startingPrice = packageDetails?.package?.startingPrice;
+      return startingPrice?.toDouble() ?? 0.0;
+    }
+    
+    // Find the item with type "package"
+    final packageItem = packageDetails!.pricingBreakdown!.items!
+        .firstWhere(
+          (item) => item.type == "package",
+          orElse: () => packageDetails.pricingBreakdown!.items!.first,
+        );
+    
+    final amount = packageItem.amount;
+    if (amount != null) {
+      return amount;
+    }
+    
+    // Fallback to startingPrice
+    final startingPrice = packageDetails.package?.startingPrice;
+    return startingPrice?.toDouble() ?? 0.0;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -393,7 +417,7 @@ class TaskDetailsCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  "₹${packageDetails?.package?.startingPrice}",
+                  "₹${AppUtils.formatPrice(_getPackagePrice(packageDetails))}",
                   style: appTextTheme.headlineSmall
                       ?.copyWith(color: AppColors.secondary, fontSize: kIsWeb ? 18 : 18.sp),
                 ),
