@@ -24,8 +24,11 @@ class DiscountCategoryFilterWeb extends ConsumerWidget {
             ...tags,
           ];
 
-          return Column(
-            children: allItems.map((item) {
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * 0.85,
+            child: SingleChildScrollView(
+              child: Column(
+                children: allItems.map((item) {
               final index = allItems.indexOf(item);
 
               if (item == null) {
@@ -66,8 +69,8 @@ class DiscountCategoryFilterWeb extends ConsumerWidget {
                         ref.read(selectedDiscountedCategoryProvider.notifier) .state = item.id;
                         ref.read(selectedDiscountedCategoryIconAndName.notifier)
                             .state = {
-                          'icon': item.iconSvg ?? Icons.clear_all,
-                          'name': item.name ?? "All",
+                          'icon': item.iconSvg,
+                          'name': item.name,
                         };
                       },
                     ),
@@ -76,6 +79,8 @@ class DiscountCategoryFilterWeb extends ConsumerWidget {
                 );
               }
             }).toList(),
+              ),
+            ),
           );
         },
       ),

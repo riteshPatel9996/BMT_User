@@ -1,8 +1,13 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/provider/shared_prefs_provider.dart';
 import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/widgets/common_model_sheet.dart';
+import 'package:bookmytask/core/widgets/snackbar.dart';
+import 'package:bookmytask/feature/auth/provider/login_provider.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
+import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
+import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/address_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/bmt_wallet_web.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/help_and_support_web.dart';
@@ -21,7 +26,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProfileBody extends ConsumerStatefulWidget {
   const ProfileBody({ super.key, this.initialTabIndex = 0});
-  
+
   final int initialTabIndex;
 
   @override
@@ -165,6 +170,12 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
         isSelected: selectedIndex == 6,
         onTap: () => _showLogoutConfirmationDialog(),
       ),
+      ProfileMenuItem(
+        iconData: Icons.delete_outline,
+        title: "Delete Account",
+        isSelected: selectedIndex == 7,
+        onTap: () => _showDeleteAccountConfirmationDialog(),
+      ),
     ];
 
     return Column(
@@ -290,86 +301,236 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
           isSelected: selectedIndex == 6,
           onTap: () => _showLogoutConfirmationDialog(),
         ),
+        verticalSpaceRegular,
+        const Divider(
+          color: Color(0xff6A6A6A),
+          height: 0,
+        ),
+        verticalSpaceRegular,
+        ProfileMenuItem(
+          iconData: Icons.delete_outline,
+          title: "Delete Account",
+          isSelected: selectedIndex == 7,
+          onTap: () => _showDeleteAccountConfirmationDialog(),
+        ),
       ],
     );
   }
 
   void _handleLogout() async {
-    final value = await ref.read(authRepositoryProvider).signOut();
-    value.fold((l) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Error when try to login ${l.toString()}"),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }, (r) {
-      context.router.replaceAll([const LoginRoute()]);
-      // context.router.replaceAll([const EmailLoginRoute()]);
-    });
+    // Close the dialog first
+    Navigator.of(context).pop();
+
+    await ref.read(authServiceProvider).logout();
+    final signOutResult = await ref.read(authRepositoryProvider).signOut();
+    signOutResult.fold(
+      (failure) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error during logout: ${failure.message}"),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      },
+      (success) {
+        ref.read(prefsProvider).clear();
+        ref.invalidate(prefsProvider);
+        ref.invalidate(fetchCurrentUserProvider);
+        AppSnackBar.show(context, message: 'Logout successfully');
+        context.router.replaceAll([const HomeRoute()]);
+      },
+    );
   }
 
   void _showLogoutConfirmationDialog() {
-    showDialog(
+      showGeneralDialog(
         context: context,
-        builder: (context) {
-          return CommonWebModalSheet(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Confirm Logout',
-                  style: appTextTheme.displayMedium
-                      ?.copyWith(color: AppColors.primary),
-                ),
-                verticalSpaceRegular,
-                Text(
-                  'Are you sure you want to logout?',
-                  style: appTextTheme.displaySmall
-                      ?.copyWith(color: AppColors.secondary),
-                ),
-                verticalSpaceRegular,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+        barrierDismissible: true,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black54,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return Center(
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.5,
+              child: CommonWebModalSheet(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width * .1,
-                      height: 48,
-                      child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: Text(
-                            "Cancel",
-                            style: appTextTheme.displaySmall?.copyWith(
-                              fontSize: kIsWeb ? 20 : 20.sp,
-                              color: Colors.white,
-                            ),
-                          )),
+                    Text(
+                      'Confirm Logout',
+                      style: appTextTheme.displayMedium
+                          ?.copyWith(color: AppColors.primary),
                     ),
-                    horizontalSpaceRegular,
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width * .1,
-                      height: 48,
-                      child: ElevatedButton(
-                          onPressed: () {
-                            _handleLogout();
-                          },
-                          child: Text(
-                            "Logout",
-                            style: appTextTheme.displaySmall?.copyWith(
-                              fontSize: kIsWeb ? 20 : 20.sp,
-                              color: Colors.white,
-                            ),
-                          )),
+                    verticalSpaceRegular,
+                    Text(
+                      'Are you sure you want to logout?',
+                      style: appTextTheme.displaySmall
+                          ?.copyWith(color: AppColors.secondary),
                     ),
+                    verticalSpaceRegular,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 8),
+                              child: Text(
+                                "Cancel",
+                                style: appTextTheme.displaySmall?.copyWith(
+                                  fontSize: kIsWeb ? 20 : 20.sp,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            )),
+                        horizontalSpaceRegular,
+                        ElevatedButton(
+                            onPressed: () {
+                              _handleLogout();
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 8),
+                              child: Text(
+                                "Logout",
+                                style: appTextTheme.displaySmall?.copyWith(
+                                  fontSize: kIsWeb ? 20 : 20.sp,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            )),
+                      ],
+                    )
                   ],
-                )
-              ],
+                ),
+              ),
             ),
           );
-        });
+        },
+      );
+  }
+
+  void _handleDeleteAccount() async {
+    // Close the dialog first
+    Navigator.of(context).pop();
+
+    final router = context.router;
+
+    // Show loading dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+
+    final deleteResult = await ref.read(profileRepositoryProvider).deleteUser();
+
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+
+    deleteResult.fold(
+      (failure) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Error deleting account: ${failure.message}"),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      },
+      (success) {
+        // Clear preferences
+        ref.read(prefsProvider).clear();
+        ref.invalidate(prefsProvider);
+        ref.invalidate(fetchCurrentUserProvider);
+        router.replaceAll([const HomeRoute()]);
+      },
+    );
+  }
+
+  void _showDeleteAccountConfirmationDialog() {
+    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
+    final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
+
+     showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black54,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return Center(
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.4,
+              child: CommonWebModalSheet(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Delete Account',
+                      style: appTextTheme.displayMedium
+                          ?.copyWith(color: AppColors.primary),
+                    ),
+                    verticalSpaceRegular,
+                    Text(
+                      'Are you sure you want to delete your account? This action cannot be undone.',
+                      style: appTextTheme.displaySmall
+                          ?.copyWith(color: AppColors.secondary),
+                    ),
+                    verticalSpaceRegular,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 8),
+                              child: Text(
+                                "Cancel",
+                                style: appTextTheme.displaySmall?.copyWith(
+                                  fontSize: kIsWeb ? 20 : 20.sp,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            )),
+                        horizontalSpaceRegular,
+                        ElevatedButton(
+                            onPressed: () {
+                              _handleDeleteAccount();
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 8),
+                              child: Text(
+                                "Delete Account",
+                                style: appTextTheme.displaySmall?.copyWith(
+                                  fontSize: kIsWeb ? 20 : 20.sp,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            )),
+                      ],
+                    )
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
   }
 }

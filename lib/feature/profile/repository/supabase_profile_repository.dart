@@ -693,8 +693,9 @@ class SupabaseProfileRepository implements ProfileRepository {
   @override
   Future<Either<Failure, String>> deleteUser() async {
     try {
-      final response = await httpService.delete(
-        '/delete_user',
+      final response = await httpService.post(
+        url: '/delete_user',
+        data: {},
       );
 
       return response.fold(

@@ -283,15 +283,19 @@ class _ServiceDetailSheetBodyMobileState
     try {
       isLoading.value = service.id;
 
-      // Get selected addons
+      final addonsAsync = ref.read(addOnsProvider(service.id!));
+      final hasAddonsDisplayed = addonsAsync.maybeWhen(
+        data: (addons) => addons.isNotEmpty,
+        orElse: () => false,
+      );
+
       final selectedAddonIds = selectedAddons.entries
           .where((entry) => entry.value)
           .map((entry) => entry.key)
           .toList();
 
-      // Convert to InputAddon format
       final inputAddons = selectedAddonIds.isEmpty
-          ? null
+          ? (hasAddonsDisplayed ? <InputAddon>[] : null)
           : selectedAddonIds
           .map((addonId) => InputAddon(
         id: addonId,
@@ -299,7 +303,6 @@ class _ServiceDetailSheetBodyMobileState
       ))
           .toList();
 
-      // Check if service needs dynamic questionnaire
       bool needsDynamicQuestions = (service.pricingType == "QUESTION_BASED" ||
           (service.type == "PACKAGE" &&
               service.packageSubtype == "LINKED_TO_SERVICE"));
@@ -313,7 +316,6 @@ class _ServiceDetailSheetBodyMobileState
           addonsFromHome: inputAddons,
         );
       } else {
-        // No questions, add to cart directly with addons
         await ref.read(cartNotifierProvider.notifier).addToCart(
           service: service,
           context: context,

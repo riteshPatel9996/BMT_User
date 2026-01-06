@@ -24,8 +24,11 @@ class HappyHourCategoryFilterWeb extends ConsumerWidget {
             ...tags,
           ];
 
-          return Column(
-            children: allItems.map((item) {
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * 0.85,
+            child: SingleChildScrollView(
+              child: Column(
+                children: allItems.map((item) {
               final index = allItems.indexOf(item);
 
               if (item == null) {
@@ -64,6 +67,8 @@ class HappyHourCategoryFilterWeb extends ConsumerWidget {
                 );
               }
             }).toList(),
+              ),
+            ),
           );
         },
       ),

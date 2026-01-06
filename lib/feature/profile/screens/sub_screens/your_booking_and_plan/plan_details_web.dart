@@ -76,8 +76,20 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(false);
 
+  Future<void> _refreshBookings() async {
+    ref.invalidate(fetchAllServiceBookingProfileProvider(widget.userPackage.id));
+  }
+
   Future<void> _handleRenewPackage() async {
     await ref.read(profileTaskServiceProvider).handleRenewPackage(
+      userPackage: widget.userPackage,
+      context: context,
+      isLoadingNotifier: _isLoadingNotifier,
+    );
+  }
+
+  Future<void> _handleBookNow() async {
+    await ref.read(profileTaskServiceProvider).handleBookNow(
       userPackage: widget.userPackage,
       context: context,
       isLoadingNotifier: _isLoadingNotifier,
@@ -100,10 +112,20 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
         ref.watch(fetchAllServiceBookingProfileProvider(widget.userPackage.id));
     // Responsive breakpoints
 
-    return SingleChildScrollView(
-      controller: _scrollController,
-      physics: const AlwaysScrollableScrollPhysics(),
-      child: Padding(
+    final expiryDate = userPackage.expiryAt;
+    final isExpired = expiryDate != null && expiryDate.isBefore(DateTime.now());
+    final isCompleted = (userPackage.primaryTotal == userPackage.primaryUsed) ||
+        (userPackage.secondaryTotal != null &&
+            userPackage.secondaryUsed != null &&
+            userPackage.secondaryTotal == userPackage.secondaryUsed);
+
+    return RefreshIndicator(
+      onRefresh: _refreshBookings,
+      color: AppColors.primary,
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: isMobile || isTablet ? 16 : 121.0,
         ),
@@ -149,9 +171,13 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
                   ),
                 ],
               ),
+            // Add bottom button for all screen sizes (matching mobile)
+            verticalSpaceMedium,
+            _buildActionButton(userPackage, isExpired, isCompleted),
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -263,42 +289,38 @@ class _PlanDetailsBodyPageState extends ConsumerState<PlanDetailsBodyPage> {
         verticalSpaceMedium,
         const ClubCard(),
         verticalSpaceLarge,
-        if (!isSmallScreen && (isExpired || isCompleted))
-          ValueListenableBuilder<bool>(
-            valueListenable: _isLoadingNotifier,
-            builder: (context, isLoading, _) {
-              return ElevatedButton(
-                onPressed: isLoading ? null : _handleRenewPackage,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                ),
-                child: isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(
-                        "Renew now to continue saving",
-                        style: appTextTheme.bodyMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-              );
-            },
-          ),
+        if (!isSmallScreen)
+          _buildActionButton(userPackage, isExpired, isCompleted),
       ],
     );
+  }
+
+  Widget _buildActionButton(UserPackage userPackage, bool isExpired, bool isCompleted) {
+    if (isExpired || isCompleted) {
+      return ValueListenableBuilder<bool>(
+        valueListenable: _isLoadingNotifier,
+        builder: (context, isLoading, _) {
+          return AppUtils.ContainerActionButton(
+            context: context,
+            text: "Renew now to continue saving",
+            isLoading: isLoading,
+            onPressed: _handleRenewPackage,
+          );
+        },
+      );
+    } else {
+      return ValueListenableBuilder<bool>(
+        valueListenable: _isLoadingNotifier,
+        builder: (context, isLoading, _) {
+          return AppUtils.ContainerActionButton(
+            context: context,
+            text: (userPackage.primaryUsed ?? 0) == 0 ? "Book now" : "Book again",
+            isLoading: isLoading,
+            onPressed: _handleBookNow,
+          );
+        },
+      );
+    }
   }
 
   bool _shouldShowRenewButton() {

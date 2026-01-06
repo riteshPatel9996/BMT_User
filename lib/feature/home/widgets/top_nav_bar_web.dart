@@ -5,6 +5,8 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/core/utility/url_launcher_utility.dart';
 import 'package:bookmytask/feature/request_a_service/widgets/request_service_web_modal.dart';
+import 'package:bookmytask/feature/task/providers/selected_discount_category_provider.dart';
+import 'package:bookmytask/feature/task/providers/selected_happy_hour_category_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -224,6 +226,8 @@ class TopNavBarWeb extends ConsumerWidget {
             _handleRequestAService(context, ref);
           } else if (text == 'BMT Goals') {
             _handleBMTGoals(context, ref);
+          } else if (text == 'Bulk Deals') {
+            _handleBulkDeals(context, ref);
           }
         },
         child: Text(
@@ -260,6 +264,8 @@ class TopNavBarWeb extends ConsumerWidget {
                         _handleRequestAService(context, ref);
                       } else if (item == 'BMT Goals') {
                         _handleBMTGoals(context, ref);
+                      } else if (item == 'Bulk Deals') {
+                        _handleBulkDeals(context, ref);
                       }
                     },
                   ))
@@ -281,6 +287,24 @@ class TopNavBarWeb extends ConsumerWidget {
   void _handleBMTGoals(BuildContext context, WidgetRef ref) {
     if (AuthGuard.requireAuth(context, ref)) {
       context.router.push(AboutRoute(initialTabIndex: 2));
+    }
+  }
+
+  void _handleBulkDeals(BuildContext context, WidgetRef ref) {
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+    ref.read(selectedDiscountedCategoryProvider.notifier).state = null;
+    ref.read(selectedHappyHourCategoryProvider.notifier).state = null;
+    
+    if (isDesktop) {
+      context.router.push(TaskCategoriesWebRoute(
+        categoryId: 0,
+        isComeFromDiscountedServices: true,
+      ));
+    } else {
+      context.router.push(TaskCategoriesRoute(
+        categoryId: 0,
+        isComeFromDiscountedServices: true,
+      ));
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/material.dart';
@@ -37,11 +38,19 @@ class CategoryFilterWidget extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: iconSvg != null
-                  ? SvgPicture.string(iconSvg ?? '')
+                  ? SvgPicture.string(
+                      iconSvg ?? '',
+                      height: 24,
+                      width: 24,
+                      colorFilter: ColorFilter.mode(
+                        isSelected ? Colors.white : AppColors.secondary,
+                        BlendMode.srcIn,
+                      ),
+                    )
                   : Icon(
                       icon,
                       color:
-                          isSelected ? Colors.white : const Color(0xff6A6A6A),
+                          isSelected ? Colors.white : AppColors.secondary,
                       size: 24,
                     ),
             ),
@@ -53,7 +62,7 @@ class CategoryFilterWidget extends ConsumerWidget {
           child: Text(
             text,
             style: appTextTheme.displaySmall
-                ?.copyWith(color: const Color(0xff6A6A6A)),
+                ?.copyWith(color: AppColors.secondary),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

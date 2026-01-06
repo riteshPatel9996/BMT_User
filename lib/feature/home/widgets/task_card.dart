@@ -78,7 +78,7 @@ class TaskCard extends ConsumerWidget {
         builder: (context) => CommonWebModalSheet(
           child: SizedBox(
             width: screenWidth * 0.45,
-            height: screenHeight * 0.45,
+            height: screenHeight * 0.6,
             child: ServiceDetailSheetBodyMobile(serviceId: service?.id),
           ),
         ),

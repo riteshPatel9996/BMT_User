@@ -32,6 +32,7 @@ import '../../../core/utility/design_utility.dart';
 import '../../../core/widgets/dotted_line_painter_widget.dart';
 import '../../../core/widgets/loader.dart';
 import '../../home/widgets/task_card.dart';
+import '../../task/providers/best_selling_services_provider.dart';
 import 'billing_section_web_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -226,24 +227,36 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
                 child: Column(
                   children: [
                     TaskCartDetails(
-                      serviceItems: cartData.cart?.serviceItems ?? [],
+                      serviceItems: isPackageServiceBooking
+                          ? []
+                          : (cartData.cart?.serviceItems ?? []),
                       addonsDetails: cartData.cart?.addonsDetails,
                       packageData: cartData.cart?.packageData,
                       packageBookingData: cartData.cart?.packageBookingData,
                     ),
-                    // Note about booking - only show for non-package bookings (same as mobile)
-                      Text(
-                        "Please note: Your booking includes 1 hour of service. If the task requires more time, our taskman will inform you in advance, and you can settle any additional charges at that point.",
-                        style: appTextTheme.headlineSmall?.copyWith(
-                          color: AppColors.secondary,
-                        ),
-                      ),
+                    // Note about booking - show different text for pure package vs package service booking (same as mobile)
+                    isPurePackage
+                        ? Text(
+                            """Your package includes all selected services and hours. To get started, head to your Packages and schedule your first task.""",
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              fontSize: kIsWeb ? 12 : 12.sp,
+                              color: AppColors.secondary,
+                            ),
+                          )
+                        : Text(
+                            """Please note:\nYour booking includes the minimum service duration mentioned for this task. If additional time or resources are required, our Taskman will update you in advance, and extra charges will be applied only upon your approval.""",
+                            style: appTextTheme.headlineSmall?.copyWith(
+                              fontSize: kIsWeb ? 12 : 12.sp,
+                              color: AppColors.secondary,
+                            ),
+                          ),
                   ],
                 ),
               ),
             ],
-            // Only show ClubCardTask if user doesn't have membership
-            if (widget.userData.membership == null)
+            // Only show ClubCardTask if user doesn't have membership (same as mobile)
+            if (widget.userData.membership == null ||
+                widget.userData.membership?.name == "GENERAL")
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: ClubCardTask(),
@@ -350,11 +363,80 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
               CouponWidgetWeb(cart: cartData),
               verticalSpaceMedium,
             ],
+            // Tasks often booked together section
+            _buildBestSellingServicesCard(ref, isMobile),
+            verticalSpaceMedium,
             BillingSectionWeb(
               breakDownPrice: cartData.cart?.pricingSummary ?? BreakDownPrice(),
             ),
           ],
         );
+  }
+
+  Widget _buildBestSellingServicesCard(WidgetRef ref, bool isMobile) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0XFFF2F2F2),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Tasks often booked together",
+            style: appTextTheme.bodyMedium?.copyWith(
+              fontSize: kIsWeb ? 24 : 24.sp,
+              color: AppColors.primary,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
+          verticalSpaceMedium,
+          SizedBox(
+            height: 220,
+            child: _buildBestSellingServicesList(ref, isMobile),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBestSellingServicesList(WidgetRef ref, bool isMobile) {
+    final bestSellingServicesAsync = ref.watch(bestSellingServicesProvider);
+    return bestSellingServicesAsync.when(
+      data: (services) {
+        if (services == null || services.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return ListView.builder(
+          physics: const BouncingScrollPhysics(),
+          scrollDirection: Axis.horizontal,
+          itemCount: services.length > 10 ? 10 : services.length,
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: EdgeInsets.only(right: kIsWeb ? 8 : 16),
+              child: SizedBox(
+                width: 160,
+                child: TaskCard(
+                  isMobile: isMobile,
+                  addIcon: true,
+                  isDiscounted: false,
+                  service: services[index],
+                ),
+              ),
+            );
+          },
+        );
+      },
+      loading: () => const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+        ),
+      ),
+      error: (error, stack) => const SizedBox.shrink(),
+    );
   }
 }
 
@@ -651,7 +733,7 @@ class _DetailsForBookingState extends ConsumerState<DetailsForBooking> {
           TaskInfoCard(
               iconPath: SvgPaths.person,
               title: "Booking for",
-              subTitle: "${bookingData.name} | +91 ${bookingData.phoneNumber}",
+              subTitle: "${bookingData.name} | ${AppUtils.formatPhoneNumber(bookingData.phoneNumber)}",
               onTap: () {
                 showDialog(
                     context: context,

@@ -73,7 +73,11 @@ class CartNotifier extends StateNotifier<CartState> {
   }) async {
     try {
       // Check if user is in guest mode and show signup popup
-      // CASE 1: Service with pre-selected addons (from addon screen after showing addons)
+      // CASE 1: Service with pre-selected addons (from addon screen or detail screen)
+      // preSelectedAddons can be:
+      // - null: addons not shown yet, will check and show addon screen if needed
+      // - empty list []: addons were shown but none selected, skip addon screen
+      // - non-empty list: addons were selected, skip addon screen
       if (preSelectedAddons != null) {
         final hasConflict = await _checkCartConflict(service, context, isPackageServiceBooking: isPackageServiceBooking, packageId: packageId);
         if (hasConflict != true) {
@@ -131,7 +135,12 @@ class CartNotifier extends StateNotifier<CartState> {
       }
       
       // If service has addons and doesn't already exist in cart, show addon screen
-      // BUT skip if coming from home questionnaire (addons already selected)
+      // BUT skip if:
+      // - Coming from task details (addons handled there)
+      // - Service already exists in cart
+      // - Coming from home questionnaire (addons already selected)
+      // Note: If addons are displayed in detail screen, preSelectedAddons will be empty list (not null)
+      // which is handled in CASE 1, so this won't be reached
       if (hasAddons && !isFromTaskDetails && !serviceAlreadyExists && !(isFromQuestionnaire && isFromHome)) {
         _showAddonSelectionFlow(service, context, packageId, packageBookingId, isPackageServiceBooking, optionId, isFromQuestionnaire: isFromQuestionnaire);
         return;

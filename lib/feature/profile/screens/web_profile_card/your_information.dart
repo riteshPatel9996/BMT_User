@@ -5,13 +5,21 @@ import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wall
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
 import 'package:bookmytask/feature/profile/provider/enterprise_verification_provider.dart';
+import 'package:bookmytask/core/provider/supabase_storage_provider.dart';
+import 'package:uuid/uuid.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utility/design_utility.dart';
+import '../../../../core/utility/app_utiles.dart';
 import '../../../../core/widgets/LabeledWidget.dart';
+import 'package:flutter/services.dart';
 import '../../widgets/business_details_section.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -39,6 +47,9 @@ class _YourInformationState extends ConsumerState<YourInformation> {
   final TextEditingController _msmeNumberController =
       TextEditingController(text: 'UAN1234567890');
   final GlobalKey _businessDetailsKey = GlobalKey();
+  File? _selectedImage;
+  Uint8List? _selectedImageBytes; // For web platform
+  XFile? _selectedXFile; // Store XFile for web upload
 
   @override
   void initState() {
@@ -56,7 +67,14 @@ class _YourInformationState extends ConsumerState<YourInformation> {
     if (userDetails != null) {
       _usernameController.text = userDetails.userName ?? '';
       _nameController.text = userDetails.name ?? '';
-      _phoneController.text = userDetails.phoneNumber ?? '';
+      final phoneNumber = userDetails.phoneNumber ?? '';
+      if (phoneNumber.isNotEmpty) {
+        // Use AppUtils.formatPhoneNumber which handles +91 prefix properly
+        final formatted = AppUtils.formatPhoneNumber(phoneNumber);
+        _phoneController.text = formatted;
+      } else {
+        _phoneController.text = '';
+      }
       _emailController.text = userDetails.email ?? '';
     }
   }
@@ -84,7 +102,15 @@ class _YourInformationState extends ConsumerState<YourInformation> {
     userDetails.whenData((user) {
       _usernameController.text = user.userName ?? '';
       _nameController.text = user.name ?? '';
-      _phoneController.text = user.phoneNumber ?? '';
+      // Format phone number using AppUtils to ensure proper display
+      final phoneNumber = user.phoneNumber ?? '';
+      if (phoneNumber.isNotEmpty) {
+        // Use AppUtils.formatPhoneNumber which handles +91 prefix properly
+        final formatted = AppUtils.formatPhoneNumber(phoneNumber);
+        _phoneController.text = formatted;
+      } else {
+        _phoneController.text = '';
+      }
       _emailController.text = user.email ?? '';
     });
 
@@ -110,30 +136,58 @@ class _YourInformationState extends ConsumerState<YourInformation> {
         isMobile
             ? Stack(
                 children: [
-                  Container(
+                  GestureDetector(
+                    onTap: _pickImage,
+                    child: Container(
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: const Color(0xffF2F2F2),
-                      image: user.profileImage != null
-                          ? DecorationImage(
-                              image: NetworkImage(user.profileImage!),
+                      ),
+                      child: ClipOval(
+                        child: _selectedImageBytes != null
+                            ? Image.memory(
+                                _selectedImageBytes!,
+                                width: 80,
+                                height: 80,
+                                fit: BoxFit.cover,
+                              )
+                            : _selectedImage != null && !kIsWeb
+                                ? Image.file(
+                                    _selectedImage!,
+                                    width: 80,
+                                    height: 80,
                               fit: BoxFit.cover,
                             )
-                          : null,
-                    ),
-                    child: user.profileImage == null
-                        ? const Icon(
+                                : user.profileImage != null && user.profileImage!.isNotEmpty
+                                    ? CachedNetworkImage(
+                                        imageUrl: user.profileImage!,
+                                        width: 80,
+                                        height: 80,
+                                        fit: BoxFit.cover,
+                                        placeholder: (context, url) => const Center(
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                        errorWidget: (context, url, error) => const Icon(
                             Icons.broken_image_outlined,
                             size: 32,
                             color: Color(0xffCACACA),
-                          )
-                        : null,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.broken_image_outlined,
+                                        size: 32,
+                                        color: Color(0xffCACACA),
+                                      ),
+                      ),
+                    ),
                   ),
                   Positioned(
                     bottom: 2,
                     right: 0,
+                    child: GestureDetector(
+                      onTap: _pickImage,
                     child: Container(
                       padding: const EdgeInsets.all(4),
                       decoration: const BoxDecoration(
@@ -144,6 +198,7 @@ class _YourInformationState extends ConsumerState<YourInformation> {
                         Icons.edit_outlined,
                         color: Colors.white,
                         size: 20,
+                        ),
                       ),
                     ),
                   ),
@@ -158,30 +213,58 @@ class _YourInformationState extends ConsumerState<YourInformation> {
                 ? const SizedBox.shrink()
                 : Stack(
                     children: [
-                      Container(
+                      GestureDetector(
+                        onTap: _pickImage,
+                        child: Container(
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: const Color(0xffF2F2F2),
-                          image: user.profileImage != null
-                              ? DecorationImage(
-                                  image: NetworkImage(user.profileImage!),
+                          ),
+                          child: ClipOval(
+                            child: _selectedImageBytes != null
+                                ? Image.memory(
+                                    _selectedImageBytes!,
+                                    width: 80,
+                                    height: 80,
+                                    fit: BoxFit.cover,
+                                  )
+                                : _selectedImage != null && !kIsWeb
+                                    ? Image.file(
+                                        _selectedImage!,
+                                        width: 80,
+                                        height: 80,
                                   fit: BoxFit.cover,
                                 )
-                              : null,
-                        ),
-                        child: user.profileImage == null
-                            ? const Icon(
+                                    : user.profileImage != null && user.profileImage!.isNotEmpty
+                                        ? CachedNetworkImage(
+                                            imageUrl: user.profileImage!,
+                                            width: 80,
+                                            height: 80,
+                                            fit: BoxFit.cover,
+                                            placeholder: (context, url) => const Center(
+                                              child: CircularProgressIndicator(),
+                                            ),
+                                            errorWidget: (context, url, error) => const Icon(
                                 Icons.broken_image_outlined,
                                 size: 32,
                                 color: Color(0xffCACACA),
-                              )
-                            : null,
+                                            ),
+                                          )
+                                        : const Icon(
+                                            Icons.broken_image_outlined,
+                                            size: 32,
+                                            color: Color(0xffCACACA),
+                                          ),
+                          ),
+                        ),
                       ),
                       Positioned(
                         bottom: 2,
                         right: 0,
+                        child: GestureDetector(
+                          onTap: _pickImage,
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: const BoxDecoration(
@@ -192,6 +275,7 @@ class _YourInformationState extends ConsumerState<YourInformation> {
                             Icons.edit_outlined,
                             color: Colors.white,
                             size: 20,
+                            ),
                           ),
                         ),
                       ),
@@ -255,6 +339,7 @@ class _YourInformationState extends ConsumerState<YourInformation> {
                                 color: AppColors.secondary,
                                 fontSize: isMobile ? 16 : 18),
                             controller: _phoneController,
+                            keyboardType: TextInputType.phone,
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(
                                 borderRadius:
@@ -352,17 +437,71 @@ class _YourInformationState extends ConsumerState<YourInformation> {
     );
   }
 
+  Future<void> _pickImage() async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 80,
+      );
+
+      if (image == null) return;
+
+      if (kIsWeb) {
+        // For web, read bytes for display and store XFile for upload
+        final bytes = await image.readAsBytes();
+        if (mounted) {
+          setState(() {
+            _selectedImageBytes = bytes;
+            _selectedXFile = image;
+            _selectedImage = null; // Clear File reference for web
+          });
+        }
+      } else {
+        // For mobile, use File
+        setState(() {
+          _selectedImage = File(image.path);
+          _selectedImageBytes = null; // Clear bytes for mobile
+          _selectedXFile = null; // Clear XFile for mobile
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error picking image: ${e.toString()}')),
+        );
+      }
+    }
+  }
+
   Future<void> _updateUserDetails() async {
     final userDetails = ref.read(fetchCurrentUserProvider).value;
     if (userDetails == null) return;
 
     // Check if there are any changes
+    final hasImageChange = _selectedImage != null || _selectedImageBytes != null || _selectedXFile != null;
     final hasUserNameChange = _usernameController.text != (userDetails.userName ?? '');
     final hasNameChange = _nameController.text != (userDetails.name ?? '');
-    final hasPhoneChange = _phoneController.text != (userDetails.phoneNumber ?? '');
+    // Compare phone numbers properly - normalize both before comparison
+    final currentPhone = userDetails.phoneNumber ?? '';
+    // Normalize current phone: remove +91 prefix and extract digits
+    String normalizedCurrentPhone = currentPhone.startsWith('+91')
+        ? currentPhone.substring(3).trim().replaceAll(RegExp(r'[^\d]'), '')
+        : currentPhone.replaceAll(RegExp(r'[^\d]'), '');
+    
+    // Normalize new phone from controller: remove +91 prefix and extract digits
+    String normalizedNewPhone = _phoneController.text.trim();
+    if (normalizedNewPhone.startsWith('+91')) {
+      normalizedNewPhone = normalizedNewPhone.substring(3).trim();
+    }
+    normalizedNewPhone = normalizedNewPhone.replaceAll(RegExp(r'[^\d]'), '');
+    
+    final hasPhoneChange = normalizedNewPhone != normalizedCurrentPhone;
     final hasEmailChange = _emailController.text != (userDetails.email ?? '');
     
-    final hasUserChanges = hasUserNameChange || hasNameChange || hasPhoneChange || hasEmailChange;
+    final hasUserChanges = hasImageChange || hasUserNameChange || hasNameChange || hasPhoneChange || hasEmailChange;
     
     // Check if business details are expanded and have changes
     final businessDetailsState = _businessDetailsKey.currentState as dynamic;
@@ -383,13 +522,80 @@ class _YourInformationState extends ConsumerState<YourInformation> {
       return;
     }
 
-    // Step 1: Update user information only if there are user changes
+    // Step 1: Handle profile image upload if needed
+    String? newImageUrl;
+    if (_selectedImage != null || _selectedXFile != null) {
+      if (kIsWeb && _selectedImageBytes != null && _selectedXFile != null) {
+        // For web, use uploadBinary with bytes
+        try {
+          final imagePath = 'user_profile_image/${const Uuid().v4().toString()}';
+          final supabaseStorage = ref.read(supabaseStorageProvider);
+          
+          await supabaseStorage
+              .from('user-profile-image')
+              .uploadBinary(imagePath, _selectedImageBytes!);
+          
+          final downloadUrl = supabaseStorage
+              .from('user-profile-image')
+              .getPublicUrl(imagePath);
+          
+          newImageUrl = downloadUrl;
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                  content: Text('Failed to upload image: ${e.toString()}')),
+            );
+          }
+          return;
+        }
+      } else if (_selectedImage != null) {
+        // For mobile, use File upload through repository
+        final result = await ref
+            .read(userRepositoryProvider)
+            .uploadProfileImage(_selectedImage!);
+        final either = result.fold(
+          (failure) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(failure.message ?? 'Failed to upload image')),
+              );
+            }
+            return null;
+          },
+          (url) => url,
+        );
+        if (either == null) return; // Don't proceed if image upload failed
+        newImageUrl = either;
+      }
+    }
+
+    // Step 2: Update user information only if there are user changes
     if (hasUserChanges) {
+      // Format phone number properly - ensure it has +91 prefix without duplicates
+      String? formattedPhoneNumber;
+      if (_phoneController.text.isNotEmpty) {
+        final phoneText = _phoneController.text.trim();
+        // Remove any existing +91 prefix and spaces to avoid duplicates
+        String cleanedPhone = phoneText;
+        if (phoneText.startsWith('+91')) {
+          cleanedPhone = phoneText.substring(3).trim();
+        }
+        // Extract only digits
+        cleanedPhone = cleanedPhone.replaceAll(RegExp(r'[^\d]'), '');
+        // Add +91 prefix if we have digits
+        if (cleanedPhone.isNotEmpty) {
+          formattedPhoneNumber = '+91$cleanedPhone';
+        }
+      }
+      
       final updatedUser = userDetails.copyWith(
         userName: _usernameController.text.isNotEmpty ? _usernameController.text : null,
         name: _nameController.text.isNotEmpty ? _nameController.text : null,
-        phoneNumber: _phoneController.text.isNotEmpty ? _phoneController.text : null,
+        phoneNumber: formattedPhoneNumber,
         email: _emailController.text.isNotEmpty ? _emailController.text : null,
+        profileImage: newImageUrl ?? userDetails.profileImage,
       );
 
       final userUpdateResult = await ref.read(userRepositoryProvider).editUser(updatedUser);
@@ -405,6 +611,12 @@ class _YourInformationState extends ConsumerState<YourInformation> {
           return;
         },
         (r) {
+          // Clear selected image after successful update
+          setState(() {
+            _selectedImage = null;
+            _selectedImageBytes = null;
+            _selectedXFile = null;
+          });
           // User update successful, now handle enterprise verification if needed
           _handleEnterpriseVerification(hasUserChanges, hasBusinessChanges);
         },

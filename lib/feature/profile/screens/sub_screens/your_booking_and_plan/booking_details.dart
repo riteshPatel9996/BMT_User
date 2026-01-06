@@ -57,6 +57,17 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
     return status?.toLowerCase() == 'completed';
   }
 
+  bool _isScheduleTimePassed(BookingDetailsModel? data) {
+    if (data?.scheduleSlot == null) return false;
+    try {
+      final scheduleTime = DateTime.parse(data!.scheduleSlot!).toLocal();
+      final now = DateTime.now();
+      return now.isAfter(scheduleTime);
+    } catch (e) {
+      return false;
+    }
+  }
+
   Widget bmtAssuranceInfoRow({
     required IconData leadingIcon,
     required String leadingText,
@@ -266,7 +277,8 @@ class _BookingDetailsPageState extends ConsumerState<BookingDetailsPage> {
                                     verticalSpaceMedium,
                                     if (_isBookingCompleted(data.status) ==
                                             false &&
-                                        !_isBookingCancelled(data.status))
+                                        !_isBookingCancelled(data.status) &&
+                                        !_isScheduleTimePassed(data))
                                       OutlinedButton(
                                         onPressed: () {
                                           CancellationBottomSheet(

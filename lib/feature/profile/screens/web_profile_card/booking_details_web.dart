@@ -6,6 +6,7 @@ import 'package:bookmytask/core/theme/text_theme.dart';
 import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:bookmytask/feature/profile/provider/booking_otp_provider.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/provider/get_user_service_bookings_provider.dart';
 import 'package:bookmytask/feature/profile/provider/user_action_booking_provider.dart';
 import 'package:bookmytask/feature/profile/screens/payment_summary/payment_summary_screen.dart';
@@ -13,6 +14,9 @@ import 'package:bookmytask/feature/profile/screens/sub_screens/your_booking_and_
 import 'package:bookmytask/feature/profile/widgets/contact_details_widget.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/profile_sub_header_widget.dart';
 import 'package:bookmytask/feature/profile/widgets/booking_details_widgets/taskman_details_card.dart';
+import 'package:bookmytask/core/utility/url_launcher_utility.dart';
+import 'package:bookmytask/feature/service/web_widgets/billing_section_web_widget.dart';
+import 'package:bookmytask/feature/task/models/service_price_breakdown.dart';
 import 'package:bookmytask/feature/task/models/user_package.dart';
 import 'package:bookmytask/feature/task/providers/booking_notifier.dart';
 import 'package:bookmytask/feature/task/providers/fetch_booking_confirmed.dart';
@@ -30,7 +34,6 @@ import '../../../task/widgets/service_policy_widget.dart';
 import '../../model/booking_detail_model.dart';
 import '../../widgets/cancelation_widgets_sheet/cancelation_policy.dart';
 import '../../widgets/cancelation_widgets_sheet/cancelation_sheet.dart';
-import '../../widgets/contact_details_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BookingDetailsWeb extends ConsumerWidget {
@@ -82,6 +85,11 @@ class BookingDetailsBody extends ConsumerStatefulWidget {
 }
 
 class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
+  Future<void> _refreshBookingDetails() async {
+    ref.invalidate(walletBalanceProvider);
+    ref.invalidate(getServiceBookingDetailsProvider(widget.bookingId));
+  }
+
   @override
   Widget build(BuildContext context) {
     final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
@@ -91,11 +99,15 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
     final startBooking = ref.watch(bookingStartOtpProvider(widget.bookingId));
     final endBooking = ref.watch(bookingEndOtpProvider(widget.bookingId));
 
-    return Padding(
-        padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 121.0),
-        child: bookingConfirmDetails.when(
-            data: (bookingData) {
-              return Column(
+    return RefreshIndicator(
+      onRefresh: _refreshBookingDetails,
+      color: AppColors.primary,
+      child: SingleChildScrollView(
+        child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 121.0),
+            child: bookingConfirmDetails.when(
+                data: (bookingData) {
+                  return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   verticalSpaceSemiLarge,
@@ -202,7 +214,11 @@ class _BookingDetailsBodyState extends ConsumerState<BookingDetailsBody> {
               );
             },
             error: (error, stack) => Text(error.toString()),
-            loading: () => const Center(child: CircularProgressIndicator())));
+            loading: () => const Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildLeftSection(BookingDetailsModel bookingData) {
@@ -739,7 +755,7 @@ class _BookedForSectionState extends ConsumerState<BookedForSection> {
                 height: 24, width: 24, color: AppColors.thirdColor),
             title: "Contact details",
             content: Text(
-              "${widget.bookingDetails.name ?? 'N/A'}  |  ${widget.bookingDetails.phone ?? ''}",
+              "${widget.bookingDetails.name ?? 'N/A'}  |  ${AppUtils.formatPhoneNumber(widget.bookingDetails.phone)}",
               style: appTextTheme.bodySmall
                   ?.copyWith(fontSize: kIsWeb ? 16 : 16.sp, color: Color(0xff6A6A6A)),
             ),
@@ -972,6 +988,17 @@ class BmtAssuranceSection extends StatelessWidget {
   final BookingDetailsModel? bookingDetails;
   final UserPackage? userPackage;
 
+  bool _isScheduleTimePassed() {
+    if (bookingDetails?.scheduleSlot == null) return false;
+    try {
+      final scheduleTime = DateTime.parse(bookingDetails!.scheduleSlot!).toLocal();
+      final now = DateTime.now();
+      return now.isAfter(scheduleTime);
+    } catch (e) {
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -1040,14 +1067,12 @@ class BmtAssuranceSection extends StatelessWidget {
         const SizedBox(
           height: 24,
         ),
-        // PaymentSectionWidget()
-        PaymentSectionWidget(
-          isWeb: true,
-          isComeFromBookingDetailConfirmation:
-              isComeFromBookingDetailConfirmation,
-          bookingDetailsData: bookingDetails,
-          packageData: userPackage,
-          isPackage: userPackage != null,
+        // Payment Details Card - using same component as cart and mobile
+        BillingDetails(
+          priceBreakdown: userPackage != null
+              ? (userPackage?.pricingBreakdown ?? BreakDownPrice())
+              : (bookingDetails?.pricingBreakdown ?? BreakDownPrice()),
+          title: "Payment details",
         ),
         const SizedBox(
           height: 24,
@@ -1089,7 +1114,8 @@ class BmtAssuranceSection extends StatelessWidget {
         ),
         if (isComeFromBookingDetailConfirmation == false &&
             bookingDetails != null &&
-            bookingDetails!.status?.toLowerCase() != 'cancelled')
+            bookingDetails!.status?.toLowerCase() != 'cancelled' &&
+            !_isScheduleTimePassed())
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 16),
@@ -1179,36 +1205,52 @@ class SupportButton extends StatelessWidget {
   final String icon;
   final String text;
   final bool? bookingDetailsWeb;
+  
+  void _handleTap(BuildContext context) {
+    // Determine action based on icon path
+    if (icon == SvgPaths.whatsapp || icon == SvgPaths.chat_bubble) {
+      // WhatsApp or Chat - launch WhatsApp
+      UrlLauncherUtility.launchBookMyTaskWhatsApp(context);
+    } else if (icon == SvgPaths.call) {
+      // Call - launch phone dialer
+      const phoneNumber = '+91180030005149';
+      UrlLauncherUtility.launchBookMyTaskPhoneCall(context, phoneNumber);
+    }
+  }
+  
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minWidth: 120),
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-      decoration: BoxDecoration(
-        color: const Color(0xffF2F2F2),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SvgPicture.asset(
-            icon,
-            width: bookingDetailsWeb == true ? 24 : 20,
-            height: bookingDetailsWeb == true ? 24 : 20,
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: appTextTheme.bodyMedium?.copyWith(
-                          fontSize: kIsWeb ? 14 : 14.sp,
-                color: AppColors.primary,
+    return InkWell(
+      onTap: () => _handleTap(context),
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 120),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xffF2F2F2),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset(
+              icon,
+              width: bookingDetailsWeb == true ? 24 : 20,
+              height: bookingDetailsWeb == true ? 24 : 20,
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: appTextTheme.bodyMedium?.copyWith(
+                  fontSize: kIsWeb ? 14 : 14.sp,
+                  color: AppColors.primary,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

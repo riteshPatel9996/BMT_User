@@ -300,7 +300,7 @@ class _BookingConfirmationContentState
                             color: Color(0xffCACACA),
                           ),
                           "Contact details",
-                          "${bookingDetails?.name} | ${bookingDetails?.phone}"),
+                          "${bookingDetails?.name} | ${AppUtils.formatPhoneNumber(bookingDetails?.phone)}"),
                       verticalSpaceSmall,
                       const Divider(),
                       verticalSpaceSmall,

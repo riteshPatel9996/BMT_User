@@ -28,6 +28,8 @@ class EmptyCartPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDesktop = ResponsiveBreakpoints.of(context).largerThan(TABLET);
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -38,184 +40,218 @@ class EmptyCartPage extends ConsumerWidget {
                   verticalSpaceMediumLarge,
                   const ProfileSubHeaderCommon(),
                   verticalSpaceMediumLarge,
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 121),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        children: [
-                                          SvgPicture.asset(
-                                              SvgPaths.bmtassurance),
-                                          verticalSpaceSmall,
-                                          Center(
-                                              child: Text('Good job!',
-                                                  style: appTextTheme.titleLarge
-                                                      ?.copyWith(
-                                                          fontSize: kIsWeb ? 48 : 48.sp))),
-                                          verticalSpaceMedium,
-                                          Text(
-                                              'Looks like all you’ve \n completed all your tasks!',
-                                              textAlign: TextAlign.center,
-                                              style: appTextTheme.bodyMedium
-                                                  ?.copyWith(
-                                                      color:
-                                                          AppColors.secondary)),
-                                          verticalSpaceMedium,
-                                          SymmetricPadding(
-                                            child: ElevatedButton(
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor:
-                                                      AppColors.primary,
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                    horizontal: 16,
-                                                    vertical: 16,
-                                                  ),
-                                                ),
-                                                onPressed: () {
-                                                  final isDesktop =
-                                                      ResponsiveBreakpoints.of(
-                                                              context)
-                                                          .largerThan(TABLET);
-                                                  ref
-                                                      .read(
-                                                          selectedHappyHourCategoryProvider
-                                                              .notifier)
-                                                      .state = null;
-                                                  ref
-                                                      .read(
-                                                          selectedDiscountedCategoryProvider
-                                                              .notifier)
-                                                      .state = null;
-                                                  isDesktop
-                                                      ? context.router.push(
-                                                          TaskCategoriesWebRoute(
-                                                              categoryId: 0,
-                                                              isComeFromHappyHourServices:
-                                                                  true))
-                                                      : context.router.push(
-                                                          TaskCategoriesRoute(
-                                                              categoryId: 0,
-                                                              isComeFromHappyHourServices:
-                                                                  true));
-                                                },
-                                                child: Text(
-                                                  'Explore happy hour deals',
-                                                  style:
-                                                      appTextTheme.bodyMedium,
-                                                )),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Container(
-                                        padding: const EdgeInsets.only(
-                                            left: 16, right: 16, top: 16),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0XFFF2F2F2),
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              "Tasks often booked together",
-                                              style: appTextTheme.bodyMedium
-                                                  ?.copyWith(
-                                                      fontSize: kIsWeb ? 24 : 24.sp,
-                                                      color: AppColors.primary),
-                                            ),
-                                            verticalSpaceMedium,
-                                            SizedBox(
-                                                height: 230,
-                                                child: _buildBestSellingServicesList(ref)),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          verticalSpaceLarge,
-                          const AppPromotion(),
-                          verticalSpaceLarge100,
-                          const WebFooterSection()
-                        ],
-                      ),
-                    ),
-                  )
+                  isDesktop
+                      ? _buildDesktopLayout(context, ref)
+                      : _buildMobileLayoutWeb(context, ref),
                 ],
               )
-            : Column(
+            : _buildMobileLayout(context, ref),
+      ),
+    );
+  }
+
+  Widget _buildDesktopLayout(BuildContext context, WidgetRef ref) {
+    return Expanded(
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 121),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const TaskCategoryAppBar("Your task list", false,
-                              comeFromCart: true),
-                          verticalSpaceLargest,
-                          SvgPicture.asset(SvgPaths.bmtassurance),
-                          verticalSpaceRegular,
-                          Center(
-                              child: Text('Good job!',
-                                  style: appTextTheme.titleLarge
-                                      ?.copyWith(fontSize: kIsWeb ? 48 : 48.sp))),
-                          verticalSpaceRegular,
-                          Text(
-                              'Looks like all you’ve \n completed all your tasks!',
-                              textAlign: TextAlign.center,
-                              style: appTextTheme.bodyMedium
-                                  ?.copyWith(color: AppColors.secondary)),
-                          verticalSpaceLargest,
-                          const TodayDiscountedServices(
-                            isComeFromCart: true,
-                          ),
-                        ],
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 1,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 16),
+                          child: _buildSuccessMessage(context, ref, isDesktop: true),
+                        ),
                       ),
-                    ),
+                      Expanded(
+                        flex: 1,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 16),
+                          child: _buildBestSellingServicesCard(ref),
+                        ),
+                      ),
+                    ],
                   ),
-                  SymmetricPadding(
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                          onPressed: () {
-                            ref
-                                .read(
-                                    selectedHappyHourCategoryProvider.notifier)
-                                .state = null;
-                            ref
-                                .read(
-                                    selectedDiscountedCategoryProvider.notifier)
-                                .state = null;
-                            context.router.push(TaskCategoriesRoute(
-                                    categoryId: 0,
-                                    isComeFromHappyHourServices: true));
-                          },
-                          child: Text(
-                            'Explore happy hour deals',
-                            style: appTextTheme.bodyMedium,
-                          )),
-                    ),
-                  ),
-                  verticalSpaceSemiLarge
                 ],
               ),
+            ),
+            verticalSpaceLarge,
+            const AppPromotion(),
+            verticalSpaceLarge100,
+            const WebFooterSection(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileLayoutWeb(BuildContext context, WidgetRef ref) {
+    return Expanded(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 121),
+              child: _buildSuccessMessage(context, ref, isDesktop: false),
+            ),
+            verticalSpaceLarge,
+            const AppPromotion(),
+            verticalSpaceLarge100,
+            const WebFooterSection(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileLayout(BuildContext context, WidgetRef ref) {
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const TaskCategoryAppBar("Your task list", false,
+                    comeFromCart: true),
+                verticalSpaceLargest,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _buildSuccessMessage(context, ref, isDesktop: false),
+                ),
+                verticalSpaceLargest,
+                const TodayDiscountedServices(
+                  isComeFromCart: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: _buildExploreButton(context, ref, isWeb: false),
+        ),
+        verticalSpaceSemiLarge,
+      ],
+    );
+  }
+
+  Widget _buildSuccessMessage(BuildContext context, WidgetRef ref,
+      {required bool isDesktop}) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SvgPicture.asset(SvgPaths.bmtassurance),
+        verticalSpaceSmall,
+        Center(
+          child: Text(
+            'Good job!',
+            style: appTextTheme.titleLarge?.copyWith(
+              fontSize: kIsWeb ? 48 : 48.sp,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
+        ),
+        verticalSpaceMedium,
+        Text(
+          'Looks like all you\'ve \n completed all your tasks!',
+          textAlign: TextAlign.center,
+          style: appTextTheme.bodyMedium?.copyWith(
+            color: AppColors.secondary,
+          ),
+          overflow: TextOverflow.visible,
+          maxLines: 2,
+        ),
+        verticalSpaceMedium,
+        if (isDesktop)
+          SymmetricPadding(
+            child: _buildExploreButton(context, ref, isWeb: true),
+          )
+        else
+          _buildExploreButton(context, ref, isWeb: false),
+      ],
+    );
+  }
+
+  Widget _buildExploreButton(BuildContext context, WidgetRef ref,
+      {required bool isWeb}) {
+    return SizedBox(
+      width: isWeb ? null : double.infinity,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
+        ),
+        onPressed: () {
+          final isDesktop =
+              ResponsiveBreakpoints.of(context).largerThan(TABLET);
+          ref.read(selectedHappyHourCategoryProvider.notifier).state = null;
+          ref.read(selectedDiscountedCategoryProvider.notifier).state = null;
+          
+          if (isWeb && isDesktop) {
+            context.router.push(
+              TaskCategoriesWebRoute(
+                categoryId: 0,
+                isComeFromHappyHourServices: true,
+              ),
+            );
+          } else {
+            context.router.push(
+              TaskCategoriesRoute(
+                categoryId: 0,
+                isComeFromHappyHourServices: true,
+              ),
+            );
+          }
+        },
+        child: Text(
+          'Explore happy hour deals',
+          style: appTextTheme.bodyMedium,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBestSellingServicesCard(WidgetRef ref) {
+    return Container(
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 16),
+      decoration: BoxDecoration(
+        color: const Color(0XFFF2F2F2),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Tasks often booked together",
+            style: appTextTheme.bodyMedium?.copyWith(
+              fontSize: kIsWeb ? 24 : 24.sp,
+              color: AppColors.primary,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
+          verticalSpaceMedium,
+          SizedBox(
+            height: 230,
+            child: _buildBestSellingServicesList(ref),
+          ),
+        ],
       ),
     );
   }

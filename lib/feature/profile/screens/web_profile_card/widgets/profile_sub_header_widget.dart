@@ -205,8 +205,8 @@ class _ProfileBodyState extends ConsumerState<ProfileSubHeaderCommon> {
           children: [
             _buildCityDropdown(isMobile, isTablet),
             horizontalSpaceRegular,
-            _buildAllServicesButton(isMobile,isTablet),
-            horizontalSpaceMedium,
+            // _buildAllServicesButton(isMobile,isTablet),
+            // horizontalSpaceMedium,
             const CartIconWithCount(),
             horizontalSpaceMedium,
             _buildProfileIcon(isMobile,isTablet,ref),

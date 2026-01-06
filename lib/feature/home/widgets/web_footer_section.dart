@@ -514,11 +514,23 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
       return;
     }
 
-    if (!AuthGuard.requireAuth(context, ref)) return;
-
     if (text == 'About us') {
       context.router.push(AboutRoute());
-    } else if (text == 'Refer & Earn') {
+      return;
+    } else if (text == 'Privacy Policy') {
+      context.router.push(const PrivacyPolicyRoute());
+      return;
+    } else if (text == 'Terms of service') {
+      context.router.push(const TermsServiceRoute());
+      return;
+    } else if (text == 'Terms & Conditions') {
+      context.router.push(const TermsAndConditionsRoute());
+      return;
+    }
+
+    if (!AuthGuard.requireAuth(context, ref)) return;
+
+    if (text == 'Refer & Earn') {
       context.router.push(ProfileRoute(initialTabIndex: 3));
     } else if (text == 'Wallet Balance Tab') {
       context.router.push(ProfileRoute(initialTabIndex: 1));
@@ -526,15 +538,9 @@ class _WebFooterSectionState extends ConsumerState<WebFooterSection> {
       context.router.push(ProfileRoute(initialTabIndex: 2));
     } else if (text == 'Your Orders') {
       context.router.push(ProfileRoute(initialTabIndex: 0));
-    } else if (text == 'Privacy Policy') {
-      context.router.push(const PrivacyPolicyRoute());
-    } else if (text == 'Terms of service') {
-      context.router.push(const TermsServiceRoute());
-    } else if (text == 'Terms & Conditions') {
-      context.router.push(const TermsAndConditionsRoute());
     } else if (text == 'Send Feedback') {
       FeedbackModelSheet.show(context);
-    }else if (text == 'Explore benefits') {
+    } else if (text == 'Explore benefits') {
       context.router.push(const BmtClubRoute());
     }
   }
