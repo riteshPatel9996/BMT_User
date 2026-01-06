@@ -66,8 +66,6 @@ class ServiceBookingBody extends ConsumerStatefulWidget {
 
 class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
   bool agreeToProvide = true;
-  bool pledgeDignity = true;
-  bool _isDignityPledgeAccepted = false; // Add dignity pledge state
 
   @override
   Widget build(BuildContext context) {
@@ -132,12 +130,6 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           packageId,
           widget.packageBookingId,
           isPackageServiceBooking,
-          isDignityPledgeAccepted: _isDignityPledgeAccepted,
-          onDignityPledgeAccepted: () {
-            setState(() {
-              _isDignityPledgeAccepted = true;
-            });
-          },
         )),
         horizontalSpaceMedium,
         Expanded(child: serviceBookingInfo(isMobile, service, canEditAddons)),
@@ -670,8 +662,6 @@ class DetailsForBooking extends ConsumerStatefulWidget {
       this.packageBookingId,
       this.isPackageServiceBooking,
       {super.key,
-      this.isDignityPledgeAccepted = false,
-      this.onDignityPledgeAccepted,
       this.cart});
   final int categoryId;
   final ServiceModel? service;
@@ -680,8 +670,6 @@ class DetailsForBooking extends ConsumerStatefulWidget {
   final int? packageId;
   final int? packageBookingId;
   final bool isPackageServiceBooking;
-  final bool isDignityPledgeAccepted;
-  final VoidCallback? onDignityPledgeAccepted;
   final CartResponseModel? cart;
 
   @override

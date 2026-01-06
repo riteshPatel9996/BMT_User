@@ -19,14 +19,9 @@ class PledgeToDignityModalSheet extends StatelessWidget {
       if (isDesktopView) {
         return CommonWebModalSheet(
           paddding: 0,
-          child: Container(
+          child: SizedBox(
             width: MediaQuery.of(context).size.width * 0.4,
             height: MediaQuery.of(context).size.height * 0.7,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.white,
-            ),
             child: PledgeToDignityContent(
               scrollController: ScrollController(),
             ),
@@ -55,9 +50,6 @@ class PledgeToDignityContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final maxContentHeight = screenHeight * 0.7;
-    
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: kIsWeb ? 24:16, vertical: 24),
       decoration: const BoxDecoration(
@@ -66,7 +58,6 @@ class PledgeToDignityContent extends StatelessWidget {
         color: Colors.white,
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -91,10 +82,7 @@ class PledgeToDignityContent extends StatelessWidget {
             ],
           ),
           verticalSpaceMedium,
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: kIsWeb ? double.infinity : maxContentHeight,
-            ),
+          Flexible(
             child: SingleChildScrollView(
               controller: scrollController,
               child: Column(
