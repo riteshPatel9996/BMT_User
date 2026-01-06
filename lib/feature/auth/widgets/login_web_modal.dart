@@ -11,6 +11,7 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/feature/auth/provider/login_provider.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
 import 'package:bookmytask/feature/auth/widgets/otp_timer.dart';
+import 'package:bookmytask/feature/auth/widgets/signup_web_modal.dart';
 import 'package:bookmytask/feature/user/model/user_model.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/user/repository/user_repository.dart';
@@ -194,8 +195,20 @@ class _LoginWebModalState extends ConsumerState<LoginWebModal> {
           ref.read(isLoadingProvider.notifier).state = false;
           if (mounted) {
             Navigator.of(context).pop();
-            context.router.push(SignUpRoute(
-                phoneNumber: _phoneNumber, uid: authResponse.user?.id ?? ''));
+            if (kIsWeb) {
+              // Show sign-up dialog on web
+              showDialog(
+                context: context,
+                builder: (context) => SignUpWebModal(
+                  phoneNumber: _phoneNumber,
+                  uid: authResponse.user?.id ?? '',
+                ),
+              );
+            } else {
+              // Navigate to sign-up page on mobile
+              context.router.push(SignUpRoute(
+                  phoneNumber: _phoneNumber, uid: authResponse.user?.id ?? ''));
+            }
           }
         }
       });

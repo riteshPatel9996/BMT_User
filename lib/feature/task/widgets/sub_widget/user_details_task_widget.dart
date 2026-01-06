@@ -130,10 +130,19 @@ class _UserDetailsContextState
       } else if (userDetails != null) {
         nameController.text = userDetails.name ?? '';
       }
+      // Clean phone number to remove +91 prefix since it's shown in prefixIcon
       if (bookingData.phoneNumber?.isNotEmpty == true) {
-        phoneController.text = bookingData.phoneNumber ?? '';
+        String phoneNumber = bookingData.phoneNumber ?? '';
+        if (phoneNumber.startsWith('+91')) {
+          phoneNumber = phoneNumber.substring(3).trim();
+        }
+        phoneController.text = phoneNumber;
       } else if (userDetails != null) {
-        phoneController.text = userDetails.phoneNumber ?? '';
+        String phoneNumber = userDetails.phoneNumber ?? '';
+        if (phoneNumber.startsWith('+91')) {
+          phoneNumber = phoneNumber.substring(3).trim();
+        }
+        phoneController.text = phoneNumber;
       }
     });
   }
@@ -200,10 +209,19 @@ class _UserDetailsContextForWebState
       } else if (userDetails != null) {
         nameController.text = userDetails.name ?? '';
       }
+      // Clean phone number to remove +91 prefix since it's shown in prefixIcon
       if (bookingData.phoneNumber?.isNotEmpty == true) {
-        phoneController.text = bookingData.phoneNumber ?? '';
+        String phoneNumber = bookingData.phoneNumber ?? '';
+        if (phoneNumber.startsWith('+91')) {
+          phoneNumber = phoneNumber.substring(3).trim();
+        }
+        phoneController.text = phoneNumber;
       } else if (userDetails != null) {
-        phoneController.text = userDetails.phoneNumber ?? '';
+        String phoneNumber = userDetails.phoneNumber ?? '';
+        if (phoneNumber.startsWith('+91')) {
+          phoneNumber = phoneNumber.substring(3).trim();
+        }
+        phoneController.text = phoneNumber;
       }
     });
   }
@@ -339,11 +357,12 @@ class UserData extends StatelessWidget {
         ),
         verticalSpaceSmall,
         CustomTextFieldWidget(
-          suffixIcon:
-              InkWell(
-                onTap: () => _pickContact(context), 
-                child: const Icon(Icons.contact_page_outlined)
-              ),
+          suffixIcon: kIsWeb
+              ? null
+              : InkWell(
+                  onTap: () => _pickContact(context), 
+                  child: const Icon(Icons.contact_page_outlined)
+                ),
           controller: phoneController,
           hintText: "Phone number",
           prefixIcon: Icons.phone_outlined,
@@ -354,7 +373,18 @@ class UserData extends StatelessWidget {
         ElevatedButton(
           onPressed: () {
             final name = nameController.text.trim();
-            final phone = phoneController.text.trim();
+            // Format phone number - add +91 prefix if not present
+            String phone = phoneController.text.trim();
+            // Remove any existing +91 prefix to avoid duplicates
+            if (phone.startsWith('+91')) {
+              phone = phone.substring(3).trim();
+            }
+            // Remove any non-digit characters
+            phone = phone.replaceAll(RegExp(r'[^\d]'), '');
+            // Add +91 prefix
+            if (phone.isNotEmpty) {
+              phone = '+91$phone';
+            }
             ref
                 .read(bookingProvider.notifier)
                 .updateNameAndPhoneNumber(name, phone);

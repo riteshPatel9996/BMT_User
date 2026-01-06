@@ -6,6 +6,8 @@ import 'package:bookmytask/core/widgets/common_model_sheet.dart';
 import 'package:bookmytask/core/widgets/snackbar.dart';
 import 'package:bookmytask/feature/auth/provider/login_provider.dart';
 import 'package:bookmytask/feature/auth/repository/auth_repository.dart';
+import 'package:bookmytask/feature/cart/providers/fetch_cart_provider.dart';
+import 'package:bookmytask/feature/profile/provider/fetch_address_provider.dart';
 import 'package:bookmytask/feature/user/provider/fetch_user_provider.dart';
 import 'package:bookmytask/feature/profile/repository/profile_repository.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/address_web.dart';
@@ -418,8 +420,6 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
     // Close the dialog first
     Navigator.of(context).pop();
 
-    final router = context.router;
-
     // Show loading dialog
     showDialog(
       context: context,
@@ -448,11 +448,12 @@ class _ProfileBodyState extends ConsumerState<ProfileBody> {
         }
       },
       (success) {
-        // Clear preferences
         ref.read(prefsProvider).clear();
         ref.invalidate(prefsProvider);
         ref.invalidate(fetchCurrentUserProvider);
-        router.replaceAll([const HomeRoute()]);
+        AppSnackBar.show(context, message: 'Delete Account successfully');
+        context.router.replaceAll([const HomeRoute()]);
+
       },
     );
   }

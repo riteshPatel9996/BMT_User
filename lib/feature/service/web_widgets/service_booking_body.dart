@@ -395,7 +395,7 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
           ),
           verticalSpaceMedium,
           SizedBox(
-            height: 220,
+            height: 240,
             child: _buildBestSellingServicesList(ref, isMobile),
           ),
         ],
@@ -419,11 +419,14 @@ class _ServiceBookingBodyState extends ConsumerState<ServiceBookingBody> {
               padding: EdgeInsets.only(right: kIsWeb ? 8 : 16),
               child: SizedBox(
                 width: 160,
-                child: TaskCard(
-                  isMobile: isMobile,
-                  addIcon: true,
-                  isDiscounted: false,
-                  service: services[index],
+                height: 240,
+                child: ClipRect(
+                  child: TaskCard(
+                    isMobile: isMobile,
+                    addIcon: true,
+                    isDiscounted: false,
+                    service: services[index],
+                  ),
                 ),
               ),
             );

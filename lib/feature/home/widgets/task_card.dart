@@ -175,7 +175,10 @@ class TaskCard extends ConsumerWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+              padding: EdgeInsets.symmetric(
+                vertical: addIcon == true ? 6 : 8,
+                horizontal: 10,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -219,7 +222,7 @@ class TaskCard extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  if (addIcon != true) const SizedBox(height: 5),
                 ],
               ),
             ),

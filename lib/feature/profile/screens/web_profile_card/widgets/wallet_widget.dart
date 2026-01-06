@@ -27,7 +27,6 @@ class WalletScreenWidgets extends ConsumerStatefulWidget {
 class _WalletScreenWidgetsState extends ConsumerState<WalletScreenWidgets> {
   @override
   Widget build(BuildContext context) {
-    final isTablet = ResponsiveBreakpoints.of(context).smallerThan(DESKTOP);
     final isMobile = ResponsiveBreakpoints.of(context).smallerThan(TABLET);
     final walletBalanceAsync = ref.watch(walletBalanceProvider);
     final userDetailsAsync = ref.watch(userDetailsProvider);
@@ -163,15 +162,44 @@ class _WalletScreenWidgetsState extends ConsumerState<WalletScreenWidgets> {
                       onTap: () {
                         context.router.push(const BmtClubRoute());
                       },
-                      child: WalletCard(
-                        startColor: const Color(0xff61007D),
-                        endColor: const Color(0xffB000E3),
-                        subtitle: "Savings ₹1,200",
-                        action: "Explore benefits",
-                        icon: Icons.chevron_right,
-                        isTrue: true,
-                        isPrice: false,
-                        isTitle: false,
+                      child: userDetailsAsync.when(
+                        data: (userDetails) => WalletCard(
+                            onPressed: () {
+                              context.router.push(const BmtClubRoute());
+                            },
+                            startColor: const Color(0xff61007D),
+                            endColor: const Color(0xffB000E3),
+                            subtitle:
+                                "Savings ₹${userDetails?.totalClubMembershipSavings?.toString() ?? '0'}",
+                            action: "Explore benefits",
+                            icon: Icons.chevron_right,
+                            isTrue: true,
+                            isPrice: false,
+                            isTitle: false),
+                        loading: () => WalletCard(
+                            onPressed: () {
+                              context.router.push(const BmtClubRoute());
+                            },
+                            startColor: const Color(0xff61007D),
+                            endColor: const Color(0xffB000E3),
+                            subtitle: "Savings Loading...",
+                            action: "Explore benefits",
+                            icon: Icons.chevron_right,
+                            isTrue: true,
+                            isPrice: false,
+                            isTitle: false),
+                        error: (error, stackTrace) => WalletCard(
+                            onPressed: () {
+                              context.router.push(const BmtClubRoute());
+                            },
+                            startColor: const Color(0xff61007D),
+                            endColor: const Color(0xffB000E3),
+                            subtitle: "Savings ₹0",
+                            action: "Explore benefits",
+                            icon: Icons.chevron_right,
+                            isTrue: true,
+                            isPrice: false,
+                            isTitle: false),
                       ),
                     ),
                   ),
@@ -179,16 +207,41 @@ class _WalletScreenWidgetsState extends ConsumerState<WalletScreenWidgets> {
                   Expanded(
                     child: InkWell(
                       onTap: widget.onWalletTap,
-                      child: WalletCard(
-                        startColor: const Color(0xffFFBB00),
-                        endColor: const Color(0xffFF9800),
-                        title: "Your wallet balance",
-                        subtitle: "₹0",
-                        action: "Add money",
-                        icon: Icons.chevron_right,
-                        isTrue: false,
-                        isPrice: false,
-                        isTitle: false,
+                      child: walletBalanceAsync.when(
+                        data: (wallet) => WalletCard(
+                            onPressed: widget.onWalletTap,
+                            startColor: const Color(0xffFFBB00),
+                            endColor: const Color(0xffFF9800),
+                            title: "Your wallet balance",
+                            subtitle:
+                                "₹${wallet.balance?.toStringAsFixed(0) ?? '0'}",
+                            action: "Add money",
+                            icon: Icons.chevron_right,
+                            isTrue: false,
+                            isPrice: false,
+                            isTitle: false),
+                        loading: () => WalletCard(
+                            onPressed: widget.onWalletTap,
+                            startColor: const Color(0xffFFBB00),
+                            endColor: const Color(0xffFF9800),
+                            title: "Your wallet balance",
+                            subtitle: "Loading...",
+                            action: "Add money",
+                            icon: Icons.chevron_right,
+                            isTrue: false,
+                            isPrice: false,
+                            isTitle: false),
+                        error: (error, stackTrace) => WalletCard(
+                            onPressed: widget.onWalletTap,
+                            startColor: const Color(0xffFFBB00),
+                            endColor: const Color(0xffFF9800),
+                            title: "Your wallet balance",
+                            subtitle: "₹0",
+                            action: "Add money",
+                            icon: Icons.chevron_right,
+                            isTrue: false,
+                            isPrice: false,
+                            isTitle: false),
                       ),
                     ),
                   ),

@@ -248,7 +248,7 @@ class EmptyCartPage extends ConsumerWidget {
           ),
           verticalSpaceMedium,
           SizedBox(
-            height: 230,
+            height: 240,
             child: _buildBestSellingServicesList(ref),
           ),
         ],
@@ -272,11 +272,14 @@ class EmptyCartPage extends ConsumerWidget {
               padding: const EdgeInsets.only(right: kIsWeb ? 8 : 16),
               child: SizedBox(
                 width: 160,
-                child: TaskCard(
-                  isMobile: kIsWeb ? false : true,
-                  addIcon: true,
-                  isDiscounted: false,
-                  service: services[index],
+                height: 240,
+                child: ClipRect(
+                  child: TaskCard(
+                    isMobile: kIsWeb ? false : true,
+                    addIcon: true,
+                    isDiscounted: false,
+                    service: services[index],
+                  ),
                 ),
               ),
             );

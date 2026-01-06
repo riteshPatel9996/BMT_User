@@ -1,10 +1,13 @@
 import 'dart:ui';
+import 'package:auto_route/auto_route.dart';
+import 'package:bookmytask/core/router/app_router.gr.dart';
 import 'package:bookmytask/core/utility/common_bar_model_sheet.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_profile_faq_provider.dart';
 import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provider.dart';
 import 'package:bookmytask/feature/profile/screens/web_profile_card/widgets/wallet_widget.dart';
 import 'package:bookmytask/feature/profile/service/profile_service.dart';
 import 'package:bookmytask/feature/profile/widgets/redeem_coupon_modal_sheet.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -151,10 +154,10 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _buildAmountButton('₹500', 500),
-                    _buildAmountButton('₹1000', 1000, isSelected: true),
+                    _buildAmountButton('₹200', 200),
+                    _buildAmountButton('₹500', 500, isSelected: true),
+                    _buildAmountButton('₹1000', 1000),
                     _buildAmountButton('₹2000', 2000),
-                    _buildAmountButton('₹5000', 5000),
                   ],
                 ),
               ),
@@ -173,10 +176,17 @@ class _BmtWalletWebState extends ConsumerState<BmtWalletWeb> {
                   // ),
                   TextButton(
                     onPressed: () {
-                      CommonBarModelSheet.show(
-                        context: context,
-                        child: const RedeemCouponModalSheet(),
-                      );
+                      if (kIsWeb) {
+                        showDialog(
+                          context: context,
+                          builder: (context) => const RedeemCouponModalSheet(),
+                        );
+                      } else {
+                        CommonBarModelSheet.show(
+                          context: context,
+                          child: const RedeemCouponModalSheet(),
+                        );
+                      }
                     },
                     child: Text(
                       'Cash in your coupon now!',
@@ -421,12 +431,17 @@ verticalSpaceSemiLarge,
                         width: 115,
                       ),
                       verticalSpaceLessThanRegular,
-                      Text(
-                        "Join now",
-                        style: appTextTheme.headlineSmall?.copyWith(
-                            fontSize: isMobile ? 12 : 14,
-                            color: Colors.white,
-                            decoration: TextDecoration.underline),
+                      InkWell(
+                        onTap: (){
+                          context.router.push(const BmtClubRoute());
+                        },
+                        child: Text(
+                          "Join now",
+                          style: appTextTheme.headlineSmall?.copyWith(
+                              fontSize: isMobile ? 12 : 14,
+                              color: Colors.white,
+                              decoration: TextDecoration.underline),
+                        ),
                       ),
                     ],
                   ),
