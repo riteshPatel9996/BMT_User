@@ -5,6 +5,7 @@ import 'package:bookmytask/feature/profile/provider/fetch_wallet_balance_provide
 import 'package:bookmytask/feature/profile/service/profile_service.dart';
 import 'package:bookmytask/core/theme/app_colors.dart';
 import 'package:bookmytask/core/theme/text_theme.dart';
+import 'package:bookmytask/core/utility/app_utiles.dart';
 import 'package:bookmytask/core/utility/design_utility.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -468,7 +469,9 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
                       Row(
                         children: [
                           Text(
-                            '₹ ${paidAmount.toStringAsFixed(0)}',
+                            pendingAmount == 0 
+                                ? '₹ ${AppUtils.formatPrice(finalAmount)}'
+                                : '₹ ${AppUtils.formatPrice(paidAmount)}',
                             style: appTextTheme.titleSmall?.copyWith(
                               color: Colors.black,
                             ),
@@ -509,7 +512,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
                       Row(
                         children: [
                           Text(
-                            '₹ ${pendingAmount.toStringAsFixed(0)}',
+                            '₹ ${AppUtils.formatPrice(pendingAmount)}',
                             style: appTextTheme.titleSmall?.copyWith(
                               color: Colors.black,
                             ),
@@ -758,7 +761,7 @@ class _PaymentSummaryBodyWebState extends ConsumerState<PaymentSummaryBodyWeb> {
                             ),
                           )
                         : Text(
-                            "Pay ₹${pendingAmount.toStringAsFixed(0)}",
+                            "Pay ₹${AppUtils.formatPrice(pendingAmount)}",
                             style: appTextTheme.bodyMedium?.copyWith(
                               color: Colors.white,
                             ),

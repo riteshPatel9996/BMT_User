@@ -456,7 +456,9 @@ class _PaymentSummaryMobileBodyState
                       Row(
                         children: [
                           Text(
-                            "₹ ${AppUtils.formatPrice(paidAmount)}",
+                            pendingAmount == 0 
+                                ? "₹ ${AppUtils.formatPrice(finalAmount)}"
+                                : "₹ ${AppUtils.formatPrice(paidAmount)}",
                             style: appTextTheme.titleSmall?.copyWith(
                               color: Colors.black,
                             ),

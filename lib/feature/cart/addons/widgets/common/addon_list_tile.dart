@@ -223,7 +223,11 @@ class CommonAddonListTile extends StatelessWidget {
           _getButtonText(),
           style: appTextTheme.headlineSmall?.copyWith(
             fontSize: kIsWeb ? 16 : 14,
-            color: textColor,
+            color: isSelected
+                ? (buttonGradient != null
+                    ? const Color(0xFFFF9800)
+                    : (buttonColor ?? AppColors.primary))
+                : textColor,
           ),
         ),
       ),
